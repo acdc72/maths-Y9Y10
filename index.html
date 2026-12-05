@@ -164,17 +164,30 @@ function regenQuestions(){if(!currentChapter)return;currentQuestions=pickQuestio
 const SYMS=[['²','²'],['³','³'],['^','^'],['√','√'],['π','π'],['±','±'],['°','°'],['≤','≤'],['≥','≥'],['−','−'],['( )','()',1]];
 function insertSym(idx,k){const inp=document.getElementById('qi_'+idx),sym=SYMS[k];if(!inp||inp.disabled||!sym)return;const v=inp.value,st=inp.selectionStart??v.length,en=inp.selectionEnd??st;inp.value=v.slice(0,st)+sym[1]+v.slice(en);const pos=st+sym[1].length-(sym[2]||0);inp.focus();inp.setSelectionRange(pos,pos);}
 const SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+const UNIT='(?:km|cm|mm|ml|kg|m|g|l)(?:²|³|\\^\\(?[23]\\)?)?';
+// A unit is stripped only when it follows a stand-alone number ("25cm²", "3.5m", "x=4kg"),
+// never inside an expression, so the variable m in "2m²+3m" is kept.
+const UNIT_RE=new RegExp('(^|or|and|,|;|=)(-?\\$?\\d[\\d.]*)'+UNIT+'(?=$|or|and|,|;|\\))','g');
 function normalise(s){
-  s=s.toLowerCase().replace(/\s+/g,'').replace(/[−–]/g,'-');
-  // units first, so cm², cm^2 and cm^(2) are all stripped before superscripts are rewritten
-  s=s.replace(/(km|cm|mm|m)(²|³|\^\(?[23]\)?)/g,'').replace(/(cm²|m²|km²|cm³|m³|cm|km|kg|g\b|l\b)/gi,'');
+  s=String(s).toLowerCase().replace(/\s+/g,'').replace(/[−–]/g,'-');
+  s=s.replace(/(^|or|and|,|;)([a-z])=(?![=<>])/g,'$1'); // "x = 5" = "5"; "x=2 or x=3" = "2 or 3"
+  s=s.replace(/(\d),(?=\d{3}(?!\d))/g,'$1');            // thousands separators: 1,000 = 1000
+  s=s.replace(UNIT_RE,'$1$2');
   s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>'^'+[...m].map(c=>SUP[c]).join('')).replace(/\^\((-?\d+)\)/g,'^$1'); // x² = x^2 = x^(2)
   s=s.replace(/sqrt/g,'√').replace(/√\(([a-z0-9]+)\)/g,'√$1').replace(/pi/g,'π'); // sqrt(5) = sqrt5 = √5, pi = π
   s=s.replace(/\+-|-\+|\+\/-/g,'±').replace(/>=/g,'≥').replace(/<=/g,'≤').replace(/×/g,'*');
-  return s.replace(/[.,;!?]/g,'').replace(/°/g,'').replace(/dollars|dollar|\$/g,'').trim();
+  // drop end punctuation but keep decimal points, so 2.5 never equals 25
+  return s.replace(/\.(?!\d)/g,'').replace(/[;!?]/g,'').replace(/°/g,'').replace(/dollars|dollar|\$/g,'').trim();
 }
-function checkNumericClose(u,c){const un=u.match(/-?\d+(\.\d+)?/g),cn=c.match(/-?\d+(\.\d+)?/g);if(!un||!cn)return false;return cn.some(cv=>un.some(uv=>{const cf=parseFloat(cv),uf=parseFloat(uv);if(cf===0)return uf===0;return Math.abs(cf-uf)/Math.abs(cf)<0.02;}));}
-function isCorrect(val,q){const u=normalise(val),a=normalise(q.a);if(u===a)return true;for(const alt of(q.alts||[]))if(u===normalise(alt))return true;if(u.length>3&&a.includes(u))return true;if(checkNumericClose(val,q.a))return true;return false;}
+// The answer as one number (allowing x=, $, %, °, a unit), or null if it is anything else.
+function singleNumber(s){
+  let t=String(s).toLowerCase().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/^[a-z]=(?![=<>])/,'').replace(/(\d),(?=\d{3}(?!\d))/g,'$1');
+  t=t.replace(/\$/g,'').replace(/dollars?$/,'').replace(new RegExp('(%|°|'+UNIT+')$'),'').replace(/\.$/,'');
+  return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):null;
+}
+// 2% tolerance, only when both the answer and the reply are a single number.
+function checkNumericClose(u,c){const cv=singleNumber(c),uv=singleNumber(u);if(cv===null||uv===null)return false;if(cv===0)return uv===0;return Math.abs(cv-uv)/Math.abs(cv)<0.02;}
+function isCorrect(val,q){const u=normalise(val);for(const ans of[q.a,...(q.alts||[])]){if(u===normalise(ans))return true;if(checkNumericClose(val,ans))return true;}return false;}
 function checkAnswer(idx){const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const q=currentQuestions[idx];const ok=isCorrect(val,q);scores[idx]=ok;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(ok){fb.className='q-feedback show ok';fb.innerHTML='✅ Correct!';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;}else{fb.className='q-feedback show bad';fb.innerHTML='❌ Not quite — check your working, or tap the hint.';card.classList.add('wrong');card.classList.remove('correct');}updateScore();}
 function updateScore(){const c=Object.values(scores).filter(Boolean).length;const el=document.getElementById('score-display');if(el)el.textContent=c;}
 function showHint(idx){const h=document.getElementById('qh_'+idx),b=document.getElementById('hb_'+idx);if(h)h.classList.add('show');if(b)b.style.display='none';}
