@@ -7,7 +7,7 @@ let pass = 0, fail = 0; const fails = []; const ok = (c, m) => { c ? pass++ : (f
 const R = (u, a, alts, extra) => ok(A.isCorrect(u, { a, alts, ...extra }), `CORRECT "${u}" vs "${a}"`);
 const W = (u, a, alts, extra) => ok(!A.isCorrect(u, { a, alts, ...extra }), `WRONG   "${u}" vs "${a}"`);
 // 1. tolerance: half a unit of the last decimal place
-R("43.95", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("44.05", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("43.94", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("44.06", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("44", "44.0"); R("44.000", "44.0");
+W("43.95", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("44.05", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("43.94", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("44.06", "44.0", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("44", "44.0"); R("44.000", "44.0");
 R("1715.5", "1716", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("1716.5", "1716", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("1715.4", "1716", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("1716.6", "1716", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" });
 R("11999.5", "$12,000", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("$12,000", "12000"); W("11999.4", "$12,000", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("12000.5", "$12,000", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" });
 R("82.5", "82.50"); R("$82.50", "82.50"); W("82.6", "82.50", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("1/2", "0.5"); R("0.5", "1/2");
@@ -15,7 +15,7 @@ R("1.67", "5/3"); W("1.7", "5/3"); W("2", "5/3"); R("10/6", "5/3"); W("1.66", "5
 W("4.9", "4.97", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("5", "4.97", ["5.0"]); W("4.94", "4.97", ["5.0"]); R("24.9", "25", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("24.4", "25", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("36.9", "36.87°", ["36.9°", "37°"]);
 const Q = (cid, frag) => A.CHAPTERS.find(c => c.id === cid).questionPool.find(q => q.q.includes(frag));
 ok(A.isCorrect("1.73", Q(13, "tan 60°")) && !A.isCorrect("1.7", Q(13, "tan 60°")), "tan 60°: 1.73 accepted, 1.7 rejected");
-ok(A.isCorrect("5", Q(13, "ladder makes 65°")) && A.isCorrect("4.97", Q(13, "ladder makes 65°")), "ladder: alt 5.0 kept");
+ok(!A.isCorrect("5", Q(13, "ladder makes 65°")) && !A.isCorrect("5.0", Q(13, "ladder makes 65°")) && A.isCorrect("4.97", Q(13, "ladder makes 65°")), "ladder: 5 and 5.0 wrong (2 d.p. asked), 4.97 right");
 // 4. unordered
 const U = (cid, frag, reply, want) => { const q = Q(cid, frag); ok(!!q && A.isCorrect(reply, q) === want, `unordered ch${cid} "${frag}" "${reply}" -> ${want}`); };
 U(5, "consecutive even", "24 and 22", true); U(5, "consecutive even", "22, 24", true); U(5, "consecutive even", "22", false); U(5, "consecutive even", "22 and 26", false); U(5, "consecutive even", "22 and 24 and 26", false);

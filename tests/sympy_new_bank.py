@@ -160,7 +160,7 @@ Q(13,'A',"Find cos 60° as an exact value.","1/2",["0.5"],"cos 60° = 1/2",'num'
 Q(13,'A',"In a right-angled triangle, an angle is 40° and the hypotenuse is 12 cm. Find the side adjacent to the 40° angle (2 d.p.).","9.19",["9.19 cm"],"Adj = 12 cos 40° ≈ 9.19 cm",'round',12*cos(D(40)))
 Q(13,'A',"In a right-angled triangle, an angle is 35° and the adjacent side is 8 cm. Find the opposite side (2 d.p.).","5.60",["5.6","5.60 cm"],"Opp = 8 tan 35° ≈ 5.60 cm",'round',8*tan(D(35)))
 Q(13,'A',"Find sin 45° as an exact value.","√2/2",["1/√2","0.707"],"sin 45° = 1/√2 = √2/2",'expr',sin(D(45)))
-Q(13,'B',"Find θ to the nearest degree if tan θ = 1.5.","56°",["56","56.3°"],"θ = tan⁻¹(1.5) ≈ 56.3° ≈ 56°",'round',atan(Rational(3,2))*180/pi,dp=0)
+Q(13,'B',"Find θ to the nearest degree if tan θ = 1.5.","56°",["56"],"θ = tan⁻¹(1.5) ≈ 56.3° ≈ 56°",'round',atan(Rational(3,2))*180/pi,dp=0)
 Q(13,'B',"A kite string 40 m long makes an angle of 52° with the ground. How high is the kite (1 d.p.)?","31.5",["31.5 m"],"h = 40 sin 52° ≈ 31.5 m",'round',40*sin(D(52)))
 Q(13,'B',"From 30 m away on level ground, the angle of elevation to the top of a tree is 38°. How tall is the tree (1 d.p.)?","23.4",["23.4 m"],"h = 30 tan 38° ≈ 23.4 m",'round',30*tan(D(38)))
 Q(13,'B',"A right-angled triangle has adjacent side 7 and hypotenuse 10. Find the angle θ (1 d.p.).","45.6°",["45.6"],"cos θ = 0.7; θ = cos⁻¹(0.7) ≈ 45.6°",'round',acos(Rational(7,10))*180/pi)

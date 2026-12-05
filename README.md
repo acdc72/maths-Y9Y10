@@ -7,7 +7,9 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 
 ## What it does
 
-- **18 chapters** (Algebra to Statistics; Chapter 10 is a review chapter and is not included).
+- **18 chapters** (Algebra to Statistics), numbered as in the textbook. Chapter 10 is a review chapter and is not
+  included; the home page says so after Ch 9.
+- Switching between **Summary** and **Practice** keeps the set: typed answers, ticks and the score stay.
 - Each chapter has a **Summary** tab (key concepts, worked examples, formula pills) and a **Practice** tab.
 - Practice sets are drawn from a question pool in four sections:
   - **A** — direct practice, **B** — multi-step, **C** — word problems, **D** — challenge.
@@ -16,6 +18,8 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - **Answer checking** accepts equivalent forms: `x^2` or `x²`, `sqrt(5)` or `√5`, `pi` or `π`,
   factors and terms in any order, solutions in any order, units after a number, and fractions or decimals of the same value.
   A rounding tolerance applies only when the question asks for rounding (d.p., nearest, correct to, …).
+  When the question asks for a precision (N d.p., nearest degree / metre / whole number / cent), a reply with more
+  decimal places than that is wrong: "56.3" for the nearest degree, "43.96" for 1 d.p. ("44" and "44.0" are fine).
 - A **symbol toolbar** (x², x³, ^, √, π, ±, °, ≤, ≥, −, ( )) sits under every answer box.
 - **Proof questions** show a model proof, then the student marks themselves with **I got it** / **Not yet**.
 - **Hints** per question, and **All Hints** for the set.

@@ -19,7 +19,7 @@ W("(x-2)(x+4)", "(x+3)(x−2)"); W("x=2 or x=4", "x = 2 or x = 3"); W("y=3, x=5"
 W("3", "x=3 or x=4"); W("3 or 4 or 5", "x=3 or x=4"); W("x<3", "x>3"); W("3>x", "x>3"); W("(x+2)(x-3)", "(x+3)(x−2)"); W("x-3", "3-x"); W("1/3", "0.5");
 W("110,110,70", "110°, 70°, 110°", ["110,70,110"]); W("x=5", "x=5 or x=−5");
 // --- previous suites' cases still hold
-R("x^2+3x-10", "x²+3x−10"); R("2m^2+3m", "2m²+3m"); R("25 cm²", "25"); ok(A.isCorrect("24.9", { a: "25", q: "nearest whole number" }), "CORRECT 24.9 vs 25 when rounding asked"); R("5", "x = 5"); R("x=5", "x = 5"); R("x^12", "x¹²");
+R("x^2+3x-10", "x²+3x−10"); R("2m^2+3m", "2m²+3m"); R("25 cm²", "25"); ok(A.isCorrect("24.9", { a: "25", q: "correct to 1 d.p." }), "CORRECT 24.9 vs 25 when 1 d.p. asked"); ok(!A.isCorrect("24.9", { a: "25", q: "nearest whole number" }), "WRONG 24.9 vs 25 when the nearest whole number is asked"); R("5", "x = 5"); R("x=5", "x = 5"); R("x^12", "x¹²");
 R("3(x-2)^2", "3(x−2)²"); R("2sqrt(3)", "2√3"); R("+-6 or +-10", "±6 or ±10"); R("$1,200", "1200"); R("3.5m", "3.5");
 // --- one test per content fix (uses the live pools)
 const Q = (cid, frag) => A.CHAPTERS.find(c => c.id === cid).questionPool.find(q => q.q.includes(frag));
@@ -29,7 +29,7 @@ T(11, "median from A", "√10", true); T(11, "median from A", "sqrt(10)", true);
 T(14, "3a+2b=18", "a=4, b=3", true); ok(Q(14, "3a+2b=18") && /2a−b=5/.test(Q(14, "3a+2b=18").q), "fix ch14 question now reads 2a−b=5 (consistent with a=4, b=3)");
 T(14, "2x + 3y = 13", "x=4", false); T(14, "2x + 3y = 13", "x=4, y=5/3", true); T(14, "2x + 3y = 13", "y=5/3, x=4", true);
 T(16, "circumference of a circle radius 7", "44.0", true); T(16, "circumference of a circle radius 7", "44", true);
-T(13, "helicopter", "1716", true); T(13, "helicopter", "1715.6", true);
+T(13, "helicopter", "1716", true); T(13, "helicopter", "1715.6", false);
 T(7, "AB=8 cm, BC=5 cm", "8 and 5", true); T(7, "AB=8 cm, BC=5 cm", "5 and 8", false);
 T(9, "DE:BC", "1/2", true); T(9, "DE:BC", "2", false);
 T(11, "perpendicular to 2x − 3y", "y=-1.5x+2.5", true); T(11, "perpendicular to 2x − 3y", "y=2.5-1.5x", true);
