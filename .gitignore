@@ -12,6 +12,14 @@
 !docs/**/
 !docs/**/*.md
 
+# --- Allowed: the test suites (output stays local, see below)
+!tests/
+!tests/**/
+!tests/**/*.js
+!tests/**/*.py
+!tests/**/*.md
+!tests/requirements.txt
+
 # --- Always blocked, even inside allowed folders (kept explicit as a safety net)
 *.pdf
 *.png
@@ -21,6 +29,7 @@
 *.webp
 *.heic
 qa-screenshots/
+tests/output/
 firebase-config.json
 firebase.json
 firestore.rules

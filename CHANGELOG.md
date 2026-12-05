@@ -3,7 +3,31 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-05 — branch `feature/review-streak-disputes`
+## Unreleased — 2026-12-05 — branch `chore/test-suite`
+- All test suites are now in the repo under `tests/`, with no hard-coded paths: QA, round 2, round 3, toolbar,
+  false positives, sign-in and sync (mock Firebase), features, streak, sympy, browser audit, proof cards and
+  browser feature checks.
+- `tests/run-all.py` runs every suite and prints a summary table. Options: `--live` (test the live site and check it
+  equals `origin/main`) and `--no-browser`.
+- The sympy check now covers every computable answer, both the original questions and the ones added later (442).
+- The QA suite fails if the cross-check finds any collision.
+- New privacy suite (`tests/privacy.py`): scans every tracked file for private names (listed in the git-ignored
+  `tests/private-names.txt`), emails and Firebase IDs. The name check in the features test also reads that file, so no
+  name is written into the repo.
+- `tests/README.md` (what each suite covers, setup) and `tests/requirements.txt`.
+- `.gitignore` allows `tests/**/*.js|py|md` and `tests/requirements.txt`; test output goes to the git-ignored
+  `tests/output/`.
+- `CLAUDE.md`: run the full test run (local and `--live`) on an up-to-date main before any new feature or fix; every
+  feature adds its tests to `tests/` and `run-all`.
+- **Tests:**
+  - Local: 13/13 suites pass (privacy 25/25, QA 91/91, round 2 86/86, round 3 59/59, toolbar 20/20,
+    false positives 18/18, sign-in 10/10, features 46/46, streak 25/25, sympy 442/442, browser audit 18/18,
+    proof cards 11/11, browser features 186/186).
+  - `--live`: 14/14, including live `index.html` = `origin/main`.
+  - Planted faults are caught: two wrong answers fail the sympy check, and a private name in the page fails the
+    features test.
+
+## 2026-12-05 — Disputes, score versions, Review mistakes, daily goal and streak — PR #2 (62fec03), branch `feature/review-streak-disputes`
 - **Disputes:** after a wrong answer, "I think my answer is right" saves the question, the answer given and the stored
   answer (one per question per Sydney day). The new **⚙️ Me** panel lists them with **Remove** and **Copy all**.
 - **Score versions and reset:** scores are now version 2. Older scores show greyed as "Old score — retake to update" and

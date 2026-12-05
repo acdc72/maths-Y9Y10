@@ -1,0 +1,108 @@
+"""Full test run for maths-Y9Y10.
+
+Usage (from the repo root or from tests/):
+  python tests/run-all.py              test the local ../index.html (browser suites at http://localhost:8000)
+  python tests/run-all.py --live       test https://acdc72.github.io/maths-Y9Y10/ (and check it matches origin/main)
+  python tests/run-all.py --no-browser skip the Playwright suites
+
+Each suite prints a last line "RESULT <passed>/<total>". Logs and screenshots go to tests/output/ (git-ignored).
+Exit code 0 only if every suite passes.
+"""
+import argparse, os, socket, subprocess, sys, time, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(HERE, 'output')
+LIVE = 'https://acdc72.github.io/maths-Y9Y10/'
+PORT = 8000
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--live', action='store_true', help='test the live site instead of the local file')
+ap.add_argument('--no-browser', action='store_true', help='skip the Playwright suites')
+args = ap.parse_args()
+mode = 'live' if args.live else 'local'
+os.makedirs(os.path.join(OUT, 'logs'), exist_ok=True)
+env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONUTF8='1')
+
+# ---- what to test
+if args.live:
+    html = os.path.join(OUT, 'live-index.html')
+    with urllib.request.urlopen(f'{LIVE}?nocache={int(time.time())}', timeout=30) as r:
+        open(html, 'wb').write(r.read())
+    url = LIVE
+else:
+    html = os.path.join(ROOT, 'index.html')
+    url = f'http://localhost:{PORT}/'
+
+PY, NODE = sys.executable, 'node'
+shots = os.path.join(OUT, 'screenshots', mode)
+SUITES = [
+    ('Privacy scan (tracked files)', [PY, 'privacy.py']),
+    ('QA suite (equivalence, must-be-wrong, cross-check)', [NODE, 'qa.test.js', html]),
+    ('Round 2 (tolerance, unordered, proofs, pools)', [NODE, 'round2.test.js', html]),
+    ('Round 3 (rounding only when asked)', [NODE, 'round3.test.js', html]),
+    ('Toolbar and flexible forms', [NODE, 'toolbar.test.js', html]),
+    ('False positives', [NODE, 'false-positive.test.js', html]),
+    ('Sign-in and sync (mock Firebase)', [NODE, 'signin-sync.test.js', html]),
+    ('Features: disputes, scores, Review mistakes', [NODE, 'features.test.js', html]),
+    ('Daily goal and streak', [NODE, 'streak.test.js', html]),
+    ('sympy: every computable answer', [PY, 'sympy_check.py', html]),
+]
+if not args.no_browser:
+    SUITES += [
+        ('Browser audit (3 devices x light/dark)', [PY, 'browser_audit.py', url, shots]),
+        ('Browser: proof cards', [PY, 'proof_card.py', url, shots]),
+        ('Browser: features and streak', [PY, 'feature_ui.py', url, shots]),
+    ]
+
+# ---- local web server for the browser suites
+server = None
+if not args.live and not args.no_browser:
+    with socket.socket() as s:
+        if s.connect_ex(('127.0.0.1', PORT)) == 0:
+            sys.exit(f'Port {PORT} is already in use; stop the other server first.')
+    server = subprocess.Popen([PY, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=ROOT,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(50):
+        try: urllib.request.urlopen(url, timeout=1); break
+        except Exception: time.sleep(0.2)
+
+rows = []
+def record(name, passed, total, secs, ok, note=''):
+    rows.append((name, passed, total, secs, ok, note))
+    print(f"{'PASS' if ok else 'FAIL'}  {name}: {passed}/{total}  ({secs:.1f}s){'  ' + note if note else ''}", flush=True)
+
+try:
+    if args.live:  # the live page must be exactly main's index.html
+        t0 = time.time()
+        subprocess.run(['git', 'fetch', '-q', 'origin', 'main'], cwd=ROOT, check=False)
+        main_html = subprocess.run(['git', 'show', 'origin/main:index.html'], cwd=ROOT, capture_output=True).stdout
+        same = bool(main_html) and main_html == open(html, 'rb').read()
+        record('Live index.html = origin/main', int(same), 1, time.time() - t0, same, '' if same else 'live differs from origin/main')
+    for name, cmd in SUITES:
+        t0 = time.time()
+        p = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
+        log = p.stdout + p.stderr
+        slug = cmd[1].split('.')[0]
+        open(os.path.join(OUT, 'logs', f'{mode}-{slug}.log'), 'w', encoding='utf-8').write(log)
+        res = [l for l in log.splitlines() if l.startswith('RESULT ')]
+        if res:
+            a, b = res[-1].split()[1].split('/'); a, b = int(a), int(b)
+        else:
+            a, b = 0, 0
+        ok = p.returncode == 0 and bool(res) and a == b
+        note = '' if ok else ('crashed: ' + (log.strip().splitlines() or ['no output'])[-1][:120] if not res else 'see tests/output/logs/' + f'{mode}-{slug}.log')
+        record(name, a, b, time.time() - t0, ok, note)
+finally:
+    if server: server.terminate()
+
+# ---- summary table
+print(f'\nSummary ({mode}: {LIVE if args.live else "local index.html"})\n')
+w = max(len(r[0]) for r in rows)
+print(f"| {'Suite'.ljust(w)} | Passed / total | Time | Result |")
+print(f"|{'-' * (w + 2)}|----------------|------|--------|")
+for name, a, b, secs, ok, _ in rows:
+    print(f"| {name.ljust(w)} | {f'{a} / {b}'.rjust(14)} | {f'{secs:.0f}s'.rjust(4)} | {('pass' if ok else 'FAIL').ljust(6)} |")
+bad = [r for r in rows if not r[4]]
+print(f'\n{len(rows) - len(bad)} of {len(rows)} suites passed.' + (' Failed: ' + ', '.join(r[0] for r in bad) if bad else ''))
+sys.exit(1 if bad else 0)
