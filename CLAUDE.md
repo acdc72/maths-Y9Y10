@@ -1,0 +1,54 @@
+# maths-Y9Y10 — project rules for Claude Code
+
+## Git workflow (every new feature or fix — no exceptions)
+1. Before starting: switch to main, check the working tree is clean,
+   pull so main matches origin/main.
+2. Create a new branch from main: feature/<short-name> or fix/<short-name>
+   or chore/<short-name>.
+3. Build and test on the branch only. Test locally at
+   http://localhost:8000 (python -m http.server 8000).
+4. Commit and push the branch. Open a pull request to main with a
+   summary and test results.
+5. Never merge to main, push directly to main, or change GitHub Pages
+   settings unless the repo owner says so in this session.
+6. After the repo owner merges: switch to main, pull, delete the local branch.
+
+## Documentation rules (very important)
+- All important .md files MUST be committed and pushed to GitHub with
+  the change they belong to. Never leave them local only.
+- This includes: CLAUDE.md, README.md, CHANGELOG.md, and everything in
+  docs/ (plans, test reports, question review files, decisions).
+- Every feature or fix must update:
+  - CHANGELOG.md (date, branch, what changed, test results summary)
+  - README.md if usage, structure or setup changed
+  - CLAUDE.md if a rule or workflow changed
+  - docs/ for any plan, review list or decision record
+- Before every commit, run `git status` and confirm no new or changed
+  .md file is left untracked or unstaged. Report this in the PR.
+- The repo is PUBLIC. Before committing any .md file, search it for the
+  student's name and any personal data (emails, real names of family,
+  account IDs other than the public ones listed below). Remove them.
+  If found, stop and tell the repo owner.
+
+## Content rules
+- Never use the student's name anywhere: app, code, comments, .md
+  files, commit messages, PR text.
+- Never commit PDFs, screenshots, images or helper/secret files.
+- Keep the single-file HTML design for the app.
+- Every maths answer must be independently recomputed (sympy or script)
+  before it goes into the app. If unsure, list it; do not change it.
+
+## Testing rules
+- Rerun ALL existing test suites after any change, plus new tests for
+  the change.
+- Test both directions: correct answers must pass, wrong answers must
+  fail. Cross-check collisions must stay at 0.
+- Rounding tolerance only when the question text asks for rounding.
+- Playwright check on iPhone, iPad and laptop, light and dark.
+- Use Australia/Sydney local date for anything daily.
+
+## Accounts (public info)
+- GitHub: acdc72. Repo: acdc72/maths-Y9Y10.
+- Live: https://acdc72.github.io/maths-Y9Y10/ (Pages from main, /)
+- Firebase project: maths-y9y10. Firestore: users/{uid}.
+- When testing sign-in, use the parent's Google account, not the student's.

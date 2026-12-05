@@ -1,0 +1,883 @@
+# New questions for review
+
+211 new questions. Every answer was recomputed from the question’s givens and agreed (method in brackets).
+
+## Chapter 1
+- **[A]** Evaluate 4p − 3q when p = 2, q = −5.  
+  **Answer:** 23 — also accepts: 23  
+  *Hint/model:* 4(2) − 3(−5) = 8 + 15 = 23  
+  *Checked by:* sympy exact value
+- **[B]** Expand and simplify (x − 4)(x − 9).  
+  **Answer:** x²−13x+36 — also accepts: x^2-13x+36  
+  *Hint/model:* x² − 9x − 4x + 36 = x² − 13x + 36  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Simplify 2x(x + 3) − x(x − 5).  
+  **Answer:** x²+11x — also accepts: x^2+11x  
+  *Hint/model:* 2x² + 6x − x² + 5x = x² + 11x  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** A rectangle has length (x + 7) m and width (x − 2) m. Write an expanded expression for its area.  
+  **Answer:** x²+5x−14 — also accepts: x^2+5x-14  
+  *Hint/model:* (x+7)(x−2) = x² − 2x + 7x − 14 = x² + 5x − 14  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** A box has a square base of side x cm and height (x + 4) cm. Write an expanded expression for its volume.  
+  **Answer:** x³+4x² — also accepts: x^3+4x^2  
+  *Hint/model:* V = x × x × (x + 4) = x³ + 4x²  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[D]** If a − b = 4 and ab = 6, find a² + b².  
+  **Answer:** 28 — also accepts: 28  
+  *Hint/model:* a² + b² = (a − b)² + 2ab = 16 + 12 = 28  
+  *Checked by:* sympy exact value
+
+## Chapter 2
+- **[A]** Simplify √98.  
+  **Answer:** 7√2 — also accepts: 7√2  
+  *Hint/model:* √(49×2) = 7√2  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Simplify 4√5 − √20.  
+  **Answer:** 2√5 — also accepts: 2√5  
+  *Hint/model:* √20 = 2√5, so 4√5 − 2√5 = 2√5  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** A rectangle is 4 cm by 8 cm. Find the length of its diagonal in simplest surd form.  
+  **Answer:** 4√5 — also accepts: 4√5 cm  
+  *Hint/model:* d² = 16 + 64 = 80; d = √80 = 4√5 cm  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Expand and simplify √2(√6 + 3).  
+  **Answer:** 2√3+3√2 — also accepts: 3√2+2√3  
+  *Hint/model:* √2 × √6 = √12 = 2√3; √2 × 3 = 3√2  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** A ship sails 9 km east and then 12 km north. How far is it from its starting point?  
+  **Answer:** 15 — also accepts: 15 km  
+  *Hint/model:* d² = 81 + 144 = 225; d = 15 km  
+  *Checked by:* sympy exact value
+- **[C]** An isosceles triangle has equal sides 10 cm and base 12 cm. Find its height.  
+  **Answer:** 8 — also accepts: 8 cm  
+  *Hint/model:* Half the base is 6; h² = 100 − 36 = 64; h = 8 cm  
+  *Checked by:* sympy exact value
+- **[D]** Rationalise the denominator: 6/√3.  
+  **Answer:** 2√3 — also accepts: 2√3  
+  *Hint/model:* 6/√3 × √3/√3 = 6√3/3 = 2√3  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[D]** A right-angled triangle has legs x cm and (x + 7) cm and hypotenuse 13 cm. Find x.  
+  **Answer:** 5 — also accepts: x=5, 5 cm  
+  *Hint/model:* x² + (x+7)² = 169; 2x² + 14x − 120 = 0; x² + 7x − 60 = 0; (x+12)(x−5) = 0; x = 5  
+  *Checked by:* sympy exact value
+
+## Chapter 3
+- **[A]** Find 35% of $80.  
+  **Answer:** 28 — also accepts: $28  
+  *Hint/model:* 0.35 × 80 = 28  
+  *Checked by:* sympy exact value
+- **[A]** A $60 item is discounted by 25%. What is the sale price?  
+  **Answer:** 45 — also accepts: $45  
+  *Hint/model:* 60 × 0.75 = $45  
+  *Checked by:* sympy exact value
+- **[A]** Find the simple interest on $2400 at 3% p.a. for 4 years.  
+  **Answer:** 288 — also accepts: $288  
+  *Hint/model:* I = 2400 × 0.03 × 4 = $288  
+  *Checked by:* sympy exact value
+- **[B]** A price rises from $40 to $50. What is the percentage increase?  
+  **Answer:** 25 — also accepts: 25%  
+  *Hint/model:* Increase $10; (10/40) × 100 = 25%  
+  *Checked by:* sympy exact value
+- **[B]** After 10% GST is added, an item costs $132. What was the price before GST?  
+  **Answer:** 120 — also accepts: $120  
+  *Hint/model:* 132 ÷ 1.1 = $120  
+  *Checked by:* sympy exact value
+- **[B]** How much must be invested at 5% p.a. simple interest to earn $600 interest in 4 years?  
+  **Answer:** 3000 — also accepts: $3000, $3,000  
+  *Hint/model:* P = I/(rt) = 600/(0.05 × 4) = $3000  
+  *Checked by:* sympy exact value
+- **[B]** A salesperson earns $500 per week plus 4% commission on sales. Find the weekly pay when sales are $12 000.  
+  **Answer:** 980 — also accepts: $980  
+  *Hint/model:* 500 + 0.04 × 12000 = 500 + 480 = $980  
+  *Checked by:* sympy exact value
+- **[C]** A phone costs $900. It is reduced by 20%, then the sale price is reduced by a further 10%. Find the final price.  
+  **Answer:** 648 — also accepts: $648  
+  *Hint/model:* 900 × 0.8 × 0.9 = $648  
+  *Checked by:* sympy exact value
+- **[C]** A car bought for $25 000 is sold for $21 000. What is the percentage loss?  
+  **Answer:** 16 — also accepts: 16%  
+  *Hint/model:* Loss $4000; (4000/25000) × 100 = 16%  
+  *Checked by:* sympy exact value
+- **[D]** At what simple interest rate (% p.a.) will $4000 earn $1200 interest in 5 years?  
+  **Answer:** 6 — also accepts: 6%  
+  *Hint/model:* r = I/(Pt) = 1200/(4000 × 5) = 0.06 = 6%  
+  *Checked by:* sympy exact value
+- **[D]** A price is increased by 25%. By what percentage must the new price be decreased to get back to the original price?  
+  **Answer:** 20 — also accepts: 20%  
+  *Hint/model:* New price = 1.25P. Decrease 0.25P out of 1.25P = 0.2 = 20%  
+  *Checked by:* sympy exact value
+
+## Chapter 4
+- **[A]** Factorise 5x² + 15x.  
+  **Answer:** 5x(x+3) — also accepts: 5x(x + 3)  
+  *Hint/model:* HCF = 5x  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[A]** Factorise x² − 9x + 20.  
+  **Answer:** (x−4)(x−5) — also accepts: (x-5)(x-4)  
+  *Hint/model:* p+q = −9, pq = 20 → −4 and −5  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise x² + 2x − 35.  
+  **Answer:** (x+7)(x−5) — also accepts: (x-5)(x+7)  
+  *Hint/model:* p+q = 2, pq = −35 → 7 and −5  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise 25 − x².  
+  **Answer:** (5+x)(5−x) — also accepts: (5-x)(5+x)  
+  *Hint/model:* Difference of two squares: 5² − x²  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise ab + 3a + 2b + 6.  
+  **Answer:** (a+2)(b+3) — also accepts: (b+3)(a+2)  
+  *Hint/model:* a(b+3) + 2(b+3) = (a+2)(b+3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise fully: 4x² − 36.  
+  **Answer:** 4(x+3)(x−3) — also accepts: 4(x-3)(x+3)  
+  *Hint/model:* 4(x² − 9) = 4(x+3)(x−3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[C]** A rectangle has area x² − x − 30. Write its length and width as binomials.  
+  **Answer:** (x−6)(x+5) — also accepts: (x+5)(x-6)  
+  *Hint/model:* p+q = −1, pq = −30 → −6 and 5  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[C]** Factorise x² − 10x + 25, and hence find the value of x that makes it zero.  
+  **Answer:** 5 — also accepts: x=5  
+  *Hint/model:* (x−5)² = 0 when x = 5  
+  *Checked by:* sympy exact value
+- **[D]** Factorise fully: 2x³ − 18x.  
+  **Answer:** 2x(x+3)(x−3) — also accepts: 2x(x-3)(x+3)  
+  *Hint/model:* 2x(x² − 9) = 2x(x+3)(x−3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[D]** Factorise (x + 1)² − 16.  
+  **Answer:** (x+5)(x−3) — also accepts: (x-3)(x+5)  
+  *Hint/model:* Difference of squares: (x+1+4)(x+1−4) = (x+5)(x−3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+
+## Chapter 5
+- **[A]** Solve 5x + 4 = 29.  
+  **Answer:** 5 — also accepts: x=5  
+  *Hint/model:* 5x = 25; x = 5  
+  *Checked by:* sympy exact value
+- **[A]** Solve 7 − 2x = 15.  
+  **Answer:** −4 — also accepts: x=−4, x = -4  
+  *Hint/model:* −2x = 8; x = −4  
+  *Checked by:* sympy exact value
+- **[B]** Solve 4(x + 3) = 2x + 18.  
+  **Answer:** 3 — also accepts: x=3  
+  *Hint/model:* 4x + 12 = 2x + 18; 2x = 6; x = 3  
+  *Checked by:* sympy exact value
+- **[B]** Solve (3x − 1)/4 = 5.  
+  **Answer:** 7 — also accepts: x=7  
+  *Hint/model:* 3x − 1 = 20; 3x = 21; x = 7  
+  *Checked by:* sympy exact value
+- **[B]** Solve 5 − 3x ≥ 11.  
+  **Answer:** x≤−2 — also accepts: x ≤ -2, x<=-2  
+  *Hint/model:* −3x ≥ 6; divide by −3 and flip: x ≤ −2  
+  *Checked by:* sympy solve_univariate_inequality
+- **[B]** Solve 2(x − 5) − 3(x + 1) = 0.  
+  **Answer:** −13 — also accepts: x=−13, x = -13  
+  *Hint/model:* 2x − 10 − 3x − 3 = 0; −x − 13 = 0; x = −13  
+  *Checked by:* sympy exact value
+- **[C]** Jo is 3 times as old as her brother. In 5 years their ages will add to 42. How old is Jo now?  
+  **Answer:** 24 — also accepts: 24 years  
+  *Hint/model:* Brother b, Jo 3b: (3b+5) + (b+5) = 42; 4b = 32; b = 8; Jo is 24  
+  *Checked by:* sympy exact value
+- **[C]** A taxi charges $4 flagfall plus $2.50 per km. A trip cost $39. How many km was the trip?  
+  **Answer:** 14 — also accepts: 14 km  
+  *Hint/model:* 4 + 2.5k = 39; 2.5k = 35; k = 14  
+  *Checked by:* sympy exact value
+- **[D]** Solve (x + 2)/5 − (x − 4)/3 = 2.  
+  **Answer:** −2 — also accepts: x=−2, x = -2  
+  *Hint/model:* LCD 15: 3(x+2) − 5(x−4) = 30; 3x + 6 − 5x + 20 = 30; −2x = 4; x = −2  
+  *Checked by:* sympy exact value
+- **[D]** Find the largest integer x that satisfies 3(x − 2) < x + 7.  
+  **Answer:** 6 — also accepts: x=6  
+  *Hint/model:* 3x − 6 < x + 7; 2x < 13; x < 6.5, so the largest integer is 6  
+  *Checked by:* sympy exact value
+
+## Chapter 6
+- **[A]** Using P = 2(l + w), find P when l = 12 and w = 7.  
+  **Answer:** 38 — also accepts: 38 cm  
+  *Hint/model:* P = 2(12 + 7) = 2 × 19 = 38  
+  *Checked by:* sympy exact value
+- **[A]** Using A = πr², find A when r = 10. (Use π ≈ 3.14.)  
+  **Answer:** 314 — also accepts: 314 cm²  
+  *Hint/model:* A = 3.14 × 100 = 314  
+  *Checked by:* sympy exact value
+- **[A]** Make b the subject of P = a + b + c.  
+  **Answer:** b=P−a−c — also accepts: P-a-c  
+  *Hint/model:* Subtract a and c from both sides: b = P − a − c  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[A]** Using F = 9C/5 + 32, find F when C = 25.  
+  **Answer:** 77 — also accepts: 77°  
+  *Hint/model:* F = 9 × 25/5 + 32 = 45 + 32 = 77  
+  *Checked by:* sympy exact value
+- **[B]** Make h the subject of V = lwh.  
+  **Answer:** h=V/(lw) — also accepts: V/(lw), V/lw  
+  *Hint/model:* Divide both sides by lw: h = V/(lw)  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Using V = ⅓πr²h, find V when r = 3 and h = 7 (in terms of π).  
+  **Answer:** 21π — also accepts: 21π cm³  
+  *Hint/model:* V = ⅓ × π × 9 × 7 = 21π  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Make C the subject of F = 9C/5 + 32.  
+  **Answer:** C=5(F−32)/9 — also accepts: 5(F-32)/9, (5F-160)/9  
+  *Hint/model:* F − 32 = 9C/5; 5(F − 32) = 9C; C = 5(F − 32)/9  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** Hiring a hall costs C = 200 + 15n dollars for n guests. How many guests were there if the cost was $725?  
+  **Answer:** 35 — also accepts: n=35, 35 guests  
+  *Hint/model:* 200 + 15n = 725; 15n = 525; n = 35  
+  *Checked by:* sympy exact value
+- **[C]** Make r the subject of I = Prt.  
+  **Answer:** r=I/(Pt) — also accepts: I/(Pt), I/Pt  
+  *Hint/model:* Divide both sides by Pt: r = I/(Pt)  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[D]** Make x the subject of y = (x + 3)/(x − 2).  
+  **Answer:** x=(2y+3)/(y−1) — also accepts: (2y+3)/(y-1)  
+  *Hint/model:* y(x − 2) = x + 3; xy − 2y = x + 3; xy − x = 2y + 3; x(y − 1) = 2y + 3; x = (2y + 3)/(y − 1)  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[D]** Using A = P(1 + r)ⁿ, find A when P = 1000, r = 0.1 and n = 2.  
+  **Answer:** 1210 — also accepts: $1210, $1,210  
+  *Hint/model:* A = 1000 × 1.1² = 1000 × 1.21 = 1210  
+  *Checked by:* sympy exact value
+
+## Chapter 7
+- **[A]** Which congruence test: all three pairs of matching sides are equal?  
+  **Answer:** SSS — also accepts: sss  
+  *Hint/model:* Side-Side-Side  
+  *Checked by:* script comparison
+- **[A]** In a parallelogram, one angle is 125°. Find an adjacent angle.  
+  **Answer:** 55° — also accepts: 55  
+  *Hint/model:* Adjacent angles in a parallelogram are supplementary: 180° − 125° = 55°  
+  *Checked by:* sympy exact value
+- **[A]** How many lines of symmetry does a rhombus that is not a square have?  
+  **Answer:** 2 — also accepts: two  
+  *Hint/model:* The two diagonals are its lines of symmetry  
+  *Checked by:* sympy exact value
+- **[B]** In parallelogram PQRS, ∠P = 3x° and ∠Q = (x + 20)°. Find x.  
+  **Answer:** 40 — also accepts: x=40  
+  *Hint/model:* Adjacent angles are supplementary: 3x + x + 20 = 180; 4x = 160; x = 40  
+  *Checked by:* sympy exact value
+- **[B]** A rhombus has side 13 cm and one diagonal 24 cm. Find the other diagonal.  
+  **Answer:** 10 — also accepts: 10 cm  
+  *Hint/model:* Diagonals bisect at right angles: half-diagonals 12 and √(169 − 144) = 5, so the other diagonal is 10 cm  
+  *Checked by:* sympy exact value
+- **[B]** The diagonals of rectangle ABCD meet at M. If AC = 18 cm, find BM.  
+  **Answer:** 9 — also accepts: 9 cm  
+  *Hint/model:* Diagonals of a rectangle are equal and bisect each other: BM = 18 ÷ 2 = 9 cm  
+  *Checked by:* sympy exact value
+- **[B]** In △ABC and △DEF: ∠A = ∠D, ∠B = ∠E and BC = EF. State the congruence test.  
+  **Answer:** AAS — also accepts: aas  
+  *Hint/model:* Two angles and a matching side: AAS  
+  *Checked by:* script comparison
+- **[B]** The diagonals of a parallelogram are 14 cm and 20 cm long. How far is the intersection point from each end of the longer diagonal?  
+  **Answer:** 10 — also accepts: 10 cm  
+  *Hint/model:* The diagonals of a parallelogram bisect each other: 20 ÷ 2 = 10 cm  
+  *Checked by:* sympy exact value
+- **[C]** ABCD is a rectangle with AB = 15 cm and BC = 8 cm. Find the length of diagonal AC.  
+  **Answer:** 17 — also accepts: 17 cm  
+  *Hint/model:* ∠B = 90°: AC² = 225 + 64 = 289; AC = 17 cm  
+  *Checked by:* sympy exact value
+- **[C]** Prove that the opposite angles of a parallelogram are equal (outline the proof).  
+  **Answer:** proved — also accepts: —  
+  *Hint/model:* Draw diagonal AC. AB ∥ DC, so ∠BAC = ∠DCA (alternate angles). AD ∥ BC, so ∠DAC = ∠BCA (alternate angles). AC is common, so △ABC ≅ △CDA (AAS). Hence ∠B = ∠D. Using diagonal BD in the same way gives ∠A = ∠C.  
+  *Checked by:* model proof (self-marked, not auto-checked)
+- **[C]** A rhombus has diagonals 10 cm and 24 cm. Find its side length.  
+  **Answer:** 13 — also accepts: 13 cm  
+  *Hint/model:* Half-diagonals 5 and 12 meet at right angles: side = √(25 + 144) = 13 cm  
+  *Checked by:* sympy exact value
+- **[D]** Prove that the diagonals of a rhombus are perpendicular (outline the proof).  
+  **Answer:** proved — also accepts: —  
+  *Hint/model:* Let the diagonals of rhombus ABCD meet at M. AB = AD (all sides of a rhombus are equal), BM = DM (the diagonals of a parallelogram bisect each other) and AM is common, so △ABM ≅ △ADM (SSS). Hence ∠AMB = ∠AMD. These angles add to 180°, so each is 90°.  
+  *Checked by:* model proof (self-marked, not auto-checked)
+- **[D]** In parallelogram ABCD, ∠DAB is twice ∠ABC. Find ∠ABC.  
+  **Answer:** 60° — also accepts: 60  
+  *Hint/model:* ∠DAB + ∠ABC = 180° (co-interior): 2θ + θ = 180°; θ = 60°  
+  *Checked by:* sympy exact value
+
+## Chapter 8
+- **[A]** Evaluate 5⁻² as a fraction.  
+  **Answer:** 1/25 — also accepts: 0.04  
+  *Hint/model:* 5⁻² = 1/5² = 1/25  
+  *Checked by:* sympy exact value
+- **[A]** Simplify (a²)⁵ × a.  
+  **Answer:** a¹¹ — also accepts: a^11  
+  *Hint/model:* a¹⁰ × a¹ = a¹¹  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Simplify (4x³y)².  
+  **Answer:** 16x⁶y² — also accepts: 16x^6y^2  
+  *Hint/model:* 4² × x⁶ × y² = 16x⁶y²  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Simplify 12a⁷b³ ÷ 4a²b³.  
+  **Answer:** 3a⁵ — also accepts: 3a^5  
+  *Hint/model:* 12 ÷ 4 = 3; a⁷⁻² = a⁵; b³⁻³ = b⁰ = 1  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Evaluate 3⁴ ÷ 3⁶ as a fraction.  
+  **Answer:** 1/9 — also accepts: 3^-2  
+  *Hint/model:* 3⁴⁻⁶ = 3⁻² = 1/9  
+  *Checked by:* sympy exact value
+- **[B]** Simplify (5x⁰)².  
+  **Answer:** 25 — also accepts: 25  
+  *Hint/model:* x⁰ = 1, so (5)² = 25  
+  *Checked by:* sympy exact value
+- **[C]** Write (2/3)⁻² as a fraction.  
+  **Answer:** 9/4 — also accepts: 2.25  
+  *Hint/model:* (2/3)⁻² = (3/2)² = 9/4  
+  *Checked by:* sympy exact value
+- **[C]** Find n if 3ⁿ = 81 × 3.  
+  **Answer:** 5 — also accepts: n=5  
+  *Hint/model:* 81 × 3 = 3⁴ × 3¹ = 3⁵, so n = 5  
+  *Checked by:* sympy exact value
+- **[D]** Simplify (x²y⁻¹)³ ÷ (xy²)⁻¹, with positive indices.  
+  **Answer:** x⁷/y — also accepts: x^7/y  
+  *Hint/model:* x⁶y⁻³ × xy² = x⁷y⁻¹ = x⁷/y  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[D]** Solve 4ˣ = 32.  
+  **Answer:** 5/2 — also accepts: 2.5, x=5/2, x=2.5  
+  *Hint/model:* 2²ˣ = 2⁵, so 2x = 5 and x = 5/2  
+  *Checked by:* sympy exact value
+
+## Chapter 9
+- **[A]** A 6 cm line is enlarged by scale factor 2.5. How long is the image?  
+  **Answer:** 15 — also accepts: 15 cm  
+  *Hint/model:* 6 × 2.5 = 15 cm  
+  *Checked by:* sympy exact value
+- **[A]** A map has scale 1 : 50 000. A road is 6 cm long on the map. How long is it in km?  
+  **Answer:** 3 — also accepts: 3 km  
+  *Hint/model:* 6 × 50 000 = 300 000 cm = 3 km  
+  *Checked by:* sympy exact value
+- **[A]** Two similar solids have side scale factor 2. What is the ratio of their volumes (large : small)?  
+  **Answer:** 8:1 — also accepts: 8, 8 : 1  
+  *Hint/model:* Volume ratio = k³ = 2³ = 8  
+  *Checked by:* script comparison
+- **[B]** △ABC ~ △DEF with AB = 6, DE = 9 and BC = 8. Find EF.  
+  **Answer:** 12 — also accepts: EF=12  
+  *Hint/model:* k = 9/6 = 1.5; EF = 8 × 1.5 = 12  
+  *Checked by:* sympy exact value
+- **[B]** △PQR ~ △XYZ with PQ = 10, XY = 4 and QR = 15. Find YZ.  
+  **Answer:** 6 — also accepts: YZ=6  
+  *Hint/model:* k = 4/10 = 0.4; YZ = 15 × 0.4 = 6  
+  *Checked by:* sympy exact value
+- **[B]** Two similar rectangles have areas 9 cm² and 36 cm². What is the scale factor of their sides (small to large)?  
+  **Answer:** 2 — also accepts: k=2, 1:2  
+  *Hint/model:* Area ratio 36/9 = 4 = k², so k = 2  
+  *Checked by:* sympy exact value
+- **[B]** Two similar figures have scale factor 3/2. The smaller has perimeter 20 cm. Find the perimeter of the larger.  
+  **Answer:** 30 — also accepts: 30 cm  
+  *Hint/model:* Perimeters scale by k: 20 × 3/2 = 30 cm  
+  *Checked by:* sympy exact value
+- **[B]** In △ABC, D is on AB and E is on AC with DE ∥ BC. AD = 3, DB = 6 and DE = 5. Find BC.  
+  **Answer:** 15 — also accepts: BC=15  
+  *Hint/model:* △ADE ~ △ABC with k = AB/AD = 9/3 = 3; BC = 5 × 3 = 15  
+  *Checked by:* sympy exact value
+- **[B]** Two similar triangles have areas 20 cm² and 45 cm². A side of the smaller is 4 cm. Find the matching side of the larger.  
+  **Answer:** 6 — also accepts: 6 cm  
+  *Hint/model:* k² = 45/20 = 9/4, so k = 3/2; side = 4 × 3/2 = 6 cm  
+  *Checked by:* sympy exact value
+- **[C]** A 10 cm × 15 cm photo is enlarged so that the shorter side becomes 25 cm. Find the new longer side.  
+  **Answer:** 37.5 — also accepts: 37.5 cm  
+  *Hint/model:* k = 25/10 = 2.5; 15 × 2.5 = 37.5 cm  
+  *Checked by:* sympy exact value
+- **[C]** A ramp rises 1.2 m over a horizontal run of 4 m. A similar smaller ramp has a run of 2.5 m. How high does it rise?  
+  **Answer:** 0.75 — also accepts: 0.75 m  
+  *Hint/model:* k = 2.5/4; rise = 1.2 × 2.5/4 = 0.75 m  
+  *Checked by:* sympy exact value
+- **[C]** A pool is drawn at scale 1 : 250. On the plan it is 10 cm long. How long is the real pool in metres?  
+  **Answer:** 25 — also accepts: 25 m  
+  *Hint/model:* 10 × 250 = 2500 cm = 25 m  
+  *Checked by:* sympy exact value
+- **[D]** Two similar jugs have heights 8 cm and 12 cm. The smaller holds 1.6 L. How much does the larger hold?  
+  **Answer:** 5.4 — also accepts: 5.4 L  
+  *Hint/model:* k = 12/8 = 1.5; volume × k³ = 1.6 × 3.375 = 5.4 L  
+  *Checked by:* sympy exact value
+- **[D]** In △ABC, D is on AB and E is on AC with DE ∥ BC. AD = 4 and AB = 10. The area of △ADE is 8 cm². Find the area of △ABC.  
+  **Answer:** 50 — also accepts: 50 cm²  
+  *Hint/model:* k = 10/4 = 2.5; area × k² = 8 × 6.25 = 50 cm²  
+  *Checked by:* sympy exact value
+
+## Chapter 11
+- **[A]** Find the gradient of the line through (1,2) and (4,11).  
+  **Answer:** 3 — also accepts: m=3  
+  *Hint/model:* m = (11 − 2)/(4 − 1) = 9/3 = 3  
+  *Checked by:* sympy exact value
+- **[A]** Find the midpoint of (−2,5) and (6,−1).  
+  **Answer:** (2,2) — also accepts: 2,2  
+  *Hint/model:* M = ((−2+6)/2, (5−1)/2) = (2,2)  
+  *Checked by:* script comparison
+- **[A]** Find the distance between (1,1) and (7,9).  
+  **Answer:** 10 — also accepts: 10 units  
+  *Hint/model:* d = √(6² + 8²) = √100 = 10  
+  *Checked by:* sympy exact value
+- **[B]** Find the equation of the line with gradient 4 and y-intercept −3.  
+  **Answer:** y=4x−3 — also accepts: y = 4x - 3  
+  *Hint/model:* y = mx + b with m = 4, b = −3  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Find the gradient of the line 3x + 2y = 12.  
+  **Answer:** −3/2 — also accepts: -1.5, m=-3/2  
+  *Hint/model:* 2y = −3x + 12; y = −3x/2 + 6, so m = −3/2  
+  *Checked by:* sympy exact value
+- **[B]** Find the x-intercept of y = 2x − 8.  
+  **Answer:** 4 — also accepts: x=4, (4,0)  
+  *Hint/model:* Set y = 0: 2x = 8; x = 4  
+  *Checked by:* sympy exact value
+- **[B]** Are the lines y = 3x + 1 and y = 3x − 5 parallel? (yes/no)  
+  **Answer:** yes — also accepts: parallel  
+  *Hint/model:* Both have gradient 3, so yes  
+  *Checked by:* script comparison
+- **[B]** Find the distance between (−3,2) and (2,−10).  
+  **Answer:** 13 — also accepts: 13 units  
+  *Hint/model:* d = √(5² + 12²) = √169 = 13  
+  *Checked by:* sympy exact value
+- **[C]** The line through (2,k) and (5,11) has gradient 3. Find k.  
+  **Answer:** 2 — also accepts: k=2  
+  *Hint/model:* (11 − k)/(5 − 2) = 3; 11 − k = 9; k = 2  
+  *Checked by:* sympy exact value
+- **[C]** Find the equation of the line through (0,4) that is parallel to y = −2x + 7.  
+  **Answer:** y=−2x+4 — also accepts: y = -2x + 4  
+  *Hint/model:* Parallel, so m = −2; it passes through (0,4), so b = 4  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** A(−1,3) and B(5,7) are the ends of a diameter of a circle. Find the centre.  
+  **Answer:** (2,5) — also accepts: 2,5  
+  *Hint/model:* Centre = midpoint = ((−1+5)/2, (3+7)/2) = (2,5)  
+  *Checked by:* script comparison
+- **[D]** Find the point where the lines y = 3x − 2 and y = −x + 6 meet.  
+  **Answer:** (2,4) — also accepts: 2,4, x=2, y=4  
+  *Hint/model:* 3x − 2 = −x + 6; 4x = 8; x = 2; y = 4  
+  *Checked by:* script comparison
+- **[D]** Find the perimeter of the triangle with vertices A(0,0), B(8,0) and C(0,6).  
+  **Answer:** 24 — also accepts: 24 units  
+  *Hint/model:* AB = 8, AC = 6, BC = √(64 + 36) = 10; perimeter = 24  
+  *Checked by:* sympy exact value
+
+## Chapter 12
+- **[A]** A spinner has 8 equal sectors numbered 1 to 8. Find P(a multiple of 3).  
+  **Answer:** 1/4 — also accepts: 2/8, 0.25  
+  *Hint/model:* Multiples of 3: {3, 6}; P = 2/8 = 1/4  
+  *Checked by:* sympy exact value
+- **[A]** A letter is chosen at random from the word MATHS. Find P(a vowel).  
+  **Answer:** 1/5 — also accepts: 0.2  
+  *Hint/model:* One vowel (A) out of 5 letters  
+  *Checked by:* sympy exact value
+- **[A]** P(win) = 3/7. Find P(not win).  
+  **Answer:** 4/7 — also accepts: 4/7  
+  *Hint/model:* 1 − 3/7 = 4/7  
+  *Checked by:* sympy exact value
+- **[B]** Two coins are tossed. Find P(exactly one head).  
+  **Answer:** 1/2 — also accepts: 2/4, 0.5  
+  *Hint/model:* HT and TH: 2 out of 4  
+  *Checked by:* sympy exact value
+- **[B]** A die is rolled twice. Find P(the total is 9).  
+  **Answer:** 1/9 — also accepts: 4/36  
+  *Hint/model:* (3,6), (4,5), (5,4), (6,3): 4 out of 36  
+  *Checked by:* sympy exact value
+- **[B]** A bag has 3 red and 7 white balls. Two are drawn with replacement. Find P(both red).  
+  **Answer:** 9/100 — also accepts: 0.09  
+  *Hint/model:* 3/10 × 3/10 = 9/100  
+  *Checked by:* sympy exact value
+- **[B]** A card is drawn from a standard deck of 52. Find P(a red king).  
+  **Answer:** 1/26 — also accepts: 2/52  
+  *Hint/model:* There are 2 red kings: 2/52 = 1/26  
+  *Checked by:* sympy exact value
+- **[B]** A and B are mutually exclusive, with P(A) = 0.15 and P(B) = 0.73. Find P(A or B).  
+  **Answer:** 0.88 — also accepts: 22/25  
+  *Hint/model:* Mutually exclusive, so add: 0.15 + 0.73 = 0.88  
+  *Checked by:* sympy exact value
+- **[C]** In a class of 30, 16 play soccer, 10 play tennis and 4 play both. A student is chosen at random. Find P(plays neither).  
+  **Answer:** 4/15 — also accepts: 8/30  
+  *Hint/model:* Soccer or tennis: 16 + 10 − 4 = 22; neither: 8; P = 8/30 = 4/15  
+  *Checked by:* sympy exact value
+- **[C]** A box has 5 good and 2 faulty bulbs. Two are taken without replacement. Find P(both good).  
+  **Answer:** 10/21 — also accepts: 20/42  
+  *Hint/model:* 5/7 × 4/6 = 20/42 = 10/21  
+  *Checked by:* sympy exact value
+- **[C]** A die is rolled and a coin is tossed. Find P(a 6 and a head).  
+  **Answer:** 1/12 — also accepts: 1/12  
+  *Hint/model:* 1/6 × 1/2 = 1/12  
+  *Checked by:* sympy exact value
+- **[D]** A bag has 4 red and 3 blue marbles. Three are drawn without replacement. Find P(all three are red).  
+  **Answer:** 4/35 — also accepts: 24/210  
+  *Hint/model:* 4/7 × 3/6 × 2/5 = 24/210 = 4/35  
+  *Checked by:* sympy exact value
+- **[D]** P(A) = 0.5, P(B) = 0.48 and P(A∪B) = 0.7. Find P(A∩B).  
+  **Answer:** 0.28 — also accepts: 7/25  
+  *Hint/model:* P(A∩B) = P(A) + P(B) − P(A∪B) = 0.5 + 0.48 − 0.7 = 0.28  
+  *Checked by:* sympy exact value
+
+## Chapter 13
+- **[A]** Find cos 60° as an exact value.  
+  **Answer:** 1/2 — also accepts: 0.5  
+  *Hint/model:* cos 60° = 1/2  
+  *Checked by:* sympy exact value
+- **[A]** In a right-angled triangle, an angle is 40° and the hypotenuse is 12 cm. Find the side adjacent to the 40° angle (2 d.p.).  
+  **Answer:** 9.19 — also accepts: 9.19 cm  
+  *Hint/model:* Adj = 12 cos 40° ≈ 9.19 cm  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[A]** In a right-angled triangle, an angle is 35° and the adjacent side is 8 cm. Find the opposite side (2 d.p.).  
+  **Answer:** 5.60 — also accepts: 5.6, 5.60 cm  
+  *Hint/model:* Opp = 8 tan 35° ≈ 5.60 cm  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[A]** Find sin 45° as an exact value.  
+  **Answer:** √2/2 — also accepts: 1/√2, 0.707  
+  *Hint/model:* sin 45° = 1/√2 = √2/2  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Find θ to the nearest degree if tan θ = 1.5.  
+  **Answer:** 56° — also accepts: 56, 56.3°  
+  *Hint/model:* θ = tan⁻¹(1.5) ≈ 56.3° ≈ 56°  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[B]** A kite string 40 m long makes an angle of 52° with the ground. How high is the kite (1 d.p.)?  
+  **Answer:** 31.5 — also accepts: 31.5 m  
+  *Hint/model:* h = 40 sin 52° ≈ 31.5 m  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[B]** From 30 m away on level ground, the angle of elevation to the top of a tree is 38°. How tall is the tree (1 d.p.)?  
+  **Answer:** 23.4 — also accepts: 23.4 m  
+  *Hint/model:* h = 30 tan 38° ≈ 23.4 m  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[B]** A right-angled triangle has adjacent side 7 and hypotenuse 10. Find the angle θ (1 d.p.).  
+  **Answer:** 45.6° — also accepts: 45.6  
+  *Hint/model:* cos θ = 0.7; θ = cos⁻¹(0.7) ≈ 45.6°  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[C]** A boat is 200 m from the foot of a 60 m cliff. Find the angle of depression from the top of the cliff to the boat (1 d.p.).  
+  **Answer:** 16.7° — also accepts: 16.7  
+  *Hint/model:* tan θ = 60/200 = 0.3; θ ≈ 16.7°  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[C]** A road rises at 8° to the horizontal. How far do you climb vertically after travelling 500 m along the road (1 d.p.)?  
+  **Answer:** 69.6 — also accepts: 69.6 m  
+  *Hint/model:* Rise = 500 sin 8° ≈ 69.6 m  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[C]** A plane takes off at 15° to the ground and flies 3 km in a straight line. How far has it travelled horizontally, in km (2 d.p.)?  
+  **Answer:** 2.90 — also accepts: 2.9, 2.90 km  
+  *Hint/model:* Horizontal = 3 cos 15° ≈ 2.90 km  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[D]** Use the sine rule a/sin A = b/sin B: in △ABC, A = 40°, B = 65° and a = 10. Find b (1 d.p.).  
+  **Answer:** 14.1 — also accepts: 14.1  
+  *Hint/model:* b = 10 sin 65°/sin 40° ≈ 14.1  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[D]** From point P on level ground, the angle of elevation to the top of a tower is 28°. From a point 50 m closer it is 42°. Find the height of the tower (1 d.p.).  
+  **Answer:** 64.9 — also accepts: 64.9 m  
+  *Hint/model:* If d is the closer distance: h = d tan 42° = (d + 50) tan 28°. So h = 50/(1/tan 28° − 1/tan 42°) ≈ 64.9 m  
+  *Checked by:* sympy value rounded to the stated d.p.
+
+## Chapter 14
+- **[A]** Solve: x + y = 10 and y = x + 4.  
+  **Answer:** x=3, y=7 — also accepts: (3,7)  
+  *Hint/model:* x + (x + 4) = 10; 2x = 6; x = 3; y = 7  
+  *Checked by:* sympy solve() of the system
+- **[A]** Solve: y = 2x and 3x + y = 15.  
+  **Answer:** x=3, y=6 — also accepts: (3,6)  
+  *Hint/model:* 3x + 2x = 15; x = 3; y = 6  
+  *Checked by:* sympy solve() of the system
+- **[A]** Solve: x − y = 1 and x + y = 9.  
+  **Answer:** x=5, y=4 — also accepts: (5,4)  
+  *Hint/model:* Add: 2x = 10; x = 5; y = 4  
+  *Checked by:* sympy solve() of the system
+- **[A]** Solve: y = 4 and 2x + 3y = 20.  
+  **Answer:** x=4, y=4 — also accepts: (4,4)  
+  *Hint/model:* 2x + 12 = 20; x = 4  
+  *Checked by:* sympy solve() of the system
+- **[B]** Solve: 2x + y = 9 and x − y = 3.  
+  **Answer:** x=4, y=1 — also accepts: (4,1)  
+  *Hint/model:* Add: 3x = 12; x = 4; y = 1  
+  *Checked by:* sympy solve() of the system
+- **[B]** Solve: 3x + 4y = 24 and x = 2y − 2.  
+  **Answer:** x=4, y=3 — also accepts: (4,3)  
+  *Hint/model:* 3(2y − 2) + 4y = 24; 10y = 30; y = 3; x = 4  
+  *Checked by:* sympy solve() of the system
+- **[B]** Solve: 5x − 2y = 4 and 3x + 2y = 12.  
+  **Answer:** x=2, y=3 — also accepts: (2,3)  
+  *Hint/model:* Add: 8x = 16; x = 2; 3(2) + 2y = 12; y = 3  
+  *Checked by:* sympy solve() of the system
+- **[B]** Solve: 4x + 3y = 26 and 2x − y = 8.  
+  **Answer:** x=5, y=2 — also accepts: (5,2)  
+  *Hint/model:* y = 2x − 8; 4x + 3(2x − 8) = 26; 10x = 50; x = 5; y = 2  
+  *Checked by:* sympy solve() of the system
+- **[B]** Solve: y = 3x − 1 and y = x + 5.  
+  **Answer:** x=3, y=8 — also accepts: (3,8)  
+  *Hint/model:* 3x − 1 = x + 5; 2x = 6; x = 3; y = 8  
+  *Checked by:* sympy solve() of the system
+- **[B]** Solve: 2x + 5y = 1 and 3x − 2y = 11.  
+  **Answer:** x=3, y=−1 — also accepts: (3,-1), x=3, y=-1  
+  *Hint/model:* ×2 and ×5: 4x + 10y = 2 and 15x − 10y = 55; add: 19x = 57; x = 3; y = −1  
+  *Checked by:* sympy solve() of the system
+- **[C]** A café sells coffees for $4 and muffins for $3. 30 items were sold for $105. How many coffees were sold?  
+  **Answer:** 15 — also accepts: 15 coffees  
+  *Hint/model:* c + m = 30 and 4c + 3m = 105; 4c + 3(30 − c) = 105; c = 15  
+  *Checked by:* sympy exact value
+- **[C]** Twice a first number plus a second number is 23. The first number minus the second is 4. Find the first and second numbers.  
+  **Answer:** 9 and 5 — also accepts: 9,5, 9, 5  
+  *Hint/model:* 2a + b = 23 and a − b = 4; add: 3a = 27; a = 9; b = 5  
+  *Checked by:* script
+- **[D]** The line y = mx + c passes through (1,5) and (3,11). Find m and c.  
+  **Answer:** m=3, c=2 — also accepts: m = 3, c = 2  
+  *Hint/model:* 5 = m + c and 11 = 3m + c; subtract: 2m = 6; m = 3; c = 2  
+  *Checked by:* sympy solve() of the system
+- **[D]** Solve: x/2 + y/3 = 4 and x − y = 3.  
+  **Answer:** x=6, y=3 — also accepts: (6,3)  
+  *Hint/model:* ×6: 3x + 2y = 24; x = y + 3; 3(y + 3) + 2y = 24; y = 3; x = 6  
+  *Checked by:* sympy solve() of the system
+
+## Chapter 15
+- **[A]** Factorise 3x² + 7x + 2.  
+  **Answer:** (3x+1)(x+2) — also accepts: (x+2)(3x+1)  
+  *Hint/model:* ac = 6; p = 1, q = 6: 3x² + x + 6x + 2 = x(3x+1) + 2(3x+1)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[A]** Factorise 9x² − 25.  
+  **Answer:** (3x+5)(3x−5) — also accepts: (3x-5)(3x+5)  
+  *Hint/model:* (3x)² − 5² = (3x+5)(3x−5)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[A]** Factorise x² − 12x + 36.  
+  **Answer:** (x−6)² — also accepts: (x-6)^2  
+  *Hint/model:* Perfect square: (x − 6)²  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise 2x² − 7x + 3.  
+  **Answer:** (2x−1)(x−3) — also accepts: (x-3)(2x-1)  
+  *Hint/model:* ac = 6; p = −1, q = −6: 2x² − x − 6x + 3 = x(2x−1) − 3(2x−1)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise 4x² + 4x − 3.  
+  **Answer:** (2x+3)(2x−1) — also accepts: (2x-1)(2x+3)  
+  *Hint/model:* ac = −12; p = 6, q = −2: 4x² + 6x − 2x − 3 = 2x(2x+3) − (2x+3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise 10x² − x − 3.  
+  **Answer:** (5x−3)(2x+1) — also accepts: (2x+1)(5x-3)  
+  *Hint/model:* ac = −30; p = 5, q = −6: 10x² + 5x − 6x − 3 = 5x(2x+1) − 3(2x+1)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise xy + 2y + 3x + 6.  
+  **Answer:** (x+2)(y+3) — also accepts: (y+3)(x+2)  
+  *Hint/model:* y(x+2) + 3(x+2) = (x+2)(y+3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise 9x² + 30x + 25.  
+  **Answer:** (3x+5)² — also accepts: (3x+5)^2  
+  *Hint/model:* (3x)² + 2(3x)(5) + 5² = (3x+5)²  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[C]** Factorise fully: 12x² − 27.  
+  **Answer:** 3(2x+3)(2x−3) — also accepts: 3(2x-3)(2x+3)  
+  *Hint/model:* 3(4x² − 9) = 3(2x+3)(2x−3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[C]** Factorise fully: 6x² + 15x − 9.  
+  **Answer:** 3(2x−1)(x+3) — also accepts: 3(x+3)(2x-1)  
+  *Hint/model:* 3(2x² + 5x − 3) = 3(2x−1)(x+3)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[C]** Factorise x² − 2xy − 15y².  
+  **Answer:** (x−5y)(x+3y) — also accepts: (x+3y)(x-5y)  
+  *Hint/model:* Numbers multiplying to −15 and adding to −2: −5 and 3  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[D]** Factorise 4x⁴ − 1 as far as possible over the integers.  
+  **Answer:** (2x²+1)(2x²−1) — also accepts: (2x^2+1)(2x^2-1)  
+  *Hint/model:* (2x²)² − 1² = (2x² + 1)(2x² − 1); neither factor splits further over the integers  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[D]** Factorise 3x² + 2xy − 8y².  
+  **Answer:** (3x−4y)(x+2y) — also accepts: (x+2y)(3x-4y)  
+  *Hint/model:* ac = −24; p = 6, q = −4: 3x² + 6xy − 4xy − 8y² = 3x(x+2y) − 4y(x+2y)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+
+## Chapter 16
+- **[A]** Find the area of a circle with radius 5 cm (in terms of π).  
+  **Answer:** 25π — also accepts: 25π cm²  
+  *Hint/model:* A = π × 5² = 25π cm²  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[A]** Find the area of a parallelogram with base 9 cm and height 4 cm.  
+  **Answer:** 36 — also accepts: 36 cm²  
+  *Hint/model:* A = bh = 9 × 4 = 36 cm²  
+  *Checked by:* sympy exact value
+- **[A]** Convert 2.5 hours to minutes.  
+  **Answer:** 150 — also accepts: 150 min, 150 minutes  
+  *Hint/model:* 2.5 × 60 = 150 minutes  
+  *Checked by:* sympy exact value
+- **[B]** A triangular prism has a triangular face with base 6 cm and height 4 cm, and the prism is 10 cm long. Find its volume.  
+  **Answer:** 120 — also accepts: 120 cm³  
+  *Hint/model:* V = Ah = (½ × 6 × 4) × 10 = 120 cm³  
+  *Checked by:* sympy exact value
+- **[B]** Find the total surface area of a rectangular prism 6 cm × 4 cm × 3 cm.  
+  **Answer:** 108 — also accepts: 108 cm²  
+  *Hint/model:* SA = 2(6×4 + 6×3 + 4×3) = 2(24 + 18 + 12) = 108 cm²  
+  *Checked by:* sympy exact value
+- **[B]** Find the volume of a sphere with radius 6 cm (in terms of π).  
+  **Answer:** 288π — also accepts: 288π cm³  
+  *Hint/model:* V = 4/3 × π × 6³ = 288π cm³  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Find the curved surface area of a cylinder with radius 4 cm and height 10 cm (in terms of π).  
+  **Answer:** 80π — also accepts: 80π cm²  
+  *Hint/model:* Curved SA = 2πrh = 2π × 4 × 10 = 80π cm²  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** A trip starts at 9:45 am and ends at 2:20 pm. How long is it in minutes?  
+  **Answer:** 275 — also accepts: 275 min, 4 h 35 min  
+  *Hint/model:* 9:45 am to 2:20 pm is 4 h 35 min = 275 minutes  
+  *Checked by:* sympy exact value
+- **[C]** A cylindrical tank has radius 1 m and height 2 m. How many litres does it hold? (1 m³ = 1000 L; use π ≈ 3.14.)  
+  **Answer:** 6280 — also accepts: 6280 L, 6,280  
+  *Hint/model:* V = 3.14 × 1² × 2 = 6.28 m³ = 6280 L  
+  *Checked by:* sympy exact value
+- **[C]** A 20 m × 12 m lawn has a circular garden bed of radius 3 m cut out of it. Find the remaining lawn area (1 d.p.; use π ≈ 3.14).  
+  **Answer:** 211.7 — also accepts: 211.7 m²  
+  *Hint/model:* 240 − 3.14 × 9 = 240 − 28.26 = 211.74 ≈ 211.7 m²  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[C]** A cone has radius 5 cm and perpendicular height 12 cm. Find its slant height.  
+  **Answer:** 13 — also accepts: 13 cm  
+  *Hint/model:* l² = 5² + 12² = 169; l = 13 cm  
+  *Checked by:* sympy exact value
+- **[D]** A cylinder has volume 72π cm³ and height 8 cm. Find its radius.  
+  **Answer:** 3 — also accepts: 3 cm, r=3  
+  *Hint/model:* πr² × 8 = 72π; r² = 9; r = 3 cm  
+  *Checked by:* sympy exact value
+- **[D]** A hemisphere of radius 6 cm sits on top of a cylinder of radius 6 cm and height 10 cm. Find the total volume (in terms of π).  
+  **Answer:** 504π — also accepts: 504π cm³  
+  *Hint/model:* Hemisphere ⅔π(6³) = 144π; cylinder π(6²)(10) = 360π; total 504π cm³  
+  *Checked by:* sympy simplify(answer − expected) = 0
+
+## Chapter 17
+- **[A]** Solve x² − 36 = 0.  
+  **Answer:** x=6 or x=−6 — also accepts: ±6, x=±6  
+  *Hint/model:* (x + 6)(x − 6) = 0  
+  *Checked by:* sympy solve() solution set
+- **[A]** Solve x² − 8x + 15 = 0.  
+  **Answer:** x=3 or x=5 — also accepts: 3 or 5  
+  *Hint/model:* (x − 3)(x − 5) = 0  
+  *Checked by:* sympy solve() solution set
+- **[A]** Solve (x − 2)(x + 7) = 0.  
+  **Answer:** x=2 or x=−7 — also accepts: 2 or -7  
+  *Hint/model:* Null factor law: x − 2 = 0 or x + 7 = 0  
+  *Checked by:* sympy solve() solution set
+- **[B]** Solve x² + x − 12 = 0.  
+  **Answer:** x=3 or x=−4 — also accepts: 3 or -4  
+  *Hint/model:* (x + 4)(x − 3) = 0  
+  *Checked by:* sympy solve() solution set
+- **[B]** Solve 3x² + 12x = 0.  
+  **Answer:** x=0 or x=−4 — also accepts: 0 or -4  
+  *Hint/model:* 3x(x + 4) = 0  
+  *Checked by:* sympy solve() solution set
+- **[B]** Solve 2x² + 5x − 3 = 0.  
+  **Answer:** x=1/2 or x=−3 — also accepts: 0.5 or -3, x=0.5 or x=-3  
+  *Hint/model:* (2x − 1)(x + 3) = 0  
+  *Checked by:* sympy solve() solution set
+- **[B]** Solve x² = 4x + 21.  
+  **Answer:** x=7 or x=−3 — also accepts: 7 or -3  
+  *Hint/model:* x² − 4x − 21 = 0; (x − 7)(x + 3) = 0  
+  *Checked by:* sympy solve() solution set
+- **[B]** Solve x² + 2x − 4 = 0, giving exact answers.  
+  **Answer:** x=−1±√5 — also accepts: -1+√5 or -1-√5  
+  *Hint/model:* x = (−2 ± √(4 + 16))/2 = (−2 ± 2√5)/2 = −1 ± √5  
+  *Checked by:* sympy solve() solution set
+- **[C]** The product of two consecutive positive integers is 132. Find them.  
+  **Answer:** 11 and 12 *(unordered)* — also accepts: 11,12  
+  *Hint/model:* n(n + 1) = 132; n² + n − 132 = 0; (n + 12)(n − 11) = 0; n = 11  
+  *Checked by:* script
+- **[C]** A ball's height is h = 20t − 5t² metres after t seconds. When does it hit the ground again (t > 0)?  
+  **Answer:** 4 — also accepts: t=4, 4 s  
+  *Hint/model:* 20t − 5t² = 0; 5t(4 − t) = 0; t = 4 s  
+  *Checked by:* sympy exact value
+- **[D]** For what value of k does x² − 6x + k = 0 have exactly one solution?  
+  **Answer:** 9 — also accepts: k=9  
+  *Hint/model:* Δ = 36 − 4k = 0; k = 9  
+  *Checked by:* sympy exact value
+- **[D]** A rectangle's length is 3 m more than its width, and its diagonal is 15 m. Find the width.  
+  **Answer:** 9 — also accepts: 9 m, w=9  
+  *Hint/model:* w² + (w + 3)² = 225; 2w² + 6w − 216 = 0; w² + 3w − 108 = 0; (w + 12)(w − 9) = 0; w = 9 m  
+  *Checked by:* sympy exact value
+
+## Chapter 18
+- **[A]** A cyclist rides 45 km in 1.5 hours. Find the average speed in km/h.  
+  **Answer:** 30 — also accepts: 30 km/h  
+  *Hint/model:* 45 ÷ 1.5 = 30 km/h  
+  *Checked by:* sympy exact value
+- **[A]** Convert 20 m/s to km/h.  
+  **Answer:** 72 — also accepts: 72 km/h  
+  *Hint/model:* 20 × 3600 ÷ 1000 = 72 km/h  
+  *Checked by:* sympy exact value
+- **[A]** Apples cost $3.60 per kg. How much do 2.5 kg cost?  
+  **Answer:** 9 — also accepts: $9, $9.00  
+  *Hint/model:* 3.60 × 2.5 = $9.00  
+  *Checked by:* sympy exact value
+- **[A]** A heart beats 72 times per minute. How many beats is that in 5 minutes?  
+  **Answer:** 360 — also accepts: 360 beats  
+  *Hint/model:* 72 × 5 = 360  
+  *Checked by:* sympy exact value
+- **[B]** y ∝ x; y = 12 when x = 3. Find y when x = 7.  
+  **Answer:** 28 — also accepts: y=28  
+  *Hint/model:* k = 12/3 = 4; y = 4 × 7 = 28  
+  *Checked by:* sympy exact value
+- **[B]** y ∝ 1/x; y = 9 when x = 2. Find y when x = 6.  
+  **Answer:** 3 — also accepts: y=3  
+  *Hint/model:* k = 9 × 2 = 18; y = 18/6 = 3  
+  *Checked by:* sympy exact value
+- **[B]** A car uses 7.5 L of fuel per 100 km. How much fuel does it use for 360 km?  
+  **Answer:** 27 — also accepts: 27 L  
+  *Hint/model:* 7.5 × 3.6 = 27 L  
+  *Checked by:* sympy exact value
+- **[B]** A printer prints 45 pages in 3 minutes. How many minutes does it take to print 120 pages?  
+  **Answer:** 8 — also accepts: 8 min, 8 minutes  
+  *Hint/model:* Rate 15 pages/min; 120 ÷ 15 = 8 minutes  
+  *Checked by:* sympy exact value
+- **[B]** Which is better value: 500 g for $4.20 or 750 g for $6.00? (Answer 500 g or 750 g.)  
+  **Answer:** 750 g — also accepts: 750g, 750  
+  *Hint/model:* 500 g: $0.84 per 100 g. 750 g: $0.80 per 100 g. So 750 g is better value  
+  *Checked by:* script comparison
+- **[C]** A tap fills a 120 L bath at 8 L/min. How many minutes does it take to fill?  
+  **Answer:** 15 — also accepts: 15 min, 15 minutes  
+  *Hint/model:* 120 ÷ 8 = 15 minutes  
+  *Checked by:* sympy exact value
+- **[C]** One pipe fills a tank in 6 hours and another fills it in 3 hours. How many hours do they take together?  
+  **Answer:** 2 — also accepts: 2 hours, 2 h  
+  *Hint/model:* Rates 1/6 + 1/3 = 1/2 tank per hour, so 2 hours  
+  *Checked by:* sympy exact value
+- **[D]** d is directly proportional to t². When t = 2, d = 20. Find d when t = 5.  
+  **Answer:** 125 — also accepts: d=125  
+  *Hint/model:* k = 20/4 = 5; d = 5 × 25 = 125  
+  *Checked by:* sympy exact value
+- **[D]** The time T for a job is inversely proportional to the number of workers n. 5 workers take 12 days. How many workers are needed to finish in 4 days?  
+  **Answer:** 15 — also accepts: 15 workers, n=15  
+  *Hint/model:* k = 5 × 12 = 60; n = 60 ÷ 4 = 15  
+  *Checked by:* sympy exact value
+
+## Chapter 19
+- **[A]** Find the mean of 12, 15, 9, 18, 6.  
+  **Answer:** 12 — also accepts: mean=12  
+  *Hint/model:* Sum = 60; 60 ÷ 5 = 12  
+  *Checked by:* sympy exact value
+- **[A]** Find the median of 9, 4, 7, 12, 3, 10.  
+  **Answer:** 8 — also accepts: median=8  
+  *Hint/model:* Ordered: 3, 4, 7, 9, 10, 12; median = (7 + 9)/2 = 8  
+  *Checked by:* sympy exact value
+- **[A]** Find the range of 23, 41, 17, 35, 29.  
+  **Answer:** 24 — also accepts: range=24  
+  *Hint/model:* 41 − 17 = 24  
+  *Checked by:* sympy exact value
+- **[B]** Find the mode of 3, 5, 5, 6, 8, 8, 8, 9.  
+  **Answer:** 8 — also accepts: mode=8  
+  *Hint/model:* 8 appears 3 times  
+  *Checked by:* sympy exact value
+- **[B]** The mean of six numbers is 14. Five of them are 10, 12, 15, 16 and 18. Find the sixth.  
+  **Answer:** 13 — also accepts: 13  
+  *Hint/model:* Total = 6 × 14 = 84; 84 − 71 = 13  
+  *Checked by:* sympy exact value
+- **[B]** Find the median of 3, 5, 5, 6, 11, 12, 12, 13, 14.  
+  **Answer:** 11 — also accepts: median=11  
+  *Hint/model:* 9 values: the median is the 5th value, 11  
+  *Checked by:* sympy exact value
+- **[B]** A frequency table shows the value 1 three times, the value 2 five times and the value 3 twice. Find the mean.  
+  **Answer:** 1.9 — also accepts: 19/10  
+  *Hint/model:* (1×3 + 2×5 + 3×2) ÷ 10 = 19 ÷ 10 = 1.9  
+  *Checked by:* sympy exact value
+- **[B]** Find the interquartile range of 2, 3, 6, 8, 10, 12, 15, 17.  
+  **Answer:** 9 — also accepts: IQR=9  
+  *Hint/model:* Lower half 2, 3, 6, 8: Q1 = 4.5. Upper half 10, 12, 15, 17: Q3 = 13.5. IQR = 13.5 − 4.5 = 9  
+  *Checked by:* sympy exact value
+- **[C]** A student's marks on 4 tests average 72. What mark is needed on the 5th test for an average of 75?  
+  **Answer:** 87 — also accepts: 87  
+  *Hint/model:* Needed total 5 × 75 = 375; current total 4 × 72 = 288; 375 − 288 = 87  
+  *Checked by:* sympy exact value
+- **[C]** The data 3, 7, x, 12, 15 are in order and the median is 9. Find x.  
+  **Answer:** 9 — also accepts: x=9  
+  *Hint/model:* With 5 values in order, the median is the 3rd value, so x = 9  
+  *Checked by:* sympy exact value
+- **[C]** Ten students have a mean height of 152 cm. A new student of height 163 cm joins. Find the new mean height.  
+  **Answer:** 153 — also accepts: 153 cm  
+  *Hint/model:* (10 × 152 + 163) ÷ 11 = 1683 ÷ 11 = 153 cm  
+  *Checked by:* sympy exact value
+- **[D]** Five whole numbers have mean 10, median 9 and mode 7. The largest is 15. List all five numbers from smallest to largest.  
+  **Answer:** 7, 7, 9, 12, 15 — also accepts: 7,7,9,12,15  
+  *Hint/model:* Sum = 50. The mode 7 must appear twice below the median: 7, 7, 9, a, 15; a = 50 − 38 = 12  
+  *Checked by:* script
+- **[D]** The mean of a, b and c is 8, and the mean of a, b, c, d and e is 10. Find the mean of d and e.  
+  **Answer:** 13 — also accepts: 13  
+  *Hint/model:* a + b + c = 24; all five total 50; d + e = 26; mean 13  
+  *Checked by:* sympy exact value
+- **[D]** Every value in a data set is doubled and then 3 is added. The original mean was 11. What is the new mean?  
+  **Answer:** 25 — also accepts: 25  
+  *Hint/model:* New mean = 2 × 11 + 3 = 25  
+  *Checked by:* sympy exact value
