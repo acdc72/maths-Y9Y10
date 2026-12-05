@@ -8,7 +8,7 @@ let NOW = Date.parse("2026-12-05T01:00:00Z");
 class FakeDate extends Date { constructor(...a) { a.length ? super(...a) : super(NOW); } static now() { return NOW; } }
 function boot(store, cloud) {
   const raw = {}; const el = id => raw[id] || (raw[id] = { id, style: {}, textContent: "", innerHTML: "", value: "", classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, append(...k) { this.kids = k; }, appendChild() {}, querySelectorAll: () => [] });
-  const document = { getElementById: el, querySelector: () => ({ style: {} }), querySelectorAll: () => [], createElement: t => ({ tag: t, style: {}, append(...k) { this.kids = k; }, classList: { add() {} }, appendChild() {}, setAttribute() {}, remove() {} }), body: { appendChild() {} } };
+  const document = { getElementById: el, querySelector: () => ({ style: {}, classList: { toggle() {}, add() {}, remove() {} } }), querySelectorAll: () => [], createElement: t => ({ tag: t, style: {}, append(...k) { this.kids = k; }, classList: { add() {} }, appendChild() {}, setAttribute() {}, remove() {} }), body: { appendChild() {} } };
   const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
   let authCb; const writes = [];
   const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateChanged: cb => { authCb = cb; }, signOut() {} }), { GoogleAuthProvider: function () {} }),

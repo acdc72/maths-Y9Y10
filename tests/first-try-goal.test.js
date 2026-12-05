@@ -7,13 +7,13 @@ let pass = 0, fail = 0; const fails = [];
 const ok = (c, m) => { c ? pass++ : (fail++, fails.push(m)); console.log((c ? "PASS " : "FAIL ") + m); };
 let NOW = 0; const at = iso => { NOW = Date.parse(iso); };
 class FakeDate extends Date { constructor(...a) { a.length ? super(...a) : super(NOW); } static now() { return NOW; } }
-const NOTE = "Only first-try correct answers count toward the daily goal.";
+const NOTE = "Only first-try correct answers without a hint count toward the daily goal.";
 
 function boot(store, cloud = {}) {
   const raw = {};
   const el = id => raw[id] || (raw[id] = { id, style: {}, textContent: "", innerHTML: "", value: "", className: "", disabled: false,
     classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, append() {}, appendChild() {}, querySelectorAll: () => [] });
-  const document = { getElementById: el, querySelector: () => ({ style: {} }), querySelectorAll: () => [],
+  const document = { getElementById: el, querySelector: () => ({ style: {}, classList: { toggle() {}, add() {}, remove() {} } }), querySelectorAll: () => [],
     createElement: t => ({ tag: t, style: {}, append() {}, classList: { add() {} }, appendChild() {}, setAttribute() {}, remove() {} }), body: { appendChild() {} } };
   const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
   let authCb;

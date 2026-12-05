@@ -58,6 +58,13 @@ It keeps `mistakes`, `disputes`, `history` and the goal.
   still counts in the set score and still updates Review mistakes, but adds 0 to Today, with the feedback
   "✅ Correct! (Only first-try answers count toward today's goal.)". For proofs, only a first choice of "I got it"
   counts; "Not yet" then "I got it" adds 0, and toggling never adds more (`countedNow`).
+- **Answers after a hint do not count** (`fix/hint-and-nav`). Opening a question's hint (Show hint or All Hints) before
+  it is answered correctly sets `hinted` for that question in the current set (reset with the set). A later correct
+  answer still shows ✅ and counts in the set score and Review mistakes, but adds 0 to Today, with the feedback
+  "✅ Correct! (Answers after a hint don't count toward today's goal.)". A hint opened after a correct answer changes
+  nothing. Proofs are excluded: reading the model proof is expected, so a first "I got it" still counts. The note
+  under the Today bar and in the Me panel reads "Only first-try correct answers without a hint count toward the daily
+  goal."
 - **A goal change starts tomorrow** (`fix/streak-rules`). `setDailyGoal` first fixes today's goal in
   `goalByDay[today]` (the goal today started with), then saves the new `dailyGoal` with `goalFrom` = the next Sydney
   day. The Me panel shows "New goal 5 starts tomorrow (today's goal stays 10)." Changing again the same day: the

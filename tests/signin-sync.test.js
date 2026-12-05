@@ -3,7 +3,7 @@
 const fs=require("fs");const h=fs.readFileSync(process.argv[2] || require("path").join(__dirname, "..", "index.html"),"utf8");
 const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const els={};const el=id=>els[id]||(els[id]={id,style:{},textContent:"",innerHTML:"",classList:{toggle(){},add(){},remove(){}},append(...k){this.kids=k},set className(v){},appendChild(){},querySelectorAll:()=>[]});
-globalThis.window={scrollTo(){}};const document={getElementById:el,querySelector:()=>({style:{}}),querySelectorAll:()=>[],createElement:t=>({tag:t,style:{},append(...k){this.kids=k},classList:{add(){}},appendChild(){},set innerHTML(v){},set className(v){}})};
+globalThis.window={scrollTo(){}};const document={getElementById:el,querySelector:()=>({style:{},classList:{toggle(){},add(){},remove(){}}}),querySelectorAll:()=>[],createElement:t=>({tag:t,style:{},append(...k){this.kids=k},classList:{add(){}},appendChild(){},set innerHTML(v){},set className(v){}})};
 const store={};const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v}};
 const cloud={};let authCb;
 const firebase={initializeApp(){},auth:Object.assign(()=>({onAuthStateChanged:cb=>{authCb=cb},signOut(){}}),{GoogleAuthProvider:function(){}}),

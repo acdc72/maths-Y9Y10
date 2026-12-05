@@ -14,7 +14,7 @@ function boot() {
   const el = id => raw[id] || (raw[id] = { id, style: {}, textContent: "", innerHTML: "", value: "", disabled: false, className: "",
     classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, append() {}, appendChild() {}, querySelectorAll: () => [] });
   const appended = [];
-  const document = { getElementById: el, querySelector: () => ({ style: {} }), querySelectorAll: () => [],
+  const document = { getElementById: el, querySelector: () => ({ style: {}, classList: { toggle() {}, add() {}, remove() {} } }), querySelectorAll: () => [],
     createElement: t => ({ tag: t, style: {}, className: "", textContent: "", innerHTML: "", append() {}, classList: { add() {} }, appendChild() {}, setAttribute() {}, remove() {} }),
     body: { appendChild() {} } };
   raw.chapterGrid = Object.assign(el("chapterGrid"), { appendChild: n => appended.push(n) });
