@@ -58,7 +58,7 @@ with sync_playwright() as p:
             ok('Answer given: 12345' in clip and 'Stored answer:' in clip, f'{tag}: Copy all puts the list on the clipboard')
             if scheme == 'light': pg.screenshot(path=f'{shots}/{dev}-{scheme}-me.png', full_page=True)
             ok(pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth"), f'{tag}: no horizontal scroll (Me)')
-            pg.click('text=5 a day'); ok('Daily goal set to 5' in pg.inner_text('#meView'), f'{tag}: goal choice saved message')
+            pg.click('text=5 a day'); ok("New goal 5 starts tomorrow (today's goal stays 10)." in pg.inner_text('#meView'), f'{tag}: goal choice saved message (starts tomorrow)')
             ok(pg.get_attribute('.goal-chips [aria-pressed="true"]', 'onclick') == 'setDailyGoal(5)', f'{tag}: chosen goal highlighted')
             # reset
             pg.click('#resetOpen'); ok(pg.is_disabled('#resetGo'), f'{tag}: Reset disabled until RESET typed')
@@ -72,7 +72,7 @@ with sync_playwright() as p:
             # reload persistence
             pg.reload(); pg.wait_for_timeout(500)
             ok('Review mistakes (1)' in pg.inner_text('#reviewCardSlot') and '0 / 18' in pg.inner_text('#progressLabel'), f'{tag}: after reload: book kept, progress reset')
-            ok('Today: 1 / 5' in pg.inner_text('#todayBox'), f'{tag}: after reset + reload: today count and goal 5 kept')
+            ok('Today: 1 / 10' in pg.inner_text('#todayBox') and pg.evaluate('dailyGoal') == 5, f'{tag}: after reset + reload: today count, goal 10 for today and the new goal 5 kept')
             if scheme == 'light' or dev == 'iphone': pg.screenshot(path=f'{shots}/{dev}-{scheme}-home-today.png')
             ok(not dialogs, f'{tag}: no browser dialogs'); ok(not errs, f'{tag}: no console errors {errs}')
             ctx.close()

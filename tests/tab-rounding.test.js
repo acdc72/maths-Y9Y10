@@ -51,15 +51,15 @@ function boot() {
   idx.slice(0, 3).forEach(i => app.checkAnswer(i));
   ok(app.today === 3, "re-checking correct answers after a tab switch does not add to Today");
   els["qi_" + idx[3]].value = app.cqs[idx[3]].a; app.checkAnswer(idx[3]); app.checkAnswer(idx[3]);
-  ok(app.today === 4, "fixing the wrong answer adds 1 to Today, once");
+  ok(app.today === 3, "fixing the wrong answer adds nothing to Today (not first try)");
   // regen
   app.regenQuestions();
   ok(Object.keys(app.scores).length === 0 && !els.tabPractice.innerHTML.endsWith("<!--marker-->"), "New Questions builds a fresh set and resets the set score");
-  ok(app.today === 4, "New Questions does not change Today");
+  ok(app.today === 3, "New Questions does not change Today");
   ok(app.cqs.length === 15, "New Questions gives a full set of 15");
   // re-open the chapter: new set
   app.openChapter(ch);
-  ok(Object.keys(app.scores).length === 0 && app.today === 4, "opening the chapter again starts a new set and keeps Today");
+  ok(Object.keys(app.scores).length === 0 && app.today === 3, "opening the chapter again starts a new set and keeps Today");
 }
 
 // ---- 2. Rounding instruction
