@@ -1,0 +1,4 @@
+# Publish only the app; everything else in this folder stays local.
+*
+!index.html
+!.gitignore
