@@ -43,9 +43,11 @@ suite ends with a line `RESULT <passed>/<total>`.
 | Sign-in and sync | `signin-sync.test.js` | Signed-out saves to `localStorage`, merge on sign-in, signed-in saves to `users/{uid}`, sign-out fallback, nav widget. Uses a mocked Firebase; no network. |
 | Features | `features.test.js` | Stable question IDs, Sydney dates, disputes (one per question per day, Copy all, Remove), score versions and reset, Review mistakes (mastery on 2 different days, order, filters), merge rules, whole-document cloud writes. |
 | Daily goal and streak | `streak.test.js` | 3 days in a row = 3, a skipped day = 0, today unmet keeps the streak, 23:59 and 00:01 in summer and winter time, no double counting, goal setting, reset, merges. |
+| Tab switch and rounding | `tab-rounding.test.js` | Switching Summary / Practice keeps the set, score, last answers and Today; re-checking adds nothing; New Questions resets the set only. A reply with more decimal places than the question asks for is wrong (`maxPlaces`: N d.p., nearest degree / metre / whole / cent / tenth); no stored answer breaks its own rule. Ch 19 median tip; Ch 10 note between Ch 9 and Ch 11. |
 | sympy | `sympy_check.py` | Recomputes every computable answer from the question's givens. Original questions use `sympy_original.py`; questions added later use the bank in `sympy_new_bank.py`, which must match `index.html` exactly. Answers that cannot be computed (RHS, SAS, proofs) are listed as manual. `dump-chapters.js` extracts the question pools for it. |
 | Browser audit | `browser_audit.py` | Playwright on iPhone, iPad and laptop, light and dark: every chapter's Summary and Practice, no console errors, no sideways scroll, toolbar buttons at least 36px, New Questions mix, Enter, hints, All Hints, Mark Done, reload. |
 | Proof cards | `proof_card.py` | Show model proof, then **I got it** / **Not yet** (counts, can change, button sizes). |
+| Tab switch in the browser | `tab_switch_ui.py` | Typed answers, ticks, score and Today survive Summary → Practice; New Questions; "56.3" wrong for the nearest degree; the Ch 10 note and Ch 19 tip; 3 devices in light and dark. |
 | Features in the browser | `feature_ui.py` | Disputes, the Me panel, Copy all, reset with `RESET`, Review mistakes, the daily goal and streak, the Home button and nav width, on 3 devices in light and dark. |
 
 ## Adding tests

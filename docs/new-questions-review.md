@@ -518,7 +518,7 @@
   *Hint/model:* sin 45° = 1/√2 = √2/2  
   *Checked by:* sympy simplify(answer − expected) = 0
 - **[B]** Find θ to the nearest degree if tan θ = 1.5.  
-  **Answer:** 56° — also accepts: 56, 56.3°  
+  **Answer:** 56° — also accepts: 56  
   *Hint/model:* θ = tan⁻¹(1.5) ≈ 56.3° ≈ 56°  
   *Checked by:* sympy value rounded to the stated d.p.
 - **[B]** A kite string 40 m long makes an angle of 52° with the ground. How high is the kite (1 d.p.)?  

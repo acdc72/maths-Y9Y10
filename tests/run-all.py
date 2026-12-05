@@ -46,6 +46,7 @@ SUITES = [
     ('Sign-in and sync (mock Firebase)', [NODE, 'signin-sync.test.js', html]),
     ('Features: disputes, scores, Review mistakes', [NODE, 'features.test.js', html]),
     ('Daily goal and streak', [NODE, 'streak.test.js', html]),
+    ('Tab switch, rounding instruction, content', [NODE, 'tab-rounding.test.js', html]),
     ('sympy: every computable answer', [PY, 'sympy_check.py', html]),
 ]
 if not args.no_browser:
@@ -53,6 +54,7 @@ if not args.no_browser:
         ('Browser audit (3 devices x light/dark)', [PY, 'browser_audit.py', url, shots]),
         ('Browser: proof cards', [PY, 'proof_card.py', url, shots]),
         ('Browser: features and streak', [PY, 'feature_ui.py', url, shots]),
+        ('Browser: tab switch and rounding', [PY, 'tab_switch_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

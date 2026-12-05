@@ -3,7 +3,27 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-05 — branch `chore/test-suite`
+## Unreleased — 2026-12-05 — branch `fix/tab-switch-and-rounding`
+- **High — switching tabs reset the practice set.** `switchTab()` called `buildQuestions()`, which cleared the set's
+  answers, ticks and score, so answering again counted twice toward Today. The Summary and the question set are now
+  built once in `openChapter()` (and `regenQuestions()` / `openReview()`); `switchTab()` only shows or hides the tabs.
+- **Rounding instruction is followed.** When a question asks for a precision (N d.p., nearest degree / metre / whole
+  number / cent / tenth), a reply with more decimal places is wrong: "56.3" for the nearest degree, "43.96" for 1 d.p.
+  "44" and "44.0" are still right for 1 d.p. New `maxPlaces()` and `tooPrecise()` in `isCorrect()`.
+- Removed 3 alternatives that broke their own question's rule: Ch 13 helicopter "1715.6" (nearest metre), Ch 13
+  tan θ = 1.5 "56.3°" (nearest degree), Ch 16 circumference r = 7 "43.96" (1 d.p.). Also removed from the sympy bank
+  and `docs/new-questions-review.md`.
+- Ch 19 Summary tip: "The median of an even number of data points is the average of the two middle values."
+- Home page: "Ch 10 is a review chapter in the textbook and is not included." after Ch 9. Chapter numbers unchanged.
+- `solutionSet()` is unchanged.
+- **Tests:** new `tab-rounding.test.js` (55) and `tab_switch_ui.py` (96, 3 devices × light/dark), both in `run-all`.
+  Against `main`'s `index.html` the new Node suite fails 35 of 55 (the bug is caught). 13 older test cases expected
+  extra decimal places to pass (QA 2, false positives 1, round 2: 2, round 3: 8). They now expect wrong, or use a
+  precision the reply fits; round 3 dropped 2 keyword cases ("nearest metre", "correct to 1 d.p.") that no longer apply. Local full run: 15/15 suites
+  pass (QA 92/92, round 2 86/86, round 3 57/57, false positives 19/19, sympy 442/442, cross-check collisions 0, no
+  console errors or sideways scroll).
+
+## 2026-12-05 — Full test run — PR #3 (ba6eb4d), branch `chore/test-suite`
 - All test suites are now in the repo under `tests/`, with no hard-coded paths: QA, round 2, round 3, toolbar,
   false positives, sign-in and sync (mock Firebase), features, streak, sympy, browser audit, proof cards and
   browser feature checks.
