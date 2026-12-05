@@ -58,10 +58,13 @@ function correct(app, els, n) { const qs = plainQs(app).slice(0, n); app.cq = qs
   store = {}; ({ app, els } = boot(store)); at("2026-12-01T02:00:00Z"); app.setDailyGoal(5); app.setDailyGoal(7);
   ok(app.s.dailyGoal === 5 && store.y9dailyGoal === "5", "goal setting saved (5); only 5/10/15/20 accepted");
   ({ app, els } = boot(store)); ok(app.s.dailyGoal === 5, "goal setting survives a reload");
-  correct(app, els, 5); ok(app.currentStreak() === 1, "goal 5: 5 correct meets the goal");
-  at("2026-12-02T02:00:00Z"); app.setDailyGoal(20); app.renderToday();
-  ok(app.currentStreak() === 1, "raising the goal later does not break past days");
-  correct(app, els, 10); ok(app.currentStreak() === 1 && /Today: <b>10 \/ 20<\/b>/.test(els.todayBox.innerHTML), "10 of a new goal of 20 is not met yet");
+  correct(app, els, 5); ok(app.currentStreak() === 0, "goal changed to 5 today: 5 correct does not meet today's goal (still 10)");
+  at("2026-12-02T02:00:00Z"); ({ app, els } = boot(store));
+  correct(app, els, 5); ok(app.currentStreak() === 1, "goal 5 applies from the next day: 5 correct meets it");
+  app.setDailyGoal(20); app.renderToday();
+  ok(app.currentStreak() === 1 && /Today: <b>5 \/ 5<\/b>/.test(els.todayBox.innerHTML), "raising the goal does not change today's goal or break the streak");
+  at("2026-12-03T02:00:00Z"); ({ app, els } = boot(store));
+  correct(app, els, 10); ok(app.currentStreak() === 1 && /Today: <b>10 \/ 20<\/b>/.test(els.todayBox.innerHTML), "next day: 10 of the new goal of 20 is not met yet");
   // ---- reset keeps streak and history
   ({ app, els } = boot(store)); els.resetInput.value = "RESET"; app.resetScores();
   ok(store.y9history && JSON.parse(store.y9history)["2026-12-01"] === 5 && store.y9dailyGoal === "20" && app.currentStreak() === 1, "Reset all scores keeps the goal, history and streak");

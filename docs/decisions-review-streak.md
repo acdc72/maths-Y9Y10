@@ -30,6 +30,7 @@ The same fields are saved in two places:
 | `goalByDay` | `{ "YYYY-MM-DD": goal }` | The goal in force that day. Past days are judged against their own goal, so changing the goal never breaks an old streak. |
 | `dailyGoal` | 5, 10, 15 or 20 | Default 10. |
 | `goalSetAt` | ISO time | When the goal was last chosen. |
+| `goalFrom` | `YYYY-MM-DD` | The first Sydney day the chosen `dailyGoal` applies (the day after it was chosen). Added in `fix/streak-rules`. |
 
 Dates use `Intl.DateTimeFormat` with `timeZone: 'Australia/Sydney'`, so they follow AEDT and AEST automatically.
 
@@ -52,6 +53,16 @@ It keeps `mistakes`, `disputes`, `history` and the goal.
 ### Daily goal and streak
 - Each question counts once per set. Re-checking an already-correct question does nothing.
 - Practice, Review mistakes and proof "I got it" all count.
+- **Only first-try correct answers count** (`fix/streak-rules`). Each question in the current set remembers whether it
+  has been checked (`tried`, reset with the set). An empty input is not a try. Correct after a wrong try still shows ✅,
+  still counts in the set score and still updates Review mistakes, but adds 0 to Today, with the feedback
+  "✅ Correct! (Only first-try answers count toward today's goal.)". For proofs, only a first choice of "I got it"
+  counts; "Not yet" then "I got it" adds 0, and toggling never adds more (`countedNow`).
+- **A goal change starts tomorrow** (`fix/streak-rules`). `setDailyGoal` first fixes today's goal in
+  `goalByDay[today]` (the goal today started with), then saves the new `dailyGoal` with `goalFrom` = the next Sydney
+  day. The Me panel shows "New goal 5 starts tomorrow (today's goal stays 10)." Changing again the same day: the
+  latest choice wins, still from tomorrow. Days with answers always have their goal in `goalByDay`, so the streak
+  uses the goal in force on each day. Existing `history` and `goalByDay` are not changed.
 - The current streak counts back from today if today's goal is met, otherwise from yesterday. So an unmet today
   does not break the streak until the Sydney day ends.
 - The best streak is the longest run of met days in `history`.
@@ -66,7 +77,7 @@ It keeps `mistakes`, `disputes`, `history` and the goal.
 | Scores | A version-2 score beats an old one; between version-2 scores the higher best wins; the largest old value is kept as `legacy`. |
 | Reset | The later `resetAt` wins. From the side with the older reset, only version-2 scores made after the reset are kept, so a reset on one device is not undone by another. |
 | History | Per date, the higher count. |
-| Goal | Per date, the lower `goalByDay` (a day that was met stays met). For `dailyGoal`, the most recently chosen goal (`goalSetAt`) wins. |
+| Goal | Per date, the lower `goalByDay` (a day that was met stays met; today's goal stays fixed). For the pending goal (`dailyGoal` with its `goalFrom`), the most recently chosen one (`goalSetAt`) wins. |
 
 Local data is merged into the cloud document on the first sign-in for that account. After that it is merged again
 only if local data changed since the last merge (`y9localUpdatedAt` compared with `y9mergedAt[uid]`).

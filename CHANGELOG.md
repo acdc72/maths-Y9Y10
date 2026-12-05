@@ -3,7 +3,22 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-05 — branch `fix/tab-switch-and-rounding`
+## Unreleased — 2026-12-05 — branch `fix/streak-rules`
+- **Only first-try correct answers count toward the daily goal.** Each question in the set remembers whether it was
+  checked (an empty input is not a try). Correct after a wrong try still shows ✅, counts in the set score and updates
+  Review mistakes, but adds 0 to Today, with "✅ Correct! (Only first-try answers count toward today's goal.)".
+  Proofs: only a first "I got it" counts; toggling never adds more. Same in Review mistakes sets.
+- "Only first-try correct answers count toward the daily goal." under the Today bar and in the Me panel.
+- **A goal change starts tomorrow.** Today keeps the goal it started with (fixed in `goalByDay`); the new goal is saved
+  with its start date `goalFrom` (next Sydney day). The Me panel shows "New goal 5 starts tomorrow (today's goal stays
+  10)." The latest choice of the day wins. Merge keeps today's goal; the most recently chosen pending goal wins.
+- Existing daily history is unchanged.
+- **Tests:** new `first-try-goal.test.js` (43) and `first_try_ui.py` (90, iPhone / iPad / laptop × light / dark), both
+  in `run-all`. Against `main`'s `index.html` the new Node suite fails 31 of 43. Older checks updated for the new rules:
+  streak (goal change now applies from the next day), tab-rounding (fixing a wrong answer adds 0), feature UI (the
+  goal message, and today's goal staying 10). Local full run: 17/17 suites pass.
+
+## 2026-12-05 — Tab switch fix and rounding instructions — PR #4 (a3def8c), branch `fix/tab-switch-and-rounding`
 - **High — switching tabs reset the practice set.** `switchTab()` called `buildQuestions()`, which cleared the set's
   answers, ticks and score, so answering again counted twice toward Today. The Summary and the question set are now
   built once in `openChapter()` (and `regenQuestions()` / `openReview()`); `switchTab()` only shows or hides the tabs.
