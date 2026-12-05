@@ -1,4 +1,36 @@
-# Publish only the app; everything else in this folder stays local.
+# This folder also holds textbook PDFs, screenshots and helper files.
+# Ignore everything by default, then allow only what belongs in the public repo.
 *
+
+# --- Allowed: the app and the project documentation
 !index.html
 !.gitignore
+!CLAUDE.md
+!README.md
+!CHANGELOG.md
+!docs/
+!docs/**/
+!docs/**/*.md
+
+# --- Always blocked, even inside allowed folders (kept explicit as a safety net)
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.heic
+qa-screenshots/
+firebase-config.json
+firebase.json
+firestore.rules
+.firebaserc
+.firebase/
+firebase-debug.log
+*.json
+.env*
+.claude/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
