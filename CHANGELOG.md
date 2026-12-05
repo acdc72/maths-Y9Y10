@@ -3,7 +3,33 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-05 — branch `chore/project-docs`
+## Unreleased — 2026-12-05 — branch `feature/review-streak-disputes`
+- **Disputes:** after a wrong answer, "I think my answer is right" saves the question, the answer given and the stored
+  answer (one per question per Sydney day). The new **⚙️ Me** panel lists them with **Remove** and **Copy all**.
+- **Score versions and reset:** scores are now version 2. Older scores show greyed as "Old score — retake to update" and
+  never count as a version-2 best. **Reset all scores and progress** (type `RESET` to confirm) clears only chapter
+  scores and Mark Done ticks.
+- **Review mistakes:** wrong answers and proof "Not yet" go into a mistakes book. A home card opens up to 15 questions,
+  oldest first, with a per-chapter filter. Two correct answers on two different days clear a question.
+- **Daily goal and streak:** a goal of 5 / 10 / 15 / 20 correct answers a day (default 10), set in the Me panel. Home
+  shows "Today: n / goal", the current streak and the best streak, all calculated from a daily history.
+- Stable question IDs (chapter + hash of the question text).
+- All new data is saved in `localStorage` or `users/{uid}`, and merged on sign-in. Cloud saves now replace the whole
+  document, so removals and resets stick.
+- **Fixes:**
+  - The "← Home" button never showed.
+  - Sign-in errors used `alert()`.
+  - The nav was too wide on small phones.
+  - A correct question's Check button could be pressed again.
+- Decision record: `docs/decisions-review-streak.md`.
+- **Tests:**
+  - New suites: features 46/46, streak 25/25.
+  - Earlier suites: QA suite 90/90 (cross-check collisions 0), round 2 86/86, round 3 59/59; toolbar and
+    false-positive suites pass; sign-in and sync 10/10.
+  - Browser at localhost:8000: 186/186 checks on iPhone, iPad and laptop, light and dark; no console errors,
+    no horizontal scroll.
+
+## 2026-12-05 — Project documentation — PR #1 (f37ddbf), branch `chore/project-docs`
 - Added `CLAUDE.md` (project rules), `README.md` and this changelog.
 - `.gitignore` now also allows `CLAUDE.md`, `README.md`, `CHANGELOG.md` and `docs/**/*.md`, and still blocks
   PDFs, images, screenshots, helper JSON, Firebase CLI files, `node_modules` and Python caches.

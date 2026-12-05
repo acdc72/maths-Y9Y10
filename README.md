@@ -19,15 +19,42 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - A **symbol toolbar** (x², x³, ^, √, π, ±, °, ≤, ≥, −, ( )) sits under every answer box.
 - **Proof questions** show a model proof, then the student marks themselves with **I got it** / **Not yet**.
 - **Hints** per question, and **All Hints** for the set.
-- **Mark Done** records the chapter as complete and saves the best score.
+- **Mark Done** records the chapter as complete and saves the best score ("Best x / 15" on the chapter card).
+  Scores saved before the current answer checker show greyed as "Old score — retake to update".
+
+## Daily goal and streak
+
+- The home page shows **Today: n / goal** with a progress bar, the current streak (🔥 days in a row with the goal met)
+  and the best streak.
+- Every correct answer counts once, whether it comes from Practice, Review mistakes or a proof's **I got it**.
+- Days follow Sydney time. Today not yet met does not break the streak until the day ends; a whole missed day resets it to 0.
+
+## Review mistakes
+
+- Every wrong answer, and every proof marked **Not yet**, goes into the mistakes book.
+- The **Review mistakes (N)** card on the home page opens up to 15 of them, oldest first. They use the same question
+  cards, symbol toolbar, hints and checker as Practice.
+- Use the chapter chips to review one chapter only.
+- A question leaves the book after it is answered correctly on **2 different days**. A wrong answer starts that count again.
+
+## Me panel (⚙️ Me, top right)
+
+- **Disputed answers:** after a wrong answer, tap **I think my answer is right** to save it for a parent to check
+  (once per question per day). The Me panel lists them with **Remove**. **Copy all** copies the list as plain text, ready
+  to paste into an AI tool for checking.
+- **Daily goal:** 5, 10, 15 or 20 correct answers a day (default 10).
+- **Reset all scores and progress:** type `RESET` to confirm. It clears chapter scores and Mark Done ticks only. The
+  mistakes book, daily history, streak and disputed answers are kept.
 
 ## Progress and sign-in
 
-- Signed out, progress is saved in the browser (`localStorage`) on that device.
-- **Sign in with Google** (top right) to save progress to Firebase, so it follows the student across devices.
+- Signed out, everything (progress, scores, mistakes book, disputes, daily history and goal) is saved in the browser
+  (`localStorage`) on that device.
+- **Sign in with Google** (top right) to save it to Firebase, so it follows the student across devices.
   - Data lives in one Firestore document per user: `users/{uid}`.
   - Security rules allow each signed-in user to read and write only their own document.
-  - On the first sign-in, progress saved on the device is merged into the cloud copy.
+  - On the first sign-in, data saved on the device is merged into the cloud copy. The merge rules are in
+    `docs/decisions-review-streak.md`.
 
 ## Run locally
 
@@ -45,7 +72,7 @@ Settings → Authorised domains (`localhost` is allowed by default).
 | `index.html` | The whole app: HTML, CSS, JavaScript and all chapter content in one file. |
 | `CLAUDE.md` | Project rules: git workflow, documentation, content and testing rules. |
 | `CHANGELOG.md` | What changed in each release, with test summaries. |
-| `docs/` | Plans, review lists and decision records (e.g. `docs/new-questions-review.md`). |
+| `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the 211 added questions) and `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak). |
 | `.gitignore` | Ignores everything except the files above (the local folder also holds textbook PDFs). |
 
 ## How changes are made
