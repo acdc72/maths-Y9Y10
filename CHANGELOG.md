@@ -13,14 +13,23 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - Removed 3 alternatives that broke their own question's rule: Ch 13 helicopter "1715.6" (nearest metre), Ch 13
   tan θ = 1.5 "56.3°" (nearest degree), Ch 16 circumference r = 7 "43.96" (1 d.p.). Also removed from the sympy bank
   and `docs/new-questions-review.md`.
+- Removed 8 alternatives with **fewer** decimal places than the question asks (all Ch 13, all 2 d.p.):
+  - Q5 opposite 9, hypotenuse 15: `36.9°`, `37°`
+  - Q7 flagpole: `36.9°`
+  - Q8 ramp: `19.5°`
+  - Q10 largest angle: `81.8°`, `82°`
+  - the ladder question: `5.0`
+  A scan of every question found no others. Same-value forms such as `9.9` for `9.90` and `44` for `44.0` stay.
+  None of these were in the sympy bank or `docs/new-questions-review.md`.
 - Ch 19 Summary tip: "The median of an even number of data points is the average of the two middle values."
 - Home page: "Ch 10 is a review chapter in the textbook and is not included." after Ch 9. Chapter numbers unchanged.
 - `solutionSet()` is unchanged.
-- **Tests:** new `tab-rounding.test.js` (55) and `tab_switch_ui.py` (96, 3 devices × light/dark), both in `run-all`.
-  Against `main`'s `index.html` the new Node suite fails 35 of 55 (the bug is caught). 13 older test cases expected
-  extra decimal places to pass (QA 2, false positives 1, round 2: 2, round 3: 8). They now expect wrong, or use a
+- **Tests:** new `tab-rounding.test.js` (85) and `tab_switch_ui.py` (96, 3 devices × light/dark), both in `run-all`.
+  Against `main`'s `index.html` the new Node suite fails, catching the bug; each removed alternative is tested as wrong
+  and its stored answer as right. 16 older test cases expected
+  extra decimal places to pass (QA 2, false positives 1, round 2: 3, round 3: 10). They now expect wrong, or use a
   precision the reply fits; round 3 dropped 2 keyword cases ("nearest metre", "correct to 1 d.p.") that no longer apply. Local full run: 15/15 suites
-  pass (QA 92/92, round 2 86/86, round 3 57/57, false positives 19/19, sympy 442/442, cross-check collisions 0, no
+  pass (QA 92/92, round 2 86/86, round 3 57/57, false positives 19/19, tab and rounding 85/85, sympy 442/442, cross-check collisions 0, no
   console errors or sideways scroll).
 
 ## 2026-12-05 — Full test run — PR #3 (ba6eb4d), branch `chore/test-suite`

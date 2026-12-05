@@ -100,6 +100,33 @@ function boot() {
   ok(all.every(q => [q.a, ...(q.alts || [])].every(a => app.isCorrect(a, q))), `every stored answer and alternative is still accepted (${all.length} questions)`);
 }
 
+// ---- 2b. Alternatives with FEWER decimal places than asked were removed: each is now wrong, the stored answer is right
+{
+  const { app } = boot();
+  const all = app.CHAPTERS.flatMap(c => c.questionPool).filter(q => !app.isProof(q));
+  const find = t => all.find(q => q.ch === 13 && q.q.includes(t));
+  [["A ladder makes 65° with the ground", ["5.0", "5"], ["4.97", "4.97 m"]],
+   ["Find angle θ when opposite = 9 and hypotenuse = 15", ["36.9°", "37°", "36.9", "37"], ["36.87°", "36.87"]],
+   ["Angle of elevation to top of 30 m flagpole", ["36.9°", "36.9"], ["36.87°", "36.87"]],
+   ["A ramp is 6 m long and rises 2 m", ["19.5°", "19.5"], ["19.47°", "19.47"]],
+   ["Triangle sides 5, 7, 8. Find the largest angle", ["81.8°", "82°", "81.8"], ["81.79°", "81.79"]]].forEach(([t, wrong, right]) => {
+    const q = find(t);
+    ok(!!q, `found Ch 13 question "${t}"`); if (!q) return;
+    wrong.forEach(w => ok(!app.isCorrect(w, q), `WRONG "${w}" for "${t}" (fewer places than asked)`));
+    right.forEach(r => ok(app.isCorrect(r, q), `CORRECT "${r}" for "${t}"`));
+  });
+  // no stored alternative anywhere has fewer places than asked, unless it is the same value ("44" for "44.0", "9.9" for "9.90")
+  const places = s => Math.max(0, ...(String(s).match(/\d+(?:\.\d+)?/g) || []).map(n => (n.split(".")[1] || "").length));
+  const fewer = [];
+  all.forEach(q => { const mx = app.maxPlaces(q.q); if (mx == null) return;
+    (q.alts || []).forEach(a => { if (!/\d/.test(a) || /√|π/.test(a)) return;
+      if (places(a) < mx && !app.isCorrect(a, { a: q.a })) fewer.push(`${q.ch}: ${a} for ${q.a}`); }); });
+  ok(fewer.length === 0, `no alternative has fewer decimal places than asked, unless it equals the answer (${fewer.join("; ") || "none"})`);
+  // same-value forms with fewer places are still fine
+  const q9 = find("adjacent 7") || all.find(q => q.a === "9.90");
+  ok(q9 && app.isCorrect("9.9", q9) && app.isCorrect("9.90", q9), `"9.9" and "9.90" both right for 9.90 (same value)`);
+}
+
 // ---- 3. Content
 {
   const { app, appended } = boot();

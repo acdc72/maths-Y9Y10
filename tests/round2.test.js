@@ -15,7 +15,7 @@ R("1.67", "5/3"); W("1.7", "5/3"); W("2", "5/3"); R("10/6", "5/3"); W("1.66", "5
 W("4.9", "4.97", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("5", "4.97", ["5.0"]); W("4.94", "4.97", ["5.0"]); R("24.9", "25", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); W("24.4", "25", undefined, { q: "(correct to the nearest whole number / 1 d.p.)" }); R("36.9", "36.87°", ["36.9°", "37°"]);
 const Q = (cid, frag) => A.CHAPTERS.find(c => c.id === cid).questionPool.find(q => q.q.includes(frag));
 ok(A.isCorrect("1.73", Q(13, "tan 60°")) && !A.isCorrect("1.7", Q(13, "tan 60°")), "tan 60°: 1.73 accepted, 1.7 rejected");
-ok(A.isCorrect("5", Q(13, "ladder makes 65°")) && A.isCorrect("4.97", Q(13, "ladder makes 65°")), "ladder: alt 5.0 kept");
+ok(!A.isCorrect("5", Q(13, "ladder makes 65°")) && !A.isCorrect("5.0", Q(13, "ladder makes 65°")) && A.isCorrect("4.97", Q(13, "ladder makes 65°")), "ladder: 5 and 5.0 wrong (2 d.p. asked), 4.97 right");
 // 4. unordered
 const U = (cid, frag, reply, want) => { const q = Q(cid, frag); ok(!!q && A.isCorrect(reply, q) === want, `unordered ch${cid} "${frag}" "${reply}" -> ${want}`); };
 U(5, "consecutive even", "24 and 22", true); U(5, "consecutive even", "22, 24", true); U(5, "consecutive even", "22", false); U(5, "consecutive even", "22 and 26", false); U(5, "consecutive even", "22 and 24 and 26", false);
