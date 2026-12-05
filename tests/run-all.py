@@ -48,6 +48,7 @@ SUITES = [
     ('Daily goal and streak', [NODE, 'streak.test.js', html]),
     ('Tab switch, rounding instruction, content', [NODE, 'tab-rounding.test.js', html]),
     ('First-try goal and goal change from tomorrow', [NODE, 'first-try-goal.test.js', html]),
+    ('Hint rule and nav', [NODE, 'hint-nav.test.js', html]),
     ('sympy: every computable answer', [PY, 'sympy_check.py', html]),
 ]
 if not args.no_browser:
@@ -57,6 +58,7 @@ if not args.no_browser:
         ('Browser: features and streak', [PY, 'feature_ui.py', url, shots]),
         ('Browser: tab switch and rounding', [PY, 'tab_switch_ui.py', url, shots]),
         ('Browser: first-try feedback and goal message', [PY, 'first_try_ui.py', url, shots]),
+        ('Browser: hint feedback and one-line nav', [PY, 'hint_nav_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

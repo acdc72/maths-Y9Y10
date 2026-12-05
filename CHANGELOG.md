@@ -3,7 +3,22 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-05 — branch `fix/streak-rules`
+## Unreleased — 2026-12-05 — branch `fix/hint-and-nav`
+- **Answers after a hint don't count toward Today.** If a question's hint was opened (Show hint or All Hints) before
+  it was answered correctly, the answer still shows ✅ and counts in the set score, but adds 0 to Today, with "✅ Correct!
+  (Answers after a hint don't count toward today's goal.)". Not for proofs (the model proof is expected). A hint opened
+  after a correct answer changes nothing.
+- Note under the Today bar and in the Me panel: "Only first-try correct answers without a hint count toward the daily
+  goal."
+- **Nav on one line on phones.** The Home button, logo, Me and sign-in no longer wrap (they wrapped in the chapter and Me
+  views from 320 to 390px, and on the home page at 320px). Tighter spacing at 400px and below; below 390px, screens with
+  the Home button show the logo as 📐 only. The home page keeps the full "Year 9 Review".
+- **Tests:** new `hint-nav.test.js` (20) and `hint_nav_ui.py` (252: 320 / 360 / 375 / 390px, iPad and laptop × light /
+  dark × signed in / out × home, chapter and Me views). Against `main` the Node suite fails 14 of 20 and the browser
+  suite fails on the phone nav. The test harnesses' fake `document.querySelector` now has a `classList`; the note wording
+  is updated in the first-try suites. Local full run: 19/19 suites pass.
+
+## 2026-12-05 — First-try goal and goal change from tomorrow — PR #5 (8194551), branch `fix/streak-rules`
 - **Only first-try correct answers count toward the daily goal.** Each question in the set remembers whether it was
   checked (an empty input is not a try). Correct after a wrong try still shows ✅, counts in the set score and updates
   Review mistakes, but adds 0 to Today, with "✅ Correct! (Only first-try answers count toward today's goal.)".

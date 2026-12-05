@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
 shots = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output', 'screenshots')
 os.makedirs(shots, exist_ok=True)
-NOTE = 'Only first-try correct answers count toward the daily goal.'
+NOTE = 'Only first-try correct answers without a hint count toward the daily goal.'
 FB = "✅ Correct! (Only first-try answers count toward today's goal.)"
 res = []
 def ok(c, m):

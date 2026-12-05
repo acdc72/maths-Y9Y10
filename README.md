@@ -30,9 +30,10 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 
 - The home page shows **Today: n / goal** with a progress bar, the current streak (🔥 days in a row with the goal met)
   and the best streak.
-- Only **first-try** correct answers count, whether from Practice, Review mistakes or a proof's **I got it**. A question
-  answered correctly after a wrong try still shows ✅ and counts in the set score, but not toward Today. Each question
-  counts once per set; an empty Check is not a try.
+- Only **first-try correct answers without a hint** count, whether from Practice, Review mistakes or a proof's
+  **I got it**. A question answered correctly after a wrong try, or after its hint was opened (Show hint or All Hints),
+  still shows ✅ and counts in the set score, but not toward Today. Proofs are the exception for hints: reading the
+  model proof is expected. Each question counts once per set; an empty Check is not a try.
 - Changing the goal in the **Me** panel starts from **tomorrow**; today keeps the goal it started with
   ("New goal 5 starts tomorrow (today's goal stays 10)."). Each day is judged against its own goal.
 - Days follow Sydney time. Today not yet met does not break the streak until the day ends; a whole missed day resets it to 0.
