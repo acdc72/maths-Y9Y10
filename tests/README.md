@@ -1,0 +1,57 @@
+# Tests
+
+Every suite runs against `index.html`, the app itself, with no build step. The runner prints one summary table.
+
+## Run everything
+
+```sh
+python tests/run-all.py               # local ../index.html; browser suites at http://localhost:8000
+python tests/run-all.py --live        # https://acdc72.github.io/maths-Y9Y10/, and check it equals origin/main
+python tests/run-all.py --no-browser  # skip the Playwright suites (fast, about 5 seconds)
+```
+
+- The runner starts and stops its own `python -m http.server 8000` for local browser tests. Port 8000 must be free.
+- With `--live` it downloads the live page to `tests/output/live-index.html`, tests that copy, and first checks that the
+  live page is byte-for-byte the same as `origin/main:index.html`.
+- Logs go to `tests/output/logs/` and screenshots to `tests/output/screenshots/`. Both are git-ignored.
+- The exit code is 0 only if every suite passes.
+
+## Setup (once)
+
+- **Node.js** 18 or later (`node --version`).
+- **Python** 3.10 or later, then:
+
+```sh
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+```
+
+## The suites
+
+Each suite can also be run on its own from `tests/`, for example `node qa.test.js` or `python sympy_check.py`. The Node
+suites take an optional path to an `index.html`; the browser suites take an optional URL and screenshot folder. Every
+suite ends with a line `RESULT <passed>/<total>`.
+
+| Suite | File | What it covers |
+|---|---|---|
+| Privacy scan | `privacy.py` | Every file git tracks or has staged: no private names, no email addresses, no Firebase keys or IDs outside `index.html`'s `firebaseConfig`. Names come from `tests/private-names.txt` (one per line). That file is **git-ignored on purpose**, so the names never enter this public repo; create it locally. |
+| QA suite | `qa.test.js` | Equivalent forms that must be correct (factor and term order, solution sets, fractions, inequalities), the must-be-wrong list, one test per content fix, every stored answer and alternative accepted, and a **cross-check: no question accepts another question's answer (must be 0)**. |
+| Round 2 | `round2.test.js` | Half-unit rounding tolerance, unordered "find the numbers" answers, proof questions, pool sizes (at least 8 A / 8 B / 5 C / 4 D), New Questions giving a fresh set. |
+| Round 3 | `round3.test.js` | Rounding tolerance only when the question asks for it, every rounding keyword, the "ground" bug, "show that" questions as proof cards. |
+| Toolbar | `toolbar.test.js` | Symbol toolbar inserts at the cursor or replaces a selection; `x^2`, `sqrt`, `pi`, `±`, `≥`, `×` and units are read correctly. |
+| False positives | `false-positive.test.js` | Partial and near-miss answers stay wrong; the required right answers stay right. |
+| Sign-in and sync | `signin-sync.test.js` | Signed-out saves to `localStorage`, merge on sign-in, signed-in saves to `users/{uid}`, sign-out fallback, nav widget. Uses a mocked Firebase; no network. |
+| Features | `features.test.js` | Stable question IDs, Sydney dates, disputes (one per question per day, Copy all, Remove), score versions and reset, Review mistakes (mastery on 2 different days, order, filters), merge rules, whole-document cloud writes. |
+| Daily goal and streak | `streak.test.js` | 3 days in a row = 3, a skipped day = 0, today unmet keeps the streak, 23:59 and 00:01 in summer and winter time, no double counting, goal setting, reset, merges. |
+| sympy | `sympy_check.py` | Recomputes every computable answer from the question's givens. Original questions use `sympy_original.py`; questions added later use the bank in `sympy_new_bank.py`, which must match `index.html` exactly. Answers that cannot be computed (RHS, SAS, proofs) are listed as manual. `dump-chapters.js` extracts the question pools for it. |
+| Browser audit | `browser_audit.py` | Playwright on iPhone, iPad and laptop, light and dark: every chapter's Summary and Practice, no console errors, no sideways scroll, toolbar buttons at least 36px, New Questions mix, Enter, hints, All Hints, Mark Done, reload. |
+| Proof cards | `proof_card.py` | Show model proof, then **I got it** / **Not yet** (counts, can change, button sizes). |
+| Features in the browser | `feature_ui.py` | Disputes, the Me panel, Copy all, reset with `RESET`, Review mistakes, the daily goal and streak, the Home button and nav width, on 3 devices in light and dark. |
+
+## Adding tests
+
+Every new feature adds its tests here and a line to `SUITES` in `run-all.py` (see `CLAUDE.md`). A new suite must end
+with `RESULT <passed>/<total>` and exit non-zero on failure.
+
+To add new questions, add them to `sympy_new_bank.py` with a sympy value. `python sympy_new_bank.py <out.js> <review.md>`
+regenerates the `EXTRA_QUESTIONS` block for `index.html` and the review list in `docs/`.

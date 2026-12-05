@@ -1,0 +1,4 @@
+# Python packages for the test suites (Node.js 18+ is also needed).
+# Install: python -m pip install -r tests/requirements.txt && python -m playwright install chromium
+sympy>=1.14
+playwright>=1.65

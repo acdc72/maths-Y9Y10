@@ -39,6 +39,13 @@
   before it goes into the app. If unsure, list it; do not change it.
 
 ## Testing rules
+- Before starting any new feature or fix: on an up-to-date main, run
+  the full test run (tests/run-all) against the local file AND with
+  --live. Report the summary table. If anything fails, stop and report
+  to the repo owner before building.
+- Every new feature must add its tests to tests/ and to run-all.
+- Full test run: `python tests/run-all.py` (local) and
+  `python tests/run-all.py --live`. See tests/README.md for setup.
 - Rerun ALL existing test suites after any change, plus new tests for
   the change.
 - Test both directions: correct answers must pass, wrong answers must

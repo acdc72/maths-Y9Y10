@@ -65,6 +65,17 @@ python -m http.server 8000
 Then open http://localhost:8000. Sign-in only works on domains listed under Firebase Authentication →
 Settings → Authorised domains (`localhost` is allowed by default).
 
+## Tests
+
+```sh
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+python tests/run-all.py          # full run against the local index.html
+python tests/run-all.py --live   # full run against the live site
+```
+
+Use `--no-browser` to skip the Playwright suites. `tests/README.md` lists what each suite covers.
+
 ## Repo structure
 
 | Path | What it is |
@@ -73,6 +84,7 @@ Settings → Authorised domains (`localhost` is allowed by default).
 | `CLAUDE.md` | Project rules: git workflow, documentation, content and testing rules. |
 | `CHANGELOG.md` | What changed in each release, with test summaries. |
 | `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the 211 added questions) and `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak). |
+| `tests/` | Every test suite and `run-all.py`, the full test run (see `tests/README.md`). Output goes to the git-ignored `tests/output/`. |
 | `.gitignore` | Ignores everything except the files above (the local folder also holds textbook PDFs). |
 
 ## How changes are made
