@@ -1,0 +1,4 @@
+# Every text file uses LF line endings on checkout, on any computer.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
