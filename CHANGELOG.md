@@ -3,7 +3,26 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-05 — branch `fix/hint-and-nav`
+## Unreleased — 2026-12-06 — branch `feature/review-chapter-questions`
+- **Questions from the textbook's review chapters.** Textbook Ch 10 and Ch 20 are "Review and problem-solving" chapters
+  (10A/20A review the earlier chapters; 10B/20B are multi-step problems). They still have no page of their own. Instead,
+  69 new questions in their style are mixed into the chapters they review: 34 marked "Ch 10 review" in Ch 1–9 and 35
+  marked "Ch 20 review" in Ch 11–19. Every chapter gets 3 or 4, at least one of them a problem-solving (C or D)
+  question. One is a proof (Ch 7). They count like any other question (score, Today, Review mistakes).
+- The questions are **written new**, with new numbers and contexts. No textbook text is copied (the repo is public and
+  the book is copyright). Questions that need a diagram were left out or reworded so the text gives everything.
+- The question card shows "· Ch 10 review" or "· Ch 20 review" after the section.
+- Home page notes: after Ch 9, "Ch 10 (Review and problem-solving) has no page of its own. Its questions are mixed into
+  Ch 1–9, marked “Ch 10 review”." and the same for Ch 20 after Ch 19 (replaces "Ch 10 is a review chapter in the
+  textbook and is not included.").
+- Every new answer was recomputed with sympy (`tests/sympy_new_bank.py`, `rv=10` / `rv=20`); the full list is in
+  `docs/new-questions-review.md`. Decision record: `docs/decisions-review-chapters.md`.
+- **Tests:** new `review-questions.test.js` (57) and `review_questions_ui.py` (88: 320 and 390px phones, iPad, laptop ×
+  light / dark), both in `run-all`. Against `main` the Node suite fails 42 of 48. sympy now checks 510 answers (was
+  442); cross-check collisions 0. `round2.test.js` now expects 6 proof questions (was 5); the Ch 10 note wording is
+  updated in `tab-rounding.test.js` and `tab_switch_ui.py`.
+
+## 2026-12-06 — Hint rule and one-line nav — PR #6 (fcd1462), branch `fix/hint-and-nav`
 - **Answers after a hint don't count toward Today.** If a question's hint was opened (Show hint or All Hints) before
   it was answered correctly, the answer still shows ✅ and counts in the set score, but adds 0 to Today, with "✅ Correct!
   (Answers after a hint don't count toward today's goal.)". Not for proofs (the model proof is expected). A hint opened

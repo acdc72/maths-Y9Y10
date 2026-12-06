@@ -1,6 +1,6 @@
 # New questions for review
 
-211 new questions. Every answer was recomputed from the question’s givens and agreed (method in brackets).
+280 new questions. Every answer was recomputed from the question’s givens and agreed (method in brackets).
 
 ## Chapter 1
 - **[A]** Evaluate 4p − 3q when p = 2, q = −5.  
@@ -27,6 +27,18 @@
   **Answer:** 28 — also accepts: 28  
   *Hint/model:* a² + b² = (a − b)² + 2ab = 16 + 12 = 28  
   *Checked by:* sympy exact value
+- **[B]** Expand and simplify (x + 6)² − (x − 2)².  
+  **Answer:** 16x+32 *(Ch 10 review and problem-solving style)* — also accepts: 32+16x  
+  *Hint/model:* (x² + 12x + 36) − (x² − 4x + 4) = 16x + 32  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** (x + 5)(x + k) = x² + 2x − 15. Find k.  
+  **Answer:** −3 *(Ch 10 review and problem-solving style)* — also accepts: k=−3  
+  *Hint/model:* 5k = −15, so k = −3 (check: 5 + k = 2)  
+  *Checked by:* sympy exact value
+- **[C]** Rectangle A is x m wide and (x + 6) m long. Rectangle B is made by increasing A's width by 50% and its length by 25%. Write the difference between their perimeters (B − A) in simplest form.  
+  **Answer:** 1.5x+3 *(Ch 10 review and problem-solving style)* — also accepts: 3x/2+3, 3+1.5x  
+  *Hint/model:* Perimeter A = 2(2x + 6) = 4x + 12. B is 1.5x by 1.25(x + 6), so its perimeter is 2(2.75x + 7.5) = 5.5x + 15. Difference = 1.5x + 3  
+  *Checked by:* sympy simplify(answer − expected) = 0
 
 ## Chapter 2
 - **[A]** Simplify √98.  
@@ -61,6 +73,22 @@
   **Answer:** 5 — also accepts: x=5, 5 cm  
   *Hint/model:* x² + (x+7)² = 169; 2x² + 14x − 120 = 0; x² + 7x − 60 = 0; (x+12)(x−5) = 0; x = 5  
   *Checked by:* sympy exact value
+- **[A]** The two shorter sides of a right-angled triangle are 9 cm and 40 cm. Find the hypotenuse.  
+  **Answer:** 41 *(Ch 10 review and problem-solving style)* — also accepts: 41 cm  
+  *Hint/model:* c² = 81 + 1600 = 1681; c = 41 cm  
+  *Checked by:* sympy exact value
+- **[B]** Expand and simplify (3√2 − 1)².  
+  **Answer:** 19−6√2 *(Ch 10 review and problem-solving style)* — also accepts: 19-6sqrt(2)  
+  *Hint/model:* (3√2)² − 2(3√2)(1) + 1 = 18 − 6√2 + 1 = 19 − 6√2  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** A cylindrical jar has base radius 3 cm and height 9 cm. Find the length of the longest straight stick that fits inside, correct to 1 decimal place.  
+  **Answer:** 10.8 *(Ch 10 review and problem-solving style)* — also accepts: 10.8 cm  
+  *Hint/model:* The longest stick goes from one edge of the base to the opposite edge of the top: d² = 6² + 9² = 117; d = √117 ≈ 10.8 cm  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[D]** Express 4/(√7 − √3) with a rational denominator, in simplest form.  
+  **Answer:** √7+√3 *(Ch 10 review and problem-solving style)* — also accepts: sqrt(7)+sqrt(3), √3+√7  
+  *Hint/model:* Multiply by (√7 + √3)/(√7 + √3): 4(√7 + √3)/(7 − 3) = √7 + √3  
+  *Checked by:* sympy simplify(answer − expected) = 0
 
 ## Chapter 3
 - **[A]** Find 35% of $80.  
@@ -107,6 +135,22 @@
   **Answer:** 20 — also accepts: 20%  
   *Hint/model:* New price = 1.25P. Decrease 0.25P out of 1.25P = 0.2 = 20%  
   *Checked by:* sympy exact value
+- **[B]** What single percentage change is the same as a 20% increase followed by a 15% decrease?  
+  **Answer:** 2 *(Ch 10 review and problem-solving style)* — also accepts: 2%, 2% increase, +2%  
+  *Hint/model:* 1.20 × 0.85 = 1.02, so a 2% increase  
+  *Checked by:* sympy exact value
+- **[B]** After a 12% discount, a lamp costs $79.20. What was the price before the discount?  
+  **Answer:** 90 *(Ch 10 review and problem-solving style)* — also accepts: $90, $90.00  
+  *Hint/model:* 79.20 ÷ 0.88 = $90  
+  *Checked by:* sympy exact value
+- **[C]** A $30 000 car loan is charged 6% p.a. simple interest for 4 years and repaid in equal monthly instalments. Find the monthly instalment.  
+  **Answer:** 775 *(Ch 10 review and problem-solving style)* — also accepts: $775, $775.00  
+  *Hint/model:* Interest = 30 000 × 0.06 × 4 = $7200. Total = $37 200. 37 200 ÷ 48 = $775  
+  *Checked by:* sympy exact value
+- **[D]** A worker earns $50 000 a year. Offer A: a 3% rise now and another 3% rise a year later. Offer B: a 5% rise now and no rise a year later. Which offer pays more in total over the next two years? (Answer A or B.)  
+  **Answer:** B *(Ch 10 review and problem-solving style)* — also accepts: b, offer B  
+  *Hint/model:* A: 51 500 + 53 045 = $104 545. B: 52 500 + 52 500 = $105 000. B pays more  
+  *Checked by:* script comparison
 
 ## Chapter 4
 - **[A]** Factorise 5x² + 15x.  
@@ -149,6 +193,22 @@
   **Answer:** (x+5)(x−3) — also accepts: (x-3)(x+5)  
   *Hint/model:* Difference of squares: (x+1+4)(x+1−4) = (x+5)(x−3)  
   *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[A]** Factorise 8m²n + 12mn².  
+  **Answer:** 4mn(2m+3n) *(Ch 10 review and problem-solving style)* — also accepts: 4mn(3n+2m)  
+  *Hint/model:* HCF is 4mn: 4mn(2m + 3n)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise x² − 4x − 45.  
+  **Answer:** (x−9)(x+5) *(Ch 10 review and problem-solving style)* — also accepts: (x+5)(x-9)  
+  *Hint/model:* Two numbers with product −45 and sum −4: −9 and 5  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise 25a² − 36b².  
+  **Answer:** (5a−6b)(5a+6b) *(Ch 10 review and problem-solving style)* — also accepts: (5a+6b)(5a-6b)  
+  *Hint/model:* Difference of two squares: (5a)² − (6b)²  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[C]** A rectangle has area (x² + 9x + 20) cm² and width (x + 4) cm. Write an expression for its perimeter.  
+  **Answer:** 4x+18 *(Ch 10 review and problem-solving style)* — also accepts: 18+4x  
+  *Hint/model:* x² + 9x + 20 = (x + 4)(x + 5), so the length is x + 5. P = 2(x + 4) + 2(x + 5) = 4x + 18  
+  *Checked by:* sympy simplify(answer − expected) = 0
 
 ## Chapter 5
 - **[A]** Solve 5x + 4 = 29.  
@@ -190,6 +250,22 @@
 - **[D]** Find the largest integer x that satisfies 3(x − 2) < x + 7.  
   **Answer:** 6 — also accepts: x=6  
   *Hint/model:* 3x − 6 < x + 7; 2x < 13; x < 6.5, so the largest integer is 6  
+  *Checked by:* sympy exact value
+- **[B]** Solve 3(2x − 5) = 2(x + 7) + 1.  
+  **Answer:** 7.5 *(Ch 10 review and problem-solving style)* — also accepts: x=7.5, 15/2, x=15/2  
+  *Hint/model:* 6x − 15 = 2x + 15; 4x = 30; x = 7.5  
+  *Checked by:* sympy exact value
+- **[B]** Solve 1 − 4x ≥ 17.  
+  **Answer:** x≤−4 *(Ch 10 review and problem-solving style)* — also accepts: x ≤ -4, x<=-4  
+  *Hint/model:* −4x ≥ 16; divide by −4 and flip: x ≤ −4  
+  *Checked by:* sympy solve_univariate_inequality
+- **[C]** A father is four times as old as his son. In 6 years he will be three times as old as his son. How old is the father now?  
+  **Answer:** 48 *(Ch 10 review and problem-solving style)* — also accepts: 48 years  
+  *Hint/model:* Son s, father 4s: 4s + 6 = 3(s + 6); s = 12; father = 48  
+  *Checked by:* sympy exact value
+- **[D]** Two cars leave a town 30 minutes apart on the same road. The first averages 75 km/h and the second 90 km/h. How far from the town (in km) does the second car catch the first?  
+  **Answer:** 225 *(Ch 10 review and problem-solving style)* — also accepts: 225 km  
+  *Hint/model:* After t hours for the first car: 75t = 90(t − 0.5); 15t = 45; t = 3; distance = 225 km  
   *Checked by:* sympy exact value
 
 ## Chapter 6
@@ -236,6 +312,22 @@
 - **[D]** Using A = P(1 + r)ⁿ, find A when P = 1000, r = 0.1 and n = 2.  
   **Answer:** 1210 — also accepts: $1210, $1,210  
   *Hint/model:* A = 1000 × 1.1² = 1000 × 1.21 = 1210  
+  *Checked by:* sympy exact value
+- **[A]** Use s = ut + ½at² to find s when u = 3, a = 10 and t = 4.  
+  **Answer:** 92 *(Ch 10 review and problem-solving style)* — also accepts: s=92  
+  *Hint/model:* s = 3(4) + ½(10)(16) = 12 + 80 = 92  
+  *Checked by:* sympy exact value
+- **[B]** Make n the subject of l = a + (n − 1)d.  
+  **Answer:** n=(l−a)/d+1 *(Ch 10 review and problem-solving style)* — also accepts: (l-a)/d+1, n=(l-a+d)/d  
+  *Hint/model:* l − a = (n − 1)d; n − 1 = (l − a)/d; n = (l − a)/d + 1  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** Petrol costs R dollars per litre. The cost of V litres is C = RV dollars. Find C when V = 45 and R = 1.96.  
+  **Answer:** 88.2 *(Ch 10 review and problem-solving style)* — also accepts: $88.20, 88.20, C=88.2  
+  *Hint/model:* C = 1.96 × 45 = $88.20  
+  *Checked by:* sympy exact value
+- **[D]** Given 1/f = 1/u + 1/v, find v when f = 6 and u = 10.  
+  **Answer:** 15 *(Ch 10 review and problem-solving style)* — also accepts: v=15  
+  *Hint/model:* 1/v = 1/6 − 1/10 = 5/30 − 3/30 = 2/30 = 1/15, so v = 15  
   *Checked by:* sympy exact value
 
 ## Chapter 7
@@ -291,6 +383,18 @@
   **Answer:** 60° — also accepts: 60  
   *Hint/model:* ∠DAB + ∠ABC = 180° (co-interior): 2θ + θ = 180°; θ = 60°  
   *Checked by:* sympy exact value
+- **[A]** Two angles are supplementary and one is 38° larger than the other. Find the smaller angle.  
+  **Answer:** 71 *(Ch 10 review and problem-solving style)* — also accepts: 71°  
+  *Hint/model:* x + (x + 38) = 180; 2x = 142; x = 71°  
+  *Checked by:* sympy exact value
+- **[B]** In a parallelogram, two adjacent angles are (3x + 10)° and (2x − 5)°. Find x.  
+  **Answer:** 35 *(Ch 10 review and problem-solving style)* — also accepts: x=35  
+  *Hint/model:* Adjacent angles of a parallelogram are co-interior, so they add to 180°: 5x + 5 = 180; x = 35  
+  *Checked by:* sympy exact value
+- **[D]** In parallelogram ABCD, E is the midpoint of AB and F is the midpoint of CD. Prove that AECF is a parallelogram (outline the proof).  
+  **Answer:** proved *(Ch 10 review and problem-solving style)* — also accepts: —  
+  *Hint/model:* AB ∥ DC, so AE ∥ FC. AB = DC (opposite sides of a parallelogram), so AE = ½AB = ½DC = FC. A quadrilateral with one pair of opposite sides equal and parallel is a parallelogram, so AECF is a parallelogram.  
+  *Checked by:* model proof (self-marked, not auto-checked)
 
 ## Chapter 8
 - **[A]** Evaluate 5⁻² as a fraction.  
@@ -332,6 +436,22 @@
 - **[D]** Solve 4ˣ = 32.  
   **Answer:** 5/2 — also accepts: 2.5, x=5/2, x=2.5  
   *Hint/model:* 2²ˣ = 2⁵, so 2x = 5 and x = 5/2  
+  *Checked by:* sympy exact value
+- **[A]** Evaluate 27^(2/3) without a calculator.  
+  **Answer:** 9 *(Ch 10 review and problem-solving style)* — also accepts: 9  
+  *Hint/model:* 27^(1/3) = 3; 3² = 9  
+  *Checked by:* sympy exact value
+- **[B]** Simplify (2a³b)⁴ ÷ (4a⁵b²).  
+  **Answer:** 4a⁷b² *(Ch 10 review and problem-solving style)* — also accepts: 4a^7b^2  
+  *Hint/model:* (2a³b)⁴ = 16a¹²b⁴; 16a¹²b⁴ ÷ 4a⁵b² = 4a⁷b²  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** Simplify (3x⁻²y)⁻³, writing the answer with positive indices.  
+  **Answer:** x⁶/(27y³) *(Ch 10 review and problem-solving style)* — also accepts: x^6/(27y^3), x^6/27y^3  
+  *Hint/model:* (3x⁻²y)⁻³ = 3⁻³x⁶y⁻³ = x⁶/(27y³)  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** Light travels at about 3 × 10⁸ m/s. The Sun is about 1.5 × 10¹¹ m from Earth. How many seconds does sunlight take to reach Earth?  
+  **Answer:** 500 *(Ch 10 review and problem-solving style)* — also accepts: 500 s, 5×10², 5x10^2  
+  *Hint/model:* t = d ÷ v = (1.5 × 10¹¹) ÷ (3 × 10⁸) = 0.5 × 10³ = 500 s  
   *Checked by:* sympy exact value
 
 ## Chapter 9
@@ -391,6 +511,22 @@
   **Answer:** 50 — also accepts: 50 cm²  
   *Hint/model:* k = 10/4 = 2.5; area × k² = 8 × 6.25 = 50 cm²  
   *Checked by:* sympy exact value
+- **[A]** A 1.5 m post casts a 2 m shadow at the same time as a tree casts a 14 m shadow. How tall is the tree?  
+  **Answer:** 10.5 *(Ch 10 review and problem-solving style)* — also accepts: 10.5 m  
+  *Hint/model:* Scale factor 14 ÷ 2 = 7; 1.5 × 7 = 10.5 m  
+  *Checked by:* sympy exact value
+- **[B]** △ABC is similar to △PQR, with AB = 6 cm, BC = 9 cm and PQ = 10 cm. Find QR.  
+  **Answer:** 15 *(Ch 10 review and problem-solving style)* — also accepts: 15 cm  
+  *Hint/model:* Scale factor 10/6; QR = 9 × 10/6 = 15 cm  
+  *Checked by:* sympy exact value
+- **[C]** A girl 1.6 m tall stands 4 m from a lamp post. The tip of her 1 m shadow is exactly at the tip of the lamp post's shadow. How tall is the lamp post?  
+  **Answer:** 8 *(Ch 10 review and problem-solving style)* — also accepts: 8 m  
+  *Hint/model:* The lamp post's shadow is 4 + 1 = 5 m. Similar triangles: h/5 = 1.6/1, so h = 8 m  
+  *Checked by:* sympy exact value
+- **[D]** A straight ramp rises 1.5 m over a horizontal distance of 6 m. A vertical support stands 2 m (horizontally) from the bottom of the ramp. How tall is the support?  
+  **Answer:** 0.5 *(Ch 10 review and problem-solving style)* — also accepts: 0.5 m, 1/2  
+  *Hint/model:* Similar triangles: h/2 = 1.5/6, so h = 0.5 m  
+  *Checked by:* sympy exact value
 
 ## Chapter 11
 - **[A]** Find the gradient of the line through (1,2) and (4,11).  
@@ -444,6 +580,22 @@
 - **[D]** Find the perimeter of the triangle with vertices A(0,0), B(8,0) and C(0,6).  
   **Answer:** 24 — also accepts: 24 units  
   *Hint/model:* AB = 8, AC = 6, BC = √(64 + 36) = 10; perimeter = 24  
+  *Checked by:* sympy exact value
+- **[A]** Find the distance between (−3, 4) and (5, −2).  
+  **Answer:** 10 *(Ch 20 review and problem-solving style)* — also accepts: 10 units  
+  *Hint/model:* d² = 8² + 6² = 100; d = 10  
+  *Checked by:* sympy exact value
+- **[B]** Find the equation of the line through (2, −1) that is perpendicular to y = 4x + 3.  
+  **Answer:** y=−x/4−1/2 *(Ch 20 review and problem-solving style)* — also accepts: y=-0.25x-0.5, y=-(1/4)x-1/2  
+  *Hint/model:* Perpendicular gradient −1/4. y + 1 = −¼(x − 2), so y = −x/4 − 1/2  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** A is (−2, 0), B is (0, 4) and C is (8, 0). Find the gradient of BC.  
+  **Answer:** −1/2 *(Ch 20 review and problem-solving style)* — also accepts: -0.5  
+  *Hint/model:* m = (0 − 4)/(8 − 0) = −1/2  
+  *Checked by:* sympy exact value
+- **[D]** A is (−2, 0), B is (0, 4) and C is (8, 0). Find the area of triangle ABC.  
+  **Answer:** 20 *(Ch 20 review and problem-solving style)* — also accepts: 20 square units, 20 units²  
+  *Hint/model:* Base AC = 10 on the x-axis, height 4 (B's y-value). Area = ½ × 10 × 4 = 20  
   *Checked by:* sympy exact value
 
 ## Chapter 12
@@ -499,6 +651,22 @@
   **Answer:** 0.28 — also accepts: 7/25  
   *Hint/model:* P(A∩B) = P(A) + P(B) − P(A∪B) = 0.5 + 0.48 − 0.7 = 0.28  
   *Checked by:* sympy exact value
+- **[A]** A letter is chosen at random from the word PROBLEM. Find the probability that it is a vowel.  
+  **Answer:** 2/7 *(Ch 20 review and problem-solving style)* — also accepts: 2/7  
+  *Hint/model:* 7 letters; vowels O and E: 2/7  
+  *Checked by:* sympy exact value
+- **[B]** Cards numbered 1 to 30 are shuffled and one is chosen. Find the probability that it is odd and a multiple of 3.  
+  **Answer:** 1/6 *(Ch 20 review and problem-solving style)* — also accepts: 5/30  
+  *Hint/model:* 3, 9, 15, 21, 27: 5 cards out of 30 = 1/6  
+  *Checked by:* sympy exact value
+- **[C]** A card is drawn from a standard pack of 52, returned, and a second card is drawn. Find the probability that both cards are the same suit.  
+  **Answer:** 1/4 *(Ch 20 review and problem-solving style)* — also accepts: 0.25  
+  *Hint/model:* Whatever the first suit, the second card matches it with probability 13/52 = 1/4  
+  *Checked by:* sympy exact value
+- **[D]** In a group of 120 students, 45 play tennis, 50 play cricket and 40 play neither. One student is chosen at random. Find the probability that the student plays both.  
+  **Answer:** 1/8 *(Ch 20 review and problem-solving style)* — also accepts: 15/120, 0.125  
+  *Hint/model:* 120 − 40 = 80 play at least one. 45 + 50 − both = 80, so both = 15. P = 15/120 = 1/8  
+  *Checked by:* sympy exact value
 
 ## Chapter 13
 - **[A]** Find cos 60° as an exact value.  
@@ -553,6 +721,22 @@
   **Answer:** 64.9 — also accepts: 64.9 m  
   *Hint/model:* If d is the closer distance: h = d tan 42° = (d + 50) tan 28°. So h = 50/(1/tan 28° − 1/tan 42°) ≈ 64.9 m  
   *Checked by:* sympy value rounded to the stated d.p.
+- **[A]** A straight road rises at 5° to the horizontal. How much does it rise over 600 m along the road? Answer to the nearest metre.  
+  **Answer:** 52 *(Ch 20 review and problem-solving style)* — also accepts: 52 m  
+  *Hint/model:* rise = 600 sin 5° ≈ 52.3 m ≈ 52 m  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[B]** A plane flies 300 km on a bearing of 130°T. How far east of its starting point is it? Answer correct to 1 decimal place.  
+  **Answer:** 229.8 *(Ch 20 review and problem-solving style)* — also accepts: 229.8 km  
+  *Hint/model:* A bearing of 130°T is 40° south of due east. East distance = 300 sin 130° = 300 cos 40° ≈ 229.8 km  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[C]** From the top of a cliff 80 m high, the angle of depression to a boat is 25°. How far is the boat from the foot of the cliff? Answer to the nearest metre.  
+  **Answer:** 172 *(Ch 20 review and problem-solving style)* — also accepts: 172 m  
+  *Hint/model:* tan 25° = 80/d, so d = 80 ÷ tan 25° ≈ 171.6 m ≈ 172 m  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[D]** A hiker walks 10 km on a bearing of 300°T, then 24 km on a bearing of 030°T. How far is the hiker from the starting point?  
+  **Answer:** 26 *(Ch 20 review and problem-solving style)* — also accepts: 26 km  
+  *Hint/model:* The two directions differ by 90°, so the path makes a right angle: d² = 10² + 24² = 676; d = 26 km  
+  *Checked by:* sympy exact value
 
 ## Chapter 14
 - **[A]** Solve: x + y = 10 and y = x + 4.  
@@ -611,6 +795,22 @@
   **Answer:** x=6, y=3 — also accepts: (6,3)  
   *Hint/model:* ×6: 3x + 2y = 24; x = y + 3; 3(y + 3) + 2y = 24; y = 3; x = 6  
   *Checked by:* sympy solve() of the system
+- **[A]** Solve: y = 3x − 2 and x + y = 14.  
+  **Answer:** x=4, y=10 *(Ch 20 review and problem-solving style)* — also accepts: (4,10)  
+  *Hint/model:* x + 3x − 2 = 14; 4x = 16; x = 4; y = 10  
+  *Checked by:* sympy solve() of the system
+- **[B]** The lines y = 2x − k and y = mx + 1 meet at (3, 4). Find m and k.  
+  **Answer:** m=1, k=2 *(Ch 20 review and problem-solving style)* — also accepts: k=2, m=1  
+  *Hint/model:* 4 = 6 − k, so k = 2. 4 = 3m + 1, so m = 1  
+  *Checked by:* sympy solve() of the system
+- **[C]** A farm has ducks and goats. Together they have 50 heads and 160 legs. How many goats are there?  
+  **Answer:** 30 *(Ch 20 review and problem-solving style)* — also accepts: 30 goats  
+  *Hint/model:* d + g = 50 and 2d + 4g = 160. Subtract 2 × the first: 2g = 60; g = 30  
+  *Checked by:* sympy exact value
+- **[D]** The lines y = x + 1, y = 7 − x and y = 3x + c all pass through the same point. Find c.  
+  **Answer:** −5 *(Ch 20 review and problem-solving style)* — also accepts: c=−5  
+  *Hint/model:* x + 1 = 7 − x gives x = 3, y = 4. Then 4 = 9 + c, so c = −5  
+  *Checked by:* sympy exact value
 
 ## Chapter 15
 - **[A]** Factorise 3x² + 7x + 2.  
@@ -665,6 +865,22 @@
   **Answer:** (3x−4y)(x+2y) — also accepts: (x+2y)(3x-4y)  
   *Hint/model:* ac = −24; p = 6, q = −4: 3x² + 6xy − 4xy − 8y² = 3x(x+2y) − 4y(x+2y)  
   *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[A]** Factorise 3x² − 48.  
+  **Answer:** 3(x−4)(x+4) *(Ch 20 review and problem-solving style)* — also accepts: 3(x+4)(x-4)  
+  *Hint/model:* 3(x² − 16) = 3(x − 4)(x + 4)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise 6x² + 11x − 10.  
+  **Answer:** (3x−2)(2x+5) *(Ch 20 review and problem-solving style)* — also accepts: (2x+5)(3x-2)  
+  *Hint/model:* ac = −60: 15 and −4. 6x² + 15x − 4x − 10 = 3x(2x + 5) − 2(2x + 5) = (3x − 2)(2x + 5)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[B]** Factorise by grouping: 6ab + 9b − 4a − 6.  
+  **Answer:** (2a+3)(3b−2) *(Ch 20 review and problem-solving style)* — also accepts: (3b-2)(2a+3)  
+  *Hint/model:* 3b(2a + 3) − 2(2a + 3) = (2a + 3)(3b − 2)  
+  *Checked by:* sympy expand(answer) = question, and answer is a product
+- **[C]** Write x² + 8x + 3 in the form (x + h)² + k.  
+  **Answer:** (x+4)²−13 *(Ch 20 review and problem-solving style)* — also accepts: (x+4)^2-13  
+  *Hint/model:* Half of 8 is 4: x² + 8x + 16 − 16 + 3 = (x + 4)² − 13  
+  *Checked by:* sympy simplify(answer − expected) = 0
 
 ## Chapter 16
 - **[A]** Find the area of a circle with radius 5 cm (in terms of π).  
@@ -719,6 +935,22 @@
   **Answer:** 504π — also accepts: 504π cm³  
   *Hint/model:* Hemisphere ⅔π(6³) = 144π; cylinder π(6²)(10) = 360π; total 504π cm³  
   *Checked by:* sympy simplify(answer − expected) = 0
+- **[A]** Find the surface area of a cube with side length 1.5 m.  
+  **Answer:** 13.5 *(Ch 20 review and problem-solving style)* — also accepts: 13.5 m², 13.5 m^2  
+  *Hint/model:* 6 × 1.5² = 6 × 2.25 = 13.5 m²  
+  *Checked by:* sympy exact value
+- **[B]** A child's pool is a cylinder of radius 1.5 m and depth 30 cm. Find how many litres it holds, to the nearest litre.  
+  **Answer:** 2121 *(Ch 20 review and problem-solving style)* — also accepts: 2121 L  
+  *Hint/model:* V = π × 1.5² × 0.3 ≈ 2.1206 m³ = 2120.6 L ≈ 2121 L  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[C]** A cone of height 20 cm and radius 9 cm is filled with water. The water is poured into a rectangular tank whose base is 15 cm by 20 cm. How deep is the water in the tank? Answer correct to 2 decimal places.  
+  **Answer:** 5.65 *(Ch 20 review and problem-solving style)* — also accepts: 5.65 cm  
+  *Hint/model:* Cone: V = ⅓π × 9² × 20 = 540π ≈ 1696.5 cm³. Depth = 1696.5 ÷ (15 × 20) ≈ 5.65 cm  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[D]** A garden bed is a regular hexagon with side length 2 m. Find its area, correct to 2 decimal places.  
+  **Answer:** 10.39 *(Ch 20 review and problem-solving style)* — also accepts: 10.39 m², 10.39 m^2  
+  *Hint/model:* A regular hexagon is 6 equilateral triangles: 6 × (√3/4) × 2² = 6√3 ≈ 10.39 m²  
+  *Checked by:* sympy value rounded to the stated d.p.
 
 ## Chapter 17
 - **[A]** Solve x² − 36 = 0.  
@@ -768,6 +1000,22 @@
 - **[D]** A rectangle's length is 3 m more than its width, and its diagonal is 15 m. Find the width.  
   **Answer:** 9 — also accepts: 9 m, w=9  
   *Hint/model:* w² + (w + 3)² = 225; 2w² + 6w − 216 = 0; w² + 3w − 108 = 0; (w + 12)(w − 9) = 0; w = 9 m  
+  *Checked by:* sympy exact value
+- **[A]** Solve x² − 3x − 40 = 0.  
+  **Answer:** x = 8 or x = −5 *(unordered)* *(Ch 20 review and problem-solving style)* — also accepts: 8,-5, x=-5 or x=8  
+  *Hint/model:* (x − 8)(x + 5) = 0  
+  *Checked by:* sympy solve() solution set
+- **[B]** Solve 6x² − x − 2 = 0.  
+  **Answer:** x = 2/3 or x = −1/2 *(unordered)* *(Ch 20 review and problem-solving style)* — also accepts: 2/3,-1/2, x=-1/2 or x=2/3  
+  *Hint/model:* (3x − 2)(2x + 1) = 0, so x = 2/3 or x = −1/2  
+  *Checked by:* sympy solve() solution set
+- **[C]** Jan rides 120 km at x km/h. Len rides the same 120 km at (x + 4) km/h and takes 1.5 hours less. Find x.  
+  **Answer:** 16 *(Ch 20 review and problem-solving style)* — also accepts: x=16, 16 km/h  
+  *Hint/model:* 120/x − 120/(x + 4) = 1.5; 480 = 1.5x(x + 4); x² + 4x − 320 = 0; (x + 20)(x − 16) = 0; x = 16  
+  *Checked by:* sympy exact value
+- **[D]** A rectangular lawn's length is 3 m shorter than twice its width. Its area is 90 m². Find the width.  
+  **Answer:** 7.5 *(Ch 20 review and problem-solving style)* — also accepts: 7.5 m, 15/2  
+  *Hint/model:* x(2x − 3) = 90; 2x² − 3x − 90 = 0; (2x − 15)(x + 6) = 0; x = 7.5 m  
   *Checked by:* sympy exact value
 
 ## Chapter 18
@@ -822,6 +1070,22 @@
 - **[D]** The time T for a job is inversely proportional to the number of workers n. 5 workers take 12 days. How many workers are needed to finish in 4 days?  
   **Answer:** 15 — also accepts: 15 workers, n=15  
   *Hint/model:* k = 5 × 12 = 60; n = 60 ÷ 4 = 15  
+  *Checked by:* sympy exact value
+- **[A]** Convert 108 km/h to m/s.  
+  **Answer:** 30 *(Ch 20 review and problem-solving style)* — also accepts: 30 m/s  
+  *Hint/model:* 108 × 1000 ÷ 3600 = 30 m/s  
+  *Checked by:* sympy exact value
+- **[B]** y ∝ x³, and y = 54 when x = 3. Find y when x = 5.  
+  **Answer:** 250 *(Ch 20 review and problem-solving style)* — also accepts: y=250  
+  *Hint/model:* k = 54 ÷ 27 = 2; y = 2 × 125 = 250  
+  *Checked by:* sympy exact value
+- **[C]** A car uses 11 L per 100 km at 50 km/h and 15 L per 100 km at 90 km/h. It travels 40 km at 50 km/h and then 120 km at 90 km/h. How many litres of fuel does it use?  
+  **Answer:** 22.4 *(Ch 20 review and problem-solving style)* — also accepts: 22.4 L  
+  *Hint/model:* 40 × 11/100 = 4.4 L; 120 × 15/100 = 18 L; total 22.4 L  
+  *Checked by:* sympy exact value
+- **[D]** A jet flies from A to B at 700 km/h and returns at 560 km/h. The total flying time is 9 hours. Find the distance from A to B.  
+  **Answer:** 2800 *(Ch 20 review and problem-solving style)* — also accepts: 2800 km  
+  *Hint/model:* d/700 + d/560 = 9; (4d + 5d)/2800 = 9; d = 2800 km  
   *Checked by:* sympy exact value
 
 ## Chapter 19
@@ -880,4 +1144,16 @@
 - **[D]** Every value in a data set is doubled and then 3 is added. The original mean was 11. What is the new mean?  
   **Answer:** 25 — also accepts: 25  
   *Hint/model:* New mean = 2 × 11 + 3 = 25  
+  *Checked by:* sympy exact value
+- **[A]** Find the median of 14.2, 12.6, 13.1, 15.0, 12.9, 13.7, 14.8.  
+  **Answer:** 13.7 *(Ch 20 review and problem-solving style)* — also accepts: median=13.7  
+  *Hint/model:* Ordered: 12.6, 12.9, 13.1, 13.7, 14.2, 14.8, 15.0. The 4th value is 13.7  
+  *Checked by:* sympy exact value
+- **[B]** The mean of 9 numbers is 15. A 10th number is added and the mean becomes 16. What number was added?  
+  **Answer:** 25 *(Ch 20 review and problem-solving style)* — also accepts: 25  
+  *Hint/model:* New total 160 − old total 135 = 25  
+  *Checked by:* sympy exact value
+- **[C]** The mean of 8 numbers is 20. The numbers 26 and 34 are added. Find the new mean.  
+  **Answer:** 22 *(Ch 20 review and problem-solving style)* — also accepts: 22  
+  *Hint/model:* (8 × 20 + 26 + 34) ÷ 10 = 220 ÷ 10 = 22  
   *Checked by:* sympy exact value

@@ -25,10 +25,10 @@ with sync_playwright() as p:
             note = pg.evaluate("""(()=>{const n=document.querySelector('#chapterGrid .ch-note');if(!n)return null;
               return {text:n.textContent,prev:n.previousElementSibling.querySelector('.card-num').textContent,next:n.nextElementSibling.querySelector('.card-num').textContent,
               full:Math.abs(n.getBoundingClientRect().width-document.getElementById('chapterGrid').getBoundingClientRect().width)<2}})()""")
-            ok(note and note['text'] == 'Ch 10 is a review chapter in the textbook and is not included.' and note['prev'] == 'Ch 9' and note['next'] == 'Ch 11',
+            ok(note and note['text'] == 'Ch 10 (Review and problem-solving) has no page of its own. Its questions are mixed into Ch 1–9, marked “Ch 10 review”.' and note['prev'] == 'Ch 9' and note['next'] == 'Ch 11',
                f'{tag}: home note after Ch 9, before Ch 11')
             ok(note and note['full'], f'{tag}: the note spans the full grid width')
-            if dev == 'iphone': pg.locator('#chapterGrid .ch-note').scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-ch10-note.png'))
+            if dev == 'iphone': pg.locator('#chapterGrid .ch-note').first.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-ch10-note.png'))
 
             # chapter 5: answer 3 right and 1 wrong in Practice
             pg.locator('.chapter-card', has_text='Ch 5').first.click(); pg.wait_for_timeout(200)

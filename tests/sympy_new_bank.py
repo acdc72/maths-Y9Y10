@@ -263,6 +263,97 @@ Q(19,'D',"Five whole numbers have mean 10, median 9 and mode 7. The largest is 1
 Q(19,'D',"The mean of a, b and c is 8, and the mean of a, b, c, d and e is 10. Find the mean of d and e.","13",["13"],"a + b + c = 24; all five total 50; d + e = 26; mean 13",'num',Rational(5*10-3*8,2))
 Q(19,'D',"Every value in a data set is doubled and then 3 is added. The original mean was 11. What is the new mean?","25",["25"],"New mean = 2 × 11 + 3 = 25",'num',2*11+3)
 
+# ================= Review and problem-solving chapters (textbook Ch 10 covers Ch 1–9, Ch 20 covers Ch 11–19).
+# New questions written in the style of those chapters (new numbers and contexts); rv = the review chapter they come from.
+d = symbols('d'); SYM['d'] = d
+# CH1
+Q(1,'B',"Expand and simplify (x + 6)² − (x − 2)².","16x+32",["32+16x"],"(x² + 12x + 36) − (x² − 4x + 4) = 16x + 32",'expr',expand((x+6)**2-(x-2)**2),rv=10)
+Q(1,'B',"(x + 5)(x + k) = x² + 2x − 15. Find k.","−3",["k=−3"],"5k = −15, so k = −3 (check: 5 + k = 2)",'num',solve([5*k+15],k)[k],rv=10)
+Q(1,'C',"Rectangle A is x m wide and (x + 6) m long. Rectangle B is made by increasing A's width by 50% and its length by 25%. Write the difference between their perimeters (B − A) in simplest form.","1.5x+3",["3x/2+3","3+1.5x"],"Perimeter A = 2(2x + 6) = 4x + 12. B is 1.5x by 1.25(x + 6), so its perimeter is 2(2.75x + 7.5) = 5.5x + 15. Difference = 1.5x + 3",'expr',expand(2*(Rational(3,2)*x+Rational(5,4)*(x+6))-2*(x+x+6)),rv=10)
+# CH2
+Q(2,'A',"The two shorter sides of a right-angled triangle are 9 cm and 40 cm. Find the hypotenuse.","41",["41 cm"],"c² = 81 + 1600 = 1681; c = 41 cm",'num',sqrt(9**2+40**2),rv=10)
+Q(2,'B',"Expand and simplify (3√2 − 1)².","19−6√2",["19-6sqrt(2)"],"(3√2)² − 2(3√2)(1) + 1 = 18 − 6√2 + 1 = 19 − 6√2",'expr',expand((3*sqrt(2)-1)**2),rv=10)
+Q(2,'C',"A cylindrical jar has base radius 3 cm and height 9 cm. Find the length of the longest straight stick that fits inside, correct to 1 decimal place.","10.8",["10.8 cm"],"The longest stick goes from one edge of the base to the opposite edge of the top: d² = 6² + 9² = 117; d = √117 ≈ 10.8 cm",'round',sqrt(6**2+9**2),rv=10)
+Q(2,'D',"Express 4/(√7 − √3) with a rational denominator, in simplest form.","√7+√3",["sqrt(7)+sqrt(3)","√3+√7"],"Multiply by (√7 + √3)/(√7 + √3): 4(√7 + √3)/(7 − 3) = √7 + √3",'expr',radsimp(4/(sqrt(7)-sqrt(3))),rv=10)
+# CH3
+Q(3,'B',"What single percentage change is the same as a 20% increase followed by a 15% decrease?","2",["2%","2% increase","+2%"],"1.20 × 0.85 = 1.02, so a 2% increase",'num',(Rational(120,100)*Rational(85,100)-1)*100,rv=10)
+Q(3,'B',"After a 12% discount, a lamp costs $79.20. What was the price before the discount?","90",["$90","$90.00"],"79.20 ÷ 0.88 = $90",'num',Rational(7920,100)/Rational(88,100),rv=10)
+Q(3,'C',"A $30 000 car loan is charged 6% p.a. simple interest for 4 years and repaid in equal monthly instalments. Find the monthly instalment.","775",["$775","$775.00"],"Interest = 30 000 × 0.06 × 4 = $7200. Total = $37 200. 37 200 ÷ 48 = $775",'num',(30000+30000*Rational(6,100)*4)/48,rv=10)
+Q(3,'D',"A worker earns $50 000 a year. Offer A: a 3% rise now and another 3% rise a year later. Offer B: a 5% rise now and no rise a year later. Which offer pays more in total over the next two years? (Answer A or B.)","B",["b","offer B"],"A: 51 500 + 53 045 = $104 545. B: 52 500 + 52 500 = $105 000. B pays more",'text',"B" if 2*50000*Rational(105,100) > 50000*Rational(103,100)*(1+Rational(103,100)) else "A",rv=10)
+# CH4
+Q(4,'A',"Factorise 8m²n + 12mn².","4mn(2m+3n)",["4mn(3n+2m)"],"HCF is 4mn: 4mn(2m + 3n)",'factor',8*m**2*n+12*m*n**2,rv=10)
+Q(4,'B',"Factorise x² − 4x − 45.","(x−9)(x+5)",["(x+5)(x-9)"],"Two numbers with product −45 and sum −4: −9 and 5",'factor',x**2-4*x-45,rv=10)
+Q(4,'B',"Factorise 25a² − 36b².","(5a−6b)(5a+6b)",["(5a+6b)(5a-6b)"],"Difference of two squares: (5a)² − (6b)²",'factor',25*a**2-36*b**2,rv=10)
+Q(4,'C',"A rectangle has area (x² + 9x + 20) cm² and width (x + 4) cm. Write an expression for its perimeter.","4x+18",["18+4x"],"x² + 9x + 20 = (x + 4)(x + 5), so the length is x + 5. P = 2(x + 4) + 2(x + 5) = 4x + 18",'expr',expand(2*(x+4)+2*cancel((x**2+9*x+20)/(x+4))),rv=10)
+# CH5
+Q(5,'B',"Solve 3(2x − 5) = 2(x + 7) + 1.","7.5",["x=7.5","15/2","x=15/2"],"6x − 15 = 2x + 15; 4x = 30; x = 7.5",'num',solve(3*(2*x-5)-2*(x+7)-1,x)[0],rv=10)
+Q(5,'B',"Solve 1 − 4x ≥ 17.","x≤−4",["x ≤ -4","x<=-4"],"−4x ≥ 16; divide by −4 and flip: x ≤ −4",'ineq',solve_univariate_inequality(1-4*x>=17,x,relational=False),rv=10)
+Q(5,'C',"A father is four times as old as his son. In 6 years he will be three times as old as his son. How old is the father now?","48",["48 years"],"Son s, father 4s: 4s + 6 = 3(s + 6); s = 12; father = 48",'num',4*solve(4*x+6-3*(x+6),x)[0],rv=10)
+Q(5,'D',"Two cars leave a town 30 minutes apart on the same road. The first averages 75 km/h and the second 90 km/h. How far from the town (in km) does the second car catch the first?","225",["225 km"],"After t hours for the first car: 75t = 90(t − 0.5); 15t = 45; t = 3; distance = 225 km",'num',75*solve(75*t-90*(t-Rational(1,2)),t)[0],rv=10)
+# CH6
+Q(6,'A',"Use s = ut + ½at² to find s when u = 3, a = 10 and t = 4.","92",["s=92"],"s = 3(4) + ½(10)(16) = 12 + 80 = 92",'num',3*4+Rational(1,2)*10*16,rv=10)
+Q(6,'B',"Make n the subject of l = a + (n − 1)d.","n=(l−a)/d+1",["(l-a)/d+1","n=(l-a+d)/d"],"l − a = (n − 1)d; n − 1 = (l − a)/d; n = (l − a)/d + 1",'expr',solve(l-a-(n-1)*d,n)[0],rv=10)
+Q(6,'C',"Petrol costs R dollars per litre. The cost of V litres is C = RV dollars. Find C when V = 45 and R = 1.96.","88.2",["$88.20","88.20","C=88.2"],"C = 1.96 × 45 = $88.20",'num',Rational(196,100)*45,rv=10)
+Q(6,'D',"Given 1/f = 1/u + 1/v, find v when f = 6 and u = 10.","15",["v=15"],"1/v = 1/6 − 1/10 = 5/30 − 3/30 = 2/30 = 1/15, so v = 15",'num',1/(Rational(1,6)-Rational(1,10)),rv=10)
+# CH7
+Q(7,'A',"Two angles are supplementary and one is 38° larger than the other. Find the smaller angle.","71",["71°"],"x + (x + 38) = 180; 2x = 142; x = 71°",'num',solve(2*x+38-180,x)[0],rv=10)
+Q(7,'B',"In a parallelogram, two adjacent angles are (3x + 10)° and (2x − 5)°. Find x.","35",["x=35"],"Adjacent angles of a parallelogram are co-interior, so they add to 180°: 5x + 5 = 180; x = 35",'num',solve(3*x+10+2*x-5-180,x)[0],rv=10)
+Q(7,'D',"In parallelogram ABCD, E is the midpoint of AB and F is the midpoint of CD. Prove that AECF is a parallelogram (outline the proof).","proved",[],"AB ∥ DC, so AE ∥ FC. AB = DC (opposite sides of a parallelogram), so AE = ½AB = ½DC = FC. A quadrilateral with one pair of opposite sides equal and parallel is a parallelogram, so AECF is a parallelogram.",'proof',proof=True,rv=10)
+# CH8
+Q(8,'A',"Evaluate 27^(2/3) without a calculator.","9",["9"],"27^(1/3) = 3; 3² = 9",'num',Integer(27)**Rational(2,3),rv=10)
+Q(8,'B',"Simplify (2a³b)⁴ ÷ (4a⁵b²).","4a⁷b²",["4a^7b^2"],"(2a³b)⁴ = 16a¹²b⁴; 16a¹²b⁴ ÷ 4a⁵b² = 4a⁷b²",'expr',(2*a**3*b)**4/(4*a**5*b**2),rv=10)
+Q(8,'B',"Simplify (3x⁻²y)⁻³, writing the answer with positive indices.","x⁶/(27y³)",["x^6/(27y^3)","x^6/27y^3"],"(3x⁻²y)⁻³ = 3⁻³x⁶y⁻³ = x⁶/(27y³)",'expr',(3*x**-2*y)**-3,rv=10)
+Q(8,'C',"Light travels at about 3 × 10⁸ m/s. The Sun is about 1.5 × 10¹¹ m from Earth. How many seconds does sunlight take to reach Earth?","500",["500 s","5×10²","5x10^2"],"t = d ÷ v = (1.5 × 10¹¹) ÷ (3 × 10⁸) = 0.5 × 10³ = 500 s",'num',Rational(15*10**10)/(3*10**8),rv=10)
+# CH9
+Q(9,'A',"A 1.5 m post casts a 2 m shadow at the same time as a tree casts a 14 m shadow. How tall is the tree?","10.5",["10.5 m"],"Scale factor 14 ÷ 2 = 7; 1.5 × 7 = 10.5 m",'num',Rational(3,2)*Rational(14,2),rv=10)
+Q(9,'B',"△ABC is similar to △PQR, with AB = 6 cm, BC = 9 cm and PQ = 10 cm. Find QR.","15",["15 cm"],"Scale factor 10/6; QR = 9 × 10/6 = 15 cm",'num',9*Rational(10,6),rv=10)
+Q(9,'C',"A girl 1.6 m tall stands 4 m from a lamp post. The tip of her 1 m shadow is exactly at the tip of the lamp post's shadow. How tall is the lamp post?","8",["8 m"],"The lamp post's shadow is 4 + 1 = 5 m. Similar triangles: h/5 = 1.6/1, so h = 8 m",'num',Rational(16,10)*(4+1)/1,rv=10)
+Q(9,'D',"A straight ramp rises 1.5 m over a horizontal distance of 6 m. A vertical support stands 2 m (horizontally) from the bottom of the ramp. How tall is the support?","0.5",["0.5 m","1/2"],"Similar triangles: h/2 = 1.5/6, so h = 0.5 m",'num',2*Rational(3,2)/6,rv=10)
+# CH11
+Q(11,'A',"Find the distance between (−3, 4) and (5, −2).","10",["10 units"],"d² = 8² + 6² = 100; d = 10",'num',sqrt((5+3)**2+(-2-4)**2),rv=20)
+Q(11,'B',"Find the equation of the line through (2, −1) that is perpendicular to y = 4x + 3.","y=−x/4−1/2",["y=-0.25x-0.5","y=-(1/4)x-1/2"],"Perpendicular gradient −1/4. y + 1 = −¼(x − 2), so y = −x/4 − 1/2",'expr',-Rational(1,4)*(x-2)-1,rv=20)
+Q(11,'C',"A is (−2, 0), B is (0, 4) and C is (8, 0). Find the gradient of BC.","−1/2",["-0.5"],"m = (0 − 4)/(8 − 0) = −1/2",'num',Rational(0-4,8-0),rv=20)
+Q(11,'D',"A is (−2, 0), B is (0, 4) and C is (8, 0). Find the area of triangle ABC.","20",["20 square units","20 units²"],"Base AC = 10 on the x-axis, height 4 (B's y-value). Area = ½ × 10 × 4 = 20",'num',Rational(1,2)*(8+2)*4,rv=20)
+# CH12
+Q(12,'A',"A letter is chosen at random from the word PROBLEM. Find the probability that it is a vowel.","2/7",["2/7"],"7 letters; vowels O and E: 2/7",'num',Rational(sum(ch_ in 'AEIOU' for ch_ in 'PROBLEM'),len('PROBLEM')),rv=20)
+Q(12,'B',"Cards numbered 1 to 30 are shuffled and one is chosen. Find the probability that it is odd and a multiple of 3.","1/6",["5/30"],"3, 9, 15, 21, 27: 5 cards out of 30 = 1/6",'num',Rational(sum(1 for i in range(1,31) if i%2 and i%3==0),30),rv=20)
+Q(12,'C',"A card is drawn from a standard pack of 52, returned, and a second card is drawn. Find the probability that both cards are the same suit.","1/4",["0.25"],"Whatever the first suit, the second card matches it with probability 13/52 = 1/4",'num',Rational(sum(1 for s1 in range(4) for s2 in range(4) if s1==s2),16),rv=20)
+Q(12,'D',"In a group of 120 students, 45 play tennis, 50 play cricket and 40 play neither. One student is chosen at random. Find the probability that the student plays both.","1/8",["15/120","0.125"],"120 − 40 = 80 play at least one. 45 + 50 − both = 80, so both = 15. P = 15/120 = 1/8",'num',Rational(45+50-(120-40),120),rv=20)
+# CH13
+Q(13,'A',"A straight road rises at 5° to the horizontal. How much does it rise over 600 m along the road? Answer to the nearest metre.","52",["52 m"],"rise = 600 sin 5° ≈ 52.3 m ≈ 52 m",'round',600*sin(D(5)),dp=0,rv=20)
+Q(13,'B',"A plane flies 300 km on a bearing of 130°T. How far east of its starting point is it? Answer correct to 1 decimal place.","229.8",["229.8 km"],"A bearing of 130°T is 40° south of due east. East distance = 300 sin 130° = 300 cos 40° ≈ 229.8 km",'round',300*sin(D(130)),rv=20)
+Q(13,'C',"From the top of a cliff 80 m high, the angle of depression to a boat is 25°. How far is the boat from the foot of the cliff? Answer to the nearest metre.","172",["172 m"],"tan 25° = 80/d, so d = 80 ÷ tan 25° ≈ 171.6 m ≈ 172 m",'round',80/tan(D(25)),dp=0,rv=20)
+Q(13,'D',"A hiker walks 10 km on a bearing of 300°T, then 24 km on a bearing of 030°T. How far is the hiker from the starting point?","26",["26 km"],"The two directions differ by 90°, so the path makes a right angle: d² = 10² + 24² = 676; d = 26 km",'num',sqrt((10*sin(D(300))+24*sin(D(30)))**2+(10*cos(D(300))+24*cos(D(30)))**2),rv=20)
+# CH14
+Q(14,'A',"Solve: y = 3x − 2 and x + y = 14.","x=4, y=10",["(4,10)"],"x + 3x − 2 = 14; 4x = 16; x = 4; y = 10",'pairs',pairs([y-3*x+2,x+y-14],[x,y]),rv=20)
+Q(14,'B',"The lines y = 2x − k and y = mx + 1 meet at (3, 4). Find m and k.","m=1, k=2",["k=2, m=1"],"4 = 6 − k, so k = 2. 4 = 3m + 1, so m = 1",'pairs',pairs([4-(2*3-k),4-(m*3+1)],[m,k]),rv=20)
+Q(14,'C',"A farm has ducks and goats. Together they have 50 heads and 160 legs. How many goats are there?","30",["30 goats"],"d + g = 50 and 2d + 4g = 160. Subtract 2 × the first: 2g = 60; g = 30",'num',pairs([x+y-50,2*x+4*y-160],[x,y])[y],rv=20)
+Q(14,'D',"The lines y = x + 1, y = 7 − x and y = 3x + c all pass through the same point. Find c.","−5",["c=−5"],"x + 1 = 7 − x gives x = 3, y = 4. Then 4 = 9 + c, so c = −5",'num',solve(4-(3*3+k),k)[0] if pairs([y-x-1,y-7+x],[x,y])=={x:3,y:4} else None,rv=20)
+# CH15
+Q(15,'A',"Factorise 3x² − 48.","3(x−4)(x+4)",["3(x+4)(x-4)"],"3(x² − 16) = 3(x − 4)(x + 4)",'factor',3*x**2-48,rv=20)
+Q(15,'B',"Factorise 6x² + 11x − 10.","(3x−2)(2x+5)",["(2x+5)(3x-2)"],"ac = −60: 15 and −4. 6x² + 15x − 4x − 10 = 3x(2x + 5) − 2(2x + 5) = (3x − 2)(2x + 5)",'factor',6*x**2+11*x-10,rv=20)
+Q(15,'B',"Factorise by grouping: 6ab + 9b − 4a − 6.","(2a+3)(3b−2)",["(3b-2)(2a+3)"],"3b(2a + 3) − 2(2a + 3) = (2a + 3)(3b − 2)",'factor',6*a*b+9*b-4*a-6,rv=20)
+Q(15,'C',"Write x² + 8x + 3 in the form (x + h)² + k.","(x+4)²−13",["(x+4)^2-13"],"Half of 8 is 4: x² + 8x + 16 − 16 + 3 = (x + 4)² − 13",'expr',x**2+8*x+3,rv=20)
+# CH16
+Q(16,'A',"Find the surface area of a cube with side length 1.5 m.","13.5",["13.5 m²","13.5 m^2"],"6 × 1.5² = 6 × 2.25 = 13.5 m²",'num',6*Rational(3,2)**2,rv=20)
+Q(16,'B',"A child's pool is a cylinder of radius 1.5 m and depth 30 cm. Find how many litres it holds, to the nearest litre.","2121",["2121 L"],"V = π × 1.5² × 0.3 ≈ 2.1206 m³ = 2120.6 L ≈ 2121 L",'round',pi*Rational(3,2)**2*Rational(3,10)*1000,dp=0,rv=20)
+Q(16,'C',"A cone of height 20 cm and radius 9 cm is filled with water. The water is poured into a rectangular tank whose base is 15 cm by 20 cm. How deep is the water in the tank? Answer correct to 2 decimal places.","5.65",["5.65 cm"],"Cone: V = ⅓π × 9² × 20 = 540π ≈ 1696.5 cm³. Depth = 1696.5 ÷ (15 × 20) ≈ 5.65 cm",'round',Rational(1,3)*pi*81*20/(15*20),rv=20)
+Q(16,'D',"A garden bed is a regular hexagon with side length 2 m. Find its area, correct to 2 decimal places.","10.39",["10.39 m²","10.39 m^2"],"A regular hexagon is 6 equilateral triangles: 6 × (√3/4) × 2² = 6√3 ≈ 10.39 m²",'round',6*sqrt(3)/4*2**2,rv=20)
+# CH17
+Q(17,'A',"Solve x² − 3x − 40 = 0.","x = 8 or x = −5",["8,-5","x=-5 or x=8"],"(x − 8)(x + 5) = 0",'set',solve(x**2-3*x-40,x),unordered=True,rv=20)
+Q(17,'B',"Solve 6x² − x − 2 = 0.","x = 2/3 or x = −1/2",["2/3,-1/2","x=-1/2 or x=2/3"],"(3x − 2)(2x + 1) = 0, so x = 2/3 or x = −1/2",'set',solve(6*x**2-x-2,x),unordered=True,rv=20)
+Q(17,'C',"Jan rides 120 km at x km/h. Len rides the same 120 km at (x + 4) km/h and takes 1.5 hours less. Find x.","16",["x=16","16 km/h"],"120/x − 120/(x + 4) = 1.5; 480 = 1.5x(x + 4); x² + 4x − 320 = 0; (x + 20)(x − 16) = 0; x = 16",'num',[s_ for s_ in solve(Rational(120)/x-Rational(120)/(x+4)-Rational(3,2),x) if s_>0][0],rv=20)
+Q(17,'D',"A rectangular lawn's length is 3 m shorter than twice its width. Its area is 90 m². Find the width.","7.5",["7.5 m","15/2"],"x(2x − 3) = 90; 2x² − 3x − 90 = 0; (2x − 15)(x + 6) = 0; x = 7.5 m",'num',[s_ for s_ in solve(x*(2*x-3)-90,x) if s_>0][0],rv=20)
+# CH18
+Q(18,'A',"Convert 108 km/h to m/s.","30",["30 m/s"],"108 × 1000 ÷ 3600 = 30 m/s",'num',Rational(108*1000,3600),rv=20)
+Q(18,'B',"y ∝ x³, and y = 54 when x = 3. Find y when x = 5.","250",["y=250"],"k = 54 ÷ 27 = 2; y = 2 × 125 = 250",'num',Rational(54,27)*5**3,rv=20)
+Q(18,'C',"A car uses 11 L per 100 km at 50 km/h and 15 L per 100 km at 90 km/h. It travels 40 km at 50 km/h and then 120 km at 90 km/h. How many litres of fuel does it use?","22.4",["22.4 L"],"40 × 11/100 = 4.4 L; 120 × 15/100 = 18 L; total 22.4 L",'num',40*Rational(11,100)+120*Rational(15,100),rv=20)
+Q(18,'D',"A jet flies from A to B at 700 km/h and returns at 560 km/h. The total flying time is 9 hours. Find the distance from A to B.","2800",["2800 km"],"d/700 + d/560 = 9; (4d + 5d)/2800 = 9; d = 2800 km",'num',solve(d/700+d/560-9,d)[0],rv=20)
+# CH19
+Q(19,'A',"Find the median of 14.2, 12.6, 13.1, 15.0, 12.9, 13.7, 14.8.","13.7",["median=13.7"],"Ordered: 12.6, 12.9, 13.1, 13.7, 14.2, 14.8, 15.0. The 4th value is 13.7",'num',Rational(str(st.median([14.2,12.6,13.1,15.0,12.9,13.7,14.8]))),rv=20)
+Q(19,'B',"The mean of 9 numbers is 15. A 10th number is added and the mean becomes 16. What number was added?","25",["25"],"New total 160 − old total 135 = 25",'num',10*16-9*15,rv=20)
+Q(19,'C',"The mean of 8 numbers is 20. The numbers 26 and 34 are added. Find the new mean.","22",["22"],"(8 × 20 + 26 + 34) ÷ 10 = 220 ÷ 10 = 22",'num',Rational(8*20+26+34,10),rv=20)
+
 # ================= verification
 TR = standard_transformations + (implicit_multiplication_application, convert_xor)
 def parse(s):
@@ -322,6 +413,7 @@ if __name__ == '__main__':
         o = {'s': e['s'], 'q': e['q'], 'a': e['a'], 'alts': e['alts'], 'h': e['h']}
         if e.get('unordered'): o['unordered'] = True
         if e.get('proof'): o['proof'] = True
+        if e.get('rv'): o['rv'] = e['rv']
         by.setdefault(e['ch'], []).append(o)
     js = 'const EXTRA_QUESTIONS=' + json.dumps({str(kk): vv for kk, vv in by.items()}, ensure_ascii=False, separators=(',', ':')) + ';'
     open(sys.argv[1], 'w', encoding='utf-8').write(js)
@@ -333,6 +425,7 @@ if __name__ == '__main__':
         md.append(f'## Chapter {ch}')
         for e in [e for e in NEW if e['ch'] == ch]:
             extra = ' *(unordered)*' if e.get('unordered') else ''
+            if e.get('rv'): extra += f" *(Ch {e['rv']} review and problem-solving style)*"
             md.append(f"- **[{e['s']}]** {e['q']}  \n  **Answer:** {e['a']}{extra} — also accepts: {', '.join(e['alts']) or '—'}  \n  *Hint/model:* {e['h']}  \n  *Checked by:* {how[e['kind']]}")
         md.append('')
     open(sys.argv[2], 'w', encoding='utf-8').write('\n'.join(md))
