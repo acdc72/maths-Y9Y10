@@ -26,6 +26,9 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - A **symbol toolbar** (x², x³, ^, √, π, ±, °, ≤, ≥, −, ( )) sits under every answer box.
 - **Proof questions** show a model proof, then the student marks themselves with **I got it** / **Not yet**.
 - **Hints** per question, and **All Hints** for the set.
+- **Diagrams** are drawn from each question's own numbers (SVG, no image files), for example right triangles in
+  Ch 2 and Ch 13. Open `index.html?gallery` to see every diagram in the app on one page, with its alt text and answer.
+  Plan and progress: `docs/diagram-audit.md`.
 - **Mark Done** records the chapter as complete and saves the best score ("Best x / 15" on the chapter card).
   Scores saved before the current answer checker show greyed as "Old score — retake to update".
 
@@ -55,6 +58,8 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
   (once per question per day). The Me panel lists them with **Remove**. **Copy all** copies the list as plain text, ready
   to paste into an AI tool for checking.
 - **Daily goal:** 5, 10, 15 or 20 correct answers a day (default 10).
+- **Diagrams:** "Show diagrams" on or off (default on, saved on this device only). Off hides the diagrams that only
+  help; diagrams a question needs always show.
 - **Reset all scores and progress:** type `RESET` to confirm. It clears chapter scores and Mark Done ticks only. The
   mistakes book, daily history, streak and disputed answers are kept.
 

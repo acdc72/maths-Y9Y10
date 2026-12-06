@@ -51,6 +51,7 @@ SUITES = [
     ('Hint rule and nav', [NODE, 'hint-nav.test.js', html]),
     ('Review questions (Ch 10 and Ch 20)', [NODE, 'review-questions.test.js', html]),
     ('Wording fixes and step-0 tables', [NODE, 'wording-step0.test.js', html]),
+    ('Diagrams step 1 (right triangle, setting, gallery)', [NODE, 'diagrams-step1.test.js', html]),
     ('sympy: every computable answer', [PY, 'sympy_check.py', html]),
 ]
 if not args.no_browser:
@@ -63,6 +64,7 @@ if not args.no_browser:
         ('Browser: hint feedback and one-line nav', [PY, 'hint_nav_ui.py', url, shots]),
         ('Browser: review questions and notes', [PY, 'review_questions_ui.py', url, shots]),
         ('Browser: step-0 tables (stem-and-leaf, frequency)', [PY, 'step0_ui.py', url, shots]),
+        ('Browser: diagrams step 1 and gallery', [PY, 'diagrams_step1_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

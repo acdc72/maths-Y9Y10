@@ -3,7 +3,34 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-06 — branch `fix/wording-and-step0`
+## Unreleased — 2026-12-06 — branch `feature/diagrams-step1`
+- **Step 1 of the diagram engine: geometry core + right triangle** (`docs/diagram-audit.md` 4.1, format in 5.4).
+  Figures are SVG drawn from each question's own numbers, in plain line art:
+  - 28 questions: 7 in Ch 2 (Pythagoras) and 21 in Ch 13 (trigonometry). 2 are REQUIRED (`2-172168c`, `13-08t90n5`
+    with its two observers) and 26 HELPFUL.
+  - Summary cards: Ch 2 C1 (a/b/c triangle, plus one figure per worked example) and Ch 13 C1
+    (Hypotenuse/Opposite/Adjacent, plus the worked example).
+  - Every label is copied from the question text; the unknown is `?` (or the question's own letter) in a bold
+    accent colour. No computed number is ever drawn, so no figure gives the answer away.
+  - Drawn to scale from the given numbers. Very flat or tall shapes, and algebra-only labels, get a typical shape
+    and a “Not to scale” note (5 questions).
+  - Each figure has alt text (`role="img"`, `aria-label` and `<title>`), works in light and dark, and keeps label
+    text at least 14px on a 320px phone.
+- **Show diagrams** setting in the Me panel: on by default, saved on this device. Off hides HELPFUL figures; REQUIRED
+  figures always show.
+- **Gallery:** `index.html?gallery` shows every figure in the app with its ID, alt text and answer, for checking by eye.
+- **Fix:** on a 320px phone the Check button stuck out past the card; the answer box can now shrink.
+- **No wording changes were needed:** the two right-triangle rewordings were done in PR #9, and every step-1 question
+  still reads fully without its figure (HELPFUL figures can be switched off). All 519 IDs unchanged.
+- Docs: `docs/diagram-audit.md` section 5 records the owner's decision on numbers in figures (table figures may hold
+  numbers only in the table; SVG figures keep every number in the text), the progress table and step 1 as built (5.4).
+  README covers diagrams, the setting and the gallery.
+- **Tests:** new `diagrams-step1.test.js` (36) and `diagrams_step1_ui.py` (328: 320 and 390px phones, iPad, laptop ×
+  light/dark; gallery screenshots in `tests/output/screenshots/`, git-ignored), both in `run-all`. A mutation check
+  (putting the answer “10 cm” into a figure) makes the Node suite fail. `wording-step0.test.js` now counts table
+  figures only (right triangles exist now).
+
+## 2026-12-06 — Wording fixes and diagram step 0 — PR #9 (cf47e1b), branch `fix/wording-and-step0`
 - **Wording fixes** (text-only items from `docs/diagram-audit.md` 4.3). Every number is kept, and every answer was
   recomputed with sympy and is unchanged:
   - the 3 Ch 7 proofs now name ABCD (and M), the letters their model proofs use (`7-0jq676x`, `7-1awk89c`, `7-1nvn0aq`)
