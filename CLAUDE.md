@@ -35,6 +35,9 @@
   files, commit messages, PR text.
 - Never commit PDFs, screenshots, images or helper/secret files.
 - Keep the single-file HTML design for the app.
+- Textbook content (the ICE-EM chapters, including the Ch 10 and Ch 20 review chapters) is a
+  source of skills only: write new questions with new numbers and contexts. Never copy
+  textbook text into the repo.
 - Every maths answer must be independently recomputed (sympy or script)
   before it goes into the app. If unsure, list it; do not change it.
 

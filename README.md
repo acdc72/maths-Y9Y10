@@ -7,8 +7,11 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 
 ## What it does
 
-- **18 chapters** (Algebra to Statistics), numbered as in the textbook. Chapter 10 is a review chapter and is not
-  included; the home page says so after Ch 9.
+- **18 chapters** (Algebra to Statistics), numbered as in the textbook.
+- Textbook **Ch 10 and Ch 20** are "Review and problem-solving" chapters and have no page of their own. Questions in
+  their style are mixed into the chapters they review, marked **"Ch 10 review"** (Ch 1–9) or **"Ch 20 review"**
+  (Ch 11–19) on the question card. The home page says so after Ch 9 and after Ch 19.
+- Questions are written for this app; textbook text is never copied (the repo is public).
 - Switching between **Summary** and **Practice** keeps the set: typed answers, ticks and the score stay.
 - Each chapter has a **Summary** tab (key concepts, worked examples, formula pills) and a **Practice** tab.
 - Practice sets are drawn from a question pool in four sections:

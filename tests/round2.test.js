@@ -27,7 +27,7 @@ ok(!A.isCorrect("5 and 9", Q(14, "Twice a first number")), "not unordered: first
 ok(!A.isCorrect("x+22, 24", Q(5, "consecutive even")), "unordered rejects extra algebra");
 // 3. proof questions
 const proofs = A.CHAPTERS.flatMap(c => c.questionPool.filter(A.isProof).map(q => `ch${c.id}: ${q.q.slice(0, 50)}`));
-ok(proofs.length === 5, `5 proof questions found (${proofs.length}): ${proofs.join(" | ")}`);
+ok(proofs.length === 6, `6 proof questions found (${proofs.length}): ${proofs.join(" | ")}`);
 ok(A.CHAPTERS.every(c => c.questionPool.filter(A.isProof).every(q => q.h && q.h.length > 60)), "every proof question has a model proof");
 // 2. pool sizes and regen
 A.CHAPTERS.forEach(ch => { const n = { A: 0, B: 0, C: 0, D: 0 }; ch.questionPool.forEach(q => n[q.s]++);

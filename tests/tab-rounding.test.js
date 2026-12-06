@@ -135,7 +135,7 @@ function boot() {
   ok(!/EVEN many/.test(c19), "Ch 19: old wording gone");
   app.renderHome();
   const i = appended.findIndex(n => n.className === "ch-note");
-  ok(i >= 0 && appended[i].textContent === "Ch 10 is a review chapter in the textbook and is not included.", "home: note about Ch 10");
+  ok(i >= 0 && appended[i].textContent === "Ch 10 (Review and problem-solving) has no page of its own. Its questions are mixed into Ch 1–9, marked “Ch 10 review”.", "home: note about Ch 10");
   ok(i > 0 && /Ch 9</.test(appended[i - 1].innerHTML) && /Ch 11</.test(appended[i + 1].innerHTML), "home: the note sits between the Ch 9 and Ch 11 cards");
   ok(app.CHAPTERS.map(c => c.num).join(",").includes("Ch 9,Ch 11"), "textbook chapter numbers kept (Ch 9 then Ch 11)");
 }
