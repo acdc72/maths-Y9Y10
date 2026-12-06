@@ -28,7 +28,7 @@ T(19, "mean of: 4, 7, 9, 2, 8", "6.5", false); T(19, "mean of: 4, 7, 9, 2, 8", "
 T(13, "tan 60°", "1.73", true); T(13, "tan 60°", "1.7", false); T(19, "one value of 20 is removed", "11.11", true); T(19, "one value of 20 is removed", "11", false);
 ok(!A.ROUND_RE.test("reaches up the wall from the ground") && !A.ROUND_RE.test("walks around the park"), "ground/around do not count as rounding");
 T(13, "ladder makes 65°", "4.97", true); T(13, "ladder makes 65°", "4.966", false); T(13, "ladder makes 65°", "5", false); T(13, "ladder makes 65°", "4.9", false);
-T(13, "Angles of elevation of a tower", "136.6", true); T(13, "Angles of elevation of a tower", "136.60", false); T(13, "Angles of elevation of a tower", "137", false);
+T(13, "angles of elevation of the top of the tower", "136.6", true); T(13, "angles of elevation of the top of the tower", "136.60", false); T(13, "angles of elevation of the top of the tower", "137", false);
 T(17, "hit the ground again", "4", true); T(17, "hit the ground again", "4.4", false);
 // rounded answers: every single-number answer whose value is not exact must have rounding words (or be a listed alt)
 const showThat = A.CHAPTERS.flatMap(c => c.questionPool.filter(q => /show that|prove/i.test(q.q)).map(q => ({ c: c.id, q })));

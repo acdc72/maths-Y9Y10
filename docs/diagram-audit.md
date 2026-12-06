@@ -1,6 +1,7 @@
 # Diagram audit — Phase 0
 
-**Status:** draft for the repo owner's review. Documentation only: `index.html` is not changed.
+**Status:** reviewed and approved by the repo owner (PR #8, merged 2026-12-06). The owner's decisions and progress
+are in [section 5](#5-decisions-and-progress). Phase 0 itself was documentation only.
 **Branch:** `chore/diagram-audit` · **Date:** 2026-12-06 (Sydney) · **App version audited:** main at `c3c3867` (PR #7 merged).
 
 **Purpose:** find which questions and Summary cards need a diagram, so we can plan a *diagram engine*: a small,
@@ -558,3 +559,63 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
   2. Should HELPFUL figures show by default, or behind a “Show diagram” button? Recommended: REQUIRED figures always
      shown; HELPFUL figures shown by default with a setting to hide them.
   3. Should the wording changes in 4.3 go in the same PR as each figure (recommended), or in one separate PR?
+
+## 5. Decisions and progress
+
+### 5.1 Owner's decisions on 4.5 (2026-12-06)
+
+1. **Phase 1 = steps 0, 1 and 2**, each as its own PR.
+2. **REQUIRED figures always show. HELPFUL figures show by default**, with a **“Show diagrams” on/off setting in the
+   Me panel**. The setting arrives with the first HELPFUL figure (step 1); step 0's figures are all REQUIRED.
+3. **Wording:** text-only fixes from 4.3 that make sense without a figure go in their own PR
+   (`fix/wording-and-step0`, below). Wording that refers to “the diagram” goes in the same PR as that figure.
+
+### 5.2 Progress
+
+| PR | Branch | What | Status |
+|---|---|---|---|
+| #8 | `chore/diagram-audit` | This audit (Phase 0) | merged 2026-12-06 |
+| next | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | open |
+| later | — | Step 1: geometry core + right triangle; “Show diagrams” setting | not started |
+| later | — | Step 2: quadrilateral, triangle pair, nested triangles, general triangle, angle figure | not started |
+
+**Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
+and are unchanged):
+
+| ID | New text |
+|---|---|
+| `7-0jq676x` | In rectangle ABCD, prove that the diagonals AC and BD are equal (outline the proof). |
+| `7-1awk89c` | ABCD is a parallelogram. Prove that its opposite angles are equal, that is ∠B = ∠D and ∠A = ∠C (outline the proof). |
+| `7-1nvn0aq` | The diagonals of rhombus ABCD meet at M. Prove that the diagonals are perpendicular (outline the proof). |
+| `2-172168c` | A right-angled triangle has sides a, b and c, where c is the hypotenuse. If c = 13 and b = 5, find a. |
+| `13-08t90n5` | Points A and B are 100 m apart on level ground, in line with the base of a tower and on the same side of it, with B nearer the tower. The angles of elevation of the top of the tower are 30° from A and 45° from B. Find the height of the tower (correct to 1 d.p.). |
+| `9-179ijhq` | A straight ramp rises 1.5 m over a horizontal distance of 6 m. A vertical support stands under the ramp, 2 m (horizontally) from the bottom end of the ramp. How tall is the support? |
+| `16-08vbeb3` | A shape is made from a 12 cm × 5 cm rectangle with a semicircle on one 5 cm end (the semicircle's diameter is 5 cm). Find the total area of the shape, correct to 1 d.p. |
+
+**Step 0, done in `fix/wording-and-step0`:**
+
+| ID / card | New text | Figure |
+|---|---|---|
+| `19-0kbir1d` | Find the median of the 6 values in the stem-and-leaf plot. | `{t:"stemleaf", rows:[["1","2 3 5"],["2","0 4 8"]], key:"1 \| 2 = 12"}` |
+| `19-1g6lstg` | Find the mean of the 10 values in the frequency table. | `{t:"freqtable", head:["Value","Frequency"], rows:[[1,3],[2,5],[3,2]]}` |
+| Ch 19 C2 “Data displays”, worked example | (unchanged) | `figs:[{t:"stemleaf", rows:[["2","1 3 5"],["3","0 2 4 7"],["4","1 8"]], key:"2 \| 1 = 21"}]`, placed where the card has `<!--fig0-->` |
+
+The histogram part of the Ch 19 C2 card waits for step 7.
+
+**Still to do from 4.3** (they refer to a figure, so each goes with its figure): `2-17akyuh` (solids, step 4),
+`7-0u4fvuw`, `7-1wgg6y2`, `7-13at71l`, `9-0a8rkv2`, `9-1woqx6t`, `9-06npq6r` (step 2).
+
+### 5.3 How it is built (for the next steps)
+
+- **Stable IDs.** A question's ID is a hash of its text. A reworded question keeps its old text in `idq`, so its ID,
+  and every saved score, mistake and dispute linked to it, stays the same (`7-0jq676x` is still `7-0jq676x`).
+- **The fig hook.** `renderFig(fig)` returns the figure's HTML, or an empty string when there is no `fig` or its type
+  is not built yet. The question card and the proof card put it right under the question text. A Summary card has
+  `figs: [...]`, and its HTML marks each place with `<!--fig0-->`, `<!--fig1-->` and so on.
+- **Tables are HTML, not SVG:** `<table>` with a `<caption>`, `scope` on the header cells, and the key as a
+  `<figcaption>`. Screen readers read them as tables. They use the app's colour variables, so they work in light and
+  dark. Every label goes through `esc()`.
+- **Numbers in tables:** the two step-0 questions no longer repeat their data in the text, because the table is real
+  text that screen readers read and the tests check. **For the owner to confirm in this PR:** the 4.3 rule “keep
+  every number in the text” was written with SVG figures in mind. SVG figures in later steps keep every number in the
+  question text as well.

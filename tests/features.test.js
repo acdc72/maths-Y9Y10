@@ -23,7 +23,7 @@ function boot(store, cloud) {
   // ---- question IDs
   let { app, els } = boot({}, {});
   const all = app.CHAPTERS.flatMap(c => c.questionPool);
-  ok(all.every(q => q.id === q.ch + "-" + app.hashId(q.ch + "|" + q.q)), "IDs = chapter + hash of chapter|question text");
+  ok(all.every(q => q.id === q.ch + "-" + app.hashId(q.ch + "|" + (q.idq || q.q))), "IDs = chapter + hash of chapter|question text (the original text, idq, for a reworded question)");
   ok(new Set(all.map(q => q.id)).size === all.length, `all ${all.length} question IDs unique`);
   ok(app.QBYID.size === all.length, "lookup by ID covers every question");
   const before = new Map(all.map(q => [q.q + q.ch, q.id]));
