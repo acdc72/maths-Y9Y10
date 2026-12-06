@@ -585,8 +585,10 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 |---|---|---|---|
 | #8 | `chore/diagram-audit` | This audit (Phase 0) | merged 2026-12-06 |
 | #9 | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | merged 2026-12-06 |
-| next | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | open |
-| later | — | Step 2: quadrilateral, triangle pair, nested triangles, general triangle, angle figure; Ch 13 C2 card | not started |
+| #10 | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | merged 2026-12-06 |
+| #11 | `fix/test-line-endings` | `.gitattributes` (LF on every checkout); gallery test accepts CRLF | merged 2026-12-07 |
+| next | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2 and Ch 13 C2 cards), 7 rewordings (see 5.5) | open |
+| later | — | Phase 2: step 3 coordinate grid onwards (4.1) | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
 and are unchanged):
@@ -684,3 +686,61 @@ figures can be switched off. No figure is referred to as “the diagram”.
 - `figCanvas()` provides lines, polygons, right-angle marks, angle arcs with labels, side labels pushed outward along
   the normal, and the fitted viewBox.
 - `rtSolve()` and `figRtri()` are the right-triangle layer on top of it.
+
+### 5.5 Step 2 as built: quadrilaterals, triangle pairs, nested triangles, general triangles, angle figures
+
+**What has figures:** all 51 step-2 questions (7 REQUIRED, 44 HELPFUL) and three cards:
+- **Ch 7 C1** “Congruence tests”: SSS, SAS, AAS and RHS pairs (REQUIRED, small, two to a row), plus the worked example
+  △ABC, △DEF (HELPFUL).
+- **Ch 7 C2** “Special quadrilaterals”: parallelogram, rectangle, rhombus and square (REQUIRED).
+- **Ch 13 C2** “Finding angles”: the O/A/H triangle with θ to find, and the worked example Opp = 5, Hyp = 13 (HELPFUL;
+  right-triangle type from step 1).
+- Not done: the Ch 9 C1/C2 HELPFUL card figures (triangle pairs) were not in the owner's step-2 list.
+
+**Wording changes** (old text kept as `idq`, so IDs do not change; every number kept; sympy 510/510):
+
+| ID | New text | Why |
+|---|---|---|
+| `7-0u4fvuw`, `7-1wgg6y2`, `7-13at71l` | “Which congruence test shows these two triangles are congruent: …” (the old description is kept after the colon) | 4.3. The question still reads fully when HELPFUL figures are off. |
+| `9-0a8rkv2` | “In the diagram, D is on AB and E is on AC of △ABC, with DE ∥ BC. AD = 3, DB = 6 and DE = 5. Find BC.” | 4.3; REQUIRED figure, always shown. |
+| `9-1woqx6t` | “In the diagram, … AD = 4 and AB = 10. The area of the shaded △ADE is 8 cm². Find the area of △ABC.” | 4.3; the figure shades △ADE. |
+| `9-06npq6r` | “… The ray of light from the top of the lamp post passes over her head to the tip of her 1 m shadow. …” | 4.3: the old wording was hard to picture. |
+| `7-1cp8zy3` | “Two angles are supplementary and one is 38° larger than the other: call them x° and (x + 38)°. Find the smaller angle.” | New in step 2: the figure's labels x° and (x + 38)° must come from the text. **For the owner to review.** |
+
+“In the diagram” is used only where the figure is REQUIRED (always shown). A test checks this.
+
+**Proof figures show only what the question gives:**
+- `7-1nvn0aq` rhombus ABCD: four equal sides, diagonals meeting at M, **no right-angle mark** at M.
+- `7-0jq676x` rectangle ABCD: four right angles and the diagonals AC and BD, **no equal marks** on them.
+- `7-1awk89c` parallelogram ABCD: parallel arrows only; no diagonal, no angle marks.
+- `7-018res3`: only AB = CD and AB ∥ CD are marked.
+- `7-1nlbs3e`: parallelogram arrows, E and F as midpoints, AECF dashed with no marks.
+- The same rule applies where the answer is a property: no right-angle mark where a rhombus's diagonals cross
+  (`7-1vxgehh`, `7-078n7h1`, `7-1kyu6ej`, `7-0qc9ldq`), no equal marks on rectangle or parallelogram diagonals
+  (`7-1tixxs7`, `7-06w4046`, `7-1mjrxab`), no symmetry lines (`7-04jq400`).
+
+**Data format (as built).** One shared set of fields for `t: "quad" | "tri" | "tripair" | "nested" | "angles"`:
+
+| Field | Meaning |
+|---|---|
+| `pts` | point names (default A, B, C, D counter-clockwise from the bottom left; triangles: A at the top, BC along the bottom) |
+| `names` | `false` hides the point names (when the question does not name the points); the alt text then uses roles (“bottom side”, “diagonal”) or `roles` |
+| `sides` | `{"AB": {l, v, t, side, in, dim}}`: label on a segment; `v` draws it to scale; `t` position along it; `dim: true` / `"out"` draws a dimension line |
+| `angs` | `{"DAB": {l, v}}`: angle at the middle letter; `v` without `l` sets the shape without a label |
+| `ticks`, `par`, `arcs` | equal-side ticks, parallel arrows (pointing from the 1st to the 2nd letter), equal-angle arcs (1, 2 or 3) |
+| `right`, `segs`, `dash` | right-angle marks (`"ABC"` = at B), extra lines (diagonals), dashed lines |
+| `mids`, `meet`, `height` | midpoints, the point where the diagonals meet, a dashed height with its foot and label |
+| `kind` | quad: `para`, `rect`, `rhombus`, `square`, `trap`; nested: `rt` for two right triangles sharing a corner (lamp post, ramp) |
+| `L`, `R`, `k`, `share` | triangle pair: the two triangles (matching vertices in the same order), scale factor (else from a matching pair of labelled sides, else 1), or a shared side |
+| `shade`, `area` | shaded triangle and its area label |
+| `cap`, `small` | caption under the figure (cards), small figure for the card grids |
+
+**Rules as implemented** (the same as step 1):
+- **Labels:** copied from the question or card text, with the unknown as `?` or the question's letter in colour.
+- **Scale:** to scale from the numbers. Every labelled length is within 1.5% and every labelled angle within 1°, and
+  a test checks both. **Not to scale** is shown only for algebra labels (`7-1cp8zy3`, `7-1b9o0j4`, `7-09ovyyz`) and
+  for the two shadow pairs whose scale factor is over 3.2 (`9-1s4up4q`, `9-0xjz7rq`).
+- **Size:** a figure wider than 255 units (170 for the small card figures) is drawn smaller, but its text keeps its
+  size. This keeps label text at least 14 px on a 320 px phone. The step-1 right triangles use the same rule.
+- **Alt text** is built from the data, with numbers of marks written as words (“one mark”). The congruence and card
+  figures have alt text written by hand.

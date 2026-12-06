@@ -83,7 +83,7 @@ Q(6,'D',"Make x the subject of y = (x + 3)/(x − 2).","x=(2y+3)/(y−1)",["(2y+
 Q(6,'D',"Using A = P(1 + r)ⁿ, find A when P = 1000, r = 0.1 and n = 2.","1210",["$1210","$1,210"],"A = 1000 × 1.1² = 1000 × 1.21 = 1210",'num',1000*Rational(11,10)**2)
 
 # ---------------- CH7 Congruence & special quadrilaterals (A+3 B+5 C+3 D+2)
-Q(7,'A',"Which congruence test: all three pairs of matching sides are equal?","SSS",["sss"],"Side-Side-Side",'text',"SSS")
+Q(7,'A',"Which congruence test shows these two triangles are congruent: all three pairs of matching sides are equal?","SSS",["sss"],"Side-Side-Side",'text',"SSS")
 Q(7,'A',"In a parallelogram, one angle is 125°. Find an adjacent angle.","55°",["55"],"Adjacent angles in a parallelogram are supplementary: 180° − 125° = 55°",'num',180-125)
 Q(7,'A',"How many lines of symmetry does a rhombus that is not a square have?","2",["two"],"The two diagonals are its lines of symmetry",'num',2)
 Q(7,'B',"In parallelogram PQRS, ∠P = 3x° and ∠Q = (x + 20)°. Find x.","40",["x=40"],"Adjacent angles are supplementary: 3x + x + 20 = 180; 4x = 160; x = 40",'num',solve(3*x+x+20-180)[0])
@@ -117,13 +117,13 @@ Q(9,'B',"△ABC ~ △DEF with AB = 6, DE = 9 and BC = 8. Find EF.","12",["EF=12"
 Q(9,'B',"△PQR ~ △XYZ with PQ = 10, XY = 4 and QR = 15. Find YZ.","6",["YZ=6"],"k = 4/10 = 0.4; YZ = 15 × 0.4 = 6",'num',15*Rational(4,10))
 Q(9,'B',"Two similar rectangles have areas 9 cm² and 36 cm². What is the scale factor of their sides (small to large)?","2",["k=2","1:2"],"Area ratio 36/9 = 4 = k², so k = 2",'num',sqrt(Rational(36,9)))
 Q(9,'B',"Two similar figures have scale factor 3/2. The smaller has perimeter 20 cm. Find the perimeter of the larger.","30",["30 cm"],"Perimeters scale by k: 20 × 3/2 = 30 cm",'num',20*Rational(3,2))
-Q(9,'B',"In △ABC, D is on AB and E is on AC with DE ∥ BC. AD = 3, DB = 6 and DE = 5. Find BC.","15",["BC=15"],"△ADE ~ △ABC with k = AB/AD = 9/3 = 3; BC = 5 × 3 = 15",'num',5*Rational(3+6,3))
+Q(9,'B',"In the diagram, D is on AB and E is on AC of △ABC, with DE ∥ BC. AD = 3, DB = 6 and DE = 5. Find BC.","15",["BC=15"],"△ADE ~ △ABC with k = AB/AD = 9/3 = 3; BC = 5 × 3 = 15",'num',5*Rational(3+6,3))
 Q(9,'B',"Two similar triangles have areas 20 cm² and 45 cm². A side of the smaller is 4 cm. Find the matching side of the larger.","6",["6 cm"],"k² = 45/20 = 9/4, so k = 3/2; side = 4 × 3/2 = 6 cm",'num',4*sqrt(Rational(45,20)))
 Q(9,'C',"A 10 cm × 15 cm photo is enlarged so that the shorter side becomes 25 cm. Find the new longer side.","37.5",["37.5 cm"],"k = 25/10 = 2.5; 15 × 2.5 = 37.5 cm",'num',15*Rational(25,10))
 Q(9,'C',"A ramp rises 1.2 m over a horizontal run of 4 m. A similar smaller ramp has a run of 2.5 m. How high does it rise?","0.75",["0.75 m"],"k = 2.5/4; rise = 1.2 × 2.5/4 = 0.75 m",'num',Rational(12,10)*Rational(25,10)/4)
 Q(9,'C',"A pool is drawn at scale 1 : 250. On the plan it is 10 cm long. How long is the real pool in metres?","25",["25 m"],"10 × 250 = 2500 cm = 25 m",'num',Rational(10*250,100))
 Q(9,'D',"Two similar jugs have heights 8 cm and 12 cm. The smaller holds 1.6 L. How much does the larger hold?","5.4",["5.4 L"],"k = 12/8 = 1.5; volume × k³ = 1.6 × 3.375 = 5.4 L",'num',Rational(16,10)*Rational(12,8)**3)
-Q(9,'D',"In △ABC, D is on AB and E is on AC with DE ∥ BC. AD = 4 and AB = 10. The area of △ADE is 8 cm². Find the area of △ABC.","50",["50 cm²"],"k = 10/4 = 2.5; area × k² = 8 × 6.25 = 50 cm²",'num',8*Rational(10,4)**2)
+Q(9,'D',"In the diagram, D is on AB and E is on AC of △ABC, with DE ∥ BC. AD = 4 and AB = 10. The area of the shaded △ADE is 8 cm². Find the area of △ABC.","50",["50 cm²"],"k = 10/4 = 2.5; area × k² = 8 × 6.25 = 50 cm²",'num',8*Rational(10,4)**2)
 
 # ---------------- CH11 Coordinate geometry (A+3 B+5 C+3 D+2)
 Q(11,'A',"Find the gradient of the line through (1,2) and (4,11).","3",["m=3"],"m = (11 − 2)/(4 − 1) = 9/3 = 3",'num',Rational(11-2,4-1))
@@ -296,7 +296,7 @@ Q(6,'B',"Make n the subject of l = a + (n − 1)d.","n=(l−a)/d+1",["(l-a)/d+1"
 Q(6,'C',"Petrol costs R dollars per litre. The cost of V litres is C = RV dollars. Find C when V = 45 and R = 1.96.","88.2",["$88.20","88.20","C=88.2"],"C = 1.96 × 45 = $88.20",'num',Rational(196,100)*45,rv=10)
 Q(6,'D',"Given 1/f = 1/u + 1/v, find v when f = 6 and u = 10.","15",["v=15"],"1/v = 1/6 − 1/10 = 5/30 − 3/30 = 2/30 = 1/15, so v = 15",'num',1/(Rational(1,6)-Rational(1,10)),rv=10)
 # CH7
-Q(7,'A',"Two angles are supplementary and one is 38° larger than the other. Find the smaller angle.","71",["71°"],"x + (x + 38) = 180; 2x = 142; x = 71°",'num',solve(2*x+38-180,x)[0],rv=10)
+Q(7,'A',"Two angles are supplementary and one is 38° larger than the other: call them x° and (x + 38)°. Find the smaller angle.","71",["71°"],"x + (x + 38) = 180; 2x = 142; x = 71°",'num',solve(2*x+38-180,x)[0],rv=10)
 Q(7,'B',"In a parallelogram, two adjacent angles are (3x + 10)° and (2x − 5)°. Find x.","35",["x=35"],"Adjacent angles of a parallelogram are co-interior, so they add to 180°: 5x + 5 = 180; x = 35",'num',solve(3*x+10+2*x-5-180,x)[0],rv=10)
 Q(7,'D',"In parallelogram ABCD, E is the midpoint of AB and F is the midpoint of CD. Prove that AECF is a parallelogram (outline the proof).","proved",[],"AB ∥ DC, so AE ∥ FC. AB = DC (opposite sides of a parallelogram), so AE = ½AB = ½DC = FC. A quadrilateral with one pair of opposite sides equal and parallel is a parallelogram, so AECF is a parallelogram.",'proof',proof=True,rv=10)
 # CH8
@@ -307,7 +307,7 @@ Q(8,'C',"Light travels at about 3 × 10⁸ m/s. The Sun is about 1.5 × 10¹¹ m
 # CH9
 Q(9,'A',"A 1.5 m post casts a 2 m shadow at the same time as a tree casts a 14 m shadow. How tall is the tree?","10.5",["10.5 m"],"Scale factor 14 ÷ 2 = 7; 1.5 × 7 = 10.5 m",'num',Rational(3,2)*Rational(14,2),rv=10)
 Q(9,'B',"△ABC is similar to △PQR, with AB = 6 cm, BC = 9 cm and PQ = 10 cm. Find QR.","15",["15 cm"],"Scale factor 10/6; QR = 9 × 10/6 = 15 cm",'num',9*Rational(10,6),rv=10)
-Q(9,'C',"A girl 1.6 m tall stands 4 m from a lamp post. The tip of her 1 m shadow is exactly at the tip of the lamp post's shadow. How tall is the lamp post?","8",["8 m"],"The lamp post's shadow is 4 + 1 = 5 m. Similar triangles: h/5 = 1.6/1, so h = 8 m",'num',Rational(16,10)*(4+1)/1,rv=10)
+Q(9,'C',"A girl 1.6 m tall stands 4 m from a lamp post. The ray of light from the top of the lamp post passes over her head to the tip of her 1 m shadow. How tall is the lamp post?","8",["8 m"],"The lamp post's shadow is 4 + 1 = 5 m. Similar triangles: h/5 = 1.6/1, so h = 8 m",'num',Rational(16,10)*(4+1)/1,rv=10)
 Q(9,'D',"A straight ramp rises 1.5 m over a horizontal distance of 6 m. A vertical support stands under the ramp, 2 m (horizontally) from the bottom end of the ramp. How tall is the support?","0.5",["0.5 m","1/2"],"Similar triangles: h/2 = 1.5/6, so h = 0.5 m",'num',2*Rational(3,2)/6,rv=10)
 # CH11
 Q(11,'A',"Find the distance between (−3, 4) and (5, −2).","10",["10 units"],"d² = 8² + 6² = 100; d = 10",'num',sqrt((5+3)**2+(-2-4)**2),rv=20)

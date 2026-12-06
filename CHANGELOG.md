@@ -3,7 +3,31 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-07 — branch `fix/test-line-endings`
+## Unreleased — 2026-12-07 — branch `feature/diagrams-step2`
+- **Step 2 of the diagram engine** (`docs/diagram-audit.md` 4.1; as built in 5.5): quadrilateral, triangle pair,
+  nested triangles, general triangle and angle figure, on the step-1 geometry core. New marks: equal-side ticks,
+  parallel arrows, equal-angle arcs (single, double, triple), diagonals and their meeting point, midpoints, dashed
+  heights, dimension lines, a shaded part with its area.
+  - 51 questions: 7 REQUIRED (the 3 Ch 7 proofs, the 4 Ch 9 nested-triangle questions) and 44 HELPFUL.
+  - Cards: Ch 7 C1 (SSS, SAS, AAS, RHS + worked example), Ch 7 C2 (parallelogram, rectangle, rhombus, square) and
+    Ch 13 C2 “Finding angles” (agreed for step 2).
+  - Proof figures show only what the question gives, e.g. no right-angle mark where the rhombus's diagonals meet.
+  - Labels from the question text; unknowns as `?` or the question's letter in colour; never the answer; alt text;
+    to scale, or “Not to scale” for algebra labels and two shadow pairs with a scale factor over 3.2.
+  - Wide figures are drawn smaller (text size kept) so labels stay at least 14px on a 320px phone; this also applies
+    to the step-1 right triangles.
+- **Wording** (IDs kept with `idq`, every number kept, sympy 510/510): the 3 congruence-test questions (“Which
+  congruence test shows these two triangles are congruent: …”), `9-0a8rkv2` and `9-1woqx6t` (“In the diagram, …”;
+  REQUIRED figures), `9-06npq6r` (the ray from the lamp), and `7-1cp8zy3` (names the angles x° and (x + 38)°, so
+  the figure's labels come from the text; new, for the owner to review).
+- Docs: `docs/diagram-audit.md` 5.2 progress and 5.5 step 2 as built; `docs/new-questions-review.md` shows the 5
+  reworded added questions; README.
+- **Tests:** new `diagrams-step2.test.js` (57) and `diagrams_step2_ui.py` (616), both in `run-all`. The Node suite
+  fails against main and against broken copies (a right-angle mark added to the rhombus proof, an answer as a label, a
+  label not in the text, a value that does not match its label). Step-1 and step-0 suites updated for the new counts
+  (gallery size now counted, Ch 13 card figures, 16 `idq`).
+
+## 2026-12-07 — LF line endings; gallery test accepts CRLF — PR #11 (8ecd50d), branch `fix/test-line-endings`
 - **Line endings:** new `.gitattributes` (`* text=auto eol=lf`, PDFs and PNGs binary), so every text file is checked
   out with LF on any computer. `.gitignore` now allows `.gitattributes`. `git add --renormalize .` changed no file
   content (the repo already stored LF); only the Windows working copy, which had CRLF, was refreshed.

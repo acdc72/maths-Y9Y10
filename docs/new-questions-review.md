@@ -331,7 +331,7 @@
   *Checked by:* sympy exact value
 
 ## Chapter 7
-- **[A]** Which congruence test: all three pairs of matching sides are equal?  
+- **[A]** Which congruence test shows these two triangles are congruent: all three pairs of matching sides are equal? *(reworded 2026-12-07 with its figure; was “Which congruence test: all three pairs of matching sides are equal?”)*  
   **Answer:** SSS — also accepts: sss  
   *Hint/model:* Side-Side-Side  
   *Checked by:* script comparison
@@ -383,7 +383,7 @@
   **Answer:** 60° — also accepts: 60  
   *Hint/model:* ∠DAB + ∠ABC = 180° (co-interior): 2θ + θ = 180°; θ = 60°  
   *Checked by:* sympy exact value
-- **[A]** Two angles are supplementary and one is 38° larger than the other. Find the smaller angle.  
+- **[A]** Two angles are supplementary and one is 38° larger than the other: call them x° and (x + 38)°. Find the smaller angle. *(reworded 2026-12-07 so the figure's labels come from the text)*  
   **Answer:** 71 *(Ch 10 review and problem-solving style)* — also accepts: 71°  
   *Hint/model:* x + (x + 38) = 180; 2x = 142; x = 71°  
   *Checked by:* sympy exact value
@@ -483,7 +483,7 @@
   **Answer:** 30 — also accepts: 30 cm  
   *Hint/model:* Perimeters scale by k: 20 × 3/2 = 30 cm  
   *Checked by:* sympy exact value
-- **[B]** In △ABC, D is on AB and E is on AC with DE ∥ BC. AD = 3, DB = 6 and DE = 5. Find BC.  
+- **[B]** In the diagram, D is on AB and E is on AC of △ABC, with DE ∥ BC. AD = 3, DB = 6 and DE = 5. Find BC. *(reworded 2026-12-07; the question now shows a figure)*  
   **Answer:** 15 — also accepts: BC=15  
   *Hint/model:* △ADE ~ △ABC with k = AB/AD = 9/3 = 3; BC = 5 × 3 = 15  
   *Checked by:* sympy exact value
@@ -507,7 +507,7 @@
   **Answer:** 5.4 — also accepts: 5.4 L  
   *Hint/model:* k = 12/8 = 1.5; volume × k³ = 1.6 × 3.375 = 5.4 L  
   *Checked by:* sympy exact value
-- **[D]** In △ABC, D is on AB and E is on AC with DE ∥ BC. AD = 4 and AB = 10. The area of △ADE is 8 cm². Find the area of △ABC.  
+- **[D]** In the diagram, D is on AB and E is on AC of △ABC, with DE ∥ BC. AD = 4 and AB = 10. The area of the shaded △ADE is 8 cm². Find the area of △ABC. *(reworded 2026-12-07; the question now shows a figure)*  
   **Answer:** 50 — also accepts: 50 cm²  
   *Hint/model:* k = 10/4 = 2.5; area × k² = 8 × 6.25 = 50 cm²  
   *Checked by:* sympy exact value
@@ -519,7 +519,7 @@
   **Answer:** 15 *(Ch 10 review and problem-solving style)* — also accepts: 15 cm  
   *Hint/model:* Scale factor 10/6; QR = 9 × 10/6 = 15 cm  
   *Checked by:* sympy exact value
-- **[C]** A girl 1.6 m tall stands 4 m from a lamp post. The tip of her 1 m shadow is exactly at the tip of the lamp post's shadow. How tall is the lamp post?  
+- **[C]** A girl 1.6 m tall stands 4 m from a lamp post. The ray of light from the top of the lamp post passes over her head to the tip of her 1 m shadow. How tall is the lamp post? *(reworded 2026-12-07 with its figure; was “The tip of her 1 m shadow is exactly at the tip of the lamp post's shadow.”)*  
   **Answer:** 8 *(Ch 10 review and problem-solving style)* — also accepts: 8 m  
   *Hint/model:* The lamp post's shadow is 4 + 1 = 5 m. Similar triangles: h/5 = 1.6/1, so h = 8 m  
   *Checked by:* sympy exact value
