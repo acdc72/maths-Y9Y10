@@ -3,7 +3,23 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-06 — branch `feature/review-chapter-questions`
+## Unreleased — 2026-12-06 — branch `chore/diagram-audit`
+- **Diagram audit, Phase 0 (documentation only; `index.html` is not changed).** New `docs/diagram-audit.md` finds which
+  questions and Summary cards need a diagram, to plan a data-driven SVG diagram engine.
+  - All 519 questions (including the 69 `rv` questions): **13 REQUIRED, 128 HELPFUL, 378 NO**, each with diagram type,
+    the data to show and the unknown to hide. 20 NO questions are listed for a figure in the hint only.
+  - 42 concept cards and 41 worked examples: 8 REQUIRED, 29 HELPFUL.
+  - Gap check against the local ICE-EM Year 9 PDFs (not committed; referenced by chapter and section only): the
+    biggest gaps are graphs of lines and parabolas, data displays, Venn/tree/two-way tables, and figure-based angle
+    reasoning.
+  - Summary table (diagram type × chapter), a recommended build order (step 0: stem-and-leaf and frequency table; then
+    the geometry core and right triangles; then quadrilaterals and triangle pairs), a draft `fig` data format for
+    each type, and 16 questions whose wording should change once they have a figure.
+- README: the `docs/` row lists every docs file.
+- **Tests:** no code changed. Full run on the updated main before branching: local 21/21 suites, `--live` 22/22
+  suites (sympy 510/510, cross-check collisions 0). Rerun on this branch: see the PR.
+
+## 2026-12-06 — Review chapter questions — PR #7 (c3c3867), branch `feature/review-chapter-questions`
 - **Questions from the textbook's review chapters.** Textbook Ch 10 and Ch 20 are "Review and problem-solving" chapters
   (10A/20A review the earlier chapters; 10B/20B are multi-step problems). They still have no page of their own. Instead,
   69 new questions in their style are mixed into the chapters they review: 34 marked "Ch 10 review" in Ch 1–9 and 35

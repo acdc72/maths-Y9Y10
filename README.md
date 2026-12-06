@@ -95,7 +95,7 @@ Use `--no-browser` to skip the Playwright suites. `tests/README.md` lists what e
 | `index.html` | The whole app: HTML, CSS, JavaScript and all chapter content in one file. |
 | `CLAUDE.md` | Project rules: git workflow, documentation, content and testing rules. |
 | `CHANGELOG.md` | What changed in each release, with test summaries. |
-| `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the 211 added questions) and `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak). |
+| `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the added questions), `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak), `docs/decisions-review-chapters.md` (how the Ch 10 / Ch 20 review chapters are covered) and `docs/diagram-audit.md` (which questions and Summary cards need diagrams, and the plan for a diagram engine). |
 | `tests/` | Every test suite and `run-all.py`, the full test run (see `tests/README.md`). Output goes to the git-ignored `tests/output/`. |
 | `.gitignore` | Ignores everything except the files above (the local folder also holds textbook PDFs). |
 
