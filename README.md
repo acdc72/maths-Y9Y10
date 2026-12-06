@@ -27,7 +27,8 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - **Proof questions** show a model proof, then the student marks themselves with **I got it** / **Not yet**.
 - **Hints** per question, and **All Hints** for the set.
 - **Diagrams** are drawn from each question's own numbers (SVG, no image files), for example right triangles in
-  Ch 2 and Ch 13. Open `index.html?gallery` to see every diagram in the app on one page, with its alt text and answer.
+  Ch 2 and Ch 13. Open `index.html?gallery` to see every diagram in the app on one page, with its alt text. Answers are shown there
+  only when the app runs locally (`localhost` or `127.0.0.1`), never on the live site.
   Plan and progress: `docs/diagram-audit.md`.
 - **Mark Done** records the chapter as complete and saves the best score ("Best x / 15" on the chapter card).
   Scores saved before the current answer checker show greyed as "Old score — retake to update".

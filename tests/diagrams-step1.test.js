@@ -8,7 +8,7 @@ const code = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 let pass = 0, fail = 0; const fails = [];
 const ok = (c, m) => { c ? pass++ : (fail++, fails.push(m)); console.log((c ? "PASS " : "FAIL ") + m); };
 
-function boot(store) {
+function boot(store, host) {
   const raw = {}; store = store || {};
   const cls = new Set();
   const el = id => raw[id] || (raw[id] = { id, style: {}, textContent: "", innerHTML: "", value: "", disabled: false, className: "",
@@ -19,8 +19,8 @@ function boot(store) {
   const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
   const api = "{CHAPTERS,QBYID,isCorrect,isProof,renderFig,figAlt,rtSolve,buildQuestions,buildSummary,renderMe,renderGallery,goHome,setShowDiagrams,openMe," +
     "get show(){return showDiagrams},get gallery(){return galleryMode},set cq(v){currentQuestions=v}}";
-  const app = new Function("document", "localStorage", "firebase", "window", "navigator", "console", code + ";return " + api + ";")(
-    document, localStorage, undefined, { scrollTo() {}, isSecureContext: false }, {}, { log() {}, warn() {}, error() {} });
+  const app = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", code + ";return " + api + ";")(
+    document, localStorage, undefined, { scrollTo() {}, isSecureContext: false }, {}, { log() {}, warn() {}, error() {} }, { hostname: host || "localhost", search: "" });
   return { app, els: new Proxy(raw, { get: (t, k) => el(k) }), body, store };
 }
 const { app, els, body, store } = boot();
@@ -135,7 +135,14 @@ ok(app.show === true && store.y9showDiagrams === "1" && !body.classList.contains
 app.renderGallery(); const g = els.meView.innerHTML;
 const figQs = all.filter(q => q.fig);
 ok((g.match(/class="me-box gal-item"/g) || []).length === figQs.length + cardFigs.length, `gallery shows every figure: ${figQs.length} questions + ${cardFigs.length} card figures`);
-ok(figQs.every(q => g.includes(`id="g_${q.id}"`)) && /Alt text: /.test(g) && /Answer: 12</.test(g), "gallery lists each question with its ID, alt text and answer");
+ok(figQs.every(q => g.includes(`id="g_${q.id}"`)) && /Alt text: /.test(g), "gallery lists each question with its ID and alt text");
+ok((g.match(/>Answer: /g) || []).length === figQs.length && /Answer: 12</.test(g), `on localhost the gallery shows every question's answer (${(g.match(/>Answer: /g) || []).length})`);
+for (const host of ["127.0.0.1", "acdc72.github.io", "localhost.example.com", "example.com"]) {
+  const bx = boot({}, host); bx.app.renderGallery(); const gx = bx.els.meView.innerHTML, n = (gx.match(/>Answer: /g) || []).length;
+  const local = host === "127.0.0.1";
+  ok(local ? n === figQs.length : n === 0 && (gx.match(/class="me-box gal-item"/g) || []).length === figQs.length + cardFigs.length && /Alt text: /.test(gx) && /Answers are shown only when/.test(gx),
+    `gallery on ${host}: ${local ? "answers shown" : "figures and alt text, no answers"} (${n} answers)`);
+}
 ok(h.includes('.gallery .fig[data-need="H"]{display:block!important;}'), "gallery shows HELPFUL figures even when the setting is off");
 ok(app.gallery === true, "gallery mode is on");
 els.meView.innerHTML = ""; app.renderMe(); ok(/Diagram gallery/.test(els.meView.innerHTML), "a refresh of the Me view (e.g. after sign-in) keeps the gallery");

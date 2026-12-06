@@ -42,7 +42,9 @@ def check_figs(pg, tag, sel, where):
     return figs
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    OTHER = 'gallery-check.test'
+    b = p.chromium.launch(args=[f'--host-resolver-rules=MAP {OTHER} 127.0.0.1'])
+    ctx2 = b.new_context()
     for dev, vp in [('iphone-se', {'width': 320, 'height': 640}), ('iphone', {'width': 390, 'height': 844}),
                     ('ipad', {'width': 820, 'height': 1180}), ('laptop', {'width': 1366, 'height': 768})]:
         for scheme in ['light', 'dark']:
@@ -96,6 +98,15 @@ with sync_playwright() as p:
             hidden = pg.evaluate("[...document.querySelectorAll('.gal-item figure')].filter(f=>getComputedStyle(f).display==='none').length")
             ok(n == 36 and hidden == 0, f'{tag}: ?gallery shows all 36 figures, even with diagrams off ({n}, hidden {hidden})')
             ok(pg.inner_text('#navTitle') == 'Diagram gallery', f'{tag}: gallery title in the nav')
+            local = pg.evaluate("location.hostname") in ('localhost', '127.0.0.1')
+            na = pg.evaluate("[...document.querySelectorAll('.gal-item .me-sub')].filter(e=>e.textContent.startsWith('Answer: ')).length")
+            ok(na == 30 if local else na == 0, f'{tag}: gallery on {pg.evaluate("location.hostname")} shows {"every answer" if local else "no answers"} ({na})')
+            if local:  # the same page under another host name must show no answers
+                pg2 = ctx2.new_page(); pg2.goto(base.replace('localhost', OTHER).replace('127.0.0.1', OTHER) + '?gallery'); pg2.wait_for_timeout(700)
+                n2 = pg2.evaluate("document.querySelectorAll('.gal-item').length")
+                na2 = pg2.evaluate("[...document.querySelectorAll('.gal-item .me-sub')].filter(e=>e.textContent.startsWith('Answer: ')).length")
+                ok(n2 == 36 and na2 == 0, f'{tag}: gallery on host {OTHER}: 36 figures, no answers ({n2}, {na2})')
+                pg2.close()
             check_figs(pg, tag, '.gallery figure.fig-svg', 'gallery')
             pg.screenshot(path=os.path.join(shots, f'gallery-{dev}-{scheme}.png'), full_page=True)
             ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{tag}: no sideways scroll (gallery)')

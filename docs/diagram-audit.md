@@ -573,6 +573,11 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
    repeated in the question text. **SVG** figures keep every number in the question text.
 5. **Step 1 line art** (decided when step 1 started): keep it simple, with no detailed scene pictures. Presets only
    position the triangle.
+6. **Unknown colour** (decided on PR #10): the bold accent colour marks only what the student must find. A given θ
+   (as on the Ch 13 C1 card) stays plain text.
+7. **Ch 13 C2 “Finding angles” card** diagram goes into step 2 (decided on PR #10).
+8. **Gallery answers** (decided on PR #10): `?gallery` shows answers only when the app runs on `localhost` or
+   `127.0.0.1`. On the live site it shows the figures and alt text but no answers.
 
 ### 5.2 Progress
 
@@ -581,7 +586,7 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #8 | `chore/diagram-audit` | This audit (Phase 0) | merged 2026-12-06 |
 | #9 | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | merged 2026-12-06 |
 | next | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | open |
-| later | — | Step 2: quadrilateral, triangle pair, nested triangles, general triangle, angle figure | not started |
+| later | — | Step 2: quadrilateral, triangle pair, nested triangles, general triangle, angle figure; Ch 13 C2 card | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
 and are unchanged):
@@ -630,7 +635,7 @@ The histogram part of the Ch 19 C2 card waits for step 7.
 - All 28 step-1 questions: 2 REQUIRED (`2-172168c`, `13-08t90n5`) and 26 HELPFUL.
 - Ch 2 C1 “Pythagoras' theorem”: the a/b/c triangle is REQUIRED; the 2 worked examples are HELPFUL.
 - Ch 13 C1 “SOHCAHTOA”: the Hypotenuse/Opposite/Adjacent triangle is REQUIRED; the worked example is HELPFUL.
-- Ch 13 C2 “Finding angles” (HELPFUL in section 2) was not in the owner's step-1 list, so it is left for later.
+- Ch 13 C2 “Finding angles” (HELPFUL in section 2) was not in the owner's step-1 list; it goes into step 2.
 
 **Wording:** no further changes were needed. The 4.3 items for right triangles (`2-172168c`, `13-08t90n5`) were already
 reworded in PR #9, and every step-1 question still reads fully without its figure. This matters because HELPFUL
@@ -668,8 +673,9 @@ figures can be switched off. No figure is referred to as “the diagram”.
 - **Size:** the SVG viewBox is fitted to the drawing and every label. At 320 px wide, label text is at least 14 px.
 - **Show diagrams** (Me panel): on by default and saved on this device (`y9showDiagrams`). Off adds `no-helpful` to
   `<body>`, which hides `.fig[data-need="H"]`. REQUIRED figures never carry `data-need` and always show.
-- **Gallery:** `index.html?gallery` lists every figure in the app (questions and cards) with its ID, need, alt text and
-  answer, so the owner can check by eye that no figure gives the answer away. It shows HELPFUL figures even when the
+- **Gallery:** `index.html?gallery` lists every figure in the app (questions and cards) with its ID, need and alt text.
+  On `localhost` or `127.0.0.1` it also shows each answer, so the owner can check by eye that no figure gives the
+  answer away. On any other host (the live site) it shows no answers. It shows HELPFUL figures even when the
   setting is off. Screenshots of it are saved to `tests/output/screenshots/gallery-*.png` (git-ignored).
 - **Check button at 320 px:** the answer input had a default minimum width that pushed Check past the card. It now
   has `min-width: 0`.

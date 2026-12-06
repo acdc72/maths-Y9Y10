@@ -11,7 +11,9 @@
    summary and test results.
 5. Never merge to main, push directly to main, or change GitHub Pages
    settings unless the repo owner says so in this session.
-6. After the repo owner merges: switch to main, pull, delete the local branch.
+6. After the repo owner merges: switch to main, pull, delete the local branch,
+   and delete the PR's remote branch. No separate approval is needed for the
+   branch of a merged PR.
 
 ## Documentation rules (very important)
 - All important .md files MUST be committed and pushed to GitHub with
