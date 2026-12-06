@@ -569,15 +569,24 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
    Me panel**. The setting arrives with the first HELPFUL figure (step 1); step 0's figures are all REQUIRED.
 3. **Wording:** text-only fixes from 4.3 that make sense without a figure go in their own PR
    (`fix/wording-and-step0`, below). Wording that refers to “the diagram” goes in the same PR as that figure.
+4. **Numbers in figures** (decided on PR #9): for **table** figures, the numbers may live only in the table and are not
+   repeated in the question text. **SVG** figures keep every number in the question text.
+5. **Step 1 line art** (decided when step 1 started): keep it simple, with no detailed scene pictures. Presets only
+   position the triangle.
+6. **Unknown colour** (decided on PR #10): the bold accent colour marks only what the student must find. A given θ
+   (as on the Ch 13 C1 card) stays plain text.
+7. **Ch 13 C2 “Finding angles” card** diagram goes into step 2 (decided on PR #10).
+8. **Gallery answers** (decided on PR #10): `?gallery` shows answers only when the app runs on `localhost` or
+   `127.0.0.1`. On the live site it shows the figures and alt text but no answers.
 
 ### 5.2 Progress
 
 | PR | Branch | What | Status |
 |---|---|---|---|
 | #8 | `chore/diagram-audit` | This audit (Phase 0) | merged 2026-12-06 |
-| next | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | open |
-| later | — | Step 1: geometry core + right triangle; “Show diagrams” setting | not started |
-| later | — | Step 2: quadrilateral, triangle pair, nested triangles, general triangle, angle figure | not started |
+| #9 | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | merged 2026-12-06 |
+| next | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | open |
+| later | — | Step 2: quadrilateral, triangle pair, nested triangles, general triangle, angle figure; Ch 13 C2 card | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
 and are unchanged):
@@ -619,3 +628,59 @@ The histogram part of the Ch 19 C2 card waits for step 7.
   text that screen readers read and the tests check. **For the owner to confirm in this PR:** the 4.3 rule “keep
   every number in the text” was written with SVG figures in mind. SVG figures in later steps keep every number in the
   question text as well.
+
+### 5.4 Step 1 as built: geometry core and right triangle
+
+**What has figures:**
+- All 28 step-1 questions: 2 REQUIRED (`2-172168c`, `13-08t90n5`) and 26 HELPFUL.
+- Ch 2 C1 “Pythagoras' theorem”: the a/b/c triangle is REQUIRED; the 2 worked examples are HELPFUL.
+- Ch 13 C1 “SOHCAHTOA”: the Hypotenuse/Opposite/Adjacent triangle is REQUIRED; the worked example is HELPFUL.
+- Ch 13 C2 “Finding angles” (HELPFUL in section 2) was not in the owner's step-1 list; it goes into step 2.
+
+**Wording:** no further changes were needed. The 4.3 items for right triangles (`2-172168c`, `13-08t90n5`) were already
+reworded in PR #9, and every step-1 question still reads fully without its figure. This matters because HELPFUL
+figures can be switched off. No figure is referred to as “the diagram”.
+
+**Data format (as built)** — `fig: { t: "rtri", … }`:
+
+| Field | Meaning |
+|---|---|
+| `need` | `"R"` (always shown) or `"H"` (hidden when “Show diagrams” is off) |
+| `b`, `h`, `c` | horizontal leg, vertical leg, hypotenuse: `{ l: label, v: number }`; leave out `v` for the unknown |
+| `A` | angle at the far end of the horizontal leg; `T` angle at the top; `dep` angle of depression at the top (dashed horizontal) |
+| `obs2` | a second point further along the ground: `{ name, d: {l, v}, a: {l, v} }` (two-observer tower questions) |
+| `names` | point names `[far end of b, right-angle corner, top]`, only when the question names them |
+| `mirror` | right angle on the left (cliffs: the cliff is on the left, the boat on the right) |
+| `ground` | draw a ground line; `north` draw a north arrow |
+| `desc` | one plain sentence placed before the auto alt text (“A ladder leans against a wall.”) |
+| `u` | on a label: `true`/`false` forces the unknown style (bold, accent colour) on or off |
+| `alt`, `scale` | override the alt text; `scale: "none"` forces “Not to scale” |
+
+**Rules as implemented:**
+- **Labels:** every label is copied from the question (or card) text. The unknown is `?`, or the question's own
+  letter (`a`, `θ`). The engine never prints a number it computed.
+- **Scale:** the engine draws to scale from the given numbers:
+  - two sides, or a side and an angle;
+  - for the two-observer questions, the height from `d / (cot a₂ − cot a₁)`.
+  - If the shape would be flatter than 0.3 or taller than 2.6 (height : base), or there are not enough numbers (algebra
+    labels), it draws a typical shape and writes **Not to scale**.
+  - That happens for 5 questions: `2-1cagjrt`, `2-1sbo0jh`, `13-0p4mvn3`, `13-0biqb8d`, `13-1bf09zn`.
+- **Alt text:** `role="img"`, with an `aria-label` and a `<title>` built from the labels, for example
+  “A ladder leans against a wall. Right-angled triangle: horizontal side 6 m; vertical side ? (to find); sloping side
+  (hypotenuse) 10 m.”
+- **Colours:** `currentColor` and the app's colour variables. Unknown labels use `--fig-u`, which is darker in light
+  mode and lighter in dark mode so contrast stays at least 4.5:1. Labels have a halo in the background colour.
+- **Size:** the SVG viewBox is fitted to the drawing and every label. At 320 px wide, label text is at least 14 px.
+- **Show diagrams** (Me panel): on by default and saved on this device (`y9showDiagrams`). Off adds `no-helpful` to
+  `<body>`, which hides `.fig[data-need="H"]`. REQUIRED figures never carry `data-need` and always show.
+- **Gallery:** `index.html?gallery` lists every figure in the app (questions and cards) with its ID, need and alt text.
+  On `localhost` or `127.0.0.1` it also shows each answer, so the owner can check by eye that no figure gives the
+  answer away. On any other host (the live site) it shows no answers. It shows HELPFUL figures even when the
+  setting is off. Screenshots of it are saved to `tests/output/screenshots/gallery-*.png` (git-ignored).
+- **Check button at 320 px:** the answer input had a default minimum width that pushed Check past the card. It now
+  has `min-width: 0`.
+
+**Geometry core** (reused by step 2):
+- `figCanvas()` provides lines, polygons, right-angle marks, angle arcs with labels, side labels pushed outward along
+  the normal, and the fitted viewBox.
+- `rtSolve()` and `figRtri()` are the right-triangle layer on top of it.

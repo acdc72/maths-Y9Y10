@@ -11,7 +11,9 @@
    summary and test results.
 5. Never merge to main, push directly to main, or change GitHub Pages
    settings unless the repo owner says so in this session.
-6. After the repo owner merges: switch to main, pull, delete the local branch.
+6. After the repo owner merges: switch to main, pull, delete the local branch,
+   and delete the PR's remote branch. No separate approval is needed for the
+   branch of a merged PR.
 
 ## Documentation rules (very important)
 - All important .md files MUST be committed and pushed to GitHub with
@@ -47,6 +49,11 @@
 - Diagrams come from a question's own `fig` data (or a card's `figs`), drawn
   by `renderFig` in index.html. No image files. Plan and decisions:
   docs/diagram-audit.md.
+- Figure labels are copied from the question text; SVG figures keep every
+  number in the text too. A figure never shows the answer or any number the
+  engine computed. Mark each figure `need: "R"` (always shown) or `"H"`
+  (hidden when "Show diagrams" is off), and keep the question readable
+  without a HELPFUL figure. Check new figures by eye at `index.html?gallery`.
 
 ## Testing rules
 - Before starting any new feature or fix: on an up-to-date main, run
