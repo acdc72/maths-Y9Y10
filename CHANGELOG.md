@@ -3,7 +3,31 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-06 — branch `chore/diagram-audit`
+## Unreleased — 2026-12-06 — branch `fix/wording-and-step0`
+- **Wording fixes** (text-only items from `docs/diagram-audit.md` 4.3). Every number is kept, and every answer was
+  recomputed with sympy and is unchanged:
+  - the 3 Ch 7 proofs now name ABCD (and M), the letters their model proofs use (`7-0jq676x`, `7-1awk89c`, `7-1nvn0aq`)
+  - `2-172168c` says c is the hypotenuse
+  - `13-08t90n5` says A and B are on the same side of the tower, with B nearer
+  - `9-179ijhq` says the 2 m is measured from the bottom end of the ramp
+  - `16-08vbeb3` is now a full question
+- **Question IDs do not change when a question is reworded.** The ID is a hash of the question text, so a reworded
+  question keeps its old text in a new `idq` field and the ID is hashed from that. Saved scores, Review mistakes and
+  disputes stay linked. All 519 IDs are the same as on main.
+- **Step 0 of the diagram engine:** a `fig` hook (`renderFig`) draws a question's figure under the question text, on
+  normal and proof cards. A Summary card can have `figs`, placed where its HTML has `<!--fig0-->`. The first two types
+  are HTML tables, which work in light and dark and on phones, and which screen readers read as tables:
+  - stem-and-leaf (with key): `19-0kbir1d` (“Find the median of the 6 values in the stem-and-leaf plot.”) and the
+    worked example on the Ch 19 “Data displays” card (was plain text lines)
+  - frequency table: `19-1g6lstg` (“Find the mean of the 10 values in the frequency table.”)
+- Docs: the owner's decisions on the audit and the progress are recorded in `docs/diagram-audit.md` section 5.
+  `CLAUDE.md` content rules cover `idq` and `fig`. `docs/new-questions-review.md` shows the 4 reworded added questions.
+- **Tests:** new `wording-step0.test.js` (74) and `step0_ui.py` (128: 320 and 390px phones, iPad, laptop × light/dark),
+  both in `run-all`. Against `main` the new Node suite fails (`renderFig` is not defined). `features.test.js` now
+  hashes `idq || q`; `round3.test.js` finds the tower question by its new words; `sympy_new_bank.py` has the 3 reworded
+  added questions plus the new `19-1g6lstg` text. sympy 510/510, cross-check collisions 0.
+
+## 2026-12-06 — Diagram audit (Phase 0) — PR #8 (ac8e3ee), branch `chore/diagram-audit`
 - **Diagram audit, Phase 0 (documentation only; `index.html` is not changed).** New `docs/diagram-audit.md` finds which
   questions and Summary cards need a diagram, to plan a data-driven SVG diagram engine.
   - All 519 questions (including the 69 `rv` questions): **13 REQUIRED, 128 HELPFUL, 378 NO**, each with diagram type,

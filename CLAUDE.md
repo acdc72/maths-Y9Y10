@@ -40,6 +40,13 @@
   textbook text into the repo.
 - Every maths answer must be independently recomputed (sympy or script)
   before it goes into the app. If unsure, list it; do not change it.
+- A question's ID is a hash of its text. When rewording a question, keep the
+  old text in `idq` so the ID (and saved progress) does not change. Keep
+  every number in the new text, unless it is shown in the question's own
+  table figure (HTML text that screen readers read).
+- Diagrams come from a question's own `fig` data (or a card's `figs`), drawn
+  by `renderFig` in index.html. No image files. Plan and decisions:
+  docs/diagram-audit.md.
 
 ## Testing rules
 - Before starting any new feature or fix: on an up-to-date main, run

@@ -367,7 +367,7 @@
   **Answer:** 17 — also accepts: 17 cm  
   *Hint/model:* ∠B = 90°: AC² = 225 + 64 = 289; AC = 17 cm  
   *Checked by:* sympy exact value
-- **[C]** Prove that the opposite angles of a parallelogram are equal (outline the proof).  
+- **[C]** ABCD is a parallelogram. Prove that its opposite angles are equal, that is ∠B = ∠D and ∠A = ∠C (outline the proof). *(reworded 2026-12-06; was “Prove that the opposite angles of a parallelogram are equal”)*  
   **Answer:** proved — also accepts: —  
   *Hint/model:* Draw diagonal AC. AB ∥ DC, so ∠BAC = ∠DCA (alternate angles). AD ∥ BC, so ∠DAC = ∠BCA (alternate angles). AC is common, so △ABC ≅ △CDA (AAS). Hence ∠B = ∠D. Using diagonal BD in the same way gives ∠A = ∠C.  
   *Checked by:* model proof (self-marked, not auto-checked)
@@ -375,7 +375,7 @@
   **Answer:** 13 — also accepts: 13 cm  
   *Hint/model:* Half-diagonals 5 and 12 meet at right angles: side = √(25 + 144) = 13 cm  
   *Checked by:* sympy exact value
-- **[D]** Prove that the diagonals of a rhombus are perpendicular (outline the proof).  
+- **[D]** The diagonals of rhombus ABCD meet at M. Prove that the diagonals are perpendicular (outline the proof). *(reworded 2026-12-06; was “Prove that the diagonals of a rhombus are perpendicular”)*  
   **Answer:** proved — also accepts: —  
   *Hint/model:* Let the diagonals of rhombus ABCD meet at M. AB = AD (all sides of a rhombus are equal), BM = DM (the diagonals of a parallelogram bisect each other) and AM is common, so △ABM ≅ △ADM (SSS). Hence ∠AMB = ∠AMD. These angles add to 180°, so each is 90°.  
   *Checked by:* model proof (self-marked, not auto-checked)
@@ -523,7 +523,7 @@
   **Answer:** 8 *(Ch 10 review and problem-solving style)* — also accepts: 8 m  
   *Hint/model:* The lamp post's shadow is 4 + 1 = 5 m. Similar triangles: h/5 = 1.6/1, so h = 8 m  
   *Checked by:* sympy exact value
-- **[D]** A straight ramp rises 1.5 m over a horizontal distance of 6 m. A vertical support stands 2 m (horizontally) from the bottom of the ramp. How tall is the support?  
+- **[D]** A straight ramp rises 1.5 m over a horizontal distance of 6 m. A vertical support stands under the ramp, 2 m (horizontally) from the bottom end of the ramp. How tall is the support? *(reworded 2026-12-06: “bottom end”)*  
   **Answer:** 0.5 *(Ch 10 review and problem-solving style)* — also accepts: 0.5 m, 1/2  
   *Hint/model:* Similar triangles: h/2 = 1.5/6, so h = 0.5 m  
   *Checked by:* sympy exact value
@@ -1113,7 +1113,7 @@
   **Answer:** 11 — also accepts: median=11  
   *Hint/model:* 9 values: the median is the 5th value, 11  
   *Checked by:* sympy exact value
-- **[B]** A frequency table shows the value 1 three times, the value 2 five times and the value 3 twice. Find the mean.  
+- **[B]** Find the mean of the 10 values in the frequency table. *(reworded 2026-12-06; the question now shows a table: value 1, 2, 3 with frequency 3, 5, 2)*  
   **Answer:** 1.9 — also accepts: 19/10  
   *Hint/model:* (1×3 + 2×5 + 3×2) ÷ 10 = 19 ÷ 10 = 1.9  
   *Checked by:* sympy exact value
