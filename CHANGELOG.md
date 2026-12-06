@@ -3,7 +3,16 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-06 — Diagram step 1 — PR #10, branch `feature/diagrams-step1`
+## Unreleased — 2026-12-07 — branch `fix/test-line-endings`
+- **Line endings:** new `.gitattributes` (`* text=auto eol=lf`, PDFs and PNGs binary), so every text file is checked
+  out with LF on any computer. `.gitignore` now allows `.gitattributes`. `git add --renormalize .` changed no file
+  content (the repo already stored LF); only the Windows working copy, which had CRLF, was refreshed.
+- **Test fix:** the `diagrams-step1.test.js` check “?gallery opens the gallery after the home page loads” now accepts
+  `\r?\n`. Before, it failed on a CRLF working copy (local run on main after PR #10: 24 of 25) while passing live.
+  It now passes on both an LF and a CRLF copy of `index.html`.
+- **Tests:** full local and `--live` runs, all suites pass (see the PR).
+
+## 2026-12-06 — Diagram step 1 — PR #10 (99f6f9a), branch `feature/diagrams-step1`
 - **Step 1 of the diagram engine: geometry core + right triangle** (`docs/diagram-audit.md` 4.1, format in 5.4).
   Figures are SVG drawn from each question's own numbers, in plain line art:
   - 28 questions: 7 in Ch 2 (Pythagoras) and 21 in Ch 13 (trigonometry). 2 are REQUIRED (`2-172168c`, `13-08t90n5`

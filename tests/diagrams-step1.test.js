@@ -148,7 +148,7 @@ ok(app.gallery === true, "gallery mode is on");
 els.meView.innerHTML = ""; app.renderMe(); ok(/Diagram gallery/.test(els.meView.innerHTML), "a refresh of the Me view (e.g. after sign-in) keeps the gallery");
 app.goHome(); ok(app.gallery === false, "Home leaves gallery mode");
 app.renderGallery(); app.openMe(); ok(app.gallery === false && /<h3>Diagrams<\/h3>/.test(els.meView.innerHTML), "the Me button shows the Me panel, not the gallery");
-ok(/applyDiagramPref\(\);if\(typeof location!=='undefined'&&\/\[\?&\]gallery\\b\/\.test\(location\.search\)\)setTimeout\(renderGallery,0\);\nloadProgress\(\);renderHome\(\);\n<\/script>/.test(h), "?gallery opens the gallery after the home page loads");
+ok(/applyDiagramPref\(\);if\(typeof location!=='undefined'&&\/\[\?&\]gallery\\b\/\.test\(location\.search\)\)setTimeout\(renderGallery,0\);\r?\nloadProgress\(\);renderHome\(\);\r?\n<\/script>/.test(h), "?gallery opens the gallery after the home page loads");
 
 // ---- 9. Check button at 320px
 ok(/\.q-input\{flex:1;min-width:0;/.test(h), "the answer input can shrink, so Check fits at 320px");

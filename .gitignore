@@ -5,6 +5,7 @@
 # --- Allowed: the app and the project documentation
 !index.html
 !.gitignore
+!.gitattributes
 !CLAUDE.md
 !README.md
 !CHANGELOG.md
