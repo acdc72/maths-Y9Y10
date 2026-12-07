@@ -63,6 +63,12 @@
   tick numbers), not a numbered grid. Numbered grids are for distance, area,
   perimeter and gradient. On a numbered grid, tick numbers keep at least one
   character width from every point label. See docs/diagram-audit.md 5.9.
+- Assessment bank (`ASSESSMENT` in index.html): edit only
+  `tests/sympy_assessment_bank.py` and run it with `--write` (it rewrites
+  the bank line and docs/assessment-bank-review.md). Every question needs
+  its tags, a sympy value and at least one wrong answer. Bank questions are
+  never shown in Practice, Review mistakes or the gallery until the test UI
+  is built, and must not be near-duplicates of Practice questions.
 
 ## Testing rules
 - Before starting any new feature or fix: on an up-to-date main, run

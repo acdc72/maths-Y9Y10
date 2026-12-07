@@ -3,7 +3,8 @@ Part 1 opens index.html?gallery, which draws every question and Summary card fig
 ink box of every text label (the glyphs, from the browser's font metrics, not the font's line box). It fails when:
   1. two labels come closer than 2 units (each label has a 2-unit halo that would cut into the other);
   2. a drawn line, arc, arrow, tick or outline comes closer to a label than its halo plus half the line's width.
-Every failing figure is listed with the labels involved. The SVG is drawn in its own units (viewBox), so this part does
+Every failing figure is listed with the labels involved. The assessment bank's figures (not shown in the app yet) are
+added to the test's copy of the gallery page and checked the same way. The SVG is drawn in its own units (viewBox), so this part does
 not depend on the screen size; it runs once, in light mode at 390 px. It also checks that "13 cm" in 7-078n7h1 sits
 beside a side's midpoint, far from the dimension lines.
 Part 2, at 320 and 390 px in the real Summary and Practice cards: ticks and arcs big enough to read (see MARKS).
@@ -51,6 +52,8 @@ MARKS = r"""((where)=>{const out=[];document.querySelectorAll(where+' figure.fig
   const polys=[...svg.querySelectorAll('polygon.fs')].map(p=>pts(p.getAttribute('points')));
   if(Object.keys(groups).length||Object.keys(arcs).length)polys.forEach(ps=>ps.forEach((p,i)=>{const q=ps[(i+1)%ps.length],d=Math.hypot(q[0]-p[0],q[1]-p[1])*k;if(d<50)bad.push(`a marked shape has a side ${d.toFixed(0)} px long`);}));
   if(Object.keys(groups).length||Object.keys(arcs).length)out.push({id:id+(cap?' '+cap:''),k,bad});});return out;})"""
+BANK_FIGS = r"""(()=>{const box=document.querySelector('.gal-item').parentElement;const F=ASSESSMENT.filter(q=>q.fig);
+  F.forEach(q=>{const s=document.createElement('section');s.className='me-box gal-item';s.id='g_'+q.id;s.innerHTML=renderFig(q.fig);box.appendChild(s);});return F.length;})()"""
 OPEN_CARDS = """((chId)=>{const ch=CHAPTERS.find(c=>c.id===chId);openChapter(ch);switchTab('summary');ch.concepts.forEach((c,i)=>{if(c.figs)toggleConcept(i);});})"""
 OPEN_PRACTICE = """((chId)=>{const ch=CHAPTERS.find(c=>c.id===chId);openChapter(ch);switchTab('practice');currentQuestions=ch.questionPool.filter(q=>q.fig);buildQuestions();})"""
 
@@ -107,8 +110,14 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 390, 'height': 844}, color_scheme='light'); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(base + '?gallery'); pg.wait_for_selector('.gal-item'); pg.wait_for_timeout(300)
+    # the assessment bank's figures are not in the gallery (the bank is not shown anywhere yet): this test adds them to
+    # its own copy of the page, after the gallery, so the same label rules cover them
+    n_bank = pg.evaluate(BANK_FIGS)
     figs = pg.evaluate(MEASURE)
     ok(len(figs) >= 99, f'gallery draws every SVG figure ({len(figs)} figures, {sum(f["n"] for f in figs)} labels)')
+    nb = [f for f in figs if f['id'].startswith('T')]
+    ok(n_bank >= 9 and len(nb) == pg.evaluate("ASSESSMENT.filter(q=>q.fig&&!['stemleaf','freqtable'].includes(q.fig.t)).length"),
+       f'the assessment bank SVG figures are measured too ({len(nb)} SVG of {n_bank} bank figures)')
     bad = [f for f in figs if f['bad']]
     for f in bad:
         for m in f['bad']: print(f'  {f["id"]}: {m}')

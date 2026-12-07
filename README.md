@@ -34,6 +34,17 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - **Mark Done** records the chapter as complete and saves the best score ("Best x / 15" on the chapter card).
   Scores saved before the current answer checker show greyed as "Old score — retake to update".
 
+## Assessment bank (no UI yet)
+
+- A separate bank of **162 questions** for the planned ability test and exam (`docs/requirements-assessment.md`):
+  for each of the 18 chapters, 3 A (one step), 3 B (multi-step) and 3 hard (C word problem or D challenge).
+- Every question is tagged with its chapter, level, concept (a Summary card title) and, for A questions, the basic
+  skill it tests (each skill points to a Year 8 chapter). Auto-marked final answers only; every answer and its
+  alternative forms are checked with sympy.
+- Stored as `ASSESSMENT` in `index.html`, apart from the Practice pools. It is **not shown anywhere yet**: not in
+  Practice, Review mistakes or the gallery. The source is `tests/sympy_assessment_bank.py`; the review list is
+  `docs/assessment-bank-review.md`.
+
 ## Daily goal and streak
 
 - The home page shows **Today: n / goal** with a progress bar, the current streak (🔥 days in a row with the goal met)

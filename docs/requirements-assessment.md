@@ -1,8 +1,25 @@
 # Requirements: ability test and exam (on hold)
 
-Status: **requirements only, not built.** Saved on 2026-12-07 with the parent overview page (branch
-`feature/parent-page`), so the parent page can show their results later. The Parent view already has empty
-“Ability tests” and “Exams” sections for them.
+Status: **part 1 of 2 built: the assessment bank** (branch `feature/assessment-bank`, 2026-12-08), with no UI yet.
+162 questions in `ASSESSMENT` in `index.html` (source `tests/sympy_assessment_bank.py`, review list
+`docs/assessment-bank-review.md`). Part 2 (the tests themselves, results and the parent page) is not built.
+Saved first on 2026-12-07 with the parent overview page (branch `feature/parent-page`), so the parent page can show
+their results later. The Parent view already has empty “Ability tests” and “Exams” sections for them.
+
+**Bank decisions (part 1, 2026-12-08):**
+- 9 questions per chapter: 3 A (one step), 3 B (multi-step), 3 hard (C word problem or D challenge), about 1–2
+  minutes each, so 9 fit a 15-minute part.
+- Tags: chapter, level, concept (one of the chapter's Summary card titles), and for A questions one basic skill from
+  the table below (written `fractions/decimals`, `negative numbers`, `factors/indices`, `basic algebra`,
+  `linear equations`, `geometry`, `area/volume`, `ratios/percentages`, `Pythagoras`).
+- Trigonometry A questions are tagged `fractions/decimals` (working with a ratio and a calculator value) or `geometry`
+  (an angle from a ratio). The owner may change these when the study plan is built.
+- Every question lists typical wrong answers; the tests check the app's marking rejects them.
+- Near-duplicates are checked against all 519 Practice questions and within the bank: the same expression with
+  letters renamed; a word problem of 12 or more words with 70% of its words the same; or the same numbers in the
+  same order with shared wording.
+- Cross-check, as for Practice: a collision is a question accepting another question's *different* answer. Two
+  questions whose answer is the same value (for example both 4) are counted but are not collisions.
 
 ## A. Ability test → study plan
 

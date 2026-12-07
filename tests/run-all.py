@@ -58,6 +58,8 @@ SUITES = [
     ('Parent view security: HTML in every field (mock Firebase)', [NODE, 'parent_xss.test.js', html]),
     ('Firestore rules (emulator)', [PY, 'rules_emulator.py']),
     ('sympy: every computable answer', [PY, 'sympy_check.py', html]),
+    ('Assessment bank (counts, tags, kept apart, near-duplicates, cross-check)', [NODE, 'assessment-bank.test.js', html]),
+    ('sympy: every assessment bank answer and alt', [PY, 'sympy_assessment_bank.py', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -75,6 +77,7 @@ if not args.no_browser:
         ('Browser: figure labels (overlap, lines, marks at 320/390 px)', [PY, 'figure_labels_ui.py', url]),
         ('Browser: parent link and Parent view', [PY, 'parent_view_ui.py', url, shots]),
         ('Browser: parent view security (HTML payload)', [PY, 'parent_xss_ui.py', url]),
+        ('Browser: assessment bank never shown', [PY, 'assessment_bank_ui.py', url]),
     ]
 
 # ---- local web server for the browser suites

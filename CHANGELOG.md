@@ -3,6 +3,31 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — 2026-12-08 — branch `feature/assessment-bank`
+- **Assessment bank, part 1 of 2 (no UI yet)** (`docs/requirements-assessment.md`). New `ASSESSMENT` structure in
+  `index.html`, apart from the Practice pools: **162 questions**, 3 A (one step), 3 B (multi-step) and 3 hard (C word
+  problem or D challenge) for each of the 18 chapters. Each is tagged with chapter, level, concept (one of the
+  chapter's Summary card titles) and, for A questions, one of the 9 basic skills from the requirements (each points to
+  a Year 8 chapter). IDs start with `T` and are not in the Review mistakes set. Nothing in the app shows the bank yet.
+- New questions written from the chapters' skills (no textbook text, no reuse of Practice). Auto-marked final answers
+  only. Every answer **and every alternative form** recomputed with sympy (congruence tests and data sets by script).
+  Rounding only when the question asks, to the stated places. 9 questions have figures of existing types (right
+  triangle, nested triangles, numbered grid, grid sketch for the midpoint answer, frequency table, stem-and-leaf).
+- **Review list:** `docs/assessment-bank-review.md` (every question with chapter, level, concept, skill, answer, alts,
+  wrong answers tested and working), generated with the bank by `tests/sympy_assessment_bank.py --write`.
+- While the bank was written, the checks found these, and they were replaced: one exact copy of a Practice question (`Factorise
+  x² − 4x − 21`), several renumbered Practice contexts (cliff, post shadow, jugs, rhombus diagonals, ball thrown up,
+  taxi, sphere into cylinder, car speed), one question using a Practice question's exact numbers, a spinner answer
+  (0.48) that a Practice question (10/21) would accept, and a grid label sitting on an axis.
+- **CLAUDE.md (content rules):** how to change the bank, and that it stays out of the UI until the test UI is built.
+- **Tests:** new `assessment-bank.test.js` (Node), `sympy_assessment_bank.py` (sympy) and `assessment_bank_ui.py`
+  (browser), all in `run-all`; `figure_labels_ui.py` now also checks the bank's figures. Bank Node 71/71 (cross-check 0
+  within the bank and 0 with Practice; 330 answer forms accepted, 326 wrong answers rejected), sympy 164/164 (162
+  answers with every alt, plus the bank and review file in step with the source), browser 35/35, figure labels 16/16.
+  Each new check was tried on a deliberately broken copy and failed as it should. Full run: local 38 of 38 suites
+  pass. `--live` (main, without this PR) 35 of 39: the 4 suites that need the bank fail there only
+  because the live page has no `ASSESSMENT` yet. Pre-check on main (f6fddf1): local 35 of 35, `--live` 36 of 36.
+
 ## 2026-12-08 — Diagram step 3a: coordinate grid — PR #15, branch `feature/diagrams-step3a`
 - **Diagram step 3a: coordinate grid** (`docs/diagram-audit.md` 4.1 step 3; as built in 5.8). New figure type `grid`:
   axes through O with arrows and x, y; light grid lines cut around every label; whole-number tick numbers every 1, 2
