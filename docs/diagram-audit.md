@@ -587,8 +587,9 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #9 | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | merged 2026-12-06 |
 | #10 | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | merged 2026-12-06 |
 | #11 | `fix/test-line-endings` | `.gitattributes` (LF on every checkout); gallery test accepts CRLF | merged 2026-12-07 |
-| #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap and label-ownership tests and the owner's review fixes (see 5.5, 5.6, 5.7) | merged |
-| later | — | Phase 2: step 3 coordinate grid onwards (4.1) | not started |
+| #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap and label-ownership tests and the owner's review fixes (see 5.5, 5.6, 5.7) | merged 2026-12-07 |
+| #15 | `feature/diagrams-step3a` | **Step 3a**: coordinate grid (the 16 HELPFUL Ch 11 questions), grid point-label ownership, grid tests (see 5.8) | open |
+| later | — | Step 3b (parabolas, distance–time graphs), the coordinate-grid cards (Ch 11, 14, 18) and gap questions; steps 4–8 (4.1) | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
 and are unchanged):
@@ -864,3 +865,54 @@ a pair). The test reads the label's ink box from the browser's font metrics and 
   nested figure with a scale factor over 3.2 (already drawn not to scale) is drawn at 2.5 (was 3.2).
 - `quad` with `kind: "para"` drawn from its diagonals takes an optional `dang`, the angle between the diagonals
   (default 55°). Only `7-06w4046` sets it (80°).
+
+### 5.8 Step 3a as built: coordinate grid
+
+**Questions:** the 16 HELPFUL Ch 11 questions from section 1 (11A distance, area and perimeter; 11B midpoint; 11C
+gradient; 11F equation of a line). No card has a grid figure yet; the Ch 11, 14 and 18 cards come with step 3b.
+
+**Format** (as in 4.4, with these names):
+
+```js
+fig: { t: "grid", need: "H",
+       pts: [ { n: "A", at: [0, 2], l: "A(0,2)" }, ... ],   // l is copied from the question; a point the question
+                                                            // does not name gets an internal name ("#0") that is never shown
+       polys: [["A","B","C"]], segs: [["A","B"]],            // outlines and intervals
+       lines: [ { through: ["P","Q"] }, { through: ["A","M"], ext: 1.4, past: "b", dash: true }, { eq: "y=2x+1" } ],
+       circle: { diam: ["A","B"] },                          // a circle on a given diameter (its centre is never marked)
+       mids: [ { of: ["B","C"], to: "A", l: "?" } ],         // midpoint marker: a tick on each half, no letter
+       x: [-3, 9], y: [-2, 5] }                              // optional; otherwise 1 unit past the points and O
+```
+
+**How it is drawn**
+
+- **To scale:** one unit is the same length on both axes (19 to 30 drawing units here). The axes always include O.
+  The figure is at most 300 units wide (on a 320 px phone it shrinks to about 0.85, so text stays at least 14 px).
+- **Axes:** through O, with arrows and the letters x and y; O at the origin unless a point sits there.
+- **Tick numbers:** whole numbers every 1 unit when a unit is at least 28 drawing units, otherwise every 2 (or 5).
+  x numbers sit below the x-axis; y numbers left of the y-axis, or right of it when the left has no room. A number is
+  left out when it would touch a label or a line, or sit within 9 units of another label (so “−1” never runs into O).
+- **Grid lines** are light (38% of the muted colour) and are cut around every label and point, so no line runs through
+  any text.
+- **Point labels** are tried in 8 directions, outward first, at growing distances. The first spot that is clear, inside
+  the grid and nearer its own point than any other point wins; then the same outside the grid.
+- **The answer never appears:** no point, marker or line end at an answer coordinate (midpoints, centres, B in
+  `11-14m6b2r`); no gradient, distance, area or intercept label. In `11-0mp6ob7` (equation of a line) the line is drawn
+  only 0.6 units past each point, so it stops before the y-axis and does not show the intercept. In `11-14m6b2r` the
+  line continues, dashed, 1.4 units past M, short of B.
+- **Midpoint marker** (`11-1i1s886`): a small open circle at the midpoint of BC, one tick on each half, and the dashed
+  median from A labelled “?”. The question does not name the midpoint, so it has no letter.
+- **Circle** (`11-11e0i8g`): drawn on the diameter AB; its centre (the answer) is not marked.
+- **Alt text** is built from the figure: the axis ranges, “same scale on both axes”, every point label, and what is
+  drawn (for example “triangle ABC drawn; midpoint of BC marked with equal ticks, dashed interval from A to it labelled
+  ? (to find)”).
+
+**Tests:** `diagrams-step3a.test.js` (Node) and `diagrams_step3a_ui.py` (browser), and `figure_labels_ui.py` now
+covers the grids (overlap, lines through labels, and a new ownership rule: every grid point label is nearer its own
+point than any other point). The Node test fails on each of these deliberate faults: a point drawn 9 units off, the
+midpoint marked in a midpoint question, axes with no margin, unequal x and y units, the equation line reaching the
+y-axis.
+
+**Seen while building (for the owner):** tick numbers are left out where a label or line needs the room, so a few axes
+show only some numbers (for example the y-axis of `11-11e0i8g`, where the circle crosses it). Every grid line is
+still drawn, so the scale can be read by counting squares.
