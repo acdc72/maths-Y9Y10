@@ -3,7 +3,36 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-07 — branch `feature/diagrams-step2`
+## Unreleased — 2026-12-07 — branch `feature/parent-page`
+- **Requirements for the on-hold ability test and exam** (docs only, nothing built): `docs/requirements-assessment.md`,
+  with a DRAFT topic dependency map for the owner's approval and three open questions (Ch 8 is not in the draft yet).
+- **Link a parent (Me panel).** A signed-in student types a parent's email (at most 2). It is stored trimmed and
+  lower-case in `parentEmails` in `users/{uid}`; each can be removed. The student's own email, a duplicate and a third
+  parent are refused. The student's Google display name is stored in the document at sign-in (runtime data only).
+- **Parent view.** After sign-in, a user whose verified email a student linked sees **👪 Parent view** in the nav
+  (a chooser if more than one student). Read-only sections: Summary (chapters done / 18, today's count vs goal,
+  current and best streak, last active date), Daily history (last 30 days, SVG bars against each day's goal, plus the
+  same numbers as a table), Chapters (best version-2 score; old scores greyed), Review mistakes (count per chapter, 10
+  most missed), Disputed answers (with Copy all), and empty Ability tests and Exams sections. It only reads; it never
+  writes to a student's document.
+- **Saves never overwrite the parent list.** Progress saves now use `set(..., {mergeFields: [...]})`: each progress
+  field is still replaced whole (so removed mistakes and resets stay removed), but `parentEmails` and `displayName`
+  are left as they are. A stale copy on another device cannot bring back a removed parent. Link, unlink and the display
+  name use `set(..., {merge: true})` on those fields only.
+- **Firestore rules** (`firestore.rules`, now tracked in the repo): the owner reads and writes their own document as
+  before; a linked parent (verified email, compared lower-case) may only read the student's document, including the
+  query `where('parentEmails', 'array-contains', <own email>)`; parents can never write; nothing else is allowed (no
+  listing of users). **Not deployed yet.** Until they are, the parent query is refused and no Parent view appears;
+  linking works already (the owner may write their own document).
+- On phones the Parent view button shows its icon only, and the logo shows its icon only while that button is shown,
+  so the nav stays on one line at 320 px.
+- **Tests:** new `rules_emulator.py` + `rules/rules.test.js` (Firebase emulator, `@firebase/rules-unit-testing`; Java 21
+  needed), `parent.test.js`, `parent_view_ui.py`, all in `run-all`. The rule tests fail on the old rules (30/36) and on a
+  rule that lets any signed-in user read (23/36). The mocks in `features.test.js`, `streak.test.js` and
+  `first-try-goal.test.js` now follow Firestore's `merge` / `mergeFields`; the features check “cloud writes replace the
+  whole doc” is now “cloud writes replace whole fields (no deep merge)”. The privacy scan accepts made-up emails at the reserved `example.com` only. Full run: local 31 of 31 suites pass (rules 36/36, parent Node 46/46, parent browser 248/248). `--live` (main, without this PR) 30 of 32: the two parent suites fail there as expected; the rules suite passes (it tests the repo file).
+
+## 2026-12-07 — Diagram step 2 — PR #12 (439282b), branch `feature/diagrams-step2`
 - **Step 2 of the diagram engine** (`docs/diagram-audit.md` 4.1; as built in 5.5): quadrilateral, triangle pair,
   nested triangles, general triangle and angle figure, on the step-1 geometry core. New marks: equal-side ticks,
   parallel arrows, equal-angle arcs (single, double, triple), diagonals and their meeting point, midpoints, dashed

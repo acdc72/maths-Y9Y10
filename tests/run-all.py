@@ -53,6 +53,8 @@ SUITES = [
     ('Wording fixes and step-0 tables', [NODE, 'wording-step0.test.js', html]),
     ('Diagrams step 1 (right triangle, setting, gallery)', [NODE, 'diagrams-step1.test.js', html]),
     ('Diagrams step 2 (quadrilaterals, triangle pairs, proofs)', [NODE, 'diagrams-step2.test.js', html]),
+    ('Parent link and Parent view (mock Firebase)', [NODE, 'parent.test.js', html]),
+    ('Firestore rules (emulator)', [PY, 'rules_emulator.py']),
     ('sympy: every computable answer', [PY, 'sympy_check.py', html]),
 ]
 if not args.no_browser:
@@ -68,6 +70,7 @@ if not args.no_browser:
         ('Browser: diagrams step 1 and gallery', [PY, 'diagrams_step1_ui.py', url, shots]),
         ('Browser: diagrams step 2 and cards', [PY, 'diagrams_step2_ui.py', url, shots]),
         ('Browser: figure labels (overlap, lines, marks at 320/390 px)', [PY, 'figure_labels_ui.py', url]),
+        ('Browser: parent link and Parent view', [PY, 'parent_view_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

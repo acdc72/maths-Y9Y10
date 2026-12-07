@@ -13,6 +13,9 @@
 !docs/**/
 !docs/**/*.md
 
+# --- Allowed: the Firestore security rules (no secrets; every change is reviewed in a PR and tested in the emulator)
+!firestore.rules
+
 # --- Allowed: the test suites (output stays local, see below)
 !tests/
 !tests/**/
@@ -20,6 +23,8 @@
 !tests/**/*.py
 !tests/**/*.md
 !tests/requirements.txt
+!tests/rules/
+!tests/rules/package.json
 
 # --- Always blocked, even inside allowed folders (kept explicit as a safety net)
 *.pdf
@@ -33,11 +38,11 @@ qa-screenshots/
 tests/output/
 firebase-config.json
 firebase.json
-firestore.rules
 .firebaserc
 .firebase/
 firebase-debug.log
 *.json
+!tests/rules/package.json
 .env*
 .claude/
 node_modules/

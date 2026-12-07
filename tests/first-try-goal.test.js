@@ -19,7 +19,7 @@ function boot(store, cloud = {}) {
   let authCb;
   const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateChanged: cb => { authCb = cb; }, signOut() {} }), { GoogleAuthProvider: function () {} }),
     firestore: () => ({ collection: () => ({ doc: id => ({ get: async () => ({ exists: !!cloud[id], data: () => JSON.parse(JSON.stringify(cloud[id])) }),
-      set: async d => { cloud[id] = JSON.parse(JSON.stringify(d)); } }) }) }) };
+      set: async (d, o) => { (cloud[id] = o && o.mergeFields ? Object.assign({ ...(cloud[id] || {}) }, ...o.mergeFields.map(f => ({ [f]: JSON.parse(JSON.stringify(d[f])) }))) : o && o.merge ? { ...(cloud[id] || {}), ...JSON.parse(JSON.stringify(d)) } : JSON.parse(JSON.stringify(d))); } }) }) }) };
   const api = "{CHAPTERS,isProof,checkAnswer,selfMark,buildQuestions,switchTab,openReview,openChapter,setDailyGoal,renderToday,renderMe,mergeData,currentStreak,bestStreak,sydneyDate," +
     "get s(){return snapshot()},set cq(v){currentQuestions=v},get cqs(){return currentQuestions},get scores(){return scores},get today(){return history[sydneyDate()]||0}}";
   const app = new Function("document", "localStorage", "firebase", "Date", "window", "navigator", "console", code + ";return " + api + ";")(

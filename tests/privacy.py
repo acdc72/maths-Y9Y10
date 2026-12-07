@@ -1,6 +1,6 @@
 """Privacy scan of every file git tracks or has staged (the repo is public).
 
-Fails on any name listed in tests/private-names.txt (git-ignored, one name per line), on email addresses,
+Fails on any name listed in tests/private-names.txt (git-ignored, one name per line), on email addresses (except made-up ones at the reserved example.com),
 and on Firebase keys or IDs anywhere except the firebaseConfig block in index.html, where they are meant to be.
 Usage: python privacy.py
 """
@@ -20,7 +20,7 @@ for f in files:
     if not os.path.isfile(path): continue
     text = open(path, encoding='utf-8', errors='replace').read()
     hits = [n for n in names if n.lower() in text.lower()]
-    emails = [] if f in SELF else [e for e in EMAIL.findall(text) if not e.endswith('@anthropic.com')]
+    emails = [] if f in SELF else [e for e in EMAIL.findall(text) if not e.lower().endswith(('@anthropic.com', '@example.com'))]  # example.com: reserved for examples (RFC 2606), never a real person
     scan = re.sub(r'const firebaseConfig=\{[^}]*\};', '', text) if f == 'index.html' else text
     keys = [] if f in SELF else FIREBASE.findall(scan)
     ok = not hits and not emails and not keys

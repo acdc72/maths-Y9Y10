@@ -69,10 +69,17 @@
   fail. Cross-check collisions must stay at 0.
 - Rounding tolerance only when the question text asks for rounding.
 - Playwright check on iPhone, iPad and laptop, light and dark.
+- firestore.rules is tracked in the repo. Any change to it must pass the
+  emulator rule tests (tests/rules_emulator.py, in run-all), and the PR
+  must show the full rules diff. Never deploy rules unless the repo
+  owner says so in this session. Rule tests are never skipped: if the
+  emulator cannot run, stop and tell the repo owner.
 - Use Australia/Sydney local date for anything daily.
 
 ## Accounts (public info)
 - GitHub: acdc72. Repo: acdc72/maths-Y9Y10.
 - Live: https://acdc72.github.io/maths-Y9Y10/ (Pages from main, /)
-- Firebase project: maths-y9y10. Firestore: users/{uid}.
+- Firebase project: maths-y9y10. Firestore: users/{uid}. Rules: firestore.rules.
+- Tests use only made-up names and emails (e.g. "Test Student A",
+  parent.one@example.com). Real names exist only as runtime data.
 - When testing sign-in, use the parent's Google account, not the student's.

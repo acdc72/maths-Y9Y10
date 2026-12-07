@@ -62,8 +62,22 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - **Daily goal:** 5, 10, 15 or 20 correct answers a day (default 10).
 - **Diagrams:** "Show diagrams" on or off (default on, saved on this device only). Off hides the diagrams that only
   help; diagrams a question needs always show.
+- **Link a parent:** signed in, type a parent's email (up to 2). That parent, signed in with that Google account,
+  gets a read-only **Parent view**. Each linked email can be removed.
 - **Reset all scores and progress:** type `RESET` to confirm. It clears chapter scores and Mark Done ticks only. The
   mistakes book, daily history, streak and disputed answers are kept.
+
+## Parent view (👪, top right, for a linked parent)
+
+A parent whose email a student linked signs in with that Google account (a verified email). The nav then shows
+**👪 Parent view** (with a chooser if more than one student linked them). It is read only and shows:
+- **Summary:** chapters done out of 18, today's correct answers against the goal, current and best streak, last
+  active date (Sydney time).
+- **Daily history:** the last 30 days as bars against each day's goal, and the same numbers as a table.
+- **Chapters:** the best Practice score per chapter; old scores (from before scores were kept per test) are greyed.
+- **Review mistakes:** how many per chapter, and the 10 most-missed questions.
+- **Disputed answers:** question, answer given, stored answer and date, with **Copy all**.
+- **Ability tests** and **Exams:** empty for now (requirements in `docs/requirements-assessment.md`).
 
 ## Progress and sign-in
 
@@ -71,7 +85,10 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
   (`localStorage`) on that device.
 - **Sign in with Google** (top right) to save it to Firebase, so it follows the student across devices.
   - Data lives in one Firestore document per user: `users/{uid}`.
-  - Security rules allow each signed-in user to read and write only their own document.
+  - It also holds `parentEmails` (linked parents, lower-case) and `displayName` (from Google, for the Parent view).
+  - Security rules (`firestore.rules`): each signed-in user reads and writes only their own document; a linked parent
+    with a verified email may only read it. The rules are deployed by hand (Firebase console or
+    `firebase deploy --only firestore:rules`) after a PR that changes them is merged.
   - On the first sign-in, data saved on the device is merged into the cloud copy. The merge rules are in
     `docs/decisions-review-streak.md`.
 
@@ -93,6 +110,7 @@ python tests/run-all.py          # full run against the local index.html
 python tests/run-all.py --live   # full run against the live site
 ```
 
+The Firestore rule tests need Java 21 or later (the Firebase CLI is installed locally in `tests/rules/` on the first run).
 Use `--no-browser` to skip the Playwright suites. `tests/README.md` lists what each suite covers.
 
 ## Repo structure
@@ -102,7 +120,8 @@ Use `--no-browser` to skip the Playwright suites. `tests/README.md` lists what e
 | `index.html` | The whole app: HTML, CSS, JavaScript and all chapter content in one file. |
 | `CLAUDE.md` | Project rules: git workflow, documentation, content and testing rules. |
 | `CHANGELOG.md` | What changed in each release, with test summaries. |
-| `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the added questions), `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak), `docs/decisions-review-chapters.md` (how the Ch 10 / Ch 20 review chapters are covered) and `docs/diagram-audit.md` (which questions and Summary cards need diagrams, and the plan for a diagram engine). |
+| `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the added questions), `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak), `docs/decisions-review-chapters.md` (how the Ch 10 / Ch 20 review chapters are covered) `docs/diagram-audit.md` (which questions and Summary cards need diagrams, and the plan for a diagram engine) and `docs/requirements-assessment.md` (the on-hold ability test and exam). |
+| `firestore.rules` | Firestore security rules (tracked so changes are reviewed in PRs; tested in the emulator by `tests/rules_emulator.py`). |
 | `tests/` | Every test suite and `run-all.py`, the full test run (see `tests/README.md`). Output goes to the git-ignored `tests/output/`. |
 | `.gitignore` | Ignores everything except the files above (the local folder also holds textbook PDFs). |
 
