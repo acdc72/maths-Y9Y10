@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-07 — branch `feature/diagrams-step3a`
+## 2026-12-08 — Diagram step 3a: coordinate grid — PR #15, branch `feature/diagrams-step3a`
 - **Diagram step 3a: coordinate grid** (`docs/diagram-audit.md` 4.1 step 3; as built in 5.8). New figure type `grid`:
   axes through O with arrows and x, y; light grid lines cut around every label; whole-number tick numbers every 1, 2
   or 5 units (left out where there is no room); points with the question's own names and coordinates; intervals,
