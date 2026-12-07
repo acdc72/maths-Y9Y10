@@ -20,7 +20,7 @@ function boot() {
   let app;
   try {
     app = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", code +
-      ";return {CHAPTERS,QBYID,isCorrect,isProof,renderFig,figAlt,figLayout:typeof figLayout==='function'?figLayout:null,hashId,buildQuestions,buildSummary,set cq(v){currentQuestions=v}};")(
+      ";return {CHAPTERS,QBYID,isCorrect,isProof,renderFig,figAlt,figLayout:typeof figLayout==='function'?figLayout:null,geoDraw:typeof geoDraw==='function'?geoDraw:null,hashId,buildQuestions,buildSummary,set cq(v){currentQuestions=v}};")(
       document, localStorage, undefined, { scrollTo() {}, isSecureContext: false }, {}, { log() {}, warn() {}, error() {} }, { hostname: "localhost", search: "" });
   } catch (e) { console.log("FAIL the app script does not run: " + e.message); console.log("RESULT 0/1"); process.exit(1); }
   return { app, els: new Proxy(raw, { get: (t, k) => el(k) }) };
@@ -55,17 +55,23 @@ const ch7 = app.CHAPTERS.find(c => c.id === 7), ch13 = app.CHAPTERS.find(c => c.
 const c71 = ch7.concepts[0], c72 = ch7.concepts[1], c132 = ch13.concepts[1];
 ok(c71.figs && c71.figs.length === 5 && c71.figs.slice(0, 4).every(f => f.need === "R" && f.t === "tripair") && c71.figs[4].need === "H"
   && c71.figs.slice(0, 4).map(f => f.cap).join() === "SSS,SAS,AAS,RHS", "Ch 7 C1: SSS, SAS, AAS, RHS pairs (REQUIRED) + the worked example (HELPFUL)");
+ok(c71.figs.every(f => !f.small), "Ch 7 C1: the congruence pairs are full size (not small card figures)");
 ok(c72.figs && c72.figs.length === 4 && c72.figs.every(f => f.need === "R" && f.t === "quad") && c72.figs.map(f => f.cap).join() === "Parallelogram,Rectangle,Rhombus,Square",
   "Ch 7 C2: parallelogram, rectangle, rhombus, square (REQUIRED)");
 ok(c132.figs && c132.figs.length === 2 && c132.figs.every(f => f.t === "rtri" && f.need === "H"), "Ch 13 C2 “Finding angles”: 2 HELPFUL right triangles (θ to find)");
 app.buildSummary(ch7); let sh = els.tabSummary.innerHTML;
-ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 9 && !sh.includes("<!--fig") && (sh.match(/<div class="fig-grid">/g) || []).length === 2
-  && sh.includes("△ABC ≅ △DEF (SAS)") && /<figcaption>RHS<\/figcaption>/.test(sh), "Ch 7 Summary: 9 figures in place, 2 grids, captions, worked text kept");
+ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 9 && !sh.includes("<!--fig") && (sh.match(/<div class="fig-grid">/g) || []).length === 1 && (sh.match(/<div class="fig-grid fig-grid-wide">/g) || []).length === 1
+  && sh.includes("△ABC ≅ △DEF (SAS)") && /<figcaption>RHS<\/figcaption>/.test(sh), "Ch 7 Summary: 9 figures in place, the wide grid for C1 and the small grid for C2, captions, worked text kept");
+const ch9 = app.CHAPTERS.find(c => c.id === 9), c91 = ch9.concepts[0], c92 = ch9.concepts[1];
+ok([c91, c92].every(k => k.figs && k.figs.length === 2 && k.figs.every(f => f.t === "tripair" && f.need === "H")), "Ch 9 C1 and C2: 2 HELPFUL triangle pairs each (concept + worked example)");
+app.buildSummary(ch9); sh = els.tabSummary.innerHTML;
+ok((sh.match(/<figure class="fig fig-svg" data-need="H"/g) || []).length === 4 && !sh.includes("<!--fig") && sh.includes("By AA, △ABC ~ △PQR.<figure") && sh.includes("DE = 12 cm<figure"),
+  "Ch 9 Summary: 4 figures in place, the worked figures inside their worked examples, worked text kept");
 app.buildSummary(ch13); sh = els.tabSummary.innerHTML;
 ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 4 && sh.includes("θ = sin⁻¹(5/13) ≈ 22.6°") && !sh.includes("<!--fig"), "Ch 13 Summary: C2 figures in place, worked text kept");
 
 // ---- 3. Every step-2 figure: labels from the text, answer hidden, alt text, inside the viewBox
-const cardItems = [[c71, ch7], [c72, ch7], [c132, ch13]].flatMap(([k, c]) => k.figs.map((f, i) => ({ name: `${c.num} card “${k.title}” fig ${i}`, f, text: k.detail + " " + k.summary })));
+const cardItems = [[c71, ch7], [c72, ch7], [c91, ch9], [c92, ch9], [c132, ch13]].flatMap(([k, c]) => (k.figs || []).map((f, i) => ({ name: `${c.num} card “${k.title}” fig ${i}`, f, text: k.detail + " " + k.summary })));
 const items = geoQs.map(q => ({ name: q.id, f: q.fig, text: q.q, answer: q.a, q })).concat(cardItems.filter(x => GEO.includes(x.f.t)));
 function labelsOf(f) {
   const ls = [];
@@ -103,6 +109,17 @@ ok(inside === items.length, `every line and shape is inside the viewBox; no NaN 
 ok(geoQs.every(q => { const html = app.renderFig(q.fig); return !labelsOf(q.fig).includes("?") || /class="fu"[^>]*>\?<\/text>/.test(html); }), "every “?” is drawn in the unknown style");
 ok(app.renderFig(c132.figs[0]).includes('class="fu"') && /class="fu"[^>]*>θ</.test(app.renderFig(c132.figs[1])) && !/class="fu"[^>]*>θ</.test(app.renderFig(app.CHAPTERS.find(c => c.id === 13).concepts[0].figs[0])),
   "θ is coloured where it is to be found (Ch 13 C2) and plain where it is given (Ch 13 C1)");
+
+// a labelled, ticked or arrowed side is a drawn line: its two ends and its midpoint lie on one stroke of the drawing
+const onSeg = (p, s) => { const dx = s[1].x - s[0].x, dy = s[1].y - s[0].y, L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p.x - s[0].x) * dx + (p.y - s[0].y) * dy) / L2));
+  return Math.hypot(s[0].x + t * dx - p.x, s[0].y + t * dy - p.y) < 0.6; };
+const undrawn = [];
+for (const it of items) { const r = app.geoDraw(it.f, 1), P = r.P;
+  const keys = [...Object.keys(it.f.sides || {}).filter(k => !it.f.sides[k].dim && it.f.sides[k].l), ...Object.keys(it.f.ticks || {}), ...Object.keys(it.f.par || {})];
+  for (const k of keys) { const a = P[k[0]], b = P[k[1]], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (!(r.C.segs || []).some(s => onSeg(a, s) && onSeg(b, s) && onSeg(m, s))) undrawn.push(`${it.name} ${k}`); } }
+ok(!undrawn.length, `every labelled, ticked or arrowed side is drawn${undrawn.length ? " — not drawn: " + undrawn.join(", ") : ""}`);
+ok(/data-seg="DE"/.test(app.renderFig(app.QBYID.get("9-0a8rkv2").fig)) && /data-seg="DE"/.test(app.renderFig(app.QBYID.get("9-1woqx6t").fig)), "9-0a8rkv2 and 9-1woqx6t: the parallel line DE is drawn");
 
 // ---- 4. Roughly to scale, or "Not to scale"
 const D = Math.PI / 180, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

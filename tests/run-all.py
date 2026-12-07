@@ -67,6 +67,7 @@ if not args.no_browser:
         ('Browser: step-0 tables (stem-and-leaf, frequency)', [PY, 'step0_ui.py', url, shots]),
         ('Browser: diagrams step 1 and gallery', [PY, 'diagrams_step1_ui.py', url, shots]),
         ('Browser: diagrams step 2 and cards', [PY, 'diagrams_step2_ui.py', url, shots]),
+        ('Browser: figure labels (overlap, lines, marks at 320/390 px)', [PY, 'figure_labels_ui.py', url]),
     ]
 
 # ---- local web server for the browser suites

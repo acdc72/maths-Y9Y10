@@ -1,5 +1,5 @@
 """Browser checks for feature/diagrams-step2: every quadrilateral, triangle-pair, nested-triangle, general-triangle and
-angle figure in Practice (Ch 2, 7, 9, 13, 16, 17), the Ch 7 C1/C2 and Ch 13 C2 Summary cards and the gallery, on 320 and
+angle figure in Practice (Ch 2, 7, 9, 13, 16, 17), the Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 Summary cards and the gallery, on 320 and
 390 wide phones, iPad and laptop, light and dark: visible, inside the card, every label inside the drawing, label text
 at least 14px, contrast at least 4.5:1, alt text, no sideways scroll, the Check button fits; Show diagrams off hides
 HELPFUL figures and keeps REQUIRED ones (proofs, nested triangles). Screenshots go to tests/output/screenshots.
@@ -69,12 +69,16 @@ with sync_playwright() as p:
             pg.fill('#qi_1', '110, 70, 110'); pg.click('#qc_1 .q-submit'); pg.wait_for_timeout(100)
             ok(pg.inner_text('#qf_1').startswith('✅'), f'{tag}: a figure question still marks a right answer')
             # Summary cards
-            for ch, k, n, where in [(7, 0, 5, 'Ch 7 C1 card'), (7, 1, 4, 'Ch 7 C2 card'), (13, 1, 2, 'Ch 13 C2 card')]:
+            for ch, k, n, where in [(7, 0, 5, 'Ch 7 C1 card'), (7, 1, 4, 'Ch 7 C2 card'), (9, 0, 2, 'Ch 9 C1 card'), (9, 1, 2, 'Ch 9 C2 card'), (13, 1, 2, 'Ch 13 C2 card')]:
                 pg.evaluate(f"openChapter(CHAPTERS.find(c=>c.id==={ch}));switchTab('summary');toggleConcept({k})"); pg.wait_for_timeout(200)
                 check_figs(pg, tag, f'#cc_{k} figure.fig-svg', where, n)
                 ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{tag}: {where}: no sideways scroll')
                 if dev in ('iphone-se', 'laptop'):
                     pg.locator(f'#cc_{k} figure.fig-svg').first.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-step2-card{ch}-{k + 1}.png'))
+            # Ch 7 C1 congruence pairs: one pair per row on phones, two per row on iPad and laptop
+            rows = pg.evaluate("openChapter(CHAPTERS.find(c=>c.id===7));switchTab('summary');toggleConcept(0);new Set([...document.querySelectorAll('#cc_0 .fig-grid figure')].map(f=>Math.round(f.getBoundingClientRect().top))).size")
+            want = 4 if dev.startswith('iphone') else 2
+            ok(rows == want, f'{tag}: Ch 7 C1: SSS, SAS, AAS, RHS pairs in {want} rows ({rows})')
             caps = pg.evaluate("openChapter(CHAPTERS.find(c=>c.id===7));switchTab('summary');toggleConcept(1);[...document.querySelectorAll('#cc_1 figcaption')].map(e=>e.textContent).join()")
             ok(caps == 'Parallelogram,Rectangle,Rhombus,Square', f'{tag}: Ch 7 C2 captions ({caps})')
             # Show diagrams off: HELPFUL hidden, REQUIRED kept

@@ -19,13 +19,41 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Wording** (IDs kept with `idq`, every number kept, sympy 510/510): the 3 congruence-test questions (“Which
   congruence test shows these two triangles are congruent: …”), `9-0a8rkv2` and `9-1woqx6t` (“In the diagram, …”;
   REQUIRED figures), `9-06npq6r` (the ray from the lamp), and `7-1cp8zy3` (names the angles x° and (x + 38)°, so
-  the figure's labels come from the text; new, for the owner to review).
+  the figure's labels come from the text; accepted by the owner).
 - Docs: `docs/diagram-audit.md` 5.2 progress and 5.5 step 2 as built; `docs/new-questions-review.md` shows the 5
   reworded added questions; README.
 - **Tests:** new `diagrams-step2.test.js` (57) and `diagrams_step2_ui.py` (616), both in `run-all`. The Node suite
   fails against main and against broken copies (a right-angle mark added to the rhombus proof, an answer as a label, a
   label not in the text, a value that does not match its label). Step-1 and step-0 suites updated for the new counts
   (gallery size now counted, Ch 13 card figures, 16 `idq`).
+- **Owner's review of PR #12** (same branch; details in `docs/diagram-audit.md` 5.6):
+  - **New label test** `figure_labels_ui.py` covers all 99 SVG figures (step 1 and step 2). It fails when two
+    labels' ink boxes come closer than 2 units, or when a line comes close enough to a label for its halo to cut it.
+    It also checks tick and arc sizes at 320 and 390 px. On the PR as first opened it found **18 figures**, all now
+    fixed: `2-05jzu6g`, `9-1rnrxed`, `9-0a8rkv2`, `9-1woqx6t`, `9-179ijhq`, and 13 in Ch 13 (mostly angle labels in
+    narrow angles).
+  - **Label placement:** angle, side and area labels and point names move out step by step until they are clear of
+    every line and label. Side labels are centred beside the middle of a sloping side. Where there is no room at all
+    (`13-0hiy6ox` 28°, `9-1woqx6t` 8 cm²), the label sits just outside with a short pointer line.
+  - **`9-1rnrxed`:** larger triangle pairs (the gap between them is now a fixed size, and pairs may be up to 295 units
+    wide). △ABC, which carries the 50° and 70° labels, is now the larger triangle, and each label sits at its own
+    vertex.
+  - **Bug found by the test:** nested triangles never drew the line DE (`9-0a8rkv2`, REQUIRED; `9-1woqx6t`). It is
+    now drawn, and a new check makes sure every labelled, ticked or arrowed side is a drawn line. The “8 cm²” area
+    label was drawn at 18 px instead of 15 px (the stylesheet overrode its `font-size` attribute).
+  - **Ch 7 C1 congruence pairs:** full size, one pair per row on phones, two on iPad and laptop. Ticks are now 14
+    units long and 6 apart; arcs start at radius 20, 6 apart. At 320 px each triangle is 101 px wide (was 51), with
+    ticks of 11.6 px and arcs of 16.7 px radius. At 390 px: 121 px wide (was 46), 13.9 px and 20 px.
+  - **`7-078n7h1`:** “13 cm” is on side AD, beside its midpoint, away from the 24 cm dimension line.
+  - **Decisions:** the `7-1cp8zy3` rewording is accepted. **Ch 9 C1 and C2 card figures** added (4 HELPFUL triangle
+    pairs: k = 2 with matching angles; the worked example AB = 4 cm, DE = 12 cm; AA; the worked example 40°/60°).
+  - The two right-angle nested figures (lamp post, ramp) are wider (245 units), and the ramp's “1.5 m” is inside, so
+    the “?” fits beside the short support. Nested triangles with DE ∥ BC may be taller (180 units).
+  - No question text or answer changed; IDs unchanged.
+  - **Tests:** `diagrams-step2.test.js` now has 62 checks (Ch 9 cards, wide grid, drawn sides).
+    `diagrams_step2_ui.py` covers the Ch 9 cards and the Ch 7 C1 rows. `figure_labels_ui.py` is in `run-all`. The new
+    checks fail against the PR as first opened, and the drawn-side check fails against a copy that does not draw DE.
+    Full run: local 28 of 28 suites pass (step 2 Node 62/62, step 2 browser 736/736, figure labels 12/12, sympy 510/510). `--live` (main, without this PR) 23 of 29: the step-2 suites and the new label suite fail there as expected.
 
 ## 2026-12-07 — LF line endings; gallery test accepts CRLF — PR #11 (8ecd50d), branch `fix/test-line-endings`
 - **Line endings:** new `.gitattributes` (`* text=auto eol=lf`, PDFs and PNGs binary), so every text file is checked
