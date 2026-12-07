@@ -60,7 +60,8 @@ OPEN_PRACTICE = """((chId)=>{const ch=CHAPTERS.find(c=>c.id===chId);openChapter(
 #     line; marks such as ticks, arrows and arcs are not segments; segments on the same straight line, and points of
 #     another segment that lie on the label's own segment, do not count);
 #   - an angle label (or, with a pointer, the pointer's start) is nearer to its own vertex than to any other vertex;
-#   - the point names of the two triangles of a pair are at least one character width apart.
+#   - the point names of the two triangles of a pair are at least one character width apart;
+#   - on a coordinate grid, every tick number is at least one character width (the ink width of "0") from every point label.
 OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
   const ink=t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
@@ -94,7 +95,11 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
     svg.querySelectorAll('text[data-pto]').forEach(t=>{const v=nums(t.dataset.pto),q=ink(t),c=[(q[0]+q[2])/2,(q[1]+q[3])/2],dOwn=Math.hypot(c[0]-v[0],c[1]-v[1]);
       const near=dots.filter(w=>Math.hypot(w[0]-v[0],w[1]-v[1])>1).map(w=>Math.hypot(c[0]-w[0],c[1]-w[1])).filter(d=>d<=dOwn);
       if(near.length)bad.push(`point label "${t.textContent}" is ${dOwn.toFixed(1)} from its own point but ${Math.min(...near).toFixed(1)} from another`);});
-    out.push({id:name(sec),bad,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
+    // a tick number on a coordinate grid keeps at least one character width (the ink width of "0" in its own font) from every point label
+    let gaps=0;svg.querySelectorAll('text.ftk').forEach(t=>{const q=ink(t),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText('0'),cw=m.actualBoundingBoxRight+m.actualBoundingBoxLeft;
+      svg.querySelectorAll('text[data-pto]').forEach(l=>{const p=ink(l),g=Math.hypot(Math.max(p[0]-q[2],0,q[0]-p[2]),Math.max(p[1]-q[3],0,q[1]-p[3]));gaps++;
+        if(g<cw)bad.push(`tick number "${t.textContent}" is ${g.toFixed(1)} from point label "${l.textContent}" (less than one character, ${cw.toFixed(1)})`);});});
+    out.push({id:name(sec),bad,gaps,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
   return out;})()"""
 
 with sync_playwright() as p:
@@ -115,7 +120,9 @@ with sync_playwright() as p:
     wrong = [f for f in own if f['bad']]
     for f in wrong:
         for m in f['bad']: print(f'  {f["id"]}: {m}')
-    ok(not wrong, f'every side label nearest its own segment, every angle label nearest its own vertex, every grid point label nearest its own point, pair names a character apart ({len(wrong)} figures with problems)')
+    ok(not wrong, f'every side label nearest its own segment, every angle label nearest its own vertex, every grid point label nearest its own point, pair names a character apart, tick numbers a character from every point label ({len(wrong)} figures with problems)')
+    n_gap = sum(f['gaps'] for f in own)
+    ok(n_gap >= 30, f'tick number to point label gaps measured on the numbered grids ({n_gap} pairs)')
     # 7-078n7h1: "13 cm" sits beside the midpoint of one side of the rhombus, well away from the 24 cm dimension line
     r = pg.evaluate("""(()=>{const svg=document.querySelector('#g_7-078n7h1 svg');if(!svg||!svg.querySelector('line.fdim'))return [999,0];const t=[...svg.querySelectorAll('text')].find(e=>e.textContent==='13 cm').getBBox(),c=[t.x+t.width/2,t.y+t.height/2];
       const ps=svg.querySelector('polygon.fs').getAttribute('points').trim().split(/\\s+/).map(p=>p.split(',').map(Number));

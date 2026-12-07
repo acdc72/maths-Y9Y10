@@ -1,7 +1,9 @@
 """Browser checks for the coordinate grid figures (step 3a) in the real Ch 11 Practice cards and in ?gallery.
 320 and 390 px phones, iPad and laptop, light and dark: all 16 figures shown, each fits its card with no sideways
 scroll, nothing drawn outside the viewBox, point labels and tick numbers big enough to read, axes clearly visible and
-grid lines lighter than the axes, equal units on screen, "Show diagrams" off hides them. The gallery lists the 16
+grid lines lighter than the axes, equal units on screen, "Show diagrams" off hides them. The 5 sketch figures (answer is a
+coordinate or an equation) show no grid lines, tick marks or tick numbers on screen, and keep equal units (read from
+their points). The gallery lists the 16
 figures, with answers only on localhost.
 Usage: python diagrams_step3a_ui.py [url] [screenshots_dir]"""
 import os, sys
@@ -22,11 +24,14 @@ MEASURE = r"""(()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number).slice(0
   return [...document.querySelectorAll('#tabPractice figure.fig-grid-xy')].map(fg=>{const svg=fg.querySelector('svg'),r=svg.getBoundingClientRect(),card=fg.closest('.q-card').getBoundingClientRect(),vb=svg.viewBox.baseVal,k=r.width/vb.width;
     let out=0;svg.querySelectorAll('line,path,polygon,circle,text').forEach(e=>{const b=e.getBBox(),sw=parseFloat(getComputedStyle(e).strokeWidth)||0,h=e.tagName==='text'?0:sw/2;
       if(b.x-h<vb.x-0.5||b.y-h<vb.y-0.5||b.x+b.width+h>vb.x+vb.width+0.5||b.y+b.height+h>vb.y+vb.height+0.5)out++;});
-    const fs=sel=>Math.min(...[...svg.querySelectorAll(sel)].map(t=>parseFloat(getComputedStyle(t).fontSize)*k));
+    const fs=sel=>Math.min(...[...svg.querySelectorAll(sel)].map(t=>parseFloat(getComputedStyle(t).fontSize)*k)),sk=fg.dataset.style==='sketch';
+    const dots=[...svg.querySelectorAll('circle.fpt')].map(c=>{const b=c.getBoundingClientRect(),a=c.dataset.at.split(' ').map(Number);return {x:b.x+b.width/2,y:b.y+b.height/2,a};});
+    const tickMarks=[...svg.querySelectorAll('line.fa')].filter(l=>{const x1=l.x1.baseVal.value,x2=l.x2.baseVal.value,y1=l.y1.baseVal.value,y2=l.y2.baseVal.value;return Math.hypot(x2-x1,y2-y1)<=6.1&&(x1===x2&&Math.abs(y1+y2)<0.2||y1===y2&&Math.abs(x1+x2)<0.2);}).length;
     const bg=bgOf(fg),ax=getComputedStyle(svg.querySelector('line.fax')).stroke,gl=svg.querySelector('line.fgl'),glc=gl?getComputedStyle(gl).stroke:bg;
     const glAlpha=gl?(parseFloat((glc.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/)||[])[1]||(glc.match(/rgba\([^)]*,\s*([\d.]+)\)/)||[])[1]||1)):0;
     const g=fg.dataset.grid.split(' ').map(Number),vx=[...new Set([...svg.querySelectorAll('line.fgl')].filter(l=>l.x1.baseVal.value===l.x2.baseVal.value).map(l=>l.x1.baseVal.value))].sort((a,b)=>a-b),hy=[...new Set([...svg.querySelectorAll('line.fgl')].filter(l=>l.y1.baseVal.value===l.y2.baseVal.value).map(l=>l.y1.baseVal.value))].sort((a,b)=>a-b);
-    return {id:fg.closest('.q-card').id,w:r.width,fit:r.left>=card.left-12&&r.right<=card.right+12,out,lab:fs('text[data-pto]'),tick:fs('text.ftk'),axRatio:ratio(ax,bg),glAlpha,
+    const du=dots.length>=2?[Math.abs((dots[1].x-dots[0].x)/(dots[1].a[0]-dots[0].a[0])),Math.abs((dots[1].y-dots[0].y)/(dots[1].a[1]-dots[0].a[1]))]:[0,0];
+    return {id:fg.closest('.q-card').id,sk,gl:svg.querySelectorAll('line.fgl').length,ftk:svg.querySelectorAll('text.ftk').length,tickMarks,du,w:r.width,fit:r.left>=card.left-12&&r.right<=card.right+12,out,lab:fs('text[data-pto]'),tick:fs('text.ftk'),axRatio:ratio(ax,bg),glAlpha,
       unitX:Math.min(...vx.slice(1).map((v,i)=>v-vx[i]))*k,unitY:Math.min(...hy.slice(1).map((v,i)=>v-hy[i]))*k};});})()"""
 
 with sync_playwright() as p:
@@ -46,12 +51,16 @@ with sync_playwright() as p:
             ok(all(f['fit'] for f in F) and pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{tag}: every figure fits its card, no sideways scroll')
             bad = [f['id'] for f in F if f['out']]
             ok(not bad, f'{tag}: nothing drawn outside the viewBox' + (f' — {bad}' if bad else ''))
-            lab, tick = min(f['lab'] for f in F), min(f['tick'] for f in F)
+            N = [f for f in F if not f['sk']]; S = [f for f in F if f['sk']]
+            ok(len(S) == 5 and len(N) == 11, f'{tag}: 5 sketch figures and 11 numbered grids ({len(S)}, {len(N)})')
+            ok(all(f['gl'] == 0 and f['ftk'] == 0 and f['tickMarks'] == 0 for f in S), f'{tag}: sketches show no grid lines, tick marks or tick numbers')
+            ok(all(abs(f['du'][0] - f['du'][1]) < 0.3 and f['du'][0] >= 10 for f in S), f'{tag}: sketches keep equal x and y units on screen (smallest {min(f["du"][0] for f in S):.1f} px per unit)')
+            lab, tick = min(f['lab'] for f in F), min(f['tick'] for f in N)
             ok(lab >= 14 and tick >= 11, f'{tag}: point labels at least 14 px ({lab:.1f}), tick numbers at least 11 px ({tick:.1f})')
             ax = min(f['axRatio'] for f in F)
             ok(ax >= 4.5, f'{tag}: axes stand out from the card (contrast {ax:.1f})')
-            ok(all(0 < f['glAlpha'] < 1 for f in F), f'{tag}: grid lines are drawn lighter than the axes')
-            ok(all(abs(f['unitX'] - f['unitY']) < 0.2 and f['unitX'] >= 10 for f in F), f'{tag}: equal x and y units on screen (smallest {min(f["unitX"] for f in F):.1f} px)')
+            ok(all(0 < f['glAlpha'] < 1 for f in N), f'{tag}: grid lines are drawn lighter than the axes')
+            ok(all(abs(f['unitX'] - f['unitY']) < 0.2 and f['unitX'] >= 10 for f in N), f'{tag}: equal x and y units on screen (smallest {min(f["unitX"] for f in N):.1f} px)')
             if dev in ('phone320', 'laptop'):
                 pg.locator('#tabPractice figure.fig-grid-xy').nth(11).screenshot(path=os.path.join(shots, f'{dev}-{scheme}-grid.png'))
             # Show diagrams off: HELPFUL grids hidden

@@ -588,7 +588,7 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #10 | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | merged 2026-12-06 |
 | #11 | `fix/test-line-endings` | `.gitattributes` (LF on every checkout); gallery test accepts CRLF | merged 2026-12-07 |
 | #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap and label-ownership tests and the owner's review fixes (see 5.5, 5.6, 5.7) | merged 2026-12-07 |
-| #15 | `feature/diagrams-step3a` | **Step 3a**: coordinate grid (the 16 HELPFUL Ch 11 questions), grid point-label ownership, grid tests (see 5.8) | open |
+| #15 | `feature/diagrams-step3a` | **Step 3a**: coordinate grid (the 16 HELPFUL Ch 11 questions), grid point-label ownership, grid tests (see 5.8); after the owner's review: sketch style for the 5 coordinate and equation answers, tick numbers kept clear of point labels (see 5.9) | open |
 | later | — | Step 3b (parabolas, distance–time graphs), the coordinate-grid cards (Ch 11, 14, 18) and gap questions; steps 4–8 (4.1) | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
@@ -881,7 +881,8 @@ fig: { t: "grid", need: "H",
        lines: [ { through: ["P","Q"] }, { through: ["A","M"], ext: 1.4, past: "b", dash: true }, { eq: "y=2x+1" } ],
        circle: { diam: ["A","B"] },                          // a circle on a given diameter (its centre is never marked)
        mids: [ { of: ["B","C"], to: "A", l: "?" } ],         // midpoint marker: a tick on each half, no letter
-       x: [-3, 9], y: [-2, 5] }                              // optional; otherwise 1 unit past the points and O
+       x: [-3, 9], y: [-2, 5],                               // optional; otherwise 1 unit past the points and O
+       style: "sketch" }                                     // optional: no grid lines, tick marks or numbers (5.9)
 ```
 
 **How it is drawn**
@@ -891,7 +892,8 @@ fig: { t: "grid", need: "H",
 - **Axes:** through O, with arrows and the letters x and y; O at the origin unless a point sits there.
 - **Tick numbers:** whole numbers every 1 unit when a unit is at least 28 drawing units, otherwise every 2 (or 5).
   x numbers sit below the x-axis; y numbers left of the y-axis, or right of it when the left has no room. A number is
-  left out when it would touch a label or a line, or sit within 9 units of another label (so “−1” never runs into O).
+  left out when it would touch a label or a line, or sit within 9 units of another label (so “−1” never runs into O),
+  or within two character widths (about 19 units) of a point label (5.9).
 - **Grid lines** are light (38% of the muted colour) and are cut around every label and point, so no line runs through
   any text.
 - **Point labels** are tried in 8 directions, outward first, at growing distances. The first spot that is clear, inside
@@ -899,7 +901,7 @@ fig: { t: "grid", need: "H",
 - **The answer never appears:** no point, marker or line end at an answer coordinate (midpoints, centres, B in
   `11-14m6b2r`); no gradient, distance, area or intercept label. In `11-0mp6ob7` (equation of a line) the line is drawn
   only 0.6 units past each point, so it stops before the y-axis and does not show the intercept. In `11-14m6b2r` the
-  line continues, dashed, 1.4 units past M, short of B.
+  line continues, dashed, 0.6 units past M, well short of B. These five are now sketches (5.9).
 - **Midpoint marker** (`11-1i1s886`): a small open circle at the midpoint of BC, one tick on each half, and the dashed
   median from A labelled “?”. The question does not name the midpoint, so it has no letter.
 - **Circle** (`11-11e0i8g`): drawn on the diameter AB; its centre (the answer) is not marked.
@@ -916,3 +918,31 @@ y-axis.
 **Seen while building (for the owner):** tick numbers are left out where a label or line needs the room, so a few axes
 show only some numbers (for example the y-axis of `11-11e0i8g`, where the circle crosses it). Every grid line is
 still drawn, so the scale can be read by counting squares.
+
+### 5.9 Owner's review of step 3a: sketch rule and tick spacing
+
+**Rule (owner, 2026-12-08): if the answer is a coordinate, a centre or an equation, the figure must be a sketch, not
+a numbered grid.** A numbered grid lets the answer be read off by counting squares. A sketch (`style: "sketch"` on a
+`grid` figure) keeps the axes with arrows, x, y and O, the points and their labels, and the segments, lines and circle
+the question gives, drawn roughly to scale (the same unit on both axes), but has **no grid lines, no tick marks and
+no tick numbers**. The full numbered grid stays for distance, area, perimeter and gradient questions, where counting
+squares is the skill.
+
+- **Sketches (5):** `11-0gbeiy6` and `11-1x9uihf` (midpoint), `11-11e0i8g` (centre; the circle is kept),
+  `11-14m6b2r` (find B; the dashed continuation now runs only 0.6 units past M and the axes fit A and M, not B),
+  `11-0mp6ob7` (equation of a line).
+- **Numbered grids (11):** the 4 distance, 3 area and perimeter, 3 gradient questions and the median question.
+- **Alt text** of a sketch starts “Sketch on x and y axes through O, roughly to scale, with no grid and no scale
+  numbers”, and gives no axis range.
+- **Tests:** `diagrams-step3a.test.js` checks each sketch has no grid lines, tick marks or tick numbers and keeps the
+  axes, arrows, x and y and equal units; and it lists every grid figure (questions and Summary cards) whose answer is
+  a coordinate pair or an equation and is not a sketch, and fails if there is one. `diagrams_step3a_ui.py` checks the
+  same on screen on every device, light and dark.
+
+**Tick spacing (owner, 2026-12-08): a tick number keeps at least one character width from every point label.**
+`figure_labels_ui.py` measures, in every numbered grid, the ink gap between each tick number and each point label and
+fails when it is less than the ink width of “0” in the tick's font (9.0 units). The owner's example, “4” next to
+“C(8, 0)” in `11-0vclqsv` and `11-182h7ud`, measured 15.3 units, about 1.7 characters, so it already met one
+character and still read as crowded. The engine therefore keeps two character widths (about 19 units) in hand and
+leaves a number out when it is closer. That drops “4” and the y-axis “−2” in those two figures, x “2” in `11-0of6ihr`
+and `11-1plqjo0`, and y “3” in `11-1i1s886`. Every grid line is still drawn, so the scale can be read by counting.

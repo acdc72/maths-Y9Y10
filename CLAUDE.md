@@ -58,6 +58,11 @@
   engine computed. Mark each figure `need: "R"` (always shown) or `"H"`
   (hidden when "Show diagrams" is off), and keep the question readable
   without a HELPFUL figure. Check new figures by eye at `index.html?gallery`.
+- If the answer is a coordinate, a centre or an equation, the figure must be
+  a sketch (`style: "sketch"`: axes, points and labels, no grid lines and no
+  tick numbers), not a numbered grid. Numbered grids are for distance, area,
+  perimeter and gradient. On a numbered grid, tick numbers keep at least one
+  character width from every point label. See docs/diagram-audit.md 5.9.
 
 ## Testing rules
 - Before starting any new feature or fix: on an up-to-date main, run
