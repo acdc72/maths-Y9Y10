@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-07 — branch `chore/release-notes-pr13`
+## 2026-12-07 — Release notes for PR #13 — PR #14, branch `chore/release-notes-pr13`
 - **Docs only.** The PR #13 entry below is marked released (2026-12-07, merge commit 85df508), and its rules are
   recorded as deployed.
 - **After the PR #13 merge:** the Firestore rules from `firestore.rules` were deployed to project `maths-y9y10` on
