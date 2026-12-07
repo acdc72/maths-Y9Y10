@@ -585,8 +585,10 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 |---|---|---|---|
 | #8 | `chore/diagram-audit` | This audit (Phase 0) | merged 2026-12-06 |
 | #9 | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | merged 2026-12-06 |
-| next | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | open |
-| later | — | Step 2: quadrilateral, triangle pair, nested triangles, general triangle, angle figure; Ch 13 C2 card | not started |
+| #10 | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | merged 2026-12-06 |
+| #11 | `fix/test-line-endings` | `.gitattributes` (LF on every checkout); gallery test accepts CRLF | merged 2026-12-07 |
+| #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap and label-ownership tests and the owner's review fixes (see 5.5, 5.6, 5.7) | merged |
+| later | — | Phase 2: step 3 coordinate grid onwards (4.1) | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
 and are unchanged):
@@ -684,3 +686,181 @@ figures can be switched off. No figure is referred to as “the diagram”.
 - `figCanvas()` provides lines, polygons, right-angle marks, angle arcs with labels, side labels pushed outward along
   the normal, and the fitted viewBox.
 - `rtSolve()` and `figRtri()` are the right-triangle layer on top of it.
+
+### 5.5 Step 2 as built: quadrilaterals, triangle pairs, nested triangles, general triangles, angle figures
+
+**What has figures:** all 51 step-2 questions (7 REQUIRED, 44 HELPFUL) and three cards:
+- **Ch 7 C1** “Congruence tests”: SSS, SAS, AAS and RHS pairs (REQUIRED, full size: one pair per row on phones, two
+  per row on iPad and laptop), plus the worked example △ABC, △DEF (HELPFUL).
+- **Ch 7 C2** “Special quadrilaterals”: parallelogram, rectangle, rhombus and square (REQUIRED).
+- **Ch 13 C2** “Finding angles”: the O/A/H triangle with θ to find, and the worked example Opp = 5, Hyp = 13 (HELPFUL;
+  right-triangle type from step 1).
+- **Ch 9 C1** “Scale factor & similar figures” and **Ch 9 C2** “Similar triangles — the tests” (HELPFUL, added at the
+  owner's review of PR #12): see 5.6.
+
+**Wording changes** (old text kept as `idq`, so IDs do not change; every number kept; sympy 510/510):
+
+| ID | New text | Why |
+|---|---|---|
+| `7-0u4fvuw`, `7-1wgg6y2`, `7-13at71l` | “Which congruence test shows these two triangles are congruent: …” (the old description is kept after the colon) | 4.3. The question still reads fully when HELPFUL figures are off. |
+| `9-0a8rkv2` | “In the diagram, D is on AB and E is on AC of △ABC, with DE ∥ BC. AD = 3, DB = 6 and DE = 5. Find BC.” | 4.3; REQUIRED figure, always shown. |
+| `9-1woqx6t` | “In the diagram, … AD = 4 and AB = 10. The area of the shaded △ADE is 8 cm². Find the area of △ABC.” | 4.3; the figure shades △ADE. |
+| `9-06npq6r` | “… The ray of light from the top of the lamp post passes over her head to the tip of her 1 m shadow. …” | 4.3: the old wording was hard to picture. |
+| `7-1cp8zy3` | “Two angles are supplementary and one is 38° larger than the other: call them x° and (x + 38)°. Find the smaller angle.” | New in step 2: the figure's labels x° and (x + 38)° must come from the text. **Accepted by the owner** (review of PR #12). |
+
+“In the diagram” is used only where the figure is REQUIRED (always shown). A test checks this.
+
+**Proof figures show only what the question gives:**
+- `7-1nvn0aq` rhombus ABCD: four equal sides, diagonals meeting at M, **no right-angle mark** at M.
+- `7-0jq676x` rectangle ABCD: four right angles and the diagonals AC and BD, **no equal marks** on them.
+- `7-1awk89c` parallelogram ABCD: parallel arrows only; no diagonal, no angle marks.
+- `7-018res3`: only AB = CD and AB ∥ CD are marked.
+- `7-1nlbs3e`: parallelogram arrows, E and F as midpoints, AECF dashed with no marks.
+- The same rule applies where the answer is a property: no right-angle mark where a rhombus's diagonals cross
+  (`7-1vxgehh`, `7-078n7h1`, `7-1kyu6ej`, `7-0qc9ldq`), no equal marks on rectangle or parallelogram diagonals
+  (`7-1tixxs7`, `7-06w4046`, `7-1mjrxab`), no symmetry lines (`7-04jq400`).
+
+**Data format (as built).** One shared set of fields for `t: "quad" | "tri" | "tripair" | "nested" | "angles"`:
+
+| Field | Meaning |
+|---|---|
+| `pts` | point names (default A, B, C, D counter-clockwise from the bottom left; triangles: A at the top, BC along the bottom) |
+| `names` | `false` hides the point names (when the question does not name the points); the alt text then uses roles (“bottom side”, “diagonal”) or `roles` |
+| `sides` | `{"AB": {l, v, t, side, in, dim}}`: label on a segment; `v` draws it to scale; `t` position along it; `dim: true` / `"out"` draws a dimension line |
+| `angs` | `{"DAB": {l, v}}`: angle at the middle letter; `v` without `l` sets the shape without a label |
+| `ticks`, `par`, `arcs` | equal-side ticks, parallel arrows (pointing from the 1st to the 2nd letter), equal-angle arcs (1, 2 or 3) |
+| `right`, `segs`, `dash` | right-angle marks (`"ABC"` = at B), extra lines (diagonals), dashed lines |
+| `mids`, `meet`, `height` | midpoints, the point where the diagonals meet, a dashed height with its foot and label |
+| `kind` | quad: `para`, `rect`, `rhombus`, `square`, `trap`; nested: `rt` for two right triangles sharing a corner (lamp post, ramp) |
+| `L`, `R`, `k`, `share` | triangle pair: the two triangles (matching vertices in the same order), scale factor (else from a matching pair of labelled sides, else 1), or a shared side |
+| `shade`, `area` | shaded triangle and its area label |
+| `cap`, `small` | caption under the figure (cards), small figure for the card grids |
+
+**Rules as implemented** (the same as step 1):
+- **Labels:** copied from the question or card text, with the unknown as `?` or the question's letter in colour.
+- **Scale:** to scale from the numbers. Every labelled length is within 1.5% and every labelled angle within 1°, and
+  a test checks both. **Not to scale** is shown only for algebra labels (`7-1cp8zy3`, `7-1b9o0j4`, `7-09ovyyz`) and
+  for the two shadow pairs whose scale factor is over 3.2 (`9-1s4up4q`, `9-0xjz7rq`).
+- **Size:** a figure wider than 255 units (295 for a triangle pair, 170 for the small card figures) is drawn smaller,
+  but its text keeps its size. This keeps label text at least 14 px on a 320 px phone (a 295-unit pair shows its
+  text at about 15 px there). The step-1 right triangles use the same rule.
+- **Alt text** is built from the data, with numbers of marks written as words (“one mark”). The congruence and card
+  figures have alt text written by hand.
+
+### 5.6 Owner's review of PR #12 (2026-12-07): fixes on the same branch
+
+**Decisions:** the `7-1cp8zy3` rewording is accepted. The Ch 9 C1 and C2 card figures go into this PR.
+
+**New test: `tests/figure_labels_ui.py`** (in `run-all`). It opens `?gallery`, which draws every SVG figure in the app
+(step 1 and step 2, questions and cards: 99 figures, 369 labels). It measures each label's ink box (the glyphs, from
+the browser's font metrics) and fails when:
+- two labels come closer than 2 units, or
+- a drawn line, arc, arrow, tick or outline comes closer to a label than the label's halo (2 units) plus half the
+  line's width, so the halo would cut or nick the line.
+
+At 320 and 390 px, in the real Summary and Practice cards, it also checks that:
+- every tick is at least 10 px long, and ticks are at least 4 px apart;
+- arcs have a radius of at least 13 px and are at least 4 px apart;
+- every side of a marked shape is at least 50 px long;
+- there is no sideways scroll.
+
+**What it found on the PR as first opened: 18 figures**, all now fixed.
+
+| Figure | Problem | Fix |
+|---|---|---|
+| `9-1rnrxed` | 50° and 70° overlap inside the small △ABC (“5̸70°”) | Triangle pairs are larger (below). The question gives no lengths, so △ABC, which carries the labels, is now the larger triangle (k = 0.75). Each label sits inside its own angle. |
+| `9-0a8rkv2` | “5” on side AC: **the line DE itself was not drawn**. It was also missing in `9-1woqx6t`, where only the shading showed it. | Nested triangles now always draw DE; “5” sits below DE. A new check in `diagrams-step2.test.js` makes sure every labelled, ticked or arrowed side is a drawn line. |
+| `9-1woqx6t` | “8 cm²” crosses the sides of the small shaded △ADE | It was drawn at 18 px, not 15 (the stylesheet overrode its `font-size` attribute); it now uses an inline style. At scale, △ADE has no room for it with a clear margin, so the label sits just outside, to the right of AE, with a short pointer into the shaded part. |
+| `13-0hiy6ox` | 28° on the ground line in a narrow angle | No room in the 28° wedge (checked by hand), so the label sits above PT with a short pointer to its arc. 42° moved clear. |
+| `2-05jzu6g`, `9-179ijhq`, `13-15g989g`, `13-1b7ec7x`, `13-08t90n5`, `13-0zkt1tl`, `13-1b2r2cl`, `13-0zu895l`, `13-0ebfdgl`, `13-0p4mvn3`, `13-0biqb8d`, `13-188z2tm`, `13-1bf09zn` | A label on, or so close that its halo nicks, a line (mostly angle labels in narrow angles) | The label placement below. In `9-179ijhq` the right-angle nested figures are also wider (245 units) and “1.5 m” goes inside, beside the post, so “?” fits beside the short support. |
+
+**Label placement (engine).** The canvas now remembers every stroke, closed shape and label it has drawn, and
+estimates each label's ink box with per-character widths (and room below for ( ) g j p q y). A label is clear when it
+stays 3.5 units (5 sideways, for glyph side bearings) from every stroke and 3 units from every other label. Each label
+starts at its usual spot and, if that is not clear, moves out step by step:
+- **Angle labels** move along the angle's bisector, so they stay inside their own angle at their own vertex. If no
+  spot is clear, they are tried centred on the bisector.
+- **Side labels** are first centred on the normal through the side's midpoint, so on a sloping side the label sits
+  beside the middle and not towards one end. If that spot is never clear (a long label beside a shallow diagonal),
+  the label goes back to the corner-anchored spot.
+- **Area labels** move along the line from the corner to the opposite side.
+- **Point names** move outward from their point.
+- **Last resort (angle and area labels only):** the label goes just outside, with a short pointer line. An angle label
+  goes beyond one of its own arms; an area label goes sideways first. A pointer label must be outside every closed
+  shape, so it never sits in another part of the figure. It is used in 2 figures (`13-0hiy6ox`, `9-1woqx6t`).
+
+**Triangle pairs.** The gap between the two triangles is now a fixed size in px (54, or 40 without point names),
+not a share of the triangle's width. A pair may be up to 295 units wide. On a 390 px phone the Practice pairs are
+40–55% wider than before (for example `9-0ra14ln`: 52 + 78 px → 74 + 111 px).
+
+**`7-078n7h1`.** “13 cm” is now on the upper-left side AD, beside its midpoint, well away from the 24 cm dimension
+line below. A test checks that it is within 26 units of a side's midpoint and at least twice that far from any
+dimension line.
+
+**Ch 7 C1 congruence pairs (REQUIRED).** These are no longer small card figures. Each pair gets a grid column of at
+least 250 px (or the full width, if less), which gives one pair per row on phones and two per row on iPad and laptop.
+The browser test checks the rows.
+
+The marks are slightly larger everywhere:
+
+| Mark | Before | Now |
+|---|---|---|
+| Equal-side tick | 12 units long, 5 apart | 14 units long, 6 apart |
+| Equal-angle arc | radius 18, 5 apart | radius 20, 6 apart |
+
+Figures inside a worked example may use 10 px of the worked box's side padding on each side, so a triangle pair with point names keeps its text at least 14 px on a 320 px phone. Measured on the four pairs:
+
+| Width | Triangle width (before → now) | Tick (before → now) | Arc radius (before → now) |
+|---|---|---|---|
+| 320 px | 51 → 101 px | 12.0 → 11.6 px | 18.0 → 16.7 px |
+| 390 px | 46 → 121 px | 10.8 → 13.9 px | 16.1 → 20.0 px |
+
+**Ch 9 cards (HELPFUL triangle pairs).** Labels come from the card text only:
+
+| Card | Where | Shows |
+|---|---|---|
+| C1 “Scale factor & similar figures” | after “Scale factor k = new length / original length” | Two similar triangles (k = 2), matching angles marked with 1, 2 and 3 arcs; no labels. |
+| C1 worked example | inside the example | △ABC ~ △DEF with k = 3: AB = 4 cm, DE = 12 cm, point names. |
+| C2 “Similar triangles — the tests” | after “AA: two pairs of equal angles.” | Two triangles of different sizes with two pairs of matching angles marked; no labels. SSS and SAS similarity would need ratio labels that the card does not give, so they have no figure. |
+| C2 worked example | inside the example | △ABC with ∠A = 40°, ∠B = 60°, and the larger △PQR with ∠P = 40°, ∠Q = 60°. |
+
+**Seen, not changed at first** (for the owner): in `7-1tixxs7` (“10 cm”), `7-1mjrxab` (“18 cm”) and `7-06w4046`
+(“14 cm”, “20 cm”) the diagonal's label sat in the small triangle next to an outer side. The owner asked to move them:
+see 5.7.
+
+### 5.7 Owner's second review of PR #12 (2026-12-07): labels belong to their own part
+
+**Decisions:** move the diagonal labels (the note at the end of 5.6). Every label must sit nearer the part it labels
+than any other part. If all suites pass, PR #12 is approved.
+
+**New checks in `tests/figure_labels_ui.py`.** The engine tags each label with what it labels: `data-own` (its own
+segment), `data-vtx` (its own vertex), `data-ptr` (the start of its pointer line) and `data-tri` (the L or R triangle of
+a pair). The test reads the label's ink box from the browser's font metrics and fails when:
+- a side label's centre (or, with a pointer, the pointer's start) is not nearer its own segment than any other segment
+  of the drawing. Segments are outlines, lines and dimension lines, not marks (ticks, arrows, arcs). Segments on the
+  same straight line, and points of another segment that lie on the label's own segment, do not count;
+- an angle label's centre (or its pointer's start) is not nearer its own vertex than any other vertex;
+- a point name of one triangle of a pair is less than one character width from a name of the other triangle.
+
+**What it found on the PR as last reviewed (75181d3): 22 figures**, all now fixed.
+
+| Figure | Problem | Fix |
+|---|---|---|
+| `7-1tixxs7`, `7-1mjrxab`, `7-06w4046` | The diagonal's label sat in the small triangle next to an outer side (for example “10 cm” 28 units from its diagonal, 14 from the side) | The label sits against its own diagonal, beside its middle part. `7-06w4046`: diagonals meet at 80° (was 55°). |
+| `7-1kyu6ej`, `9-179ijhq` (“?”), `13-0ebfdgl` | A side label about as near another segment as its own | The label moves along its own segment, or to its other side, until it is clearly nearer its own. In `9-179ijhq` the “?” for the short support has a pointer. |
+| `9-0xjz7rq`, `9-00hjdic`, `9-1s4up4q`, `9-06npq6r`, `9-179ijhq` (“1.5 m”) | A post's or support's length sat nearer the ground or the slope | As above. |
+| `7-1cp8zy3`, `13-0sdlwg0`, `13-08t90n5`, Ch 9 C2 worked example (40°) | An angle label nearer another vertex than its own | The label stays inside its angle only where it is nearer its own vertex; otherwise it goes just outside with a pointer to its arc (`13-08t90n5` 30°, the C2 example's 40°). The C2 example uses k = 1.15, so 60° fits inside at B. |
+| `7-1wnbyzf`, `7-12bn1gi`, `9-1rnrxed`, `9-15ozyug`, `9-0ra14ln`, `9-0knknom`, Ch 7 C1 figure 4, Ch 9 C1 figure 1, Ch 9 C2 example | Facing point names of the two triangles less than a character apart (“C” and “Q”, “R” and “Y”) | A name keeps one character width from the other triangle's names; it moves below or above its point if needed. |
+
+**Engine changes.**
+- Side labels try spots at the asked position, then along the middle part of their segment (t = 0.5, 0.42, 0.58, 0.34,
+  0.66, 0.27, 0.73), on both sides, at the usual offset and then at 5 units. The first spot that is clear **and**
+  clearly nearer its own segment wins (1.5 times as near and 8 units nearer, measured from the label's centre). Then
+  the first that is just nearer (by 3 units). Then a pointer from the segment's midpoint.
+- Angle labels move along the bisector and are used only where clear and nearer their own vertex (by 3 units);
+  otherwise the pointer.
+- Point names are drawn before all labels, so labels keep clear of them.
+- Quads with drawn diagonals may be 255 units wide (was 215). Nested right-angle figures may be 200 tall (was 180). A
+  nested figure with a scale factor over 3.2 (already drawn not to scale) is drawn at 2.5 (was 3.2).
+- `quad` with `kind: "para"` drawn from its diagonals takes an optional `dang`, the angle between the diagonals
+  (default 55°). Only `7-06w4046` sets it (80°).

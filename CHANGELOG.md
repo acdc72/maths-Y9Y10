@@ -3,7 +3,82 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-07 — branch `fix/test-line-endings`
+## Unreleased — 2026-12-07 — branch `feature/diagrams-step2`
+- **Step 2 of the diagram engine** (`docs/diagram-audit.md` 4.1; as built in 5.5): quadrilateral, triangle pair,
+  nested triangles, general triangle and angle figure, on the step-1 geometry core. New marks: equal-side ticks,
+  parallel arrows, equal-angle arcs (single, double, triple), diagonals and their meeting point, midpoints, dashed
+  heights, dimension lines, a shaded part with its area.
+  - 51 questions: 7 REQUIRED (the 3 Ch 7 proofs, the 4 Ch 9 nested-triangle questions) and 44 HELPFUL.
+  - Cards: Ch 7 C1 (SSS, SAS, AAS, RHS + worked example), Ch 7 C2 (parallelogram, rectangle, rhombus, square) and
+    Ch 13 C2 “Finding angles” (agreed for step 2).
+  - Proof figures show only what the question gives, e.g. no right-angle mark where the rhombus's diagonals meet.
+  - Labels from the question text; unknowns as `?` or the question's letter in colour; never the answer; alt text;
+    to scale, or “Not to scale” for algebra labels and two shadow pairs with a scale factor over 3.2.
+  - Wide figures are drawn smaller (text size kept) so labels stay at least 14px on a 320px phone; this also applies
+    to the step-1 right triangles.
+- **Wording** (IDs kept with `idq`, every number kept, sympy 510/510): the 3 congruence-test questions (“Which
+  congruence test shows these two triangles are congruent: …”), `9-0a8rkv2` and `9-1woqx6t` (“In the diagram, …”;
+  REQUIRED figures), `9-06npq6r` (the ray from the lamp), and `7-1cp8zy3` (names the angles x° and (x + 38)°, so
+  the figure's labels come from the text; accepted by the owner).
+- Docs: `docs/diagram-audit.md` 5.2 progress and 5.5 step 2 as built; `docs/new-questions-review.md` shows the 5
+  reworded added questions; README.
+- **Tests:** new `diagrams-step2.test.js` (57) and `diagrams_step2_ui.py` (616), both in `run-all`. The Node suite
+  fails against main and against broken copies (a right-angle mark added to the rhombus proof, an answer as a label, a
+  label not in the text, a value that does not match its label). Step-1 and step-0 suites updated for the new counts
+  (gallery size now counted, Ch 13 card figures, 16 `idq`).
+- **Owner's review of PR #12** (same branch; details in `docs/diagram-audit.md` 5.6):
+  - **New label test** `figure_labels_ui.py` covers all 99 SVG figures (step 1 and step 2). It fails when two
+    labels' ink boxes come closer than 2 units, or when a line comes close enough to a label for its halo to cut it.
+    It also checks tick and arc sizes at 320 and 390 px. On the PR as first opened it found **18 figures**, all now
+    fixed: `2-05jzu6g`, `9-1rnrxed`, `9-0a8rkv2`, `9-1woqx6t`, `9-179ijhq`, and 13 in Ch 13 (mostly angle labels in
+    narrow angles).
+  - **Label placement:** angle, side and area labels and point names move out step by step until they are clear of
+    every line and label. Side labels are centred beside the middle of a sloping side. Where there is no room at all
+    (`13-0hiy6ox` 28°, `9-1woqx6t` 8 cm²), the label sits just outside with a short pointer line.
+  - **`9-1rnrxed`:** larger triangle pairs (the gap between them is now a fixed size, and pairs may be up to 295 units
+    wide). △ABC, which carries the 50° and 70° labels, is now the larger triangle, and each label sits at its own
+    vertex.
+  - **Bug found by the test:** nested triangles never drew the line DE (`9-0a8rkv2`, REQUIRED; `9-1woqx6t`). It is
+    now drawn, and a new check makes sure every labelled, ticked or arrowed side is a drawn line. The “8 cm²” area
+    label was drawn at 18 px instead of 15 px (the stylesheet overrode its `font-size` attribute).
+  - **Ch 7 C1 congruence pairs:** full size, one pair per row on phones, two on iPad and laptop. Ticks are now 14
+    units long and 6 apart; arcs start at radius 20, 6 apart. At 320 px each triangle is 101 px wide (was 51), with
+    ticks of 11.6 px and arcs of 16.7 px radius. At 390 px: 121 px wide (was 46), 13.9 px and 20 px.
+  - **`7-078n7h1`:** “13 cm” is on side AD, beside its midpoint, away from the 24 cm dimension line.
+  - **Decisions:** the `7-1cp8zy3` rewording is accepted. **Ch 9 C1 and C2 card figures** added (4 HELPFUL triangle
+    pairs: k = 2 with matching angles; the worked example AB = 4 cm, DE = 12 cm; AA; the worked example 40°/60°).
+  - The two right-angle nested figures (lamp post, ramp) are wider (245 units), and the ramp's “1.5 m” is inside, so
+    the “?” fits beside the short support. Nested triangles with DE ∥ BC may be taller (180 units).
+  - No question text or answer changed; IDs unchanged.
+  - **Tests:** `diagrams-step2.test.js` now has 62 checks (Ch 9 cards, wide grid, drawn sides).
+    `diagrams_step2_ui.py` covers the Ch 9 cards and the Ch 7 C1 rows. `figure_labels_ui.py` is in `run-all`. The new
+    checks fail against the PR as first opened, and the drawn-side check fails against a copy that does not draw DE.
+    Full run: local 28 of 28 suites pass (step 2 Node 62/62, step 2 browser 736/736, figure labels 12/12, sympy 510/510). `--live` (main, without this PR) 23 of 29: the step-2 suites and the new label suite fail there as expected.
+- **Owner's second review of PR #12** (same branch; details in `docs/diagram-audit.md` 5.7):
+  - **New checks in `figure_labels_ui.py`.** Each label now records what it labels. The test fails when a side label's
+    centre (or its pointer's start) is not nearer its own segment than any other segment, when an angle label is not
+    nearer its own vertex than any other vertex, or when point names of the two triangles of a pair are less than one
+    character width apart. On the PR as last reviewed (75181d3) it caught **22 figures**: `7-1tixxs7`, `7-1mjrxab`,
+    `7-06w4046`, `7-1kyu6ej`, `7-1cp8zy3`, `7-1wnbyzf`, `7-12bn1gi`, `9-1rnrxed`, `9-15ozyug`, `9-0ra14ln`,
+    `9-0knknom`, `9-0xjz7rq`, `9-00hjdic`, `9-1s4up4q`, `9-06npq6r`, `9-179ijhq`, `13-0sdlwg0`, `13-08t90n5`,
+    `13-0ebfdgl`, and one card figure each in Ch 7 C1, Ch 9 C1 and Ch 9 C2. All are fixed.
+  - **Diagonal labels** (`7-1tixxs7`, `7-1mjrxab`, `7-06w4046`) sit against their own diagonal, beside its middle part,
+    never next to an outer side. Side labels try spots along the middle part of their segment, on both sides, and take
+    the first that is clear and clearly nearer its own segment (1.5 times as near, and 8 units nearer); only if there
+    is none do they take one that is just nearer, then a pointer. Quads with drawn diagonals may be 255 units wide
+    (was 215). `7-06w4046`: the diagonals meet at 80° (new optional `dang`, default 55°), so the small triangles have
+    room; the sides are still unequal, so it still looks like a parallelogram, not a rhombus.
+  - **Angle labels** must be nearer their own vertex (by 3 units) than any other vertex; if no spot inside the angle
+    is, the label goes just outside with a pointer to its arc. The Ch 9 C2 worked example uses k = 1.15 (was 1.25), so
+    60° fits inside at B; the narrow 40° at A has a pointer.
+  - **Pair names:** point names are drawn before the labels, so labels keep clear of them. A name of one triangle
+    keeps at least one character width from the other triangle's names (it moves below or above its point if needed).
+  - Nested right-angle figures may be 200 units tall (was 180). A nested figure whose scale factor is over 3.2 was
+    already drawn not to scale at 3.2; it is now drawn at 2.5, so the small end has room for its label.
+  - No question text or answer changed; IDs unchanged.
+  - **Tests:** full run: local 28 of 28 suites pass (figure labels 14/14, step 2 browser 736/736, step 1 browser 344/344, step 2 Node 62/62, sympy 510/510).
+
+## 2026-12-07 — LF line endings; gallery test accepts CRLF — PR #11 (8ecd50d), branch `fix/test-line-endings`
 - **Line endings:** new `.gitattributes` (`* text=auto eol=lf`, PDFs and PNGs binary), so every text file is checked
   out with LF on any computer. `.gitignore` now allows `.gitattributes`. `git add --renormalize .` changed no file
   content (the repo already stored LF); only the Windows working copy, which had CRLF, was refreshed.

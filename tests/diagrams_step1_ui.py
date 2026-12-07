@@ -70,11 +70,11 @@ with sync_playwright() as p:
 
             # Summary cards
             pg.evaluate("openChapter(CHAPTERS.find(c=>c.id===2));switchTab('summary');toggleConcept(0)"); pg.wait_for_timeout(250)
-            cf = check_figs(pg, tag, '#tabSummary figure.fig-svg', 'Ch 2 Summary card')
+            cf = check_figs(pg, tag, '#cc_0 figure.fig-svg', 'Ch 2 Summary card')
             ok(len(cf) == 3, f'{tag}: Ch 2 card shows 3 figures')
             if dev in ('iphone-se', 'laptop'): pg.locator('#tabSummary figure.fig-svg').first.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-step1-card2.png'))
             pg.evaluate("openChapter(CHAPTERS.find(c=>c.id===13));switchTab('summary');toggleConcept(0)"); pg.wait_for_timeout(250)
-            cf = check_figs(pg, tag, '#tabSummary figure.fig-svg', 'Ch 13 Summary card')
+            cf = check_figs(pg, tag, '#cc_0 figure.fig-svg', 'Ch 13 Summary card')
             ok(len(cf) == 2, f'{tag}: Ch 13 card shows 2 figures')
 
             # Show diagrams setting: off hides HELPFUL only
@@ -96,16 +96,18 @@ with sync_playwright() as p:
             pg.evaluate("localStorage.setItem('y9showDiagrams','0')"); pg.goto(base + '?gallery'); pg.wait_for_timeout(700)
             n = pg.evaluate("document.querySelectorAll('.gal-item').length")
             hidden = pg.evaluate("[...document.querySelectorAll('.gal-item figure')].filter(f=>getComputedStyle(f).display==='none').length")
-            ok(n == 36 and hidden == 0, f'{tag}: ?gallery shows all 36 figures, even with diagrams off ({n}, hidden {hidden})')
+            NF = pg.evaluate("CHAPTERS.reduce((s,c)=>s+c.questionPool.filter(q=>q.fig).length+c.concepts.reduce((t,k)=>t+(k.figs?k.figs.length:0),0),0)")
+            NQ = pg.evaluate("CHAPTERS.reduce((s,c)=>s+c.questionPool.filter(q=>q.fig).length,0)")
+            ok(n == NF and n >= 36 and hidden == 0, f'{tag}: ?gallery shows all {NF} figures, even with diagrams off ({n}, hidden {hidden})')
             ok(pg.inner_text('#navTitle') == 'Diagram gallery', f'{tag}: gallery title in the nav')
             local = pg.evaluate("location.hostname") in ('localhost', '127.0.0.1')
             na = pg.evaluate("[...document.querySelectorAll('.gal-item .me-sub')].filter(e=>e.textContent.startsWith('Answer: ')).length")
-            ok(na == 30 if local else na == 0, f'{tag}: gallery on {pg.evaluate("location.hostname")} shows {"every answer" if local else "no answers"} ({na})')
+            ok(na == NQ if local else na == 0, f'{tag}: gallery on {pg.evaluate("location.hostname")} shows {"every answer" if local else "no answers"} ({na})')
             if local:  # the same page under another host name must show no answers
                 pg2 = ctx2.new_page(); pg2.goto(base.replace('localhost', OTHER).replace('127.0.0.1', OTHER) + '?gallery'); pg2.wait_for_timeout(700)
                 n2 = pg2.evaluate("document.querySelectorAll('.gal-item').length")
                 na2 = pg2.evaluate("[...document.querySelectorAll('.gal-item .me-sub')].filter(e=>e.textContent.startsWith('Answer: ')).length")
-                ok(n2 == 36 and na2 == 0, f'{tag}: gallery on host {OTHER}: 36 figures, no answers ({n2}, {na2})')
+                ok(n2 == NF and na2 == 0, f'{tag}: gallery on host {OTHER}: {NF} figures, no answers ({n2}, {na2})')
                 pg2.close()
             check_figs(pg, tag, '.gallery figure.fig-svg', 'gallery')
             pg.screenshot(path=os.path.join(shots, f'gallery-{dev}-{scheme}.png'), full_page=True)
