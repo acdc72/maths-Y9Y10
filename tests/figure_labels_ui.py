@@ -54,6 +54,44 @@ MARKS = r"""((where)=>{const out=[];document.querySelectorAll(where+' figure.fig
 OPEN_CARDS = """((chId)=>{const ch=CHAPTERS.find(c=>c.id===chId);openChapter(ch);switchTab('summary');ch.concepts.forEach((c,i)=>{if(c.figs)toggleConcept(i);});})"""
 OPEN_PRACTICE = """((chId)=>{const ch=CHAPTERS.find(c=>c.id===chId);openChapter(ch);switchTab('practice');currentQuestions=ch.questionPool.filter(q=>q.fig);buildQuestions();})"""
 
+# Part 1b: every label belongs to the right thing. The engine tags each label with what it labels: data-own (its own
+# segment), data-vtx (its own vertex), data-ptr (start of its pointer line), data-tri (L or R triangle of a pair).
+#   - a side label's centre (or, with a pointer, the pointer's start) is nearer to its own segment than to any other segment of the drawing (outline, line, dimension
+#     line; marks such as ticks, arrows and arcs are not segments; segments on the same straight line, and points of
+#     another segment that lie on the label's own segment, do not count);
+#   - an angle label (or, with a pointer, the pointer's start) is nearer to its own vertex than to any other vertex;
+#   - the point names of the two triangles of a pair are at least one character width apart.
+OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
+  const ink=t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
+    return [bb.x-m.actualBoundingBoxLeft,base-m.actualBoundingBoxAscent,bb.x+m.actualBoundingBoxRight,base+m.actualBoundingBoxDescent];};
+  const nums=s=>s.trim().split(/[\s,]+/).map(Number);
+  const dPS=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L));return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]);};
+  const cross=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0;};
+  const dBS=(q,a,b)=>{const C=[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]];const inside=p=>p[0]>=q[0]&&p[0]<=q[2]&&p[1]>=q[1]&&p[1]<=q[3];
+    if(inside(a)||inside(b)||C.some((c,i)=>cross(a,b,c,C[(i+1)%4])))return 0;return Math.min(...C.map(c=>dPS(c,a,b)),...[a,b].map(p=>Math.hypot(Math.max(q[0]-p[0],0,p[0]-q[2]),Math.max(q[1]-p[1],0,p[1]-q[3]))));};
+  const onLine=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return Math.abs((p[0]-a[0])*dy-(p[1]-a[1])*dx)/L<0.8;};
+  const name=sec=>{const m=sec.querySelector('.dispute-meta');return sec.id?sec.id.slice(2):m.textContent.replace(/ · (HELPFUL|REQUIRED)$/,'');};
+  const out=[];
+  document.querySelectorAll('.gal-item').forEach(sec=>{const svg=sec.querySelector('figure.fig-svg svg');if(!svg)return;const bad=[];
+    const segs=[],vtx=[];
+    svg.querySelectorAll('polygon.fs').forEach(pg=>{const ps=nums(pg.getAttribute('points'));const P=[];for(let i=0;i<ps.length;i+=2)P.push([ps[i],ps[i+1]]);P.forEach((p,i)=>{segs.push([p,P[(i+1)%P.length]]);vtx.push(p);});});
+    svg.querySelectorAll('line.fs,line.fd,line.fdim,line.fg').forEach(l=>{const a=[+l.getAttribute('x1'),+l.getAttribute('y1')],b=[+l.getAttribute('x2'),+l.getAttribute('y2')];
+      if(Math.hypot(b[0]-a[0],b[1]-a[1])<=12)return;segs.push([a,b]);if(/f[sd]$/.test(l.getAttribute('class'))){vtx.push(a);vtx.push(b);}});
+    svg.querySelectorAll('text[data-own]').forEach(t=>{const o=nums(t.dataset.own),A=[o[0],o[1]],B=[o[2],o[3]],pt=t.dataset.ptr?nums(t.dataset.ptr):null,bx=ink(t),q=pt?[pt[0],pt[1],pt[0],pt[1]]:[(bx[0]+bx[2])/2,(bx[1]+bx[3])/2,(bx[0]+bx[2])/2,(bx[1]+bx[3])/2],dOwn=dBS(q,A,B);
+      const pb=p=>Math.hypot(Math.max(q[0]-p[0],0,p[0]-q[2]),Math.max(q[1]-p[1],0,p[1]-q[3])),onOwn=p=>dPS(p,A,B)<0.8;
+      const dOther=([a,b])=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.5));let m=1e9;for(let i=0;i<=n;i++){const p=[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n];if(!onOwn(p))m=Math.min(m,pb(p));}return m;};
+      const near=segs.filter(([a,b])=>!(onLine(A,a,b)&&onLine(B,a,b))).map(dOther).filter(d=>d<=dOwn);
+      if(near.length)bad.push(`side label "${t.textContent}" is ${dOwn.toFixed(1)} from its own segment but ${Math.min(...near).toFixed(1)} from another`);});
+    svg.querySelectorAll('text[data-vtx]').forEach(t=>{const v=nums(t.dataset.vtx),q=ink(t),c=t.dataset.ptr?nums(t.dataset.ptr):[(q[0]+q[2])/2,(q[1]+q[3])/2],dOwn=Math.hypot(c[0]-v[0],c[1]-v[1]);
+      const near=vtx.filter(w=>Math.hypot(w[0]-v[0],w[1]-v[1])>1).map(w=>Math.hypot(c[0]-w[0],c[1]-w[1])).filter(d=>d<=dOwn);
+      if(near.length)bad.push(`angle label "${t.textContent}" is ${dOwn.toFixed(1)} from its own vertex but ${Math.min(...near).toFixed(1)} from another`);});
+    const L=[...svg.querySelectorAll('text[data-tri="L"]')].map(t=>[t.textContent,ink(t)]),R=[...svg.querySelectorAll('text[data-tri="R"]')].map(t=>[t.textContent,ink(t)]);
+    L.forEach(([a,p])=>R.forEach(([b,q])=>{const g=Math.hypot(Math.max(q[0]-p[2],0,p[0]-q[2]),Math.max(q[1]-p[3],0,p[1]-q[3])),w=Math.max(p[2]-p[0],q[2]-q[0]);
+      if(g<w)bad.push(`names "${a}" and "${b}" of the two triangles are ${g.toFixed(1)} apart (less than one character, ${w.toFixed(1)})`);}));
+    out.push({id:name(sec),bad,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length});});
+  return out;})()"""
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 390, 'height': 844}, color_scheme='light'); errs = []
@@ -66,6 +104,13 @@ with sync_playwright() as p:
         for m in f['bad']: print(f'  {f["id"]}: {m}')
     ok(not bad, f'no label overlaps another label or sits on a line ({len(bad)} figures with problems)')
     ok(not errs, 'no page errors' + (f' — {errs[:2]}' if errs else ''))
+    own = pg.evaluate(OWN)
+    n_own, n_vtx, n_tri = sum(f['own'] for f in own), sum(f['vtx'] for f in own), sum(f['tri'] for f in own)
+    ok(n_own > 100 and n_vtx > 40 and n_tri > 40, f'labels tagged with what they label ({n_own} side labels, {n_vtx} angle labels, {n_tri} pair names)')
+    wrong = [f for f in own if f['bad']]
+    for f in wrong:
+        for m in f['bad']: print(f'  {f["id"]}: {m}')
+    ok(not wrong, f'every side label nearest its own segment, every angle label nearest its own vertex, pair names a character apart ({len(wrong)} figures with problems)')
     # 7-078n7h1: "13 cm" sits beside the midpoint of one side of the rhombus, well away from the 24 cm dimension line
     r = pg.evaluate("""(()=>{const svg=document.querySelector('#g_7-078n7h1 svg');if(!svg||!svg.querySelector('line.fdim'))return [999,0];const t=[...svg.querySelectorAll('text')].find(e=>e.textContent==='13 cm').getBBox(),c=[t.x+t.width/2,t.y+t.height/2];
       const ps=svg.querySelector('polygon.fs').getAttribute('points').trim().split(/\\s+/).map(p=>p.split(',').map(Number));

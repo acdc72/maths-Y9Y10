@@ -587,7 +587,7 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #9 | `fix/wording-and-step0` | Text-only wording fixes (below) and **step 0**: stem-and-leaf and frequency table as HTML tables | merged 2026-12-06 |
 | #10 | `feature/diagrams-step1` | **Step 1**: geometry core + right triangle (28 questions, 2 cards), “Show diagrams” setting, `?gallery`, Check button fix at 320 px (see 5.4) | merged 2026-12-06 |
 | #11 | `fix/test-line-endings` | `.gitattributes` (LF on every checkout); gallery test accepts CRLF | merged 2026-12-07 |
-| #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap test and the owner's review fixes (see 5.5, 5.6) | open |
+| #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap and label-ownership tests and the owner's review fixes (see 5.5, 5.6, 5.7) | merged |
 | later | — | Phase 2: step 3 coordinate grid onwards (4.1) | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
@@ -824,6 +824,43 @@ Figures inside a worked example may use 10 px of the worked box's side padding o
 | C2 “Similar triangles — the tests” | after “AA: two pairs of equal angles.” | Two triangles of different sizes with two pairs of matching angles marked; no labels. SSS and SAS similarity would need ratio labels that the card does not give, so they have no figure. |
 | C2 worked example | inside the example | △ABC with ∠A = 40°, ∠B = 60°, and the larger △PQR with ∠P = 40°, ∠Q = 60°. |
 
-**Seen, not changed** (for the owner): in `7-1tixxs7` (“10 cm”), `7-1mjrxab` (“18 cm”) and `7-06w4046` (“14 cm”,
-“20 cm”) the diagonal's label sits in the small triangle next to an outer side, as it did when the PR was opened. It
-does not overlap anything, but it could be read as that side's length.
+**Seen, not changed at first** (for the owner): in `7-1tixxs7` (“10 cm”), `7-1mjrxab` (“18 cm”) and `7-06w4046`
+(“14 cm”, “20 cm”) the diagonal's label sat in the small triangle next to an outer side. The owner asked to move them:
+see 5.7.
+
+### 5.7 Owner's second review of PR #12 (2026-12-07): labels belong to their own part
+
+**Decisions:** move the diagonal labels (the note at the end of 5.6). Every label must sit nearer the part it labels
+than any other part. If all suites pass, PR #12 is approved.
+
+**New checks in `tests/figure_labels_ui.py`.** The engine tags each label with what it labels: `data-own` (its own
+segment), `data-vtx` (its own vertex), `data-ptr` (the start of its pointer line) and `data-tri` (the L or R triangle of
+a pair). The test reads the label's ink box from the browser's font metrics and fails when:
+- a side label's centre (or, with a pointer, the pointer's start) is not nearer its own segment than any other segment
+  of the drawing. Segments are outlines, lines and dimension lines, not marks (ticks, arrows, arcs). Segments on the
+  same straight line, and points of another segment that lie on the label's own segment, do not count;
+- an angle label's centre (or its pointer's start) is not nearer its own vertex than any other vertex;
+- a point name of one triangle of a pair is less than one character width from a name of the other triangle.
+
+**What it found on the PR as last reviewed (75181d3): 22 figures**, all now fixed.
+
+| Figure | Problem | Fix |
+|---|---|---|
+| `7-1tixxs7`, `7-1mjrxab`, `7-06w4046` | The diagonal's label sat in the small triangle next to an outer side (for example “10 cm” 28 units from its diagonal, 14 from the side) | The label sits against its own diagonal, beside its middle part. `7-06w4046`: diagonals meet at 80° (was 55°). |
+| `7-1kyu6ej`, `9-179ijhq` (“?”), `13-0ebfdgl` | A side label about as near another segment as its own | The label moves along its own segment, or to its other side, until it is clearly nearer its own. In `9-179ijhq` the “?” for the short support has a pointer. |
+| `9-0xjz7rq`, `9-00hjdic`, `9-1s4up4q`, `9-06npq6r`, `9-179ijhq` (“1.5 m”) | A post's or support's length sat nearer the ground or the slope | As above. |
+| `7-1cp8zy3`, `13-0sdlwg0`, `13-08t90n5`, Ch 9 C2 worked example (40°) | An angle label nearer another vertex than its own | The label stays inside its angle only where it is nearer its own vertex; otherwise it goes just outside with a pointer to its arc (`13-08t90n5` 30°, the C2 example's 40°). The C2 example uses k = 1.15, so 60° fits inside at B. |
+| `7-1wnbyzf`, `7-12bn1gi`, `9-1rnrxed`, `9-15ozyug`, `9-0ra14ln`, `9-0knknom`, Ch 7 C1 figure 4, Ch 9 C1 figure 1, Ch 9 C2 example | Facing point names of the two triangles less than a character apart (“C” and “Q”, “R” and “Y”) | A name keeps one character width from the other triangle's names; it moves below or above its point if needed. |
+
+**Engine changes.**
+- Side labels try spots at the asked position, then along the middle part of their segment (t = 0.5, 0.42, 0.58, 0.34,
+  0.66, 0.27, 0.73), on both sides, at the usual offset and then at 5 units. The first spot that is clear **and**
+  clearly nearer its own segment wins (1.5 times as near and 8 units nearer, measured from the label's centre). Then
+  the first that is just nearer (by 3 units). Then a pointer from the segment's midpoint.
+- Angle labels move along the bisector and are used only where clear and nearer their own vertex (by 3 units);
+  otherwise the pointer.
+- Point names are drawn before all labels, so labels keep clear of them.
+- Quads with drawn diagonals may be 255 units wide (was 215). Nested right-angle figures may be 200 tall (was 180). A
+  nested figure with a scale factor over 3.2 (already drawn not to scale) is drawn at 2.5 (was 3.2).
+- `quad` with `kind: "para"` drawn from its diagonals takes an optional `dang`, the angle between the diagonals
+  (default 55°). Only `7-06w4046` sets it (80°).

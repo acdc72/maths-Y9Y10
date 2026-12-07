@@ -54,6 +54,29 @@ before the branch workflow in `CLAUDE.md` was adopted.
     `diagrams_step2_ui.py` covers the Ch 9 cards and the Ch 7 C1 rows. `figure_labels_ui.py` is in `run-all`. The new
     checks fail against the PR as first opened, and the drawn-side check fails against a copy that does not draw DE.
     Full run: local 28 of 28 suites pass (step 2 Node 62/62, step 2 browser 736/736, figure labels 12/12, sympy 510/510). `--live` (main, without this PR) 23 of 29: the step-2 suites and the new label suite fail there as expected.
+- **Owner's second review of PR #12** (same branch; details in `docs/diagram-audit.md` 5.7):
+  - **New checks in `figure_labels_ui.py`.** Each label now records what it labels. The test fails when a side label's
+    centre (or its pointer's start) is not nearer its own segment than any other segment, when an angle label is not
+    nearer its own vertex than any other vertex, or when point names of the two triangles of a pair are less than one
+    character width apart. On the PR as last reviewed (75181d3) it caught **22 figures**: `7-1tixxs7`, `7-1mjrxab`,
+    `7-06w4046`, `7-1kyu6ej`, `7-1cp8zy3`, `7-1wnbyzf`, `7-12bn1gi`, `9-1rnrxed`, `9-15ozyug`, `9-0ra14ln`,
+    `9-0knknom`, `9-0xjz7rq`, `9-00hjdic`, `9-1s4up4q`, `9-06npq6r`, `9-179ijhq`, `13-0sdlwg0`, `13-08t90n5`,
+    `13-0ebfdgl`, and one card figure each in Ch 7 C1, Ch 9 C1 and Ch 9 C2. All are fixed.
+  - **Diagonal labels** (`7-1tixxs7`, `7-1mjrxab`, `7-06w4046`) sit against their own diagonal, beside its middle part,
+    never next to an outer side. Side labels try spots along the middle part of their segment, on both sides, and take
+    the first that is clear and clearly nearer its own segment (1.5 times as near, and 8 units nearer); only if there
+    is none do they take one that is just nearer, then a pointer. Quads with drawn diagonals may be 255 units wide
+    (was 215). `7-06w4046`: the diagonals meet at 80° (new optional `dang`, default 55°), so the small triangles have
+    room; the sides are still unequal, so it still looks like a parallelogram, not a rhombus.
+  - **Angle labels** must be nearer their own vertex (by 3 units) than any other vertex; if no spot inside the angle
+    is, the label goes just outside with a pointer to its arc. The Ch 9 C2 worked example uses k = 1.15 (was 1.25), so
+    60° fits inside at B; the narrow 40° at A has a pointer.
+  - **Pair names:** point names are drawn before the labels, so labels keep clear of them. A name of one triangle
+    keeps at least one character width from the other triangle's names (it moves below or above its point if needed).
+  - Nested right-angle figures may be 200 units tall (was 180). A nested figure whose scale factor is over 3.2 was
+    already drawn not to scale at 3.2; it is now drawn at 2.5, so the small end has room for its label.
+  - No question text or answer changed; IDs unchanged.
+  - **Tests:** full run: local 28 of 28 suites pass (figure labels 14/14, step 2 browser 736/736, step 1 browser 344/344, step 2 Node 62/62, sympy 510/510).
 
 ## 2026-12-07 — LF line endings; gallery test accepts CRLF — PR #11 (8ecd50d), branch `fix/test-line-endings`
 - **Line endings:** new `.gitattributes` (`* text=auto eol=lf`, PDFs and PNGs binary), so every text file is checked
