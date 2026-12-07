@@ -27,6 +27,10 @@
   - docs/ for any plan, review list or decision record
 - Before every commit, run `git status` and confirm no new or changed
   .md file is left untracked or unstaged. Report this in the PR.
+- Before merging, the last commit on the branch changes its CHANGELOG
+  entry from Unreleased to released, with the date and PR number.
+  Anything done after merge (for example a rules deploy) is recorded in
+  the next PR's CHANGELOG entry.
 - The repo is PUBLIC. Before committing any .md file, search it for the
   student's name and any personal data (emails, real names of family,
   account IDs other than the public ones listed below). Remove them.

@@ -3,7 +3,17 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-07 — branch `feature/parent-page`
+## 2026-12-07 — Release notes for PR #13 — PR #14, branch `chore/release-notes-pr13`
+- **Docs only.** The PR #13 entry below is marked released (2026-12-07, merge commit 85df508), and its rules are
+  recorded as deployed.
+- **After the PR #13 merge:** the Firestore rules from `firestore.rules` were deployed to project `maths-y9y10` on
+  2026-12-07, on the owner's instruction (`firebase deploy --only firestore:rules --project maths-y9y10`): compiled
+  and released without errors. Then `run-all --live` passed 34 of 34 suites.
+- **CLAUDE.md (Documentation rules):** before merging, the branch's last commit changes its CHANGELOG entry from
+  Unreleased to released (date and PR number); anything done after a merge is recorded in the next PR's entry.
+- Privacy scan: 53/53. No code or test changed.
+
+## 2026-12-07 — Parent overview page — PR #13 (85df508), branch `feature/parent-page`
 - **Requirements for the on-hold ability test and exam** (docs only, nothing built): `docs/requirements-assessment.md`,
   and the topic dependency map, approved by the owner with four changes: Ch 1 → Ch 8 (Ch 8 does not lead to Ch 2),
   Ch 11 → Ch 14, Ch 6 → Ch 16, Ch 2 → Ch 11.
@@ -42,8 +52,8 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Firestore rules** (`firestore.rules`, now tracked in the repo): the owner reads and writes their own document as
   before; a linked parent (verified email, compared lower-case) may only read the student's document, including the
   query `where('parentEmails', 'array-contains', <own email>)`; parents can never write; nothing else is allowed (no
-  listing of users). **Not deployed yet.** Until they are, the parent query is refused and no Parent view appears;
-  linking works already (the owner may write their own document).
+  listing of users). **Deployed on 2026-12-07** after the merge, on the owner's instruction (see the entry above).
+  Before that, the parent query was refused and no Parent view appeared; linking already worked.
 - On phones the Parent view button shows its icon only, and the logo shows its icon only while that button is shown,
   so the nav stays on one line at 320 px.
 - **Tests:** new `rules_emulator.py` + `rules/rules.test.js` (Firebase emulator, `@firebase/rules-unit-testing`; Java 21
