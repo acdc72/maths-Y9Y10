@@ -82,7 +82,7 @@ ok(/<th scope="col">Stem<\/th><th scope="col">Leaf<\/th>/.test(slHtml) && /<th s
 ok(/<figcaption>Key: 1 \| 2 = 12<\/figcaption>/.test(slHtml), "stem-and-leaf key shown");
 const ftHtml = app.renderFig(ft.fig);
 ok(/<caption>Frequency table<\/caption>/.test(ftHtml) && /<th scope="col">Value<\/th><th scope="col">Frequency<\/th>/.test(ftHtml) && (ftHtml.match(/<tr>/g) || []).length === 4, "frequency table: caption, 2 headers, 3 rows");
-ok(app.renderFig(null) === "" && app.renderFig(undefined) === "" && app.renderFig({ t: "grid" }) === "", "no fig, or a type not built yet, draws nothing");
+ok(app.renderFig(null) === "" && app.renderFig(undefined) === "" && app.renderFig({ t: "solid" }) === "", "no fig, or a type not built yet, draws nothing");
 ok(!/<script|<b>/.test(app.renderFig({ t: "freqtable", head: ["<b>x</b>"], rows: [["<script>", 1]] })), "fig labels are escaped");
 const withFig = app.CHAPTERS.flatMap(c => c.questionPool).filter(q => q.fig && /^(stemleaf|freqtable)$/.test(q.fig.t));
 ok(withFig.length === 2, `exactly the 2 step-0 questions have a table fig (${withFig.length})`);

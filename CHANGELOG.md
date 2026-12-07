@@ -3,6 +3,38 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-08 — Diagram step 3a: coordinate grid — PR #15, branch `feature/diagrams-step3a`
+- **Diagram step 3a: coordinate grid** (`docs/diagram-audit.md` 4.1 step 3; as built in 5.8). New figure type `grid`:
+  axes through O with arrows and x, y; light grid lines cut around every label; whole-number tick numbers every 1, 2
+  or 5 units (left out where there is no room); points with the question's own names and coordinates; intervals,
+  triangles, straight lines across the grid (through two given points, or from an equation), a circle on a given
+  diameter, and a midpoint marker. Drawn to scale (same unit on both axes), light and dark, phone to laptop.
+- **16 HELPFUL Ch 11 questions** now have a grid figure (distance 4, area and perimeter 3, midpoint 4, gradient 3,
+  equation 1, plus the median question). Labels are copied from the question text. The answer never appears: no
+  midpoint, centre or end point that the question asks for is marked, no gradient, distance or area label, and the
+  line in the equation question stops before the y-axis (no intercept shown). They show in `?gallery`.
+- `figure_labels_ui.py` now covers the grids, with a new ownership rule: every grid point label is nearer its own
+  point than any other point. On the first draft it found 16 grid figures with a grid line or an axis too close to a
+  label; fixed by cutting grid lines further around labels and moving x and y away from the arrows.
+- Fixed an out-of-date comment in `index.html` (the Firestore rules are deployed).
+- **Tests:** new `diagrams-step3a.test.js` and `diagrams_step3a_ui.py`, both in `run-all`. `wording-step0.test.js`
+  now uses `solid` as its example of a figure type not built yet (it used `grid`). Full run: local 35 of 35 suites pass (step 3a Node 232/232, browser 74/74, figure labels 14/14). `--live` (main, without this PR) 33 of 36: the three suites that need the grids fail there as expected.
+- **Owner's review (2026-12-08), same branch** (`docs/diagram-audit.md` 5.9):
+  - **Sketch style** for the grid type (`style: "sketch"`): axes with arrows, x, y and O, the points and their
+    labels, and what the question gives, roughly to scale, but no grid lines, tick marks or tick numbers, so a
+    coordinate or equation answer cannot be read off the figure. Used for the 5 questions whose answer is a point, a
+    centre or an equation (`11-0gbeiy6`, `11-1x9uihf`, `11-11e0i8g` with its circle, `11-14m6b2r` with the dashed
+    line now only 0.6 units past M, `11-0mp6ob7`). The other 11 keep the full grid.
+  - **New rule** (CLAUDE.md content rules, 5.9): if the answer is a coordinate, a centre or an equation, the figure
+    must be a sketch. A test lists every numbered grid with such an answer and fails if there is one.
+  - **Tick numbers** keep at least one character width from every point label (new check in
+    `figure_labels_ui.py`). The engine keeps two in hand, which leaves out “4” next to “C(8, 0)” in `11-0vclqsv` and
+    `11-182h7ud` (it was 1.7 characters away) and four other numbers that sat close to a label.
+  - **Tests:** `diagrams-step3a.test.js` 258/258 (sketch checks and the rule test; it fails on a sketch with grid
+    lines or tick numbers and on a numbered grid with a coordinate answer), `diagrams_step3a_ui.py` 98/98,
+    `figure_labels_ui.py` 15/15 (178 tick-to-label gaps measured; it fails when the engine margin is removed).
+    Full run: local 35 of 35 suites pass.
+
 ## 2026-12-07 — Release notes for PR #13 — PR #14, branch `chore/release-notes-pr13`
 - **Docs only.** The PR #13 entry below is marked released (2026-12-07, merge commit 85df508), and its rules are
   recorded as deployed.
