@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-08 — branch `feature/assessment-bank`
+## 2026-12-08 — Assessment bank, part 1 (no UI) — PR #16, branch `feature/assessment-bank`
 - **Assessment bank, part 1 of 2 (no UI yet)** (`docs/requirements-assessment.md`). New `ASSESSMENT` structure in
   `index.html`, apart from the Practice pools: **162 questions**, 3 A (one step), 3 B (multi-step) and 3 hard (C word
   problem or D challenge) for each of the 18 chapters. Each is tagged with chapter, level, concept (one of the
