@@ -11,7 +11,7 @@ function boot(store, cloud = {}) {
   const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
   let authCb;
   const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateChanged: cb => { authCb = cb; }, signOut() {} }), { GoogleAuthProvider: function () {} }),
-    firestore: () => ({ collection: () => ({ doc: id => ({ get: async () => ({ exists: !!cloud[id], data: () => JSON.parse(JSON.stringify(cloud[id])) }), set: async d => { cloud[id] = JSON.parse(JSON.stringify(d)); } }) }) }) };
+    firestore: () => ({ collection: () => ({ doc: id => ({ get: async () => ({ exists: !!cloud[id], data: () => JSON.parse(JSON.stringify(cloud[id])) }), set: async (d, o) => { (cloud[id] = o && o.mergeFields ? Object.assign({ ...(cloud[id] || {}) }, ...o.mergeFields.map(f => ({ [f]: JSON.parse(JSON.stringify(d[f])) }))) : o && o.merge ? { ...(cloud[id] || {}), ...JSON.parse(JSON.stringify(d)) } : JSON.parse(JSON.stringify(d))); } }) }) }) };
   const app = new Function("document", "localStorage", "firebase", "Date", "window", "navigator", code +
     ";return{CHAPTERS,currentStreak,bestStreak,sydneyDate,mergeData,setDailyGoal,checkAnswer,selfMark,buildQuestions,resetScores,openReview,renderToday,get s(){return snapshot()},set cq(v){currentQuestions=v}};")(document, localStorage, firebase, FakeDate, { scrollTo() {}, isSecureContext: false }, {});
   app.auth = u => authCb(u); const els = new Proxy(raw, { get: (t, k) => el(k) });

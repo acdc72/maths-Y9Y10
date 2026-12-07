@@ -1,0 +1,28 @@
+rules_version = '2';
+// Firestore security rules for the app (project maths-y9y10). Tracked in the repo so every change is reviewed in a PR.
+// Any change must pass the emulator tests: tests/rules/rules.test.js (run by tests/run-all.py).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A linked parent: signed in with a verified email that the student listed (lower-case) in parentEmails.
+    // Works for a single read and for the parent's query where('parentEmails', 'array-contains', <own email>).
+    function isLinkedParent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in resource.data.parentEmails;
+    }
+
+    // Owner: full read and write of their own document users/{uid} (and anything under it), as before.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Linked parent: read only the student's document itself. Parents can never write.
+    match /users/{userId} {
+      allow get, list: if isLinkedParent();
+    }
+
+    // Everything else is denied (no other rule allows it).
+  }
+}

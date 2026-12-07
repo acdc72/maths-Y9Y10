@@ -12,7 +12,7 @@ function boot(store, cloud) {
   const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
   let authCb; const writes = [];
   const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateChanged: cb => { authCb = cb; }, signOut() {} }), { GoogleAuthProvider: function () {} }),
-    firestore: () => ({ collection: () => ({ doc: id => ({ get: async () => ({ exists: !!cloud[id], data: () => JSON.parse(JSON.stringify(cloud[id])) }), set: async (d, o) => { writes.push(o || null); cloud[id] = JSON.parse(JSON.stringify(d)); } }) }) }) };
+    firestore: () => ({ collection: () => ({ doc: id => ({ get: async () => ({ exists: !!cloud[id], data: () => JSON.parse(JSON.stringify(cloud[id])) }), set: async (d, o) => { writes.push({ o: o || null, keys: Object.keys(d) }); (cloud[id] = o && o.mergeFields ? Object.assign({ ...(cloud[id] || {}) }, ...o.mergeFields.map(f => ({ [f]: JSON.parse(JSON.stringify(d[f])) }))) : o && o.merge ? { ...(cloud[id] || {}), ...JSON.parse(JSON.stringify(d)) } : JSON.parse(JSON.stringify(d))); } }) }) }) };
   const api = "{CHAPTERS,QBYID,hashId,sydneyDate,mergeData,recordWrong,recordRight,bookEntries,disputeAnswer,disputesText,removeDispute,resetScores,markChapterDone,checkAnswer,selfMark,openReview,buildQuestions,reviewCardHtml," +
     "get s(){return snapshot()},set cq(v){currentQuestions=v},set ch(v){currentChapter=v},set sc(v){scores=v},get la(){return lastAnswers},get review(){return reviewMode},get cqs(){return currentQuestions}}";
   const app = new Function("document", "localStorage", "firebase", "Date", "window", "navigator", code + ";return " + api + ";")(document, localStorage, firebase, FakeDate, { scrollTo() {}, isSecureContext: false }, {});
@@ -109,11 +109,12 @@ function boot(store, cloud) {
   ok(m.scores[1].best === 3 && m.scores[1].legacy === 14 && m.scores[2].best === 7, "scores merge: v2 beats old, best v2 kept, old kept as legacy");
   m = M({ scores: { 1: 14, 2: { v: 2, best: 9, of: 15, at: "2026-12-05T00:00:00Z" } }, progress: { 1: true, 2: true } }, { scores: {}, progress: {}, resetAt: "2026-12-03T00:00:00Z" });
   ok(!m.scores[1] && m.scores[2].best === 9 && !m.progress[1] && m.progress[2], "a reset on one device is not undone by older data from another");
-  // ---- cloud: first sign-in merges local data, writes the WHOLE doc, later sign-ins do not re-merge unchanged local data
+  // ---- cloud: first sign-in merges local data, writes every progress field whole, later sign-ins do not re-merge unchanged local data
   const S4 = {}, cloud = { u1: { progress: { 3: true }, scores: { 3: 5 }, mistakes: {}, disputes: [] } }; let w; ({ app, els, writes: w } = boot(S4, cloud));
   app.recordWrong(qs[1]); await app.auth({ uid: "u1", displayName: "T" });
   ok(cloud.u1.mistakes[qs[1].id] && cloud.u1.progress[3], "first sign-in merges local mistakes into the cloud doc");
-  ok(w.length && w.every(o => !o || !o.merge), "cloud writes replace the whole doc (no deep merge)");
+  // progress writes replace each field whole (mergeFields names every field written); merge only for displayName / parentEmails
+  ok(w.length && w.every(({ o, keys }) => !o || (o.mergeFields && keys.length === o.mergeFields.length && keys.every(k => o.mergeFields.includes(k))) || (o.merge && keys.every(k => ["displayName", "parentEmails"].includes(k)))), "cloud writes replace whole fields (no deep merge)");
   app.cq = [qs[1]]; app.buildQuestions(); els.qi_0.value = qs[1].a; app.checkAnswer(0); NOW += 86400000; app.buildQuestions(); els.qi_0.value = qs[1].a; app.checkAnswer(0); await new Promise(r => setTimeout(r, 5));
   ok(!cloud.u1.mistakes[qs[1].id] && cloud.u1.mastered[qs[1].id], "signed in: a mastered question is removed from the cloud doc");
   await app.auth(null); await app.auth({ uid: "u1", displayName: "T" }); await new Promise(r => setTimeout(r, 5));

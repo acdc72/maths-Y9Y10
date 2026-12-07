@@ -1,0 +1,10 @@
+{
+  "name": "maths-rules-tests",
+  "private": true,
+  "description": "Firestore security rules tests (Firebase emulator + @firebase/rules-unit-testing)",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "4.0.1",
+    "firebase": "11.10.0",
+    "firebase-tools": "15.38.1"
+  }
+}
