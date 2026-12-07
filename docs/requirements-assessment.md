@@ -44,36 +44,40 @@ Status: **requirements only, not built.** Saved on 2026-12-07 with the parent ov
   (read only, under the same Firestore rules).
 - Like the rest of the bank, questions are new: the textbook is a source of skills only.
 
-## Topic dependency map (DRAFT, for the owner's approval)
+## Topic dependency map (approved)
 
-The chapters are the app's chapters (Year 9). An arrow means “learn this first”.
+The chapters are the app's chapters (Year 9). An arrow means “learn this first”. Approved by the owner on 2026-12-07
+(the draft plus four decisions, listed below the map).
 
 | From | To |
 |---|---|
-| Ch 1 Algebra | Ch 4 Factorisation |
+| Ch 1 Algebra | Ch 4 Factorisation, Ch 5 Linear Equations & Inequalities, Ch 8 Index Laws |
 | Ch 4 Factorisation | Ch 15 Further Factorisation |
 | Ch 15 Further Factorisation | Ch 17 Quadratic Equations |
-| Ch 1 Algebra | Ch 5 Linear Equations & Inequalities |
-| Ch 5 Linear Equations & Inequalities | Ch 6 Formulas, Ch 14 Simultaneous Linear Equations, Ch 11 Coordinate Geometry |
-| Ch 2 Pythagoras' Theorem & Surds | Ch 13 Trigonometry |
-| Ch 9 Similarity & Enlargements | Ch 13 Trigonometry |
+| Ch 5 Linear Equations & Inequalities | Ch 6 Formulas, Ch 11 Coordinate Geometry, Ch 14 Simultaneous Linear Equations |
+| Ch 11 Coordinate Geometry | Ch 14 Simultaneous Linear Equations |
+| Ch 6 Formulas | Ch 16 Measurement — Areas, Volumes & Time |
+| Ch 2 Pythagoras' Theorem & Surds | Ch 11 Coordinate Geometry, Ch 13 Trigonometry, Ch 16 Measurement — Areas, Volumes & Time |
 | Ch 7 Congruence & Special Quadrilaterals | Ch 9 Similarity & Enlargements |
+| Ch 9 Similarity & Enlargements | Ch 13 Trigonometry |
 | Ch 3 Consumer Arithmetic | Ch 18 Rates & Direct Proportion |
-| Ch 2 Pythagoras' Theorem & Surds | Ch 16 Measurement — Areas, Volumes & Time |
 | Ch 12 Probability, Ch 19 Statistics | none (independent) |
 
 The same map as chains:
 
 ```
 Ch 1 → Ch 4 → Ch 15 → Ch 17
-Ch 1 → Ch 5 → Ch 6, Ch 14, Ch 11
+Ch 1 → Ch 5 → Ch 6 → Ch 16 ← Ch 2
+Ch 1 → Ch 5 → Ch 11 → Ch 14 ← Ch 5
+Ch 1 → Ch 8
+Ch 2 → Ch 11
 Ch 7 → Ch 9 → Ch 13 ← Ch 2
-Ch 2 → Ch 16
 Ch 3 → Ch 18
 Ch 12, Ch 19: independent
 ```
 
-**Questions for the owner:**
-1. **Ch 8 Index Laws is not in the draft.** Should it be Ch 1 → Ch 8, and Ch 8 → Ch 2 (surds)?
-2. Should Ch 11 Coordinate Geometry also lead to Ch 14 (solving simultaneous equations by graphing)?
-3. Should Ch 6 Formulas lead to Ch 16 (using area and volume formulas)?
+**Owner's decisions (2026-12-07):**
+1. Ch 8 Index Laws: add **Ch 1 → Ch 8**. Ch 8 does **not** lead to Ch 2 (surds).
+2. Add **Ch 11 → Ch 14** (solving simultaneous equations by graphing).
+3. Add **Ch 6 → Ch 16** (using area and volume formulas).
+4. Add **Ch 2 → Ch 11** (distance between two points uses Pythagoras).

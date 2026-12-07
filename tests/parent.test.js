@@ -27,7 +27,8 @@ const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateC
     return { docs: Object.entries(cloud).filter(([, d]) => op === "array-contains" && Array.isArray(d[f]) && d[f].includes(v)).map(([id, d]) => ({ id, data: () => clone(d) })) }; } }) }) }) };
 
 const app = new Function("document", "localStorage", "firebase", "alert", "navigator", code + `;return{linkParent,unlinkParent,parentStats,renderParent,openParent,pickStudent,refreshStudent,disputesText,
-  recordWrong,renderMe,sydneyDate,dayShift,QBYID,CHAPTERS,currentStreak,bestStreak,
+  recordWrong,renderMe,sydneyDate,dayShift,QBYID,CHAPTERS,currentStreak,bestStreak,acceptStudent,declineStudent,hideStudent,showStudentAgain,
+  get parentPending(){return parentPending},get parentDeclined(){return parentDeclined},
   get parentEmails(){return parentEmails},get parentStudents(){return parentStudents},get progress(){return progress},get mistakes(){return mistakes}};`)(document, localStorage, firebase, () => {}, {});
 
 let P = 0, F = 0; const ok = (c, m) => { c ? P++ : F++; console.log((c ? "PASS " : "FAIL ") + m); };
@@ -111,10 +112,34 @@ const msg = () => el("parentMsg").textContent;
   const before = JSON.stringify({ s1: cloud.s1, s2: cloud.s2, s3: cloud.s3 }); queries = []; const w1 = writes.length;
   await authCb({ uid: "p2", displayName: "Test Parent", email: "Parent.Two@Example.com", emailVerified: true }); await tick();
   ok(queries.length === 1 && queries[0].join() === "users,parentEmails,array-contains,parent.two@example.com", "parent: one query, where(parentEmails array-contains own email, lower-case)");
-  ok(app.parentStudents.map(s => s.uid).join() === "s1,s2" && els.navParent.hidden === false, "parent: both linked students found, Parent view button shown");
+  // ---------- each new student must be accepted once
+  ok(app.parentStudents.length === 0 && els.navParent.hidden === true, "parent: no student shown before the parent accepts, no Parent view button");
+  ok(app.parentPending.map(s => s.uid).join() === "s1,s2" && /A student named <b>Test Student A<\/b> linked your account\. Show their progress\?/.test(els.parentInvite.innerHTML) && els.parentInvite.hidden === false,
+    "parent: a prompt for the first new student (by name), with Yes / No");
+  ok(app.parentPending.every(p => Object.keys(p).join() === "uid,name"), "for a student not accepted only the uid and the cleaned name are kept");
+  ok(!/Test Student B|Made-up|history|Best/.test(els.parentInvite.innerHTML), "the prompt shows nothing else from the documents");
+  await app.declineStudent(0); await tick();
+  ok(JSON.stringify(cloud.p2.parentDeclined) === '["s1"]' && JSON.stringify(cloud.p2.parentAccepted) === "[]", "No: the student's uid is saved as declined in the parent's own document");
+  ok(app.parentStudents.length === 0 && app.parentDeclined.map(s => s.uid).join() === "s1" && /Test Student B/.test(els.parentInvite.innerHTML), "after No: that student stays hidden; the next prompt is for the second student");
+  await app.acceptStudent(0); await tick();
+  ok(JSON.stringify(cloud.p2.parentAccepted) === '["s2"]' && JSON.stringify(cloud.p2.parentDeclined) === '["s1"]', "Yes: the uid is saved as accepted in the parent's own document");
+  ok(app.parentStudents.map(s => s.uid).join() === "s2" && els.navParent.hidden === false && els.parentInvite.hidden === true && app.parentPending.length === 0, "after Yes: only the accepted student is in the Parent view, no more prompts");
+  // signing in again remembers the choices: no prompt
+  await authCb(null); await tick(); ok(els.parentInvite.hidden === true && app.parentStudents.length === 0, "sign-out clears the students and the prompt");
+  await authCb({ uid: "p2", displayName: "Test Parent", email: "Parent.Two@Example.com", emailVerified: true }); await tick();
+  ok(app.parentStudents.map(s => s.uid).join() === "s2" && app.parentPending.length === 0 && els.parentInvite.hidden === true, "next sign-in: the choices are kept, no prompt");
+  // undo in the parent's Me panel
+  app.renderMe(); const me = els.meView.innerHTML;
+  ok(/id="parentChoiceBox"/.test(me) && /Test Student B <small>shown<\/small>/.test(me) && /Test Student A <small>hidden<\/small>/.test(me) && /showStudentAgain\(0\)/.test(me) && /hideStudent\(0\)/.test(me), "parent's Me panel lists the students shown and hidden, with Hide and Show");
+  await app.showStudentAgain(0); await tick();
+  ok(app.parentStudents.map(s => s.uid).join() === "s1,s2" && JSON.stringify(cloud.p2.parentDeclined) === "[]" && JSON.stringify(cloud.p2.parentAccepted) === '["s2","s1"]', "undo: Show moves the declined student into the Parent view");
+  await app.hideStudent(0); await tick();
+  ok(app.parentStudents.map(s => s.uid).join() === "s2" && JSON.stringify(cloud.p2.parentDeclined) === '["s1"]', "Hide moves a shown student back to hidden");
+  await app.showStudentAgain(0); await tick();
+  ok(app.parentStudents.map(s => s.uid).join() === "s1,s2" && els.navParent.hidden === false, "parent: both linked students shown after Show, Parent view button shown");
   await app.openParent(); await tick();
   const html = els.parentView.innerHTML;
-  ok(/Parent view: Test Student A/.test(html) && /pickStudent\(1\)/.test(html), "Parent view opens on the first student, with a student chooser");
+  ok(/Parent view: Test Student B/.test(html) && /pickStudent\(0\)/.test(html) && /pickStudent\(1\)/.test(html), "Parent view keeps the student shown before (B) after another is added, with a student chooser");
   app.pickStudent(1); await tick(); const h2 = els.parentView.innerHTML;
   ok(/Parent view: Test Student B/.test(h2), "choosing the second student shows their data");
   const today = app.sydneyDate(), live = app.parentStats(cloud.s2, today);

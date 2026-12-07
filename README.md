@@ -69,8 +69,11 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 
 ## Parent view (👪, top right, for a linked parent)
 
-A parent whose email a student linked signs in with that Google account (a verified email). The nav then shows
-**👪 Parent view** (with a chooser if more than one student linked them). It is read only and shows:
+A parent whose email a student linked signs in with that Google account (a verified email). For each new student
+the app asks once: “A student named … linked your account. Show their progress? Yes / No”. The nav then shows
+**👪 Parent view** for the students the parent said Yes to (with a chooser if more than one). The parent's Me panel
+lists the students shown and hidden, with **Hide** and **Show**. Everything read from a student's document is cleaned
+and escaped before it is shown. It is read only and shows:
 - **Summary:** chapters done out of 18, today's correct answers against the goal, current and best streak, last
   active date (Sydney time).
 - **Daily history:** the last 30 days as bars against each day's goal, and the same numbers as a table.
@@ -86,6 +89,7 @@ A parent whose email a student linked signs in with that Google account (a verif
 - **Sign in with Google** (top right) to save it to Firebase, so it follows the student across devices.
   - Data lives in one Firestore document per user: `users/{uid}`.
   - It also holds `parentEmails` (linked parents, lower-case) and `displayName` (from Google, for the Parent view).
+    A parent's own document holds `parentAccepted` and `parentDeclined` (student uids the parent said Yes or No to).
   - Security rules (`firestore.rules`): each signed-in user reads and writes only their own document; a linked parent
     with a verified email may only read it. The rules are deployed by hand (Firebase console or
     `firebase deploy --only firestore:rules`) after a PR that changes them is merged.

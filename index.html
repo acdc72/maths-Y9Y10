@@ -179,6 +179,10 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .parent-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
 .parent-input{flex:1 1 200px;min-width:0;min-height:36px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:16px;}
 .parent-msg{margin:8px 0 0;min-height:1em;}
+.parent-invite{max-width:760px;margin:12px auto 0;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--surface);color:var(--text);}
+.parent-invite[hidden]{display:none;}.parent-invite p{margin:0 0 10px;overflow-wrap:anywhere;}.parent-invite .pi-btns{display:flex;gap:8px;flex-wrap:wrap;}
+@media(max-width:800px){.parent-invite{margin:10px 10px 0;}}
+.parent-name{font-weight:600;overflow-wrap:anywhere;min-width:0;}.parent-name small{font-weight:400;color:var(--muted);}
 .ph-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
 .ph-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
 .ph-stat{background:var(--surface2);border-radius:10px;padding:10px 12px;}
@@ -215,6 +219,7 @@ details.ph-more summary{cursor:pointer;font-size:.82rem;color:var(--accent);marg
   <button type="button" class="nav-me" id="navMe" onclick="openMe()" title="Disputed answers and reset">⚙️ Me</button>
   <div class="nav-auth" id="navAuth"></div>
 </nav>
+<div id="parentInvite" class="parent-invite" role="region" aria-label="Student link request" hidden></div>
 <div id="homeView" class="home">
   <div class="home-header">
     <h1>Year 9 Maths Review</h1>
@@ -313,7 +318,7 @@ function disputeAnswer(idx){const q=currentQuestions[idx],given=lastAnswers[idx]
   if(box)box.textContent='Saved — a parent will check it.';}
 function removeDispute(i){const d=disputes[i];if(!d)return;disputesRemoved[d.qid+'|'+d.day]=new Date().toISOString();disputes.splice(i,1);saveProgress();renderMe();}
 function disputesText(list=disputes){const lines=['Disputed answers — Year 9 Maths Review (copied '+sydneyDate()+')','Please check whether each answer given is mathematically equivalent to the stored answer.',''];
-  list.forEach((d,i)=>{const ch=CHBYID.get(d.ch);lines.push((i+1)+'. '+(ch?ch.num+' '+ch.title:'Chapter '+d.ch)+' · '+sydneyStamp(d.at),'Question: '+d.q,'Answer given: '+d.given,'Stored answer: '+d.stored+(d.alts&&d.alts.length?' (also accepted: '+d.alts.join('; ')+')':''),'');});
+  list.forEach((d,i)=>{const ch=CHBYID.get(d.ch);lines.push((i+1)+'. '+(ch?ch.num+' '+ch.title:'Unknown chapter')+' · '+(d.at?sydneyStamp(d.at):d.day||'date unknown'),'Question: '+d.q,'Answer given: '+d.given,'Stored answer: '+d.stored+(d.alts&&d.alts.length?' (also accepted: '+d.alts.join('; ')+')':''),'');});
   return lines.join('\n');}
 async function copyDisputes(list,msgId,preId){list=list||disputes;const t=disputesText(list),msg=document.getElementById(msgId||'copyMsg');let ok=false;
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true;}}catch(e){}
@@ -375,7 +380,42 @@ function renderHome(){loadProgress();const done=Object.values(progress).filter(B
 // account (verified email) may read the student's document and never write it (firestore.rules). The parent view only
 // reads (get and one query); it never calls saveProgress and never changes the signed-in user's own data.
 const MAX_PARENTS=2,EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-let parentEmails=[],parentStudents=[],parentPick=0;
+let parentEmails=[],parentStudents=[],parentPending=[],parentDeclined=[],parentChoice={accepted:[],declined:[]},parentPick=0;
+// ---- A student's document is untrusted data (any signed-in user can write their own document and list a parent's
+// email). In the parent path every value is cleaned before use, and every value put into HTML is escaped.
+const DAY_RE=/^\d{4}-\d\d-\d\d$/,ISO_RE=/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d{1,9})?)?(Z|[+-]\d\d:\d\d)$/,UID_RE=/^[A-Za-z0-9_-]{1,128}$/;
+const MAX_COUNT=10000,MAX_GOAL=100,MAX_SCORE=1000,MAX_KEYS=5000;
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const cleanNum=(v,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=0?Math.min(Math.floor(v),max):0;
+const cleanDay=v=>typeof v==='string'&&DAY_RE.test(v)&&!isNaN(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v?v:'';
+const cleanIso=v=>typeof v==='string'&&v.length<=40&&ISO_RE.test(v)&&!isNaN(Date.parse(v))?v:'';
+const cleanStr=(v,max)=>typeof v==='string'||typeof v==='number'?String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,max):'';
+const cleanName=v=>cleanStr(v,60).replace(/\s+/g,' ').trim();
+const chOf=k=>{const c=CHAPTERS.find(c=>String(c.id)===String(k));return c?c.id:null;};
+const entries=v=>isObj(v)?Object.entries(v).slice(0,MAX_KEYS):[];
+function cleanScore(v){if(typeof v==='number')return Number.isFinite(v)&&v>=0?cleanNum(v,MAX_SCORE):null;if(!isObj(v))return null;
+  const o={};if(v.v===SCORES_VERSION){o.v=SCORES_VERSION;o.best=cleanNum(v.best,MAX_SCORE);o.of=cleanNum(v.of,MAX_SCORE);o.at=cleanIso(v.at);}
+  if(typeof v.legacy==='number'&&Number.isFinite(v.legacy)&&v.legacy>=0)o.legacy=cleanNum(v.legacy,MAX_SCORE);
+  return o.v||o.legacy!=null?o:null;}
+function cleanStudent(raw){const r=isObj(raw)?raw:{},o={progress:{},scores:{},history:{},goalByDay:{},mistakes:{},mastered:{},disputes:[]};
+  o.displayName=cleanName(r.displayName);
+  o.parentEmails=(Array.isArray(r.parentEmails)?r.parentEmails:[]).map(e=>normEmail(cleanStr(e,254))).filter(e=>EMAIL_RE.test(e)).slice(0,MAX_PARENTS);
+  for(const[k,v]of entries(r.progress)){const c=chOf(k);if(c!=null&&v===true)o.progress[c]=true;}
+  for(const[k,v]of entries(r.scores)){const c=chOf(k),sc=cleanScore(v);if(c!=null&&sc!=null)o.scores[c]=sc;}
+  for(const[k,v]of entries(r.history)){if(cleanDay(k))o.history[k]=cleanNum(v,MAX_COUNT);}
+  for(const[k,v]of entries(r.goalByDay)){const g=cleanNum(v,MAX_GOAL);if(cleanDay(k)&&g>0)o.goalByDay[k]=g;}
+  o.dailyGoal=GOAL_CHOICES.includes(r.dailyGoal)?r.dailyGoal:10;
+  o.goalFrom=cleanDay(r.goalFrom);o.goalSetAt=cleanIso(r.goalSetAt);o.resetAt=cleanIso(r.resetAt);
+  for(const[k,v]of entries(r.mistakes)){if(!QBYID.has(k)||!isObj(v))continue;
+    o.mistakes[k]={ch:QBYID.get(k).ch,wrong:cleanNum(v.wrong,MAX_COUNT),at:cleanIso(v.at),added:cleanIso(v.added),lastWrong:cleanDay(v.lastWrong),
+      correctDays:(Array.isArray(v.correctDays)?v.correctDays:[]).map(cleanDay).filter(Boolean).slice(0,10)};}
+  for(const[k,v]of entries(r.mastered)){const t=cleanIso(v);if(QBYID.has(k)&&t)o.mastered[k]=t;}
+  o.disputes=(Array.isArray(r.disputes)?r.disputes:[]).filter(isObj).slice(0,200).map(d=>({qid:cleanStr(d.qid,80),ch:chOf(d.ch),q:cleanStr(d.q,2000),
+    given:cleanStr(d.given,300),stored:cleanStr(d.stored,300),alts:(Array.isArray(d.alts)?d.alts:[]).map(a=>cleanStr(a,300)).filter(Boolean).slice(0,20),at:cleanIso(d.at),day:cleanDay(d.day)}));
+  return o;}
+// The parent's own choices (in the parent's own document): accepted and declined student uids.
+function cleanChoice(raw){const r=isObj(raw)?raw:{},ids=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&UID_RE.test(x)))].slice(0,50);
+  const accepted=ids(r.parentAccepted);return{accepted,declined:ids(r.parentDeclined).filter(x=>!accepted.includes(x))};}
 function normEmail(e){return String(e||'').trim().toLowerCase();}
 function storeDisplayName(u){if(fbDb&&u)userDoc(u.uid).set({displayName:String(u.displayName||'')},{merge:true}).catch(()=>{});}
 function parentMsg(t){const el=document.getElementById('parentMsg');if(el)el.textContent=t;}
@@ -399,17 +439,47 @@ function parentLinkHtml(){let h='<section class="me-box" id="parentLinkBox"><h3>
   else h+='<p class="me-sub">'+MAX_PARENTS+' parents linked, the most allowed. Remove one to link another.</p>';
   return h+'<div class="me-sub parent-msg" id="parentMsg" role="status"></div></section>';}
 // The students who linked the signed-in user's verified email. Until the rules are deployed this query is denied: no parent view.
-async function findStudents(u){parentStudents=[];renderParentNav();if(!fbDb||!u||!u.email||!u.emailVerified)return;
-  try{const snap=await fbDb.collection('users').where('parentEmails','array-contains',normEmail(u.email)).get();if(!fbUser||fbUser.uid!==u.uid)return;
-    parentStudents=snap.docs.filter(d=>d.id!==u.uid).map(d=>({uid:d.id,data:d.data()||{}})).sort((a,b)=>String(a.data.displayName||'').localeCompare(String(b.data.displayName||''))||(a.uid<b.uid?-1:1));}
-  catch(e){parentStudents=[];}
-  if(parentPick>=parentStudents.length)parentPick=0;renderParentNav();}
+// A new student is shown only after the parent accepts (the choice is saved in the parent's own document). For a student
+// not accepted, only the cleaned name is kept: nothing else from that document is stored or shown.
+async function findStudents(u){const clear=()=>{parentStudents=[];parentPending=[];parentDeclined=[];parentChoice={accepted:[],declined:[]};renderParentNav();};
+  if(!fbDb||!u||!u.email||!u.emailVerified)return clear();
+  let found=[],own={};
+  try{const snap=await fbDb.collection('users').where('parentEmails','array-contains',normEmail(u.email)).get();
+    found=snap.docs.filter(d=>d.id!==u.uid&&UID_RE.test(d.id)).map(d=>({uid:d.id,raw:d.data()||{}}));}catch(e){found=[];}
+  if(found.length){try{const me=await userDoc(u.uid).get();if(me.exists)own=me.data()||{};}catch(e){}}
+  if(!fbUser||fbUser.uid!==u.uid)return;
+  const pickUid=(parentStudents[parentPick]||{}).uid,ch=cleanChoice(own);
+  const all=found.map(f=>({uid:f.uid,name:cleanName(f.raw.displayName),raw:f.raw})).sort((a,b)=>a.name.localeCompare(b.name)||(a.uid<b.uid?-1:1));
+  parentChoice=ch;
+  parentStudents=all.filter(s=>ch.accepted.includes(s.uid)).map(s=>({uid:s.uid,name:s.name,data:cleanStudent(s.raw)}));
+  parentDeclined=all.filter(s=>ch.declined.includes(s.uid)).map(s=>({uid:s.uid,name:s.name}));
+  parentPending=all.filter(s=>!ch.accepted.includes(s.uid)&&!ch.declined.includes(s.uid)).map(s=>({uid:s.uid,name:s.name}));
+  parentPick=Math.max(0,parentStudents.findIndex(s=>s.uid===pickUid));renderParentNav();}
 function renderParentNav(){const b=document.getElementById('navParent');if(b)b.hidden=!parentStudents.length;const v=document.getElementById('parentView');
-  if(!parentStudents.length&&v&&v.style.display==='block')goHome();}
-const studentName=(s,i)=>String(s.data.displayName||'').trim()||'Student '+(i+1);
+  if(!parentStudents.length&&v&&v.style.display==='block')goHome();else if(v&&v.style.display==='block')renderParent();
+  renderInvite();}
+// "A student named … linked your account": one prompt at a time. Only the escaped name is shown.
+function renderInvite(){const box=document.getElementById('parentInvite');if(!box)return;const s=parentPending[0];box.hidden=!s;
+  box.innerHTML=s?'<p>'+(s.name?'A student named <b>'+esc(s.name)+'</b> linked your account.':'A student (no name given) linked your account.')+' Show their progress?</p><div class="pi-btns"><button type="button" class="me-btn" onclick="acceptStudent(0)">Yes</button><button type="button" class="me-btn" onclick="declineStudent(0)">No</button></div><div class="me-sub parent-msg" id="inviteMsg" role="status"></div>':'';}
+async function setChoice(uid,accept){if(!fbUser||!fbDb||!UID_RE.test(uid))return false;
+  const next={accepted:parentChoice.accepted.filter(x=>x!==uid),declined:parentChoice.declined.filter(x=>x!==uid)};(accept?next.accepted:next.declined).push(uid);
+  try{await userDoc(fbUser.uid).set({parentAccepted:next.accepted,parentDeclined:next.declined},{merge:true});}catch(e){
+    const m=document.getElementById('inviteMsg')||document.getElementById('parentChoiceMsg');if(m)m.textContent='Could not save: '+((e&&e.message)||e);return false;}
+  parentChoice=next;await findStudents(fbUser);if(document.getElementById('meView').style.display==='block')renderMe();return true;}
+const acceptStudent=i=>parentPending[i]?setChoice(parentPending[i].uid,true):false;
+const declineStudent=i=>parentPending[i]?setChoice(parentPending[i].uid,false):false;
+const hideStudent=i=>parentStudents[i]?setChoice(parentStudents[i].uid,false):false;
+const showStudentAgain=i=>parentDeclined[i]?setChoice(parentDeclined[i].uid,true):false;
+// The parent's Me panel: the students who linked this account, shown or hidden (undo either way).
+function parentChoiceHtml(){if(!parentStudents.length&&!parentDeclined.length)return '';
+  let h='<section class="me-box" id="parentChoiceBox"><h3>Students linked to you</h3><p class="me-sub">Only the students you said Yes to appear in the Parent view.</p>';
+  parentStudents.forEach((s,i)=>{h+='<div class="parent-row"><span class="parent-name">'+esc(studentName(s,i))+' <small>shown</small></span><button type="button" class="me-btn small" onclick="hideStudent('+esc(i)+')">Hide</button></div>';});
+  parentDeclined.forEach((s,i)=>{h+='<div class="parent-row"><span class="parent-name">'+esc(s.name||'A student (no name given)')+' <small>hidden</small></span><button type="button" class="me-btn small" onclick="showStudentAgain('+esc(i)+')">Show</button></div>';});
+  return h+'<div class="me-sub parent-msg" id="parentChoiceMsg" role="status"></div></section>';}
+const studentName=(s,i)=>s.name||'Student '+(i+1);
 async function openParent(){if(!parentStudents.length)return;reviewMode=false;galleryMode=false;showView('parentView');document.getElementById('navTitle').textContent='Parent view';renderParent();await refreshStudent();}
 async function refreshStudent(){const s=parentStudents[parentPick];if(!s||!fbDb)return;
-  try{const snap=await fbDb.collection('users').doc(s.uid).get();if(snap.exists){s.data=snap.data()||{};s.err='';}}catch(e){s.err='Could not load the latest data. Showing what was loaded at sign-in.';}
+  try{const snap=await fbDb.collection('users').doc(s.uid).get();if(snap.exists){s.data=cleanStudent(snap.data()||{});s.name=s.data.displayName;s.err='';}}catch(e){s.err='Could not load the latest data. Showing what was loaded at sign-in.';}
   if(parentStudents[parentPick]===s)renderParent();}
 function pickStudent(i){if(!parentStudents[i])return;parentPick=i;renderParent();refreshStudent();}
 function fmtDay(day,short){try{return new Intl.DateTimeFormat('en-AU',short?{timeZone:'UTC',day:'numeric',month:'short'}:{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(day+'T00:00:00Z'));}catch(e){return day;}}
@@ -428,43 +498,44 @@ function parentStats(raw,today=sydneyDate()){const S=normData(raw);
   const top=[...book].sort((a,b)=>b.wrong-a.wrong||(a.at<b.at?1:a.at>b.at?-1:0)).slice(0,10);
   return{done:CHAPTERS.filter(c=>S.progress[c.id]).length,total:CHAPTERS.length,today:S.history[today]||0,goal:goalFor(today,S),cur:currentStreak(today,S),best:bestStreak(S),last:lastActive(S),
     days,book:book.length,perCh:CHAPTERS.filter(c=>per.has(c.id)).map(c=>({ch:c,n:per.get(c.id)})),top,disputes:S.disputes,scores:S.scores,progress:S.progress};}
-function historyChart(days){const W=320,H=156,L=30,R=8,T=12,B=28,cw=(W-L-R)/days.length,top=Math.max(5,...days.map(d=>Math.max(d.n,d.goal))),y=v=>+(T+(H-T-B)*(1-v/top)).toFixed(1);
+function historyChart(days){const W=320,H=156,L=30,R=8,T=12,B=28,cw=(W-L-R)/days.length,top=Math.max(5,...days.map(d=>Math.max(d.n,d.goal))),y=v=>+(T+(H-T-B)*(1-v/top)).toFixed(1),e=esc;
   const met=days.filter(d=>d.met).length,sum=days.reduce((a,d)=>a+d.n,0);
-  let h='<svg class="ph-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Correct answers per day for the last 30 days: goal met on '+met+' of 30 days, '+sum+' correct answers in all. The same numbers are in the table below.">';
-  h+='<line class="ph-axis" x1="'+L+'" y1="'+y(0)+'" x2="'+(W-R)+'" y2="'+y(0)+'"/><line class="ph-axis" x1="'+L+'" y1="'+y(top)+'" x2="'+(W-R)+'" y2="'+y(top)+'" stroke-dasharray="2 3"/>';
-  h+='<text class="ph-lbl" x="'+(L-5)+'" y="'+y(top)+'" text-anchor="end" dominant-baseline="middle">'+top+'</text><text class="ph-lbl" x="'+(L-5)+'" y="'+y(0)+'" text-anchor="end" dominant-baseline="middle">0</text>';
+  let h='<svg class="ph-chart" viewBox="0 0 '+e(W)+' '+e(H)+'" role="img" aria-label="'+e('Correct answers per day for the last 30 days: goal met on '+met+' of 30 days, '+sum+' correct answers in all. The same numbers are in the table below.')+'">';
+  h+='<line class="ph-axis" x1="'+e(L)+'" y1="'+e(y(0))+'" x2="'+e(W-R)+'" y2="'+e(y(0))+'"/><line class="ph-axis" x1="'+e(L)+'" y1="'+e(y(top))+'" x2="'+e(W-R)+'" y2="'+e(y(top))+'" stroke-dasharray="2 3"/>';
+  h+='<text class="ph-lbl" x="'+e(L-5)+'" y="'+e(y(top))+'" text-anchor="end" dominant-baseline="middle">'+e(top)+'</text><text class="ph-lbl" x="'+e(L-5)+'" y="'+e(y(0))+'" text-anchor="end" dominant-baseline="middle">0</text>';
   days.forEach((d,i)=>{const x=+(L+i*cw+1).toFixed(1),w=+(cw-2).toFixed(1);
-    if(d.n>0)h+='<rect class="ph-bar'+(d.met?' met':'')+'" data-day="'+d.day+'" data-n="'+d.n+'" x="'+x+'" y="'+y(d.n)+'" width="'+w+'" height="'+(y(0)-y(d.n)).toFixed(1)+'"><title>'+esc(fmtDay(d.day,true))+': '+d.n+' / '+d.goal+'</title></rect>';
-    h+='<line class="ph-goal" data-day="'+d.day+'" data-goal="'+d.goal+'" x1="'+x+'" y1="'+y(d.goal)+'" x2="'+(x+w).toFixed(1)+'" y2="'+y(d.goal)+'"/>';});
-  [[0,'start'],[15,'middle'],[29,'end']].forEach(([i,a])=>{const x=a==='start'?L:a==='end'?W-R:L+(i+0.5)*cw;h+='<text class="ph-lbl" x="'+(+x).toFixed(1)+'" y="'+(H-8)+'" text-anchor="'+a+'">'+esc(fmtDay(days[i].day,true))+'</text>';});
+    if(d.n>0)h+='<rect class="ph-bar'+(d.met?' met':'')+'" data-day="'+e(d.day)+'" data-n="'+e(d.n)+'" x="'+e(x)+'" y="'+e(y(d.n))+'" width="'+e(w)+'" height="'+e((y(0)-y(d.n)).toFixed(1))+'"><title>'+e(fmtDay(d.day,true)+': '+d.n+' / '+d.goal)+'</title></rect>';
+    h+='<line class="ph-goal" data-day="'+e(d.day)+'" data-goal="'+e(d.goal)+'" x1="'+e(x)+'" y1="'+e(y(d.goal))+'" x2="'+e((x+w).toFixed(1))+'" y2="'+e(y(d.goal))+'"/>';});
+  [[0,'start'],[15,'middle'],[29,'end']].forEach(([i,a])=>{const x=a==='start'?L:a==='end'?W-R:L+(i+0.5)*cw;h+='<text class="ph-lbl" x="'+e((+x).toFixed(1))+'" y="'+e(H-8)+'" text-anchor="'+e(a)+'">'+e(fmtDay(days[i].day,true))+'</text>';});
   return h+'</svg>';}
-function renderParent(){const el=document.getElementById('parentView');if(!el)return;const s=parentStudents[parentPick];
-  if(!s){el.innerHTML='<div class="me-wrap"><section class="me-box"><p class="me-empty">No student has linked this account.</p></section></div>';return;}
-  const today=sydneyDate(),st=parentStats(s.data,today),name=studentName(s,parentPick);
-  let h='<div class="me-wrap"><section class="me-box"><div class="me-head"><h3>Parent view: '+esc(name)+'</h3><button type="button" class="me-btn" onclick="refreshStudent()">↻ Refresh</button></div>';
-  if(parentStudents.length>1)h+='<div class="ph-pick" role="group" aria-label="Choose a student">'+parentStudents.map((x,i)=>'<button type="button" class="rv-chip'+(i===parentPick?' on':'')+'" aria-pressed="'+(i===parentPick)+'" onclick="pickStudent('+i+')">'+esc(studentName(x,i))+'</button>').join('')+'</div>';
-  h+='<p class="me-sub">Read only: nothing here changes the student’s progress. Dates are Sydney time.</p>'+(s.err?'<p class="me-sub" role="status">'+esc(s.err)+'</p>':'');
+// The Parent view. s.data is already cleaned (cleanStudent); every value is still escaped with esc(), numbers included.
+function renderParent(){const el=document.getElementById('parentView');if(!el)return;const s=parentStudents[parentPick],e=esc;
+  if(!s){el.innerHTML='<div class="me-wrap"><section class="me-box"><p class="me-empty">No student to show. Students you said Yes to appear here.</p></section></div>';return;}
+  const today=sydneyDate(),st=parentStats(s.data,today),name=studentName(s,parentPick),chName=id=>{const c=CHBYID.get(id);return c?c.num+' · '+c.title:'Unknown chapter';};
+  let h='<div class="me-wrap"><section class="me-box"><div class="me-head"><h3>'+e('Parent view: '+name)+'</h3><button type="button" class="me-btn" onclick="refreshStudent()">↻ Refresh</button></div>';
+  if(parentStudents.length>1)h+='<div class="ph-pick" role="group" aria-label="Choose a student">'+parentStudents.map((x,i)=>'<button type="button" class="rv-chip'+(i===parentPick?' on':'')+'" aria-pressed="'+e(i===parentPick)+'" onclick="pickStudent('+e(i)+')">'+e(studentName(x,i))+'</button>').join('')+'</div>';
+  h+='<p class="me-sub">Read only: nothing here changes the student’s progress. Dates are Sydney time.</p>'+(s.err?'<p class="me-sub" role="status">'+e(s.err)+'</p>':'');
   h+='<div class="ph-stats" id="phSummary">'+[[st.done+' / '+st.total,'chapters done','phDone'],[st.today+' / '+st.goal,'correct today (goal '+st.goal+')'+(st.today>=st.goal?' ✅':''),'phToday'],[st.cur+' day'+(st.cur===1?'':'s'),'current streak','phCur'],[st.best+' day'+(st.best===1?'':'s'),'best streak','phBest'],[st.last?fmtDay(st.last):'—','last active','phLast']]
-    .map(([n,c,id])=>'<div class="ph-stat"><div class="ph-num" id="'+id+'">'+esc(n)+'</div><div class="ph-cap">'+esc(c)+'</div></div>').join('')+'</div></section>';
+    .map(([n,c,id])=>'<div class="ph-stat"><div class="ph-num" id="'+e(id)+'">'+e(n)+'</div><div class="ph-cap">'+e(c)+'</div></div>').join('')+'</div></section>';
   // daily history
   h+='<section class="me-box" id="phHistory"><h3>Daily history (last 30 days)</h3><p class="me-sub">Correct answers each day (first try, no hint) against that day’s goal.</p>'+historyChart(st.days)+
     '<div class="ph-legend"><span><i class="ph-key met"></i>Goal met</span><span><i class="ph-key"></i>Not met</span><span><i class="ph-key goal"></i>Goal</span></div>'+
     '<details class="ph-more"><summary>Show as a table</summary><table class="ph-table"><thead><tr><th scope="col">Day</th><th scope="col">Correct</th><th scope="col">Goal</th></tr></thead><tbody>'+
-    [...st.days].reverse().map(d=>'<tr data-day="'+d.day+'"><td>'+esc(fmtDay(d.day))+'</td><td>'+d.n+'</td><td>'+d.goal+(d.met?' ✅':'')+'</td></tr>').join('')+'</tbody></table></details></section>';
+    [...st.days].reverse().map(d=>'<tr data-day="'+e(d.day)+'"><td>'+e(fmtDay(d.day))+'</td><td>'+e(d.n)+'</td><td>'+e(d.goal+(d.met?' ✅':''))+'</td></tr>').join('')+'</tbody></table></details></section>';
   // chapters
   h+='<section class="me-box" id="phChapters"><h3>Chapters</h3><p class="me-sub">Best Practice score per chapter. Greyed scores are old ones from before scores were kept per test.</p>'+CHAPTERS.map(c=>{const sc=st.scores[c.id],old=legacyOf(sc);
-    const score=isV2(sc)?'<span class="ph-ch-score">Best '+sc.best+' / '+sc.of+'</span>':old!=null?'<span class="ph-ch-score old">Old score '+old+'</span>':'<span class="ph-ch-score none">—</span>';
-    return '<div class="ph-ch" data-ch="'+c.id+'"><span class="ph-ch-name">'+(st.progress[c.id]?'✅ ':'')+esc(c.num+' · '+c.title)+'</span>'+score+'</div>';}).join('')+'</section>';
+    const score=isV2(sc)?'<span class="ph-ch-score">'+e('Best '+sc.best+' / '+sc.of)+'</span>':old!=null?'<span class="ph-ch-score old">'+e('Old score '+old)+'</span>':'<span class="ph-ch-score none">—</span>';
+    return '<div class="ph-ch" data-ch="'+e(c.id)+'"><span class="ph-ch-name">'+(st.progress[c.id]?'✅ ':'')+e(c.num+' · '+c.title)+'</span>'+score+'</div>';}).join('')+'</section>';
   // review mistakes
-  h+='<section class="me-box" id="phMistakes"><h3>Review mistakes ('+st.book+')</h3>';
+  h+='<section class="me-box" id="phMistakes"><h3>'+e('Review mistakes ('+st.book+')')+'</h3>';
   if(!st.book)h+='<p class="me-empty">The mistakes book is empty.</p>';
-  else{h+='<p class="me-sub">Questions answered wrongly and not yet answered correctly on 2 different days.</p>'+st.perCh.map(x=>'<div class="ph-ch" data-ch="'+x.ch.id+'"><span class="ph-ch-name">'+esc(x.ch.num+' · '+x.ch.title)+'</span><span class="ph-ch-score">'+x.n+'</span></div>').join('');
-    h+='<h3 style="margin-top:14px">Most missed</h3><ol class="ph-top">'+st.top.map(m=>'<li data-q="'+esc(m.id)+'">'+esc(plainText(m.q.q))+'<div class="ph-meta">'+esc((CHBYID.get(m.q.ch)||{num:'Ch '+m.q.ch}).num)+' · missed '+m.wrong+' time'+(m.wrong===1?'':'s')+(m.lastWrong?' · last wrong '+esc(fmtDay(m.lastWrong)):'')+'</div></li>').join('')+'</ol>';}
+  else{h+='<p class="me-sub">Questions answered wrongly and not yet answered correctly on 2 different days.</p>'+st.perCh.map(x=>'<div class="ph-ch" data-ch="'+e(x.ch.id)+'"><span class="ph-ch-name">'+e(x.ch.num+' · '+x.ch.title)+'</span><span class="ph-ch-score">'+e(x.n)+'</span></div>').join('');
+    h+='<h3 style="margin-top:14px">Most missed</h3><ol class="ph-top">'+st.top.map(m=>'<li data-q="'+e(m.id)+'">'+e(plainText(m.q.q))+'<div class="ph-meta">'+e((CHBYID.get(m.q.ch)||{num:'Ch '+m.q.ch}).num+' · missed '+m.wrong+' time'+(m.wrong===1?'':'s')+(m.lastWrong?' · last wrong '+fmtDay(m.lastWrong):''))+'</div></li>').join('')+'</ol>';}
   h+='</section>';
   // disputes
-  h+='<section class="me-box" id="phDisputes"><div class="me-head"><h3>Disputed answers ('+st.disputes.length+')</h3>'+(st.disputes.length?'<button type="button" class="me-btn" onclick="copyParentDisputes()">📋 Copy all</button>':'')+'</div><div class="me-sub" id="pCopyMsg"></div><pre class="copy-text" id="pCopyText"></pre>';
+  h+='<section class="me-box" id="phDisputes"><div class="me-head"><h3>'+e('Disputed answers ('+st.disputes.length+')')+'</h3>'+(st.disputes.length?'<button type="button" class="me-btn" onclick="copyParentDisputes()">📋 Copy all</button>':'')+'</div><div class="me-sub" id="pCopyMsg"></div><pre class="copy-text" id="pCopyText"></pre>';
   if(!st.disputes.length)h+='<p class="me-empty">No disputed answers.</p>';
-  st.disputes.forEach(d=>{const ch=CHBYID.get(d.ch);h+='<div class="dispute-item"><div class="dispute-meta">'+esc(ch?ch.num+' · '+ch.title:'Chapter '+d.ch)+' · '+esc(sydneyStamp(d.at))+'</div><div class="dispute-q">'+esc(d.q)+'</div><div class="dispute-row"><span>Answer given:</span> <b>'+esc(d.given)+'</b></div><div class="dispute-row"><span>Stored answer:</span> <b>'+esc(d.stored)+'</b></div></div>';});
+  st.disputes.forEach(d=>{h+='<div class="dispute-item"><div class="dispute-meta">'+e(chName(d.ch)+' · '+(d.at?sydneyStamp(d.at):d.day?fmtDay(d.day):'date unknown'))+'</div><div class="dispute-q">'+e(d.q)+'</div><div class="dispute-row"><span>Answer given:</span> <b>'+e(d.given)+'</b></div><div class="dispute-row"><span>Stored answer:</span> <b>'+e(d.stored)+'</b></div></div>';});
   h+='</section>';
   // placeholders for the planned tests (docs/requirements-assessment.md)
   h+='<section class="me-box" id="phAbility"><h3>Ability tests</h3><p class="me-empty">Not available yet. Results will show here when ability tests are added.</p></section><section class="me-box" id="phExams"><h3>Exams</h3><p class="me-empty">Not available yet. Results will show here when exams are added.</p></section></div>';
@@ -481,7 +552,7 @@ function renderMe(note){if(galleryMode)return renderGallery();const el=document.
   if(!disputes.length)html+='<p class="me-empty">No disputed answers. After a wrong answer you can tap “I think my answer is right”.</p>';
   disputes.forEach((d,i)=>{const ch=CHBYID.get(d.ch);html+='<div class="dispute-item"><div class="dispute-meta">'+esc(ch?ch.num+' · '+ch.title:'Chapter '+d.ch)+' · '+esc(sydneyStamp(d.at))+'</div><div class="dispute-q">'+esc(d.q)+'</div><div class="dispute-row"><span>Answer given:</span> <b>'+esc(d.given)+'</b></div><div class="dispute-row"><span>Stored answer:</span> <b>'+esc(d.stored)+'</b></div><button type="button" class="me-btn small" onclick="removeDispute('+i+')">Remove</button></div>';});
   html+='</section><section class="me-box"><h3>Daily goal</h3><p class="me-sub">Correct answers per day. Practice, Review mistakes and proof “I got it” all count.</p><p class="me-sub">Only first-try correct answers without a hint count toward the daily goal.</p><div class="goal-chips">'+GOAL_CHOICES.map(n=>'<button type="button" class="rv-chip'+(n===dailyGoal?' on':'')+'" aria-pressed="'+(n===dailyGoal)+'" onclick="setDailyGoal('+n+')">'+n+' a day</button>').join('')+'</div>'+(pendingGoalText()?'<p class="goal-pending" id="goalPending">'+esc(pendingGoalText())+'</p>':'');
-  html+='</section>'+parentLinkHtml()+'<section class="me-box"><h3>Diagrams</h3><p class="me-sub">Show the diagrams that help with a question. Diagrams a question needs are always shown. This setting is saved on this device.</p><div class="goal-chips" id="diagramChips"><button type="button" class="rv-chip'+(showDiagrams?' on':'')+'" aria-pressed="'+showDiagrams+'" onclick="setShowDiagrams(true)">Show diagrams: on</button><button type="button" class="rv-chip'+(showDiagrams?'':' on')+'" aria-pressed="'+!showDiagrams+'" onclick="setShowDiagrams(false)">Off</button></div>';
+  html+='</section>'+parentLinkHtml()+parentChoiceHtml()+'<section class="me-box"><h3>Diagrams</h3><p class="me-sub">Show the diagrams that help with a question. Diagrams a question needs are always shown. This setting is saved on this device.</p><div class="goal-chips" id="diagramChips"><button type="button" class="rv-chip'+(showDiagrams?' on':'')+'" aria-pressed="'+showDiagrams+'" onclick="setShowDiagrams(true)">Show diagrams: on</button><button type="button" class="rv-chip'+(showDiagrams?'':' on')+'" aria-pressed="'+!showDiagrams+'" onclick="setShowDiagrams(false)">Off</button></div>';
   html+='</section><section class="me-box"><h3>Reset all scores and progress</h3><p class="me-sub">Clears chapter scores and “Mark Done” ticks. Your mistakes book, daily streak and history, and disputed answers are kept.</p>'+
     '<button type="button" class="me-btn danger" id="resetOpen" onclick="document.getElementById(\'resetPanel\').classList.add(\'show\');this.style.display=\'none\';document.getElementById(\'resetInput\').focus()">Reset all scores and progress…</button>'+
     '<div class="reset-panel" id="resetPanel"><label for="resetInput">Type <b>RESET</b> to confirm</label><input id="resetInput" class="q-input" autocomplete="off" autocapitalize="characters" oninput="document.getElementById(\'resetGo\').disabled=this.value.trim()!==\'RESET\'" onkeydown="if(event.key===\'Enter\')resetScores()"><div class="reset-actions"><button type="button" class="me-btn danger" id="resetGo" disabled onclick="resetScores()">Reset</button><button type="button" class="me-btn" onclick="renderMe()">Cancel</button></div></div></section></div>';
