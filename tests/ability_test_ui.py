@@ -8,6 +8,7 @@ At 320 and 390 px (phone), iPad and laptop, light and dark:
   - after all 4 parts: 18 chapter ratings and no question or answer on the page;
   - home: "Your study plan" (5 items, the rest under "Show the whole plan"), items 44 px tall, tapping one opens its
     chapter, Mark Done ticks it; Today and Review mistakes unchanged;
+  - a timed-out part: "Not finished (time ran out)" on the results and "Check this chapter" in the plan, no Year 8 pointer;
   - rating badges and timer: text contrast at least 4.5:1; the Parent view section fits the screen;
   - no page errors.
 Screenshots go to the given folder. Usage: python ability_test_ui.py [url] [shots]"""
@@ -91,6 +92,9 @@ with sync_playwright() as p:
             done = pg.locator('#abDone').inner_text()
             ok('All 4 parts are done' in done and pg.locator('#abDone .ph-ch').count() == 18 and pg.locator('#abDone .ab-rate').count() == 18, f'{tag}: after all 4 parts: 18 chapter ratings')
             ok(not pg.evaluate(BANK_SHOWN) and pg.evaluate(FITS), f'{tag}: the result screen shows no question or answer and fits')
+            nf = pg.evaluate("[...document.querySelectorAll('#abDone .ab-rate.r-Not-finished')].map(e=>[+e.closest('.ph-ch').dataset.ch,e.textContent])")
+            ok([c for c, _ in nf] == [7, 8, 9, 11] and all(t == 'Not finished (time ran out)' for _, t in nf) and pg.locator('#abDone .ph-ch[data-ch="6"] .r-Secure').count() == 1,
+               f'{tag}: Part 2 timed out after one answer: Ch 7, 8, 9, 11 "Not finished (time ran out)", Ch 6 (B right) Secure')
             cs = pg.evaluate(CONTRAST, '#abDone .ab-rate')
             ok(cs and min(cs) >= 4.5, f'{tag}: rating badges contrast at least 4.5 (min {min(cs) if cs else "?"})')
             shot('results')
@@ -103,6 +107,8 @@ with sync_playwright() as p:
             order = pg.evaluate("[...document.querySelectorAll('#studyPlan .ab-item')].map(e=>+e.dataset.ch)")
             ok(order == pg.evaluate('studyPlan(abLatest()).map(p=>p.ch)'), f'{tag}: the plan on screen is in study-plan order')
             ok(pg.locator('#studyPlan .ab-y8').count() == pg.evaluate("studyPlan(abLatest()).filter(p=>p.year8).length") > 0, f'{tag}: Weak chapters show their Year 8 pointer')
+            ok(all('Check this chapter' in pg.locator(f'#studyPlan .ab-item[data-ch="{c}"]').inner_text() and pg.locator(f'#studyPlan .ab-item[data-ch="{c}"] .ab-y8').count() == 0 for c in [7, 8, 9, 11]),
+               f'{tag}: Not finished chapters say "Check this chapter" and have no Year 8 pointer')
             cs = pg.evaluate(CONTRAST, '#studyPlan .ab-rate')
             ok(cs and min(cs) >= 4.5, f'{tag}: plan rating badges contrast at least 4.5 (min {min(cs) if cs else "?"})')
             ok(pg.locator('#todayBox .today-label').inner_text() == today0 and 'Review mistakes (0)' in pg.locator('#reviewCardSlot').inner_text(), f'{tag}: Today ({today0}) and Review mistakes (0) unchanged after the whole test')

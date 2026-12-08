@@ -40,12 +40,14 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
   Part 3 Ch 12–15, Part 4 Ch 16–19), done in one sitting each, on any days and in any order.
 - **Adaptive:** in each chapter a B question first; right → a C/D question, wrong → an A question. Each chapter is
   rated **Strong** (both right), **Secure** (B right only), **Developing** (A right only) or **Weak** (both wrong).
-- A timer counts down; at 0 the part ends and unanswered questions count as wrong. No hints and no marking during the
+- A timer counts down; at 0 the part ends. A chapter the time stopped (B not answered, or B wrong and A not
+  answered) is **Not finished (time ran out)**, never Weak; B right with C/D not answered stays Secure. No hints and no marking during the
   test. Leaving the test screen ends the part; it restarts later with different questions.
 - After all 4 parts: the rating of every chapter (never the questions or answers). Test answers do not go into Review
   mistakes, do not count toward Today and do not change chapter scores.
 - **🧭 Your study plan** (home page) lists every chapter in an order that follows the topic dependency map, weakest
-  first where the map allows: Weak and Developing → *Study fully*, Secure → *Review*, Strong → *Quick check*. A Weak
+  first where the map allows: Weak and Developing → *Study fully*, Not finished → *Check this chapter* (ordered like
+  Developing, no Year 8 pointer), Secure → *Review*, Strong → *Quick check*. A Weak
   chapter adds "Review Year 8 Ch X in the textbook" from the skill of the A question got wrong. Tap a chapter to open
   it; chapters marked Done are ticked.
 - Re-test any time (suggested 4 weeks after the last). Every test is kept; the plan uses the latest complete one.

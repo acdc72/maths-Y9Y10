@@ -78,9 +78,11 @@ const bankText = (app, s) => app.ASSESSMENT.filter(q => s.includes(q.q.replace(/
   ok(R[1].rating === "Strong" && R[2].rating === "Secure" && R[3].rating === "Developing" && R[4].rating === "Weak", "ratings: B✅ C/D✅ Strong, B✅ C/D❌ Secure, B❌ A✅ Developing, B❌ A❌ Weak");
   ok(R[5].rating === "Secure" && t.parts[1].res[5].nOk === false, "Skip counts as wrong (Ch 5: B✅, skipped C/D → Secure)");
   ok(t.parts[1].un === 0, "all answered: 0 unanswered");
-  ok(t.parts[1].res[4].sk === app.ABQ.get(t.parts[1].res[4].n).skill && t.parts[1].res[3].sk && !t.parts[1].res[1].sk, "the A question's basic skill is saved with the result (Ch 3, 4), not after a right B");
+  ok(t.parts[1].res[4].sk === app.ABQ.get(t.parts[1].res[4].n).skill && !t.parts[1].res[3].sk && !t.parts[1].res[1].sk, "the A question's basic skill is saved only for a Weak chapter (Ch 4), not Developing (Ch 3) or after a right B");
   // the four paths each give their rating directly
   ok([[1, 1], [1, 0], [0, 1], [0, 0]].map(([b, n]) => app.abRating({ bOk: !!b, nOk: !!n })).join() === "Strong,Secure,Developing,Weak", "abRating covers all 4 paths");
+  ok(app.abRating({ bOk: false, nOk: false }, { b: false, n: false }) === "Not finished" && app.abRating({ bOk: false, nOk: false }, { b: true, n: false }) === "Not finished"
+    && app.abRating({ bOk: true, nOk: false }, { b: true, n: false }) === "Secure", "abRating with unanswered questions: B not answered, or B wrong and A not answered → Not finished; B right, C/D not answered → Secure");
   // no feedback, no hints
   const qhtml = shown.map(x => x.html).join("");
   ok(!/✅|❌|Correct|Not quite|q-feedback/.test(qhtml), "no right/wrong feedback on any question screen");
@@ -109,14 +111,33 @@ const bankText = (app, s) => app.ASSESSMENT.filter(q => s.includes(q.q.replace(/
   const t = lastTest(app), p = t.parts[2];
   ok(!app.abRun && p, "at 0 the part ends by itself and is saved");
   ok(p.un === 7, `unanswered questions are counted (3 answered of 10 → ${p.un} unanswered)`);
-  ok(p.res[6].bOk && p.res[7].bOk && p.res[8].bOk && !p.res[9].bOk && !p.res[11].bOk, "answered B questions keep their result; unanswered B = wrong");
-  ok([6, 7, 8, 9, 11].every(c => !p.res[c].nOk), "every unanswered second question = wrong");
-  ok(app.ABQ.get(p.res[9].n).s === "A" && app.ABQ.get(p.res[6].n).s !== "A", "after an unanswered (wrong) B the second question is an A question");
-  ok(/The time ran out/.test(el("testView").innerHTML) && /7 questions were not answered/.test(el("testView").innerHTML), "the end screen says the time ran out and how many were not answered");
+  ok(p.res[6].bOk && p.res[7].bOk && p.res[8].bOk && !p.res[9].bOk && !p.res[11].bOk, "answered B questions keep their result");
+  ok(p.res[9].r === "Not finished" && p.res[11].r === "Not finished", "time-out in round 1: a chapter whose B was not answered is Not finished, not Weak");
+  ok(p.res[9].n === undefined && p.res[11].n === undefined && !p.res[9].sk && !p.res[11].sk, "round 1 time-out: no second question and no skill is saved for a chapter never reached");
+  ok([6, 7, 8].every(c => p.res[c].r === "Secure" && !p.res[c].nOk), "B right and the C/D question not answered stays Secure");
+  ok(/The time ran out/.test(el("testView").innerHTML) && /7 questions were not answered/.test(el("testView").innerHTML) && /Not finished/.test(el("testView").innerHTML), "the end screen says the time ran out, how many were not answered, and what Not finished means");
+  ok(app.studyPlan({ parts: { 2: p } }).filter(x => x.rating === "Not finished").every(x => x.action === "Check this chapter" && !x.year8), "Not finished → 'Check this chapter', no Year 8 pointer");
+  // round 2 time-out: all B answered (Ch 12 and 13 wrong, Ch 14 and 15 right), then the A question of Ch 12 answered wrong,
+  // the A question of Ch 13 shown but not answered, then the time runs out
+  NOW = Date.parse("2026-12-08T12:00:00+11:00"); app.abIntro(3); app.abStart(3);
+  for (const ok_ of [false, false, true, true]) { const q = app.abRun.queue[app.abRun.i].q; el("qi_t").value = ok_ ? q.a : "wrong 999"; app.abNext(false); }
+  el("qi_t").value = "wrong 999"; app.abNext(false);
+  const shownA13 = app.abRun.queue[app.abRun.i]; NOW += 15 * 60000; app.abTick();
+  const p3 = lastTest(app).parts[3];
+  ok(shownA13.ch === 13 && shownA13.q.s === "A", "round 2: the A question of Ch 13 is on the screen when the time runs out");
+  ok(p3.res[12].r === "Weak" && p3.res[12].sk === app.ABQ.get(p3.res[12].n).skill, "round 2 time-out: B wrong and A answered wrong is still Weak, with its skill");
+  ok(p3.res[13].r === "Not finished" && p3.res[13].n === shownA13.q.id && !p3.res[13].sk, "round 2 time-out: B wrong and A not answered is Not finished; no skill is saved from the unanswered A question");
+  ok(p3.res[14].r === "Secure" && p3.res[15].r === "Secure" && p3.un === 3, "round 2 time-out: B right and C/D not answered stays Secure (3 unanswered)");
+  const pl3 = app.studyPlan({ parts: { 3: p3 } }), y = c => pl3.find(x => x.ch === c).year8;
+  ok(y(12).includes("Review Year 8") && y(13) === "", "Year 8 pointer for the Weak chapter only, never from an unseen or unanswered question");
+  const saved = clone(app.abilityTests), back = app.cleanAbility(saved);
+  ok(JSON.stringify(back) === JSON.stringify(app.cleanAbility(app.abilityTests)) && back[0].parts[2] && back[0].parts[3] && back[0].parts[2].res[6].n === undefined,
+    "timed-out parts survive saving and reloading (Secure and Not finished without a second question are kept)");
+  ok(!(() => { const g = clone(saved); g[0].parts[2].res[6].r = "Strong"; g[0].parts[2].res[6].nOk = true; return app.cleanAbility(g)[0].parts[2]; })(), "Strong without its second question drops the part");
   // an answer sent after the time is up is not counted
-  NOW = Date.parse("2026-12-09T10:00:00+11:00"); app.abIntro(3); app.abStart(3);
+  NOW = Date.parse("2026-12-09T10:00:00+11:00"); app.abIntro(4); app.abStart(4);
   NOW += 15 * 60000 + 1; const q = app.abRun.queue[0].q; el("qi_t").value = q.a; app.abNext(false);
-  ok(!app.abRun && lastTest(app).parts[3].res[12].bOk === false && lastTest(app).parts[3].un === 8, "an answer sent after the time is up ends the part and is not counted");
+  ok(!app.abRun && lastTest(app).parts[4].res[16].bOk === false && lastTest(app).parts[4].res[16].r === "Not finished" && lastTest(app).parts[4].un === 8, "an answer sent after the time is up ends the part and is not counted");
 }
 
 // ================= 5. leaving and restart
@@ -163,15 +184,16 @@ const bankText = (app, s) => app.ASSESSMENT.filter(q => s.includes(q.q.replace(/
 // ================= 7. study plan
 {
   const A = makeApp(), { app } = A;
-  const ids = app.CHAPTERS.map(c => c.id), RANK = { Weak: 0, Developing: 1, Secure: 2, Strong: 3 };
-  const kinds = [[1, 1], [1, 0], [0, 1], [0, 0]];
+  const ids = app.CHAPTERS.map(c => c.id), RANK = { Weak: 0, Developing: 1, "Not finished": 1, Secure: 2, Strong: 3 };
+  const kinds = [[1, 1, "Strong"], [1, 0, "Secure"], [0, 1, "Developing"], [0, 0, "Weak"], [0, 0, "Not finished"]];
   const mk = (rate, sk = {}) => { const parts = {}; for (const [p, chs] of Object.entries(app.AB_PARTS)) { parts[p] = { at: "2026-12-0" + p + "T00:00:00.000Z", un: 0, res: {} };
-      for (const c of chs) { const [b, n] = kinds[rate(c)], A0 = app.ASSESSMENT.find(q => q.ch === c && q.s === (b ? "C" : "A")), B0 = app.ASSESSMENT.find(q => q.ch === c && q.s === "B");
-        parts[p].res[c] = { b: B0.id, bOk: !!b, n: (sk[c] ? app.ASSESSMENT.find(q => q.ch === c && q.skill === sk[c]) || A0 : A0).id, nOk: !!n }; if (!b) parts[p].res[c].sk = app.ABQ.get(parts[p].res[c].n).skill; } }
+      for (const c of chs) { const [b, n, r] = kinds[rate(c)], A0 = app.ASSESSMENT.find(q => q.ch === c && q.s === (b ? "C" : "A")), B0 = app.ASSESSMENT.find(q => q.ch === c && q.s === "B");
+        parts[p].res[c] = { b: B0.id, bOk: !!b, nOk: !!n, r }; if (r !== "Not finished") parts[p].res[c].n = (sk[c] ? app.ASSESSMENT.find(q => q.ch === c && q.skill === sk[c]) || A0 : A0).id;
+        if (r === "Weak") parts[p].res[c].sk = app.ABQ.get(parts[p].res[c].n).skill; } }
     return app.cleanAbility([{ id: "2026-12-01T00:00:00.000Z", parts, seen: [] }])[0]; };
   let bad = 0, badGreedy = 0, badAll = 0, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 400; k++) {
-    const r = {}; ids.forEach(c => r[c] = Math.floor(rnd() * 4)); const t = mk(c => r[c]), plan = app.studyPlan(t), order = plan.map(p => p.ch);
+    const r = {}; ids.forEach(c => r[c] = Math.floor(rnd() * 5)); const t = mk(c => r[c]), plan = app.studyPlan(t), order = plan.map(p => p.ch);
     if (order.length !== 18 || new Set(order).size !== 18) badAll++;
     const R = app.abRatings(t);
     for (const [p, c] of app.DEPS) if (RANK[R[p].rating] <= 1 && order.indexOf(p) > order.indexOf(c)) bad++;
@@ -180,7 +202,7 @@ const bankText = (app, s) => app.ASSESSMENT.filter(q => s.includes(q.q.replace(/
       const best = Math.min(...ready.map(x => RANK[R[x].rating])); if (!ready.includes(c) || RANK[R[c].rating] !== best) badGreedy++; left.delete(c); }
   }
   ok(!badAll, "400 random rating sets: every plan lists all 18 chapters once");
-  ok(!bad, "400 random rating sets: no chapter comes before a Weak or Developing prerequisite (dependency map)");
+  ok(!bad, "400 random sets of the 5 ratings: no chapter comes before a Weak, Developing or Not finished prerequisite (dependency map)");
   ok(!badGreedy, "400 random rating sets: each place in the plan takes the weakest chapter the map allows");
   // examples
   const ex = (o, sk) => app.studyPlan(mk(c => o[c] ?? 0, sk)).map(p => p.ch);
@@ -193,6 +215,13 @@ const bankText = (app, s) => app.ASSESSMENT.filter(q => s.includes(q.q.replace(/
   o = ex({ ...all(St), 1: We, 4: We }); ok(o.indexOf(1) < o.indexOf(4), "Ch 1 Weak and Ch 4 Weak: Ch 1 first");
   o = ex({ ...all(St), 7: De, 9: We }); ok(o[0] === 7 && o[1] === 9, "Ch 7 Developing holds back Ch 9 (Weak): Ch 7, then Ch 9");
   o = ex(all(0)); ok(JSON.stringify(o) === JSON.stringify(ids), "all Strong: chapter order");
+  const NF = 4;
+  o = ex({ ...all(St), 1: NF, 4: We }); ok(o[0] === 1 && o[1] === 4, "Ch 1 Not finished holds back Ch 4 (Weak): Ch 1, then Ch 4");
+  o = ex({ ...all(St), 3: NF, 2: De }); ok(o[0] === 2 && o[1] === 3, "Not finished is ordered like Developing (same rank, then chapter number)");
+  o = ex({ ...all(St), 3: NF, 2: We }); ok(o[0] === 2 && o[1] === 3, "Weak comes before Not finished");
+  o = ex({ ...all(St), 3: NF, 2: Se }); ok(o.indexOf(3) < o.indexOf(2), "Not finished comes before Secure");
+  const pn = app.studyPlan(mk(c => (c === 5 ? NF : St))).find(x => x.ch === 5);
+  ok(pn.rating === "Not finished" && pn.action === "Check this chapter" && pn.year8 === "", "Not finished: action 'Check this chapter', no Year 8 pointer");
   // actions and Year 8 pointer
   const t = mk(c => ({ 1: 3, 2: 2, 3: 1, 4: 0 }[c] ?? 0)), pl = app.studyPlan(t), by = c => pl.find(p => p.ch === c);
   ok(by(1).rating === "Weak" && by(1).action === "Study fully" && by(2).action === "Study fully" && by(3).action === "Review" && by(4).action === "Quick check", "actions: Weak and Developing → Study fully, Secure → Review, Strong → Quick check");
@@ -246,13 +275,13 @@ const bankText = (app, s) => app.ASSESSMENT.filter(q => s.includes(q.q.replace(/
   ok(JSON.parse(store.y9abilityTests).length === 1 && JSON.parse(store.y9abilityTests)[0].parts[1], "signed out: the test is saved on this device (y9abilityTests)");
   ok("abilityTests" in app.snapshot(), "abilityTests is part of the saved data (snapshot)");
   const a = clone(app.abilityTests), b = clone(a);
-  b[0].parts[2] = clone(a[0].parts[1]); b[0].parts[2].res = Object.fromEntries([6, 7, 8, 9, 11].map(c => [c, { b: "T" + c + "-aaaaaaa", bOk: true, n: "T" + c + "-bbbbbbb", nOk: false }])); b[0].parts[2].at = "2026-12-03T00:00:00.000Z";
+  b[0].parts[2] = clone(a[0].parts[1]); b[0].parts[2].res = Object.fromEntries([6, 7, 8, 9, 11].map(c => [c, { b: "T" + c + "-aaaaaaa", bOk: true, n: "T" + c + "-bbbbbbb", nOk: false, r: "Secure" }])); b[0].parts[2].at = "2026-12-03T00:00:00.000Z";
   b[0].seen.push("T6-aaaaaaa"); b.push({ id: "2026-11-01T00:00:00.000Z", parts: {}, seen: ["T1-ccccccc"] });
   const m = app.mergeData({ abilityTests: a }, { abilityTests: b }).abilityTests, m2 = app.mergeData({ abilityTests: b }, { abilityTests: a }).abilityTests;
   ok(m.length === 2 && m[1].parts[1] && m[1].parts[2] && m[1].seen.includes("T6-aaaaaaa"), "merge: tests are joined by start time; parts done on either device are kept; seen lists are joined");
   ok(JSON.stringify(m) === JSON.stringify(m2), "merge gives the same result in either order");
   ok(JSON.stringify(app.mergeData({ abilityTests: m }, { abilityTests: m }).abilityTests) === JSON.stringify(m), "merging a copy with itself changes nothing");
-  const early = clone(a), late = clone(a); late[0].parts[1].at = "2026-12-09T00:00:00.000Z"; late[0].parts[1].res[1].bOk = !early[0].parts[1].res[1].bOk;
+  const early = clone(a), late = clone(a); late[0].parts[1].at = "2026-12-09T00:00:00.000Z"; late[0].parts[1].res[1] = { ...late[0].parts[1].res[1], bOk: true, nOk: false, r: "Secure" };
   ok(app.mergeData({ abilityTests: late }, { abilityTests: early }).abilityTests[0].parts[1].at === early[0].parts[1].at, "a part done on two devices keeps the first sitting");
   // cloud: save includes abilityTests; sign-in merges local and cloud
   const cloud = { u1: { abilityTests: b } }, C = makeApp(clone(store), cloud);
@@ -269,10 +298,16 @@ const bankText = (app, s) => app.ASSESSMENT.filter(q => s.includes(q.q.replace(/
   ok(cl("x").length === 0 && cl([1, null, "a", {}]).length === 0, "cleaning: not a list, or items that are not tests, give nothing");
   const g1 = clone(good); delete g1.parts[1].res[3]; ok(!cl([g1])[0].parts[1], "a part with a chapter missing is dropped");
   const g2 = clone(good); g2.parts[1].res[1].b = "<img src=x>"; ok(!cl([g2])[0].parts[1], "a part with a bad question ID is dropped");
-  const g3 = clone(good); g3.parts[1].res[1].bOk = "true"; g3.parts[1].res[2].nOk = 1; ok(cl([g3])[0].parts[1].res[1].bOk === false && cl([g3])[0].parts[1].res[2].nOk === false, "right/wrong must be exactly true");
-  const g4 = clone(good); g4.parts[1].res[4] = { ...g4.parts[1].res[4], bOk: false, sk: "constructor" }; g4.parts[1].res[3] = { ...g4.parts[1].res[3], bOk: false, sk: "__proto__" };
+  const g3 = clone(good); g3.parts[1].res[1].bOk = "true"; g3.parts[1].res[2].nOk = 1; ok(!cl([g3])[0].parts[1], "right/wrong must be exactly true (\"true\" or 1 disagrees with the stored rating: the part is dropped)");
+  const g4 = clone(good); g4.parts[1].res[4] = { ...g4.parts[1].res[4], bOk: false, nOk: false, r: "Weak", sk: "constructor" }; g4.parts[1].res[3] = { ...g4.parts[1].res[3], bOk: false, nOk: false, r: "Weak", sk: "__proto__" };
   ok(!cl([g4])[0].parts[1].res[4].sk && !cl([g4])[0].parts[1].res[3].sk, "a skill must be one of the 9 (constructor, __proto__ dropped)");
   const g5 = clone(good); g5.parts[7] = clone(good.parts[1]); g5.parts[1].at = "yesterday"; ok(!cl([g5])[0].parts[1] && !cl([g5])[0].parts[7], "a bad finish time, or a part other than 1–4, is dropped");
+  const gr = (f) => { const g = clone(good); f(g.parts[1].res); return cl([g])[0].parts[1]; };
+  ok(!gr(r => { r[1].r = "<b>Great</b>"; }) && !gr(r => { r[1].r = "constructor"; }) && !gr(r => { delete r[1].r; }), "a stored rating that is not one of the 5 drops the part");
+  ok(!gr(r => { r[1] = { ...r[1], bOk: false, nOk: false, r: "Strong" }; }) && !gr(r => { r[1] = { ...r[1], bOk: true, r: "Not finished" }; }), "a rating that does not agree with right/wrong drops the part");
+  const nf = gr(r => { r[1] = { b: r[1].b, bOk: false, nOk: false, r: "Not finished", sk: "geometry" }; });
+  ok(nf && nf.res[1].r === "Not finished" && nf.res[1].n === undefined && !nf.res[1].sk, "Not finished may have no second question; a skill on it is dropped");
+  ok(!gr(r => { r[1] = { b: r[1].b, bOk: false, nOk: false, r: "Weak" }; }), "Weak without its A question drops the part");
   const g6 = clone(good); g6.id = "x"; ok(cl([g6]).length === 0, "a test without a valid start time is dropped");
   const g7 = clone(good); g7.seen = ["T1-aaaaaaa", 5, "<b>", "T1-aaaaaaa"]; ok(JSON.stringify(cl([g7])[0].seen) === '["T1-aaaaaaa"]', "seen keeps only valid, distinct question IDs");
   ok(cl(Array(300).fill(0).map((_, i) => ({ id: new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString(), parts: {}, seen: [] }))).length === 100, "at most 100 tests are kept");
@@ -293,5 +328,9 @@ function parentChecks() {
   ok(/A test is in progress: Part 3 done 20 Dec 2026/.test(html), "Parent view: a test in progress shows which parts are done");
   ok(!bankText(app, html).length, "Parent view: no question or answer");
   ok(st.last === "2026-12-20", "Parent view: 'last active' includes ability test parts");
+  const nfT = clone(app.abilityTests[0]); nfT.parts[2].res[6] = { b: nfT.parts[2].res[6].b, bOk: false, nOk: false, r: "Not finished" };
+  const nfH = app.abParentHtml(app.cleanAbility([nfT]), {});
+  ok(/<tr data-ch="6">[^]*?<span class="ab-rate r-Not-finished">Not finished \(time ran out\)<\/span>/.test(nfH) && /<li data-ch="6" data-rating="Not finished">[^]*?Check this chapter/.test(nfH), "Parent view: 'Not finished (time ran out)' in the ratings and 'Check this chapter' in the plan");
+  A.app.abilityTests = app.cleanAbility([nfT]); A.el("testView").innerHTML = ""; 
 }
 function finish() { parentChecks(); Date.now = realNow; console.log(`RESULT ${P}/${P + F}`); process.exit(F ? 1 : 0); }

@@ -40,9 +40,9 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
 (async () => {
   const T = app.sydneyDate(), qid = [...app.QBYID.keys()][0];
   // ability tests (feature/ability-test): bad shapes, and a valid-looking test with the payload in every string field
-  const abRes=c=>({b:'T'+c+'-aaaaaaa',bOk:c%2===0,n:'T'+c+'-bbbbbbb',nOk:false,sk:c%4===1?'geometry':X,[X]:X}),abParts={};
+  const abRes=c=>c===19?{b:'T19-aaaaaaa',bOk:false,nOk:false,r:'Not finished',sk:X,[X]:X}:({b:'T'+c+'-aaaaaaa',bOk:c%2===0,n:'T'+c+'-bbbbbbb',nOk:false,r:c%2===0?'Secure':'Weak',sk:c%4===1?'geometry':X,[X]:X}),abParts={};
     for(const[p,chs]of Object.entries({1:[1,2,3,4,5],2:[6,7,8,9,11],3:[12,13,14,15],4:[16,17,18,19]}))abParts[p]={at:'2026-12-0'+p+'T01:00:00.000Z',un:X,res:Object.fromEntries(chs.map(c=>[c,abRes(c)])),[X]:X};
-    const abilityTests=[X,{id:X,parts:X,seen:[X]},{id:'2026-12-01T00:00:00.000Z',parts:{...abParts,[X]:X,5:abParts[1]},seen:[X,'T1-aaaaaaa'],[X]:X},
+    const abilityTests=[X,{id:X,parts:X,seen:[X]},{id:'2026-11-01T00:00:00.000Z',parts:{1:{...abParts[1],res:{...abParts[1].res,1:{...abParts[1].res[1],r:X}}},3:{...abParts[3],res:{...abParts[3].res,12:{...abParts[3].res[12],r:'Strong'}}}},seen:[]},{id:'2026-12-01T00:00:00.000Z',parts:{...abParts,[X]:X,5:abParts[1]},seen:[X,'T1-aaaaaaa'],[X]:X},
       {id:'2026-12-05T00:00:00.000Z',parts:{1:{...abParts[1],at:'2026-12-06T00:00:00.000Z'},2:{at:'2026-12-06T00:00:00.000Z',un:3,res:{6:{b:X,n:X,sk:X}}}},seen:[]},{id:X+'2026-12-01T00:00:00.000Z',parts:abParts}];
   cloud.evil = {
     displayName: X,
@@ -84,9 +84,13 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
   ok(/A test is in progress: Part 1 done 6 Dec 2026\./.test(ab), "Ability tests: the test in progress keeps only its valid part");
   ok((ab.match(/Review Year 8 Ch 5 in the textbook \(geometry\)/g) || []).length > 0 && !/Review Year 8 [^<]*X/.test(ab), "Ability tests: a Year 8 pointer only from a valid skill (payload skills dropped)");
   ok(!ab.includes("Time ran out"), "Ability tests: a payload 'unanswered' count is read as 0");
+  ok(/<tr data-ch="19">[^]*?Not finished \(time ran out\)/.test(ab) && /<li data-ch="19" data-rating="Not finished">(?:(?!<\/li>)[^])*Check this chapter(?:(?!<\/li>)[^])*<\/li>/.test(ab) && !/<li data-ch="19"(?:(?!<\/li>)[^])*Year 8/.test(ab),
+    "Ability tests: a cleaned Not finished chapter shows 'Not finished (time ran out)' and 'Check this chapter', with no Year 8 pointer (payload skill dropped)");
   const abl = app.parentStats(app.parentStudents[0].data, T).ability;
-  ok(abl.length === 2 && abl.every(t => /^\d{4}-\d\d-\d\dT/.test(t.id) && t.seen.every(s => /^T\d+-[0-9a-z]{7}$/.test(s)) && Object.values(t.parts).every(p => typeof p.un === "number" && Object.values(p.res).every(r => typeof r.bOk === "boolean" && typeof r.nOk === "boolean" && /^T\d+-[0-9a-z]{7}$/.test(r.b + '') && Object.keys(r).every(k => ['b', 'bOk', 'n', 'nOk', 'sk'].includes(k))))),
-    "Ability tests: after cleaning only 2 tests with known fields and shapes remain");
+  const bad = abl.find(t => t.id === "2026-11-01T00:00:00.000Z");
+  ok(bad && !Object.keys(bad.parts).length, "Ability tests: a stored rating that is not one of the 5 (payload), or that disagrees with right/wrong, drops its part");
+  ok(abl.length === 3 && abl.every(t => /^\d{4}-\d\d-\d\dT/.test(t.id) && t.seen.every(s => /^T\d+-[0-9a-z]{7}$/.test(s)) && Object.values(t.parts).every(p => typeof p.un === "number" && Object.values(p.res).every(r => typeof r.bOk === "boolean" && typeof r.nOk === "boolean" && /^T\d+-[0-9a-z]{7}$/.test(r.b + '') && Object.keys(r).every(k => ['b', 'bOk', 'n', 'nOk', 'r', 'sk'].includes(k)) && ['Strong', 'Secure', 'Developing', 'Weak', 'Not finished'].includes(r.r)))),
+    "Ability tests: after cleaning only known fields and the 5 ratings remain (the payload test has no parts left)");
   // sanitised numbers: every count, goal and score is a finite non-negative number
   const st = app.parentStats(app.parentStudents[0].data, T);
   const nums = [st.done, st.today, st.goal, st.cur, st.best, st.book, ...st.days.flatMap(d => [d.n, d.goal]), ...st.top.map(m => m.wrong)];

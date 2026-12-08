@@ -210,8 +210,8 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .ph-meta{font-size:.76rem;color:var(--muted);}
 details.ph-more summary{cursor:pointer;font-size:.82rem;color:var(--accent);margin-top:6px;}
 /* ability test and study plan */
-:root{--ab-weak:#b91c1c;--ab-dev:#92400e;--ab-sec:#3049c9;--ab-str:#15803d;}
-@media(prefers-color-scheme:dark){:root{--ab-weak:#fca5a5;--ab-dev:#fcd34d;--ab-sec:#a9b8ff;--ab-str:#86efac;}}
+:root{--ab-weak:#b91c1c;--ab-dev:#92400e;--ab-sec:#3049c9;--ab-str:#15803d;--ab-nf:#4b5563;}
+@media(prefers-color-scheme:dark){:root{--ab-weak:#fca5a5;--ab-dev:#fcd34d;--ab-sec:#a9b8ff;--ab-str:#86efac;--ab-nf:#d1d5db;}}
 .ab-home{background:var(--surface);border:1px solid var(--accent);border-radius:var(--radius);padding:16px 18px;margin:0 0 16px;}
 .ab-home h2{font-size:1.05rem;margin-bottom:6px;}
 .ab-parts{display:flex;flex-wrap:wrap;gap:8px;}
@@ -228,7 +228,8 @@ details.ph-more summary{cursor:pointer;font-size:.82rem;color:var(--accent);marg
 .ab-what{font-size:.82rem;}
 .ab-y8{font-size:.8rem;color:var(--muted);}
 .ab-rate{display:inline-block;padding:0 8px;border:1px solid currentColor;border-radius:99px;font-size:.75rem;font-weight:700;white-space:nowrap;}
-.ab-rate.r-Weak{color:var(--ab-weak);}.ab-rate.r-Developing{color:var(--ab-dev);}.ab-rate.r-Secure{color:var(--ab-sec);}.ab-rate.r-Strong{color:var(--ab-str);}
+.ab-rate.r-Weak{color:var(--ab-weak);}.ab-rate.r-Developing{color:var(--ab-dev);}.ab-rate.r-Secure{color:var(--ab-sec);}.ab-rate.r-Strong{color:var(--ab-str);}.ab-rate.r-Not-finished{color:var(--ab-nf);border-style:dashed;white-space:normal;max-width:8.5em;text-align:center;line-height:1.25;padding:1px 8px;}
+.ph-ch .ab-rate{align-self:center;flex-shrink:0;}
 details.ab-more summary{cursor:pointer;font-size:.85rem;color:var(--ab-sec);padding:8px 0;min-height:36px;}
 .ab-retest{border-top:1px solid var(--border);margin-top:8px;padding-top:10px;}
 .ab-rules{margin:0 0 12px 18px;font-size:.88rem;line-height:1.5;}
@@ -595,15 +596,20 @@ function renderParent(){const el=document.getElementById('parentView');if(!el)re
 // No hints and no marking during the test. Test answers never go into the mistakes book, never count toward Today and
 // never change chapter scores. Leaving a part ends it: it restarts later with questions not yet shown in this test.
 // Saved as abilityTests in users/{uid} (and y9abilityTests on this device): a list of tests, oldest first:
-//   {id: start time (ISO), parts: {"1".."4": {at: finished (ISO), un: unanswered count, res: {chapter: {b, bOk, n, nOk, sk}}}},
+//   {id: start time (ISO), parts: {"1".."4": {at: finished (ISO), un: unanswered count, res: {chapter: {b, bOk, n, nOk, r, sk}}}},
 //    seen: [IDs of every question shown in this test, abandoned sittings included]}
-// b/n: IDs of the B question and the follow-up; bOk/nOk: right or wrong; sk: the basic skill of the A follow-up.
-// Ratings and the plan are always worked out from these, never stored.
+// b/n: IDs of the B question and the second question (n only if it was shown: Not finished or Secure may have none); bOk/nOk: right; r: the rating, one of
+// AB_RATINGS and in agreement with bOk/nOk (else the part is dropped); sk: the basic skill of a wrong A question (Weak only).
+// "Not finished": the time ran out before the chapter could be rated (B not answered, or B wrong and A not answered).
 const AB_PARTS={1:[1,2,3,4,5],2:[6,7,8,9,11],3:[12,13,14,15],4:[16,17,18,19]};
 const AB_LABEL={1:'Ch 1–5',2:'Ch 6–9, 11',3:'Ch 12–15',4:'Ch 16–19'};
 const AB_MINUTES=15,AB_RETEST_DAYS=28,AB_ID_RE=/^T\d{1,2}-[0-9a-z]{7}$/;
-const AB_RANK={Weak:0,Developing:1,Secure:2,Strong:3};
-const AB_ACTION={Weak:'Study fully',Developing:'Study fully',Secure:'Review',Strong:'Quick check'};
+// The 5 ratings, with the right/wrong pair each needs; plan rank (Not finished is ordered like Developing); action; label.
+const AB_RATINGS={Strong:[true,true],Secure:[true,false],Developing:[false,true],Weak:[false,false],'Not finished':[false,false]};
+const AB_RANK={Weak:0,Developing:1,'Not finished':1,Secure:2,Strong:3};
+const AB_ACTION={Weak:'Study fully',Developing:'Study fully','Not finished':'Check this chapter',Secure:'Review',Strong:'Quick check'};
+const AB_SHOW={'Not finished':'Not finished (time ran out)'};
+const abBadge=r=>'<span class="ab-rate r-'+esc(String(r).replace(/\s+/g,'-'))+'">'+esc(AB_SHOW[r]||r)+'</span>';
 // Basic skill (tag on the bank's A questions) → Year 8 textbook chapter (docs/requirements-assessment.md)
 const YEAR8={'fractions/decimals':'Ch 2','negative numbers':'Ch 4','factors/indices':'Ch 3','basic algebra':'Ch 6 and Ch 11','linear equations':'Ch 17 and Ch 18','geometry':'Ch 5','area/volume':'Ch 15','ratios/percentages':'Ch 7 and Ch 10','Pythagoras':'Ch 8'};
 // Topic dependency map (approved 2026-12-07): [learn this first, then this]
@@ -616,8 +622,9 @@ function cleanAbility(v){const out=new Map();
   for(const t of (Array.isArray(v)?v:[]).slice(0,100)){if(!isObj(t))continue;const id=cleanIso(t.id);if(!id)continue;const parts={},P=isObj(t.parts)?t.parts:{};
     for(const p of Object.keys(AB_PARTS)){const x=Object.hasOwn(P,p)?P[p]:null;if(!isObj(x)||!isObj(x.res))continue;const at=cleanIso(x.at);if(!at)continue;const res={};let all=true;
       for(const c of AB_PARTS[p]){const r=Object.hasOwn(x.res,c)?x.res[c]:null;
-        if(!isObj(r)||typeof r.b!=='string'||!AB_ID_RE.test(r.b)||typeof r.n!=='string'||!AB_ID_RE.test(r.n)){all=false;break;}
-        res[c]={b:r.b,bOk:r.bOk===true,n:r.n,nOk:r.nOk===true};if(r.bOk!==true&&typeof r.sk==='string'&&Object.hasOwn(YEAR8,r.sk))res[c].sk=r.sk;}
+        const rt=isObj(r)&&typeof r.r==='string'&&Object.hasOwn(AB_RATINGS,r.r)?r.r:'',nf=rt==='Not finished'||rt==='Secure',hasN=isObj(r)&&r.n!==undefined;
+        if(!rt||typeof r.b!=='string'||!AB_ID_RE.test(r.b)||(hasN?typeof r.n!=='string'||!AB_ID_RE.test(r.n):!nf)||AB_RATINGS[rt][0]!==(r.bOk===true)||AB_RATINGS[rt][1]!==(r.nOk===true)){all=false;break;}
+        res[c]={b:r.b,bOk:r.bOk===true,nOk:r.nOk===true,r:rt};if(hasN)res[c].n=r.n;if(rt==='Weak'&&typeof r.sk==='string'&&Object.hasOwn(YEAR8,r.sk))res[c].sk=r.sk;}
       if(all)parts[p]={at,un:cleanNum(x.un,20),res};}
     const seen=[...new Set((Array.isArray(t.seen)?t.seen:[]).filter(s=>typeof s==='string'&&AB_ID_RE.test(s)))].slice(0,400);
     const rec={id,parts,seen};out.set(id,out.has(id)?abMergeTest(out.get(id),rec):rec);}
@@ -628,14 +635,15 @@ function abMergeTest(x,y){const parts={...x.parts};for(const[p,v]of Object.entri
 function mergeAbility(a,b){return cleanAbility([...cleanAbility(a),...cleanAbility(b)]);}
 const abComplete=t=>!!t&&Object.keys(AB_PARTS).every(p=>t.parts[p]);
 const abFinished=t=>Object.values(t.parts).map(p=>p.at).sort().pop()||'';
-function abRating(r){return r.bOk?(r.nOk?'Strong':'Secure'):(r.nOk?'Developing':'Weak');}
+// a = answered: {b: true/false, n: true/false}. B right and the second question not answered stays Secure.
+function abRating(r,a={b:true,n:true}){if(!a.b||(!r.bOk&&!a.n))return 'Not finished';return r.bOk?(r.nOk?'Strong':'Secure'):(r.nOk?'Developing':'Weak');}
 // The latest complete test (by the time its last part was done), and the test in progress (the newest, if not complete).
 function abLatest(list=abilityTests){return list.filter(abComplete).sort((a,b)=>abFinished(a)<abFinished(b)?-1:1).pop()||null;}
 function abCurrent(list=abilityTests){const t=list[list.length-1];return t&&!abComplete(t)?t:null;}
 function abRatings(t){const R={};for(const p of Object.values(t.parts))for(const[c,r]of Object.entries(p.res)){
-  const sk=r.bOk?'':(r.sk||(ABQ.get(r.n)||{}).skill||'');R[c]={rating:abRating(r),sk:Object.hasOwn(YEAR8,sk)?sk:''};}return R;}
+  const sk=r.r==='Weak'?(r.sk||(ABQ.get(r.n)||{}).skill||''):'';R[c]={rating:r.r,sk:Object.hasOwn(YEAR8,sk)?sk:''};}return R;}
 // Study plan: every chapter, in an order that keeps the dependency map, weakest first where the map allows. A chapter
-// waits for a prerequisite only if that prerequisite is Weak or Developing (a Strong or Secure one is already known).
+// waits for a prerequisite only if that prerequisite is Weak, Developing or Not finished (a Strong or Secure one is known).
 function studyPlan(t){const R=abRatings(t),ids=CHAPTERS.map(c=>c.id).filter(c=>R[c]),pos=new Map(ids.map((c,i)=>[c,i])),rank=c=>AB_RANK[R[c].rating];
   const wait=DEPS.filter(([p,c])=>R[p]&&R[c]&&rank(p)<=AB_RANK.Developing),left=new Set(ids),plan=[];
   while(left.size){const ready=[...left].filter(c=>!wait.some(([p,k])=>k===c&&left.has(p))).sort((x,y)=>rank(x)-rank(y)||pos.get(x)-pos.get(y));
@@ -684,19 +692,20 @@ function abNext(skip){const R=abRun;if(!R)return;if(R.ends-abNow()<=0)return abF
   R.i++;if(R.i<R.queue.length)abShow();else abFinish(false);}
 // End of a part (all answered, or the time ran out: unanswered = wrong). The part is saved; no answer is shown.
 function abFinish(timeout){const R=abRun,t=abTest();if(!R)return;clearInterval(R.timer);abRun=null;if(!t)return goHome();let un=0;const res={};
-  for(const c of AB_PARTS[R.part]){const r=R.res[c]||{};
-    if(!r.b){un++;r.b=(R.queue.find(x=>x.ch===c&&x.stage==='b')||{q:abPick(c,['B'],t)}).q.id;r.bOk=false;}
-    if(!r.n){un++;const f=R.queue.find(x=>x.ch===c&&x.stage==='n');r.n=(f?f.q:abPick(c,r.bOk?['C','D']:['A'],t)).id;r.nOk=false;}
-    res[c]={b:r.b,bOk:r.bOk,n:r.n,nOk:r.nOk};const nq=ABQ.get(r.n);if(!r.bOk&&nq&&nq.skill)res[c].sk=nq.skill;}
+  for(const c of AB_PARTS[R.part]){const r=R.res[c]||{},a={b:!!r.b,n:!!r.n};
+    if(!a.b){un++;r.b=R.queue.find(x=>x.ch===c&&x.stage==='b').q.id;r.bOk=false;}
+    if(!a.n){un++;const f=R.queue.find(x=>x.ch===c&&x.stage==='n');if(f&&t.seen.includes(f.q.id))r.n=f.q.id;r.nOk=false;}
+    const rt=abRating(r,a);res[c]={b:r.b,bOk:r.bOk,nOk:r.nOk,r:rt};if(r.n)res[c].n=r.n;
+    const nq=ABQ.get(r.n);if(rt==='Weak'&&nq&&nq.skill)res[c].sk=nq.skill;}
   t.parts[R.part]={at:new Date(abNow()).toISOString(),un,res};saveProgress();abDoneScreen(R.part,timeout,un,t);}
 function abDoneScreen(part,timeout,un,t){showView('testView');document.getElementById('navTitle').textContent='Ability test';const left=Object.keys(AB_PARTS).filter(p=>!t.parts[p]);
   let h='<div class="me-wrap"><section class="me-box" id="abDone"><h3>'+esc('Part '+part+' of 4 done ✅')+'</h3>';
-  if(timeout)h+='<p class="me-sub">'+esc('The time ran out. '+(un?un+' question'+(un===1?' was':'s were')+' not answered and count'+(un===1?'s':'')+' as wrong.':''))+'</p>';
+  if(timeout)h+='<p class="me-sub">'+esc('The time ran out. '+(un?un+' question'+(un===1?' was':'s were')+' not answered. A chapter that could not be rated is marked “Not finished”, not Weak.':''))+'</p>';
   if(left.length)h+='<p class="me-sub">'+esc('Still to do: '+left.map(p=>'Part '+p).join(', ')+'. You can do them on different days, in any order. Your results and study plan come when all 4 parts are done.')+'</p>';
   else{h+='<p class="me-sub">All 4 parts are done. Here is how you did in each chapter. Your study plan is on the home page.</p>'+abRatingsHtml(t);}
   h+='<div class="reset-actions"><button type="button" class="q-submit" onclick="goHome()">'+(left.length?'Back to home':'See your study plan')+'</button></div></section></div>';
   document.getElementById('testView').innerHTML=h;}
-function abRatingsHtml(t){const R=abRatings(t);return '<div class="ab-ratings">'+CHAPTERS.filter(c=>R[c.id]).map(c=>'<div class="ph-ch" data-ch="'+esc(c.id)+'"><span class="ph-ch-name">'+esc(c.num+' · '+c.title)+'</span><span class="ab-rate r-'+esc(R[c.id].rating)+'">'+esc(R[c.id].rating)+'</span></div>').join('')+'</div>';}
+function abRatingsHtml(t){const R=abRatings(t);return '<div class="ab-ratings">'+CHAPTERS.filter(c=>R[c.id]).map(c=>'<div class="ph-ch" data-ch="'+esc(c.id)+'"><span class="ph-ch-name">'+esc(c.num+' · '+c.title)+'</span>'+abBadge(R[c.id].rating)+'</div>').join('')+'</div>';}
 // Leaving the test screen while a part runs: ask first (Home and the nav buttons call this); "Leave" ends the part.
 function abGuard(go){if(!abRun)return false;abLeaveAsk=go;const el=document.getElementById('abAsk');
   if(el)el.innerHTML='<div class="reset-panel show ab-ask" role="alertdialog" aria-label="Leave the test?"><p>Leave this part? It ends now and nothing is saved. You can start it again later, with different questions.</p><div class="reset-actions"><button type="button" class="me-btn danger" id="abLeaveYes" onclick="abLeaveNow()">Leave the test</button><button type="button" class="me-btn" id="abStay" onclick="abStay()">Keep going</button></div></div>';
@@ -712,7 +721,7 @@ function abPartsHtml(t){return '<div class="ab-parts">'+Object.keys(AB_PARTS).ma
 function abilityHtml(){const last=abLatest(),cur=abCurrent();let h='';
   if(last){const plan=studyPlan(last),fin=abFinished(last),next=dayShift(sydneyDate(new Date(fin)),AB_RETEST_DAYS),item=p=>{const c=CHBYID.get(p.ch),done=!!progress[p.ch];
       return '<li><button type="button" class="ab-item'+(done?' done':'')+'" data-ch="'+esc(p.ch)+'" data-rating="'+esc(p.rating)+'" onclick="abOpen('+esc(p.ch)+')"><span class="ab-tick" aria-label="'+(done?'Done':'Not done yet')+'">'+(done?'✅':'⬜')+'</span><span class="ab-main"><span class="ab-name">'+esc(c.num+' · '+c.title)+'</span>'+
-        '<span class="ab-what"><span class="ab-rate r-'+esc(p.rating)+'">'+esc(p.rating)+'</span> '+esc(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+esc(p.year8)+'</span>':'')+'</span></button></li>';};
+        '<span class="ab-what">'+abBadge(p.rating)+' '+esc(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+esc(p.year8)+'</span>':'')+'</span></button></li>';};
     h+='<section class="ab-home" id="studyPlan"><h2>🧭 Your study plan</h2><p class="me-sub">'+esc('From your ability test done on '+fmtDay(sydneyDate(new Date(fin)))+'. Work down the list; tap a chapter to open it. Mark it Done in the chapter to tick it here.')+'</p>'+
       '<ol class="ab-plan">'+plan.slice(0,5).map(item).join('')+'</ol>'+(plan.length>5?'<details class="ab-more"><summary>'+esc('Show the whole plan ('+plan.length+' chapters)')+'</summary><ol class="ab-plan" start="6">'+plan.slice(5).map(item).join('')+'</ol></details>':'')+
       '<div class="ab-retest"><p class="me-sub">'+esc(cur?'A new ability test is in progress: '+Object.keys(cur.parts).length+' of 4 parts done. The plan above stays until it is finished.':'Take the ability test again any time. Suggested from '+fmtDay(next)+' (4 weeks after the last one).')+'</p>'+abPartsHtml(cur)+'</div></section>';}
@@ -728,11 +737,11 @@ function abParentHtml(list,prog){const e=esc,done=list.filter(abComplete).sort((
   const cols=done.slice(0,3),R=cols.map(abRatings);
   h+='<p class="me-sub">'+e('Latest complete test: done '+abDay(abFinished(last))+'. Ratings per chapter (2 questions each).')+'</p><div class="ab-scroll"><table class="ph-table ab-table"><thead><tr><th scope="col">Chapter</th>'+
     cols.map((t,i)=>'<th scope="col">'+e((i?'':'Latest · ')+abDay(abFinished(t)))+'</th>').join('')+'</tr></thead><tbody>'+
-    CHAPTERS.map(c=>'<tr data-ch="'+e(c.id)+'"><th scope="row">'+e(c.num+' · '+c.title)+'</th>'+R.map(r=>'<td>'+(r[c.id]?'<span class="ab-rate r-'+e(r[c.id].rating)+'">'+e(r[c.id].rating)+'</span>':'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    CHAPTERS.map(c=>'<tr data-ch="'+e(c.id)+'"><th scope="row">'+e(c.num+' · '+c.title)+'</th>'+R.map(r=>'<td>'+(r[c.id]?''+abBadge(r[c.id].rating)+'':'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   const out=Object.keys(last.parts).sort().filter(p=>last.parts[p].un>0);
   if(out.length)h+='<p class="me-sub" id="phAbTime">'+e('Time ran out: '+out.map(p=>'Part '+p+' ('+last.parts[p].un+' not answered)').join(', ')+'.')+'</p>';
   h+='<h3 style="margin-top:14px">Study plan</h3><p class="me-sub">In this order. ✅ = chapter marked Done.</p><ol class="ab-plan ph-plan" id="phPlan">'+studyPlan(last).map(p=>{const c=CHBYID.get(p.ch);
-    return '<li data-ch="'+e(p.ch)+'" data-rating="'+e(p.rating)+'"><span class="ab-tick">'+(prog[p.ch]?'✅':'⬜')+'</span><span class="ab-main"><span class="ab-name">'+e(c.num+' · '+c.title)+'</span><span class="ab-what"><span class="ab-rate r-'+e(p.rating)+'">'+e(p.rating)+'</span> '+e(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+e(p.year8)+'</span>':'')+'</span></li>';}).join('')+'</ol>';
+    return '<li data-ch="'+e(p.ch)+'" data-rating="'+e(p.rating)+'"><span class="ab-tick">'+(prog[p.ch]?'✅':'⬜')+'</span><span class="ab-main"><span class="ab-name">'+e(c.num+' · '+c.title)+'</span><span class="ab-what">'+abBadge(p.rating)+' '+e(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+e(p.year8)+'</span>':'')+'</span></li>';}).join('')+'</ol>';
   return h+'</section>';}
 function copyParentDisputes(){const s=parentStudents[parentPick];if(s)copyDisputes(normData(s.data).disputes,'pCopyMsg','pCopyText');}
 

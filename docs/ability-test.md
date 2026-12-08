@@ -38,15 +38,19 @@ Part 2 of the assessment feature (`docs/requirements-assessment.md`, part A), br
    be restarted twice with all-new B questions; after that, questions may repeat.
 5. **Previous test:** where possible, a question is also not one shown in the previous test (the one before the test in
    progress). Not shown in this test comes first; not used in the previous test second.
-6. **Time-out:** a B question not answered is wrong, so its chapter's second question is an A question, also not
-   answered and wrong: that chapter is Weak. Its Year 8 pointer uses the skill of that A question (the one the student
-   would have been asked). The end screen and the Parent view say how many questions were not answered.
+6. **Time-out (changed by the owner, 2026-12-08):** a chapter is never rated Weak because the time ran out. It is
+   **Not finished** when its B question was not answered, or when B was wrong and the A question was not answered.
+   B right and the C/D question not answered stays **Secure**. In the study plan, Not finished → "Check this chapter",
+   ordered like Developing (it holds back the chapters that depend on it), and never a Year 8 pointer (no skill is
+   taken from a question that was not seen or not answered). The results screen and the Parent view show
+   "Not finished (time ran out)". The end screen and the Parent view say how many questions were not answered.
+   (First version: such a chapter was Weak, with a pointer from the A question it would have asked.)
 7. **A part already done** in the test in progress cannot be sat again. A new test starts when the current one is
    complete. Starting a re-test while the plan is in use keeps the old plan until the new test is complete.
-8. **Study plan order:** a chapter waits for a prerequisite in the dependency map only if that prerequisite is Weak or
-   Developing (a Strong or Secure prerequisite is already known). Among the chapters not waiting, the weakest comes
-   first (Weak, Developing, Secure, Strong), then the lower chapter number. The tests check all three rules on 400
-   random sets of ratings.
+8. **Study plan order:** a chapter waits for a prerequisite in the dependency map only if that prerequisite is Weak,
+   Developing or Not finished (a Strong or Secure prerequisite is already known). Among the chapters not waiting, the
+   weakest comes first (Weak; then Developing and Not finished; Secure; Strong), then the lower chapter number. The
+   tests check all three rules on 400 random sets of the 5 ratings.
 9. **Home card:** before the first complete test, "🧭 Ability test" with the 4 part buttons. After it, "🧭 Your study
    plan": the first 5 chapters, the other 13 under "Show the whole plan", then the re-test line ("Suggested from
    <date>", 28 days after the last part) and the 4 part buttons.
@@ -70,15 +74,19 @@ Part 2 of the assessment feature (`docs/requirements-assessment.md`, part A), br
 { id: start time (ISO),
   parts: { "1".."4": { at: finished (ISO), un: number not answered,
                        res: { <chapter>: { b: B question ID, bOk: true/false,
-                                           n: second question ID, nOk: true/false,
-                                           sk: basic skill of the A question (only after a wrong B) } } } },
+                                           n: second question ID (only if it was shown), nOk: true/false,
+                                           r: rating (one of the 5),
+                                           sk: basic skill of the wrong A question (Weak only) } } } },
   seen: [ IDs of every question shown in this test, abandoned sittings included ] }
 ```
 
-- Ratings, the plan and the Year 8 pointers are always worked out from these; they are never stored.
+- The rating `r` is saved when the part ends (it needs to know which questions were answered). The plan and the
+  Year 8 pointers are always worked out from the saved results; they are never stored.
 - **Merge** (two devices, or local and cloud): tests are joined by `id`. A part done on either side is kept; a part done
   on both keeps the first sitting (earlier `at`); `seen` lists are joined.
 - **Cleaning** (own data and the parent path): only lists of objects; `id` and `at` must be ISO times; parts only 1–4,
-  each with a result for every one of its chapters; question IDs must look like `T<ch>-xxxxxxx`; right/wrong only
-  when exactly `true`; `sk` only one of the 9 skills; `un` a whole number 0–20; at most 100 tests and 400 `seen` IDs.
+  each with a result for every one of its chapters; question IDs must look like `T<ch>-xxxxxxx`; the rating `r` must
+  be one of the 5 (Strong, Secure, Developing, Weak, Not finished) and agree with right/wrong (Strong both right,
+  Secure B only, Developing A only, Weak and Not finished neither); right/wrong count only when exactly `true`; the
+  second question may be missing only for Not finished or Secure; `sk` only one of the 9 skills and only on Weak; `un` a whole number 0–20; at most 100 tests and 400 `seen` IDs.
   A part that fails any check is dropped.

@@ -22,9 +22,9 @@ FAKE = r"""(function(){const F=window.__FB,clone=x=>x==null?x:JSON.parse(JSON.st
 INIT = r"""window.__xss=0;window.__FB={user:{uid:'p1',displayName:'Test Parent',email:'parent.one@example.com',emailVerified:true},docs:null,build(){
   const X=`X"'></title></text></svg><img src=x onerror="window.__xss++"><x-pwn></x-pwn><svg onload="window.__xss++"></svg><script>window.__xss++</script>`;
   const T=sydneyDate(),d=n=>dayShift(T,n),qid=[...QBYID.keys()][0];
-  const abRes=c=>({b:'T'+c+'-aaaaaaa',bOk:c%2===0,n:'T'+c+'-bbbbbbb',nOk:false,sk:c%4===1?'geometry':X,[X]:X}),abParts={};
+  const abRes=c=>c===19?{b:'T19-aaaaaaa',bOk:false,nOk:false,r:'Not finished',sk:X,[X]:X}:({b:'T'+c+'-aaaaaaa',bOk:c%2===0,n:'T'+c+'-bbbbbbb',nOk:false,r:c%2===0?'Secure':'Weak',sk:c%4===1?'geometry':X,[X]:X}),abParts={};
     for(const[p,chs]of Object.entries({1:[1,2,3,4,5],2:[6,7,8,9,11],3:[12,13,14,15],4:[16,17,18,19]}))abParts[p]={at:'2026-12-0'+p+'T01:00:00.000Z',un:X,res:Object.fromEntries(chs.map(c=>[c,abRes(c)])),[X]:X};
-    const abilityTests=[X,{id:X,parts:X,seen:[X]},{id:'2026-12-01T00:00:00.000Z',parts:{...abParts,[X]:X,5:abParts[1]},seen:[X,'T1-aaaaaaa'],[X]:X},
+    const abilityTests=[X,{id:X,parts:X,seen:[X]},{id:'2026-11-01T00:00:00.000Z',parts:{1:{...abParts[1],res:{...abParts[1].res,1:{...abParts[1].res[1],r:X}}},3:{...abParts[3],res:{...abParts[3].res,12:{...abParts[3].res[12],r:'Strong'}}}},seen:[]},{id:'2026-12-01T00:00:00.000Z',parts:{...abParts,[X]:X,5:abParts[1]},seen:[X,'T1-aaaaaaa'],[X]:X},
       {id:'2026-12-05T00:00:00.000Z',parts:{1:{...abParts[1],at:'2026-12-06T00:00:00.000Z'},2:{at:'2026-12-06T00:00:00.000Z',un:3,res:{6:{b:X,n:X,sk:X}}}},seen:[]},{id:X+'2026-12-01T00:00:00.000Z',parts:abParts}];
   return{evil:{displayName:X,parentEmails:['parent.one@example.com',X],progress:{1:X,[X]:true},dailyGoal:X,goalFrom:X,goalSetAt:X,resetAt:X,
     history:{[T]:X,[d(-1)]:X,[d(-2)]:7,[X]:X},goalByDay:{[T]:X,[d(-2)]:X,[X]:X},
