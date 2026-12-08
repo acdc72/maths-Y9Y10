@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — 2026-12-08 — branch `feature/ability-test`
+## 2026-12-08 — Ability test and study plan (assessment part 2) — PR #17, branch `feature/ability-test`
 - **Ability test → study plan, part 2 of 2** (`docs/requirements-assessment.md` part A; spec and decisions in the new
   `docs/ability-test.md`). Home card **🧭 Ability test**: four parts of 15 minutes (Ch 1–5; Ch 6–9 and 11; Ch 12–15;
   Ch 16–19), one sitting each, any day and any order. Adaptive, 2 questions per chapter from the assessment bank: B
