@@ -5,7 +5,7 @@
 //    and outside the ability test section the app script uses ASSESSMENT only where it is defined and given IDs;
 // 4. marking: auto-marked final answers only (no proofs, no "show that"); every answer and alt is accepted, every listed
 //    wrong answer is rejected; rounding only when the question asks for it, to the stated places;
-// 5. near-duplicate check against all 519 Practice questions and within the bank;
+// 5. near-duplicate check against all 537 Practice questions and within the bank;
 // 6. cross-check: no bank question accepts another bank question's answer, no Practice question accepts a bank answer
 //    (and no bank question accepts a Practice answer). The same answer written the same way is not a collision;
 // 7. figures: existing types only; SVG labels copied from the question; the answer is never shown; sketch rule;
@@ -111,7 +111,7 @@ const near = (x, y) => { const wx = words(x.q), wy = words(y.q), jw = jac(wx, wy
 const dupP = [], dupB = [];
 B.forEach(x => { PR.forEach(q => { const j = near(x, q); if (j != null) dupP.push(`${x.id} ~ ${q.id} (${j.toFixed(2)})`); }); });
 B.forEach((x, i) => B.slice(i + 1).forEach(y => { const j = near(x, y); if (j != null) dupB.push(`${x.id} ~ ${y.id} (${j.toFixed(2)})`); }));
-ok(PR.length === 519, `the near-duplicate check covers all ${PR.length} Practice questions`);
+ok(PR.length === 537, `the near-duplicate check covers all ${PR.length} Practice questions`);
 ok(!dupP.length, "no bank question is a near-duplicate of a Practice question" + list(dupP));
 ok(!dupB.length, "no two bank questions are near-duplicates" + list(dupB));
 // the check itself catches a copy, a renumbered copy, and the same expression in other words

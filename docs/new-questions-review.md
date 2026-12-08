@@ -1157,3 +1157,104 @@
   **Answer:** 22 *(Ch 20 review and problem-solving style)* — also accepts: 22  
   *Hint/model:* (8 × 20 + 26 + 34) ÷ 10 = 220 ÷ 10 = 22  
   *Checked by:* sympy exact value
+
+<!-- step3b:start -->
+## Step 3b: graph questions (Ch 17 parabolas, Ch 11 lines)
+
+18 new questions (branch `feature/diagrams-step3b`, docs/diagram-audit.md 5.10). Written from the skills of ICE-EM Year 9 sections 17E, 17G, 11D and 11E; no textbook question, number or text is used. Every answer and every alternative is recomputed with sympy from the question's own equation or points (`tests/sympy_step3b.py`). **Figure:** *numbered grid* (reading the graph is the skill; the question says "Use the graph"; the figure is REQUIRED) or *sketch* (axes, the curve or line and the given points only; no grid, no numbers; HELPFUL). The figure never marks the answer: no turning point, axis of symmetry or intercept unless the question gives it.
+
+### Chapter 17
+- **[A]** `17-018i56q` Use the graph of y = x² − 6x + 5. What are the x-intercepts?  
+  **Answer:** x=1 or x=5 — also accepts: 1 or 5, 1, 5, 1 and 5, x = 1 or x = 5  
+  *Hint/model:* Read where the curve crosses the x-axis: x = 1 and x = 5. Check: 1 − 6 + 5 = 0 and 25 − 30 + 5 = 0.  
+  *Figure:* numbered grid, REQUIRED, x -1 to 7, y -5 to 5: parabola y=x^2-6x+5 labelled “y = x² − 6x + 5”  
+  *Checked by:* sympy, answer and all 4 alternatives
+- **[A]** `17-1n7fbcu` Find the y-intercept of y = x² − 2x − 8.  
+  **Answer:** −8 — also accepts: (0, −8), y = −8  
+  *Hint/model:* Put x = 0: y = 0 − 0 − 8 = −8. The curve crosses the y-axis at (0, −8).  
+  *Figure:* sketch, HELPFUL, x -3 to 6, y -10 to 2: parabola y=x^2-2x-8 labelled “y = x² − 2x − 8”  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[A]** `17-1ht6yd8` Write down the turning point of y = (x − 2)² + 3.  
+  **Answer:** (2,3) — also accepts: (2, 3), 2, 3  
+  *Hint/model:* y = (x − h)² + k has its turning point at (h, k). Here h = 2 and k = 3, so the turning point is (2, 3).  
+  *Figure:* sketch, HELPFUL, x -1 to 7, y -1 to 9: parabola y=(x-2)^2+3 labelled “y = (x − 2)² + 3”  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[A]** `17-0zg0fgj` Write down the equation of the axis of symmetry of y = (x + 1)² − 4.  
+  **Answer:** x=−1 — also accepts: x = −1  
+  *Hint/model:* The turning point of y = (x + 1)² − 4 is (−1, −4). The axis of symmetry is the vertical line through it: x = −1.  
+  *Figure:* sketch, HELPFUL, x -4 to 5, y -5 to 4: parabola y=(x+1)^2-4 labelled “y = (x + 1)² − 4”  
+  *Checked by:* sympy, answer and all 1 alternatives
+- **[B]** `17-0y2vbt8` Find the x-intercepts of y = x² + 4x − 5.  
+  **Answer:** x=1 or x=−5 — also accepts: 1 or −5, 1, −5, 1 and −5, x = 1 or x = −5  
+  *Hint/model:* Put y = 0: x² + 4x − 5 = 0, so (x + 5)(x − 1) = 0 and x = −5 or x = 1. The intercepts are (−5, 0) and (1, 0).  
+  *Figure:* sketch, HELPFUL, x -6 to 4, y -10 to 2: parabola y=x^2+4x-5 labelled “y = x² + 4x − 5”  
+  *Checked by:* sympy, answer and all 4 alternatives
+- **[B]** `17-1ie0s30` By completing the square, find the turning point of y = x² − 6x + 7.  
+  **Answer:** (3,−2) — also accepts: (3, −2), 3, −2  
+  *Hint/model:* x² − 6x + 7 = (x² − 6x + 9) − 9 + 7 = (x − 3)² − 2, so the turning point is (3, −2).  
+  *Figure:* sketch, HELPFUL, x -1 to 6, y -3 to 6: parabola y=x^2-6x+7 labelled “y = x² − 6x + 7”  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[B]** `17-19nysdo` Use the graph of y = x² − 4x + 6. How many solutions does x² − 4x + 6 = 0 have?  
+  **Answer:** 0 — also accepts: none, no solutions, 0 solutions  
+  *Hint/model:* The lowest point of the curve is above the x-axis, so the curve never meets it: 0 solutions. Check: Δ = 16 − 24 = −8 < 0.  
+  *Figure:* numbered grid, REQUIRED, x -1 to 6, y -1 to 8: parabola y=x^2-4x+6 labelled “y = x² − 4x + 6”  
+  *Checked by:* sympy, answer and all 3 alternatives
+- **[B]** `17-0q1ok37` Use the graph of y = −x² + 2x + 3. What are the x-intercepts?  
+  **Answer:** x=−1 or x=3 — also accepts: −1 or 3, −1, 3, −1 and 3, x = −1 or x = 3  
+  *Hint/model:* Read where the curve crosses the x-axis: x = −1 and x = 3. Check: −1 − 2 + 3 = 0 and −9 + 6 + 3 = 0.  
+  *Figure:* numbered grid, REQUIRED, x -2 to 6, y -5 to 5: parabola y=-x^2+2x+3 labelled “y = −x² + 2x + 3”  
+  *Checked by:* sympy, answer and all 4 alternatives
+- **[C]** `17-0bdg2v5` A parabola crosses the x-axis at (−1, 0) and (4, 0), and the y-axis at (0, −4). Find its equation in the form y = x² + bx + c.  
+  **Answer:** y=x²−3x−4 — also accepts: y = x² − 3x − 4, y=x^2-3x-4  
+  *Hint/model:* The x-intercepts give y = (x + 1)(x − 4) = x² − 3x − 4. Check the y-intercept: x = 0 gives y = −4.  
+  *Figure:* sketch, HELPFUL, x -2 to 5, y -7 to 4: parabola y=x^2-3x-4 (no label: the equation is the answer); points (−1, 0), (4, 0), (0, −4)  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[C]** `17-0pih24o` The parabola y = x² + bx + c has its turning point at (−2, 1). Find b and c.  
+  **Answer:** b=4, c=5 — also accepts: b = 4, c = 5, c = 5, b = 4  
+  *Hint/model:* With turning point (−2, 1): y = (x + 2)² + 1 = x² + 4x + 4 + 1 = x² + 4x + 5. So b = 4 and c = 5.  
+  *Figure:* sketch, HELPFUL, x -6 to 2, y -1 to 8: parabola y=x^2+4x+5 labelled “y = x² + bx + c”; points (−2, 1)  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[D]** `17-0okyrrc` For what value of k does the horizontal line y = k touch the parabola y = x² − 4x + 1 at exactly one point?  
+  **Answer:** −3 — also accepts: k = −3  
+  *Hint/model:* x² − 4x + 1 = (x − 2)² − 3, so the turning point is (2, −3). A horizontal line meets the curve at exactly one point only through the turning point: k = −3.  
+  *Figure:* sketch, HELPFUL, x -1 to 5, y -4 to 6: parabola y=x^2-4x+1 labelled “y = x² − 4x + 1”  
+  *Checked by:* sympy, answer and all 1 alternatives
+- **[D]** `17-1003jkp` The parabola y = x² − x − 6 meets the x-axis at A and B, and the y-axis at C. Find the area of triangle ABC.  
+  **Answer:** 15 — also accepts: 15 units², 15 square units  
+  *Hint/model:* x² − x − 6 = (x − 3)(x + 2) = 0, so A and B are (−2, 0) and (3, 0): AB = 5. C is (0, −6), so the height is 6. Area = ½ × 5 × 6 = 15.  
+  *Figure:* sketch, HELPFUL, x -3 to 5, y -7 to 3: parabola y=x^2-x-6 labelled “y = x² − x − 6”; points A, B, C; triangle ABC  
+  *Checked by:* sympy, answer and all 2 alternatives
+
+### Chapter 11
+- **[A]** `11-0lyct16` Use the graph: what is the y-intercept of the straight line shown?  
+  **Answer:** 1 — also accepts: (0, 1)  
+  *Hint/model:* The line crosses the y-axis at (0, 1), so the y-intercept is 1.  
+  *Figure:* numbered grid, REQUIRED, x -3 to 3, y -4 to 6: line y=2x+1 (no label)  
+  *Checked by:* sympy, answer and all 1 alternatives
+- **[A]** `11-0hqurv7` Use the graph: what is the gradient?  
+  **Answer:** 3 — also accepts: m = 3  
+  *Hint/model:* From (0, −2) to (1, 1) the line rises 3 for a run of 1, so the gradient is 3 ÷ 1 = 3.  
+  *Figure:* numbered grid, REQUIRED, x -2 to 3, y -4 to 5: line y=3x-2 (no label)  
+  *Checked by:* sympy, answer and all 1 alternatives
+- **[B]** `11-1f3rd77` Use the graph: find the gradient of this line, which slopes down.  
+  **Answer:** −1/2 — also accepts: −0.5, m = −1/2  
+  *Hint/model:* From (0, 3) to (2, 2) the line falls 1 for a run of 2, so the gradient is −1 ÷ 2 = −1/2.  
+  *Figure:* numbered grid, REQUIRED, x -1 to 7, y -2 to 5: line y=-0.5x+3 (no label)  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[B]** `11-1pc6wcb` A straight line passes through the points (1, 1) and (3, −5) shown. Find its equation.  
+  **Answer:** y=−3x+4 — also accepts: y = −3x + 4, y = 4 − 3x  
+  *Hint/model:* m = (−5 − 1) ÷ (3 − 1) = −6 ÷ 2 = −3. Then y − 1 = −3(x − 1), so y = −3x + 4.  
+  *Figure:* sketch, HELPFUL, x -1 to 4, y -6 to 2: line through the given points, a little past each; points (1, 1), (3, −5)  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[C]** `11-0in9zsm` A line passes through A(−1, −4) and B(2, 2). Find the point where it crosses the x-axis.  
+  **Answer:** (1,0) — also accepts: (1, 0), 1, 0  
+  *Hint/model:* m = (2 − (−4)) ÷ (2 − (−1)) = 6 ÷ 3 = 2, so y = 2x + c, and −4 = −2 + c gives c = −2: y = 2x − 2. On the x-axis y = 0, so 2x − 2 = 0 and x = 1. The point is (1, 0).  
+  *Figure:* sketch, HELPFUL, x -2 to 3, y -5 to 3: line through the given points, a little past each; points A(−1, −4), B(2, 2)  
+  *Checked by:* sympy, answer and all 2 alternatives
+- **[D]** `11-1g8sts5` The line through (−2, 7) and (4, −5) meets the x-axis at P and the y-axis at Q. O is the origin. Find the area of triangle OPQ.  
+  **Answer:** 2.25 — also accepts: 9/4, 2¼, 2.25 units²  
+  *Hint/model:* m = (−5 − 7) ÷ (4 − (−2)) = −12 ÷ 6 = −2, so y = −2x + c with 7 = 4 + c, c = 3: y = −2x + 3. So Q = (0, 3), and y = 0 gives x = 1.5, so P = (1.5, 0). Area = ½ × 1.5 × 3 = 2.25.  
+  *Figure:* sketch, HELPFUL, x -3 to 5, y -6 to 8: line through the given points, a little past each; points (−2, 7), (4, −5), P, Q  
+  *Checked by:* sympy, answer and all 3 alternatives
+
+<!-- step3b:end -->

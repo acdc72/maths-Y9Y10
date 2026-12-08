@@ -1,4 +1,4 @@
-"""Label check for EVERY SVG figure in the app (step 1 right triangles, step 2 shapes, step 3a coordinate grids, all card figures).
+"""Label check for EVERY SVG figure in the app (step 1 right triangles, step 2 shapes, step 3a and 3b coordinate grids with curves, all card figures).
 Part 1 opens index.html?gallery, which draws every question and Summary card figure, and for each figure measures the
 ink box of every text label (the glyphs, from the browser's font metrics, not the font's line box). It fails when:
   1. two labels come closer than 2 units (each label has a 2-unit halo that would cut into the other);
@@ -98,11 +98,19 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
     svg.querySelectorAll('text[data-pto]').forEach(t=>{const v=nums(t.dataset.pto),q=ink(t),c=[(q[0]+q[2])/2,(q[1]+q[3])/2],dOwn=Math.hypot(c[0]-v[0],c[1]-v[1]);
       const near=dots.filter(w=>Math.hypot(w[0]-v[0],w[1]-v[1])>1).map(w=>Math.hypot(c[0]-w[0],c[1]-w[1])).filter(d=>d<=dOwn);
       if(near.length)bad.push(`point label "${t.textContent}" is ${dOwn.toFixed(1)} from its own point but ${Math.min(...near).toFixed(1)} from another`);});
+    // a curve or line label (step 3b): its ink box at most 20 units from its own curve or line, and nearer it than any other
+    // line of the figure (axes, other lines, segments, outlines, other curves)
+    let crv=0;svg.querySelectorAll('text[data-crv]').forEach(t=>{const own=svg.querySelector(`path[data-crv="${t.dataset.crv}"],line[data-crv="${t.dataset.crv}"]`),q=ink(t);crv++;
+      if(!own){bad.push(`label "${t.textContent}" has no curve or line of its own`);return;}
+      const bd=p=>Math.hypot(Math.max(q[0]-p.x,0,p.x-q[2]),Math.max(q[1]-p.y,0,p.y-q[3])),dEl=e=>{const n=e.getTotalLength();let m=1e9;for(let d=0;d<=n;d+=0.5)m=Math.min(m,bd(e.getPointAtLength(d)));return m;};
+      const dOwn=dEl(own),oth=[...svg.querySelectorAll('line.fs,line.fd,line.fax,polygon.fs,path.fs')].filter(e=>e!==own).map(dEl).filter(d=>d<=dOwn);
+      if(dOwn>20)bad.push(`curve label "${t.textContent}" is ${dOwn.toFixed(1)} from its own curve or line (more than 20)`);
+      if(oth.length)bad.push(`curve label "${t.textContent}" is ${dOwn.toFixed(1)} from its own curve or line but ${Math.min(...oth).toFixed(1)} from another line`);});
     // a tick number on a coordinate grid keeps at least one character width (the ink width of "0" in its own font) from every point label
     let gaps=0;svg.querySelectorAll('text.ftk').forEach(t=>{const q=ink(t),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText('0'),cw=m.actualBoundingBoxRight+m.actualBoundingBoxLeft;
       svg.querySelectorAll('text[data-pto]').forEach(l=>{const p=ink(l),g=Math.hypot(Math.max(p[0]-q[2],0,q[0]-p[2]),Math.max(p[1]-q[3],0,q[1]-p[3]));gaps++;
         if(g<cw)bad.push(`tick number "${t.textContent}" is ${g.toFixed(1)} from point label "${l.textContent}" (less than one character, ${cw.toFixed(1)})`);});});
-    out.push({id:name(sec),bad,gaps,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
+    out.push({id:name(sec),bad,gaps,crv,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
   return out;})()"""
 
 with sync_playwright() as p:
@@ -130,6 +138,8 @@ with sync_playwright() as p:
     for f in wrong:
         for m in f['bad']: print(f'  {f["id"]}: {m}')
     ok(not wrong, f'every side label nearest its own segment, every angle label nearest its own vertex, every grid point label nearest its own point, pair names a character apart, tick numbers a character from every point label ({len(wrong)} figures with problems)')
+    n_crv = sum(f['crv'] for f in own)
+    ok(n_crv >= 14, f'curve and line labels checked for ownership: each nearest its own curve or line, at most 20 units away ({n_crv})')
     n_gap = sum(f['gaps'] for f in own)
     ok(n_gap >= 30, f'tick number to point label gaps measured on the numbered grids ({n_gap} pairs)')
     # 7-078n7h1: "13 cm" sits beside the midpoint of one side of the rhombus, well away from the 24 cm dimension line

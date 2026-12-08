@@ -28,7 +28,7 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - **Hints** per question, and **All Hints** for the set.
 - **Diagrams** are drawn from each question's own numbers (SVG, no image files): right triangles (Ch 2, 13),
   quadrilaterals, congruent and similar triangle pairs, nested triangles, general triangles and angle figures (Ch 2, 7, 9,
-  13, 16, 17), coordinate grids with points, intervals, lines and a circle, drawn to scale (Ch 11; a sketch with no grid or scale numbers when the answer is a point or an equation), and the Summary cards for congruence tests, special quadrilaterals, similar triangles and trigonometry. Open `index.html?gallery` to see every diagram in the app on one page, with its alt text. Answers are shown there
+  13, 16, 17), coordinate grids with points, intervals, lines, a circle and parabolas, drawn to scale (Ch 11 and 17; a sketch with no grid or scale numbers when the answer is a point or an equation; a numbered grid when the question says “Use the graph”), and the Summary cards for congruence tests, special quadrilaterals, similar triangles, trigonometry, gradient and the equation of a line, and graphs of quadratics. Open `index.html?gallery` to see every diagram in the app on one page, with its alt text. Answers are shown there
   only when the app runs locally (`localhost` or `127.0.0.1`), never on the live site.
   Plan and progress: `docs/diagram-audit.md`.
 - **Mark Done** records the chapter as complete and saves the best score ("Best x / 15" on the chapter card).

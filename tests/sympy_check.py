@@ -1,7 +1,7 @@
 """Recompute every computable answer in index.html with sympy and compare with the stored answer.
 
 - Original questions: expected values in sympy_original.py (keyed by chapter.index of the original pools).
-- Questions added later: the bank in sympy_new_bank.py; each must appear in index.html with the same
+- Questions added later: the bank in sympy_new_bank.py, and the step 3b graph questions in sympy_step3b.py; each must appear in index.html with the same
   answer and alternatives, and its answer must agree with the bank's sympy value.
 - Answers that cannot be computed (RHS, SAS, proofs) are listed as MANUAL and not counted.
 
@@ -18,6 +18,7 @@ chapters = json.load(open(dump, encoding='utf-8'))
 
 import sympy_original as orig
 import sympy_new_bank as bank
+import sympy_step3b as step3b   # step 3b graph questions: every answer and alt checked there
 
 passed = total = manual = 0; problems = []
 for line in orig.run(chapters):
@@ -39,6 +40,11 @@ for e in bank.NEW:
     same = q['a'] == e['a'] and q.get('alts', []) == e['alts']
     if same and bank.verify(e): passed += 1
     else: problems.append(f"added ch{e['ch']}: {e['q']} | stored {q['a']} | bank {e['a']} | sympy agrees: {bank.verify(e)}")
+for e in step3b.NEW:
+    q = added.pop((e['ch'], e['q']), None); total += 1
+    pr = ['not found in index.html'] if q is None else (['answer or alts differ'] if (q['a'], q.get('alts', [])) != (e['a'], e['alts']) else step3b.verify(e))
+    if pr: problems.append(f"step 3b ch{e['ch']}: {e['q']}: {'; '.join(pr)}")
+    else: passed += 1
 for (ch, text) in added:
     total += 1; problems.append(f'added ch{ch}: question in index.html has no sympy entry: {text}')
 
