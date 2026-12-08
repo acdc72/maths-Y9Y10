@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Diagrams step 3b: parabolas and line graphs (Ch 17 and Ch 11) — branch `feature/diagrams-step3b`
+## 2026-12-08 — Diagrams step 3b: parabolas and line graphs (Ch 17 and Ch 11) — PR #18, branch `feature/diagrams-step3b`
 - **Grid figure: curves and labelled lines** (`docs/diagram-audit.md` 5.10). `curves: [{eq, l}]` draws a parabola from
   its equation (brackets allowed) as exact quadratic Bézier pieces, clipped to the window, same unit on both axes, in
   both styles (numbered grid and sketch). Lines may now carry a label, and `{x: h}` draws a vertical line. Curve and
