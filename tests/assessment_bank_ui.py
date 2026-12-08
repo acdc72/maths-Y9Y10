@@ -1,4 +1,4 @@
-"""Browser checks for the assessment bank (feature/assessment-bank): the bank is never shown anywhere in the app yet.
+"""Browser checks for the assessment bank (feature/assessment-bank): outside the ability test the bank is never shown.
 On a phone (390 px) and a laptop, light and dark:
   - Practice: every chapter, with ALL its pool questions drawn, shows no bank question;
   - Review mistakes: a mistakes book holding bank IDs (and one real Practice mistake) shows only the Practice question;

@@ -60,6 +60,7 @@ SUITES = [
     ('sympy: every computable answer', [PY, 'sympy_check.py', html]),
     ('Assessment bank (counts, tags, kept apart, near-duplicates, cross-check)', [NODE, 'assessment-bank.test.js', html]),
     ('sympy: every assessment bank answer and alt', [PY, 'sympy_assessment_bank.py', html]),
+    ('Ability test and study plan', [NODE, 'ability-test.test.js', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -78,6 +79,7 @@ if not args.no_browser:
         ('Browser: parent link and Parent view', [PY, 'parent_view_ui.py', url, shots]),
         ('Browser: parent view security (HTML payload)', [PY, 'parent_xss_ui.py', url]),
         ('Browser: assessment bank never shown', [PY, 'assessment_bank_ui.py', url]),
+        ('Browser: ability test and study plan', [PY, 'ability_test_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

@@ -1,8 +1,12 @@
-# Requirements: ability test and exam (on hold)
+# Requirements: ability test and exam
 
-Status: **part 1 of 2 built: the assessment bank** (branch `feature/assessment-bank`, 2026-12-08), with no UI yet.
-162 questions in `ASSESSMENT` in `index.html` (source `tests/sympy_assessment_bank.py`, review list
-`docs/assessment-bank-review.md`). Part 2 (the tests themselves, results and the parent page) is not built.
+Status:
+- **Part 1, the assessment bank:** built (PR #16, 2026-12-08). 162 questions in `ASSESSMENT` in `index.html` (source
+  `tests/sympy_assessment_bank.py`, review list `docs/assessment-bank-review.md`).
+- **Part 2, the ability test and study plan (A below):** built on branch `feature/ability-test` (2026-12-08), with
+  results in `users/{uid}` and the Parent view's "Ability tests" section. The owner's detailed spec and the decisions
+  made while building: `docs/ability-test.md`.
+- **The exam (B below):** not built. The Parent view's "Exams" section is still empty.
 Saved first on 2026-12-07 with the parent overview page (branch `feature/parent-page`), so the parent page can show
 their results later. The Parent view already has empty “Ability tests” and “Exams” sections for them.
 
@@ -51,7 +55,7 @@ their results later. The Parent view already has empty “Ability tests” and �
 
 ## Shared requirements (A and B)
 
-- **A separate assessment question bank.** Its questions are never shown in Practice.
+- **A separate assessment question bank.** Its questions are never shown in Practice (only in the ability test).
 - **Every question is tagged** with its chapter, concept and level (A–D).
 - **Every answer is verified by sympy** (as for the Practice bank, see CLAUDE.md).
 - Questions **may use diagrams** (the same `fig` engine and rules as Practice).
