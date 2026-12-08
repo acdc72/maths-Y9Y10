@@ -22,11 +22,15 @@ FAKE = r"""(function(){const F=window.__FB,clone=x=>x==null?x:JSON.parse(JSON.st
 INIT = r"""window.__xss=0;window.__FB={user:{uid:'p1',displayName:'Test Parent',email:'parent.one@example.com',emailVerified:true},docs:null,build(){
   const X=`X"'></title></text></svg><img src=x onerror="window.__xss++"><x-pwn></x-pwn><svg onload="window.__xss++"></svg><script>window.__xss++</script>`;
   const T=sydneyDate(),d=n=>dayShift(T,n),qid=[...QBYID.keys()][0];
+  const abRes=c=>c===19?{b:'T19-aaaaaaa',bOk:false,nOk:false,r:'Not finished',sk:X,[X]:X}:({b:'T'+c+'-aaaaaaa',bOk:c%2===0,n:'T'+c+'-bbbbbbb',nOk:false,r:c%2===0?'Secure':'Weak',sk:c%4===1?'geometry':X,[X]:X}),abParts={};
+    for(const[p,chs]of Object.entries({1:[1,2,3,4,5],2:[6,7,8,9,11],3:[12,13,14,15],4:[16,17,18,19]}))abParts[p]={at:'2026-12-0'+p+'T01:00:00.000Z',un:X,res:Object.fromEntries(chs.map(c=>[c,abRes(c)])),[X]:X};
+    const abilityTests=[X,{id:X,parts:X,seen:[X]},{id:'2026-11-01T00:00:00.000Z',parts:{1:{...abParts[1],res:{...abParts[1].res,1:{...abParts[1].res[1],r:X}}},3:{...abParts[3],res:{...abParts[3].res,12:{...abParts[3].res[12],r:'Strong'}}}},seen:[]},{id:'2026-12-01T00:00:00.000Z',parts:{...abParts,[X]:X,5:abParts[1]},seen:[X,'T1-aaaaaaa'],[X]:X},
+      {id:'2026-12-05T00:00:00.000Z',parts:{1:{...abParts[1],at:'2026-12-06T00:00:00.000Z'},2:{at:'2026-12-06T00:00:00.000Z',un:3,res:{6:{b:X,n:X,sk:X}}}},seen:[]},{id:X+'2026-12-01T00:00:00.000Z',parts:abParts}];
   return{evil:{displayName:X,parentEmails:['parent.one@example.com',X],progress:{1:X,[X]:true},dailyGoal:X,goalFrom:X,goalSetAt:X,resetAt:X,
     history:{[T]:X,[d(-1)]:X,[d(-2)]:7,[X]:X},goalByDay:{[T]:X,[d(-2)]:X,[X]:X},
     scores:{1:{v:2,best:X,of:X,at:X},2:X,3:{v:2,legacy:X},[X]:{v:2,best:X,of:X}},
     mistakes:{[qid]:{ch:X,wrong:X,at:X,added:X,lastWrong:X,correctDays:[X]},[X]:{wrong:X}},mastered:{[qid]:X,[X]:X},disputesRemoved:{[X]:X},
-    disputes:[{qid:X,ch:X,q:X,given:X,stored:X,alts:[X],at:X,day:X},X,{ch:1,q:X,given:X,stored:X,at:X}]}};}};"""
+    disputes:[{qid:X,ch:X,q:X,given:X,stored:X,alts:[X],at:X,day:X},X,{ch:1,q:X,given:X,stored:X,at:X}],abilityTests}};}};"""
 
 # Elements the payload would add, and script it would run.
 COUNT = "(()=>({added:document.querySelectorAll('img,x-pwn,svg[onload],[onerror]').length,scripts:document.scripts.length,xss:window.__xss}))()"
@@ -57,6 +61,11 @@ with sync_playwright() as p:
             pg.click('#navParent'); pg.wait_for_timeout(400)
             ok(pg.locator('#phSummary').is_visible(), f'{tag}: the Parent view opened')
             clean('Parent view')
+            ab = pg.locator('#phAbility')
+            ok(ab.is_visible() and pg.locator('#phAbility tbody tr').count() == 18 and pg.locator('#phPlan li').count() == 18 and 'X"' not in ab.inner_text(),
+               f'{tag}: Ability tests section shows the valid test (18 ratings, 18-chapter plan) and no payload text')
+            sw = pg.evaluate("(()=>{const s=document.querySelector('#phAbility .ab-scroll');return s?[s.scrollWidth,s.clientWidth,document.documentElement.scrollWidth,innerWidth]:null})()")
+            ok(sw and sw[2] <= sw[3], f'{tag}: the Ability tests table never widens the page (page {sw[2] if sw else "?"} / {sw[3] if sw else "?"} px)')
             # injected elements can cover the buttons: click from script so the steps still run and report
             for step, js in [('history table open', "document.querySelector('#phHistory details').open=true"),
                              ('after Refresh', 'refreshStudent()'), ("parent's Me panel", 'openMe()'), ('back on Home', 'goHome()')]:

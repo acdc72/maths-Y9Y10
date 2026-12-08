@@ -34,14 +34,33 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - **Mark Done** records the chapter as complete and saves the best score ("Best x / 15" on the chapter card).
   Scores saved before the current answer checker show greyed as "Old score — retake to update".
 
-## Assessment bank (no UI yet)
+## Ability test and study plan
 
-- A separate bank of **162 questions** for the planned ability test and exam (`docs/requirements-assessment.md`):
+- The home page has a **🧭 Ability test** card: four parts of 15 minutes (Part 1 Ch 1–5, Part 2 Ch 6–9 and 11,
+  Part 3 Ch 12–15, Part 4 Ch 16–19), done in one sitting each, on any days and in any order.
+- **Adaptive:** in each chapter a B question first; right → a C/D question, wrong → an A question. Each chapter is
+  rated **Strong** (both right), **Secure** (B right only), **Developing** (A right only) or **Weak** (both wrong).
+- A timer counts down; at 0 the part ends. A chapter the time stopped (B not answered, or B wrong and A not
+  answered) is **Not finished (time ran out)**, never Weak; B right with C/D not answered stays Secure. No hints and no marking during the
+  test. Leaving the test screen ends the part; it restarts later with different questions.
+- After all 4 parts: the rating of every chapter (never the questions or answers). Test answers do not go into Review
+  mistakes, do not count toward Today and do not change chapter scores.
+- **🧭 Your study plan** (home page) lists every chapter in an order that follows the topic dependency map, weakest
+  first where the map allows: Weak and Developing → *Study fully*, Not finished → *Check this chapter* (ordered like
+  Developing, no Year 8 pointer), Secure → *Review*, Strong → *Quick check*. A Weak
+  chapter adds "Review Year 8 Ch X in the textbook" from the skill of the A question got wrong. Tap a chapter to open
+  it; chapters marked Done are ticked.
+- Re-test any time (suggested 4 weeks after the last). Every test is kept; the plan uses the latest complete one.
+  A linked parent sees the ratings and the plan in the Parent view. Decisions: `docs/ability-test.md`.
+
+## Assessment bank
+
+- A separate bank of **162 questions** for the ability test and the planned exam (`docs/requirements-assessment.md`):
   for each of the 18 chapters, 3 A (one step), 3 B (multi-step) and 3 hard (C word problem or D challenge).
 - Every question is tagged with its chapter, level, concept (a Summary card title) and, for A questions, the basic
   skill it tests (each skill points to a Year 8 chapter). Auto-marked final answers only; every answer and its
   alternative forms are checked with sympy.
-- Stored as `ASSESSMENT` in `index.html`, apart from the Practice pools. It is **not shown anywhere yet**: not in
+- Stored as `ASSESSMENT` in `index.html`, apart from the Practice pools. Only the ability test shows it: never
   Practice, Review mistakes or the gallery. The source is `tests/sympy_assessment_bank.py`; the review list is
   `docs/assessment-bank-review.md`.
 

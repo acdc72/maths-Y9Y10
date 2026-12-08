@@ -3,6 +3,43 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-08 — Ability test and study plan (assessment part 2) — PR #17, branch `feature/ability-test`
+- **Ability test → study plan, part 2 of 2** (`docs/requirements-assessment.md` part A; spec and decisions in the new
+  `docs/ability-test.md`). Home card **🧭 Ability test**: four parts of 15 minutes (Ch 1–5; Ch 6–9 and 11; Ch 12–15;
+  Ch 16–19), one sitting each, any day and any order. Adaptive, 2 questions per chapter from the assessment bank: B
+  first; right → C/D, wrong → A. Ratings Strong / Secure / Developing / Weak. Questions not shown before in this test
+  (a restarted part gets new ones) and, where possible, not used in the previous test.
+- Test screen: one question at a time, timer from 15:00 (red with "1 minute left." in the last minute; at 0 the part
+  ends and unanswered = wrong), symbol toolbar, Next / Enter, Skip (counts as wrong). No hints and no right/wrong
+  feedback. Leaving (Home, Me, Parent view) asks first, then ends the part unsaved; a reload also ends it.
+- After each part "Part N of 4 done"; after all 4, the rating of every chapter only. No question or answer is shown
+  anywhere after the test. Test answers never go into Review mistakes, never count toward Today and never change
+  chapter scores or Mark Done.
+- **🧭 Your study plan** (home): every chapter in dependency-map order, weakest first where the map allows (a chapter
+  waits only for a Weak, Developing or Not finished prerequisite). Study fully / Check this chapter / Review / Quick check; Weak chapters add "Review Year 8
+  Ch X in the textbook" from the wrong A question's skill. Each item opens its chapter; Done chapters are ticked. Re-test
+  any time (suggested 4 weeks after the last); every test kept; the plan uses the latest complete test.
+- **Not finished (time ran out)** (owner's change to decision 3): a chapter is never Weak because the time ran out.
+  B not answered, or B wrong and A not answered → "Not finished": shown as "Not finished (time ran out)" on the
+  results and in the Parent view; in the plan "Check this chapter", ordered like Developing, no Year 8 pointer. B right
+  and C/D not answered stays Secure. The rating is now saved per chapter (`r`) and cleaned: a value that is not one of
+  the 5, or that disagrees with right/wrong, drops the part. Building this found that a timed-out part could be dropped
+  on reload (Secure with no second question); fixed and tested.
+- **Saved data:** new field `abilityTests` in `users/{uid}` (and `y9abilityTests` when signed out), merged like the
+  other fields (tests joined; a part done on two devices keeps the first sitting). Cleaned on load and in the parent
+  path. Firestore rules unchanged (no new permission needed).
+- **Parent view "Ability tests"** (was a placeholder): a test in progress, the latest complete test's date, ratings
+  for up to the 3 latest complete tests side by side, parts where the time ran out, and the study plan with Done
+  ticks. "Last active" now counts ability test parts.
+- **Docs:** README (new section), CLAUDE.md content rule (bank shown only in the ability test; no answers, hints,
+  mistakes book or Today), `docs/requirements-assessment.md` status, `docs/ability-test.md`, tests/README; the bank
+  review list header and the assessment bank tests now allow the bank in the ability test only.
+- **Tests:** new `ability-test.test.js` (Node, 122 checks; catches all 21 deliberate faults, 8 of them for
+  Not finished) and `ability_test_ui.py` (browser, fake clock, 320/390 px, iPad, laptop, light and dark, 240 checks),
+  both in `run-all`. `parent_xss.test.js` (27) and `parent_xss_ui.py` (48) now put the HTML payload in `abilityTests`
+  too, including a payload rating and a Not finished chapter. `assessment-bank.test.js` allows the bank only in the ability test section. Pre-check on main (f2c3a0d): local
+  38 of 38, `--live` 39 of 39. Branch, local: **40 of 40 suites pass**.
+
 ## 2026-12-08 — Assessment bank, part 1 (no UI) — PR #16, branch `feature/assessment-bank`
 - **Assessment bank, part 1 of 2 (no UI yet)** (`docs/requirements-assessment.md`). New `ASSESSMENT` structure in
   `index.html`, apart from the Practice pools: **162 questions**, 3 A (one step), 3 B (multi-step) and 3 hard (C word

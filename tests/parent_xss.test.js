@@ -1,5 +1,5 @@
 // Parent view security: a student's document is untrusted. A (made-up) student puts an HTML payload in EVERY field of
-// their own document and links a parent's email; the parent's views must render 0 injected elements.
+// their own document (abilityTests included) and links a parent's email; the parent's views must render 0 injected elements.
 // Usage: node parent_xss.test.js [path/to/index.html]   (default: ../index.html)
 // All names and emails are made up.
 const fs = require("fs");
@@ -39,6 +39,11 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
 
 (async () => {
   const T = app.sydneyDate(), qid = [...app.QBYID.keys()][0];
+  // ability tests (feature/ability-test): bad shapes, and a valid-looking test with the payload in every string field
+  const abRes=c=>c===19?{b:'T19-aaaaaaa',bOk:false,nOk:false,r:'Not finished',sk:X,[X]:X}:({b:'T'+c+'-aaaaaaa',bOk:c%2===0,n:'T'+c+'-bbbbbbb',nOk:false,r:c%2===0?'Secure':'Weak',sk:c%4===1?'geometry':X,[X]:X}),abParts={};
+    for(const[p,chs]of Object.entries({1:[1,2,3,4,5],2:[6,7,8,9,11],3:[12,13,14,15],4:[16,17,18,19]}))abParts[p]={at:'2026-12-0'+p+'T01:00:00.000Z',un:X,res:Object.fromEntries(chs.map(c=>[c,abRes(c)])),[X]:X};
+    const abilityTests=[X,{id:X,parts:X,seen:[X]},{id:'2026-11-01T00:00:00.000Z',parts:{1:{...abParts[1],res:{...abParts[1].res,1:{...abParts[1].res[1],r:X}}},3:{...abParts[3],res:{...abParts[3].res,12:{...abParts[3].res[12],r:'Strong'}}}},seen:[]},{id:'2026-12-01T00:00:00.000Z',parts:{...abParts,[X]:X,5:abParts[1]},seen:[X,'T1-aaaaaaa'],[X]:X},
+      {id:'2026-12-05T00:00:00.000Z',parts:{1:{...abParts[1],at:'2026-12-06T00:00:00.000Z'},2:{at:'2026-12-06T00:00:00.000Z',un:3,res:{6:{b:X,n:X,sk:X}}}},seen:[]},{id:X+'2026-12-01T00:00:00.000Z',parts:abParts}];
   cloud.evil = {
     displayName: X,
     parentEmails: ["parent.one@example.com", X],
@@ -50,7 +55,8 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
     mistakes: { [qid]: { ch: X, wrong: X, at: X, added: X, lastWrong: X, correctDays: [X] }, [X]: { wrong: X } },
     mastered: { [qid]: X, [X]: X },
     disputesRemoved: { [X]: X },
-    disputes: [{ qid: X, ch: X, q: X, given: X, stored: X, alts: [X], at: X, day: X }, X, { ch: 1, q: X, given: X, stored: X, at: X }]
+    disputes: [{ qid: X, ch: X, q: X, given: X, stored: X, alts: [X], at: X, day: X }, X, { ch: 1, q: X, given: X, stored: X, at: X }],
+    abilityTests
   };
   await authCb({ uid: "p1", displayName: "Test Parent", email: "parent.one@example.com", emailVerified: true }); await tick();
   // nothing from the student's document may be rendered before the parent accepts, except the escaped name
@@ -67,11 +73,24 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
   const html = els.parentView.innerHTML;
   ok(html.length > 1000 && /id="phSummary"/.test(html), "the Parent view rendered");
   ok(injected(html) === 0, `Parent view: 0 injected elements (got ${injected(html)})`);
-  for (const id of ["phSummary", "phHistory", "phChapters", "phMistakes", "phDisputes"]) {
+  for (const id of ["phSummary", "phHistory", "phChapters", "phMistakes", "phDisputes", "phAbility"]) {
     const part = html.split('id="' + id + '"')[1] || "";
     ok(injected(part.split("</section>")[0]) === 0, `section ${id}: 0 injected elements`);
   }
   ok(!/NaN|undefined|\[object Object\]/.test(html), "no NaN, undefined or [object Object] shown");
+  const ab = (html.split('id="phAbility"')[1] || "").split("</section>")[0];
+  ok(/Latest complete test: done 4 Dec 2026/.test(ab) && (ab.match(/<tr data-ch=/g) || []).length === 18 && (ab.match(/<li data-ch=/g) || []).length === 18,
+    "Ability tests: the valid test is shown (date, 18 ratings, 18-chapter plan); bad tests and parts are dropped");
+  ok(/A test is in progress: Part 1 done 6 Dec 2026\./.test(ab), "Ability tests: the test in progress keeps only its valid part");
+  ok((ab.match(/Review Year 8 Ch 5 in the textbook \(geometry\)/g) || []).length > 0 && !/Review Year 8 [^<]*X/.test(ab), "Ability tests: a Year 8 pointer only from a valid skill (payload skills dropped)");
+  ok(!ab.includes("Time ran out"), "Ability tests: a payload 'unanswered' count is read as 0");
+  ok(/<tr data-ch="19">[^]*?Not finished \(time ran out\)/.test(ab) && /<li data-ch="19" data-rating="Not finished">(?:(?!<\/li>)[^])*Check this chapter(?:(?!<\/li>)[^])*<\/li>/.test(ab) && !/<li data-ch="19"(?:(?!<\/li>)[^])*Year 8/.test(ab),
+    "Ability tests: a cleaned Not finished chapter shows 'Not finished (time ran out)' and 'Check this chapter', with no Year 8 pointer (payload skill dropped)");
+  const abl = app.parentStats(app.parentStudents[0].data, T).ability;
+  const bad = abl.find(t => t.id === "2026-11-01T00:00:00.000Z");
+  ok(bad && !Object.keys(bad.parts).length, "Ability tests: a stored rating that is not one of the 5 (payload), or that disagrees with right/wrong, drops its part");
+  ok(abl.length === 3 && abl.every(t => /^\d{4}-\d\d-\d\dT/.test(t.id) && t.seen.every(s => /^T\d+-[0-9a-z]{7}$/.test(s)) && Object.values(t.parts).every(p => typeof p.un === "number" && Object.values(p.res).every(r => typeof r.bOk === "boolean" && typeof r.nOk === "boolean" && /^T\d+-[0-9a-z]{7}$/.test(r.b + '') && Object.keys(r).every(k => ['b', 'bOk', 'n', 'nOk', 'r', 'sk'].includes(k)) && ['Strong', 'Secure', 'Developing', 'Weak', 'Not finished'].includes(r.r)))),
+    "Ability tests: after cleaning only known fields and the 5 ratings remain (the payload test has no parts left)");
   // sanitised numbers: every count, goal and score is a finite non-negative number
   const st = app.parentStats(app.parentStudents[0].data, T);
   const nums = [st.done, st.today, st.goal, st.cur, st.best, st.book, ...st.days.flatMap(d => [d.n, d.goal]), ...st.top.map(m => m.wrong)];

@@ -67,8 +67,11 @@
   `tests/sympy_assessment_bank.py` and run it with `--write` (it rewrites
   the bank line and docs/assessment-bank-review.md). Every question needs
   its tags, a sympy value and at least one wrong answer. Bank questions are
-  never shown in Practice, Review mistakes or the gallery until the test UI
-  is built, and must not be near-duplicates of Practice questions.
+  shown only in the ability test (and the planned exam), never in Practice,
+  Review mistakes or the gallery, and must not be near-duplicates of
+  Practice questions. The ability test never shows a question's answer or
+  hint, and its answers never reach the mistakes book or Today
+  (docs/ability-test.md).
 
 ## Testing rules
 - Before starting any new feature or fix: on an up-to-date main, run

@@ -2,7 +2,7 @@
 // 1. counts: 18 chapters x (3 A, 3 B, 3 C or D) = 162;
 // 2. tags: chapter, level, concept (one of the chapter's Summary card titles), basic skill on every A question;
 // 3. kept apart: not in any Practice pool, not in QBYID (so never in Review mistakes), IDs start with T and are unique,
-//    and the app script uses ASSESSMENT only where it is defined and given IDs (no UI yet);
+//    and outside the ability test section the app script uses ASSESSMENT only where it is defined and given IDs;
 // 4. marking: auto-marked final answers only (no proofs, no "show that"); every answer and alt is accepted, every listed
 //    wrong answer is rejected; rounding only when the question asks for it, to the stated places;
 // 5. near-duplicate check against all 519 Practice questions and within the bank;
@@ -63,8 +63,11 @@ ok(ids.every(i => /^T\d+-[0-9a-z]{7}$/.test(i)) && new Set(ids).size === ids.len
 ok(ids.every(i => !app.QBYID.has(i)) && PR.every(q => !/^T/.test(q.id)), "no bank ID is in QBYID (the Review mistakes set) and no Practice ID starts with T");
 const inPool = B.filter(x => PR.some(q => q === x || squash(q.q) === squash(x.q)));
 ok(!inPool.length, "no bank question is in any Practice pool" + list(inPool.map(x => x.id)));
-const uses = (code.match(/\bASSESSMENT\b/g) || []).length;
-ok(uses === 2, `the app script mentions ASSESSMENT only where it is defined and given IDs (${uses} times): no UI uses it yet`);
+// the ability test (feature/ability-test) is the only part of the app that uses the bank
+const abStart = code.indexOf("// ---- Ability test → study plan"), abEnd = code.indexOf("function copyParentDisputes(){");
+const abCode = abStart >= 0 && abEnd > abStart ? code.slice(abStart, abEnd) : "", rest = abCode ? code.replace(abCode, "") : code;
+const uses = (rest.match(/\bASSESSMENT\b/g) || []).length;
+ok(abCode && uses === 2, `outside the ability test section the app script mentions ASSESSMENT only where it is defined and given IDs (${uses} times)`);
 ok(!/\bASSESSMENT\b/.test(h.replace(/<script>[\s\S]*?<\/script>/g, "")), "nothing outside the script mentions the bank");
 
 // ---- 4. marking
