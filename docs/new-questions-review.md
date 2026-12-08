@@ -1212,7 +1212,7 @@
 - **[C]** `17-0pih24o` The parabola y = x² + bx + c has its turning point at (−2, 1). Find b and c.  
   **Answer:** b=4, c=5 — also accepts: b = 4, c = 5, c = 5, b = 4  
   *Hint/model:* With turning point (−2, 1): y = (x + 2)² + 1 = x² + 4x + 4 + 1 = x² + 4x + 5. So b = 4 and c = 5.  
-  *Figure:* sketch, HELPFUL, x -6 to 2, y -1 to 8: parabola y=x^2+4x+5 labelled “y = x² + bx + c”; points (−2, 1)  
+  *Figure:* sketch, HELPFUL, x -5 to 1, y -1 to 9: parabola y=x^2+4x+5 labelled “y = x² + bx + c”; points (−2, 1)  
   *Checked by:* sympy, answer and all 2 alternatives
 - **[D]** `17-0okyrrc` For what value of k does the horizontal line y = k touch the parabola y = x² − 4x + 1 at exactly one point?  
   **Answer:** −3 — also accepts: k = −3  

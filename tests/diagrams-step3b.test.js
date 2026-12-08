@@ -12,7 +12,12 @@
 // 6. alt text: "parabola opening upwards/downwards", the labels, and "Sketch" or the axis ranges;
 // 7. Summary cards: Ch 17 "Graphs of quadratics" (sketch with a curve) and the Ch 11 C1 and C2 grid figures;
 // 8. marking both ways: every answer and alt accepted, typical wrong answers rejected;
-// 9. near-duplicates against every other Practice question and the assessment bank; cross-check collisions 0.
+// 9. near-duplicates against every other Practice question and the assessment bank; cross-check collisions 0;
+// 10. owner's review of PR #18: on every "Use the graph" grid (read: true) every whole number in the window has its number,
+//    centred on its tick (within 1 unit), below the x-axis or left of the y-axis, with a halo, drawn after the curves and
+//    lines; in every grid figure of the app (questions, cards, assessment bank) each point label's ink is at most 14 units
+//    from its own point (the engine's ink estimate; figure_labels_ui.py measures the real ink), and no label needed the
+//    last-resort spot.
 // Usage: node diagrams-step3b.test.js [path/to/index.html]   (default: ../index.html)
 const fs = require("fs");
 const h = fs.readFileSync(process.argv[2] || require("path").join(__dirname, "..", "index.html"), "utf8");
@@ -24,7 +29,7 @@ const document = { getElementById: el, querySelector: el, querySelectorAll: () =
 let app;
 try {
   app = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", code +
-    ";return{CHAPTERS,renderFig,figAlt,isCorrect,normalise,singleNumber,ASSESSMENT:typeof ASSESSMENT==='undefined'?[]:ASSESSMENT};")(document, { getItem: () => null, setItem() {} }, undefined, { scrollTo() {} }, {}, { log() {}, warn() {}, error() {} }, { hostname: "localhost", search: "" });
+    ";return{CHAPTERS,renderFig,figAlt,figCanvas,isCorrect,normalise,singleNumber,ASSESSMENT:typeof ASSESSMENT==='undefined'?[]:ASSESSMENT};")(document, { getItem: () => null, setItem() {} }, undefined, { scrollTo() {} }, {}, { log() {}, warn() {}, error() {} }, { hostname: "localhost", search: "" });
 } catch (e) { console.log("FAIL the app script does not run: " + e.message); console.log("RESULT 0/1"); process.exit(1); }
 
 const unesc = s => String(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -78,6 +83,7 @@ ok(numbered.every(q => /^Use the graph/.test(q.q) && q.fig.need === "R" && (isNu
   `numbered grids (${numbered.length}) only for "Use the graph" questions whose answer is a number or a list of x-values, and REQUIRED` + list(numbered.filter(q => !/^Use the graph/.test(q.q) || !(isNum(q.a) || isXList(q.a))).map(q => q.id)));
 ok(sketches.every(q => !/Use the graph/.test(q.q) && q.fig.need === "H"), `every other new figure (${sketches.length}) is a HELPFUL sketch`);
 ok(NEWQ.filter(q => isCoord(q.a) || isEq(q.a)).every(q => q.fig.style === "sketch"), "every new question whose answer is a coordinate or an equation has a sketch");
+ok(NEWQ.every(q => !!q.fig.read === (q.fig.style !== "sketch" && /^Use the graph/.test(q.q))), 'the 6 "Use the graph" grids, and only they, are read grids (read: true)');
 ok(numbered.length === 6 && sketches.length === 12, `6 numbered grids (3 in each chapter) and 12 sketches (${numbered.length}, ${sketches.length})`);
 ok(isXList("x=1 or x=5") && !isEq("x=1 or x=5") && isEq("x=−1") && isEq("y=x²−3x−4") && isEq("b=4, c=5") && isCoord("(3,−2)"), "the rule's answer checks: x=1 or x=5 is a list of x-values; x=−1, y=x²−3x−4 and b=4, c=5 are equations");
 
@@ -104,6 +110,16 @@ for (const it of items) {
     const gl = G.lines.filter(l => /\bfgl\b/.test(l.class)), vx = [...new Set(gl.filter(l => l.x1 === l.x2).map(l => +l.x1))].sort((a, b) => a - b), hy = [...new Set(gl.filter(l => l.y1 === l.y2).map(l => +l.y1))].sort((a, b) => a - b);
     const st = a => a.slice(1).map((v, i) => v - a[i]);
     ok(vx.length >= 3 && hy.length >= 3 && [...st(vx), ...st(hy)].every(d => Math.abs(d - G.u) < 0.15 || Math.abs(d - 2 * G.u) < 0.15), `${id}: numbered grid, equal units on both axes (${G.u})`);
+  }
+  // read grid: every whole number, on its tick, normal side, halo, drawn after the curves and lines
+  if (f.read) {
+    const tk = G.texts.filter(t => /\bftk\b/.test(t.class || "")), miss = [];
+    for (let k = G.x0; k <= G.x1; k++) if (k && !tk.some(t => num(t._text) === k && t["text-anchor"] === "middle" && Math.abs(+t.x - k * G.u) <= 1 && +t.y > 0 && t["dominant-baseline"] === "hanging")) miss.push("x " + k);
+    for (let k = G.y0; k <= G.y1; k++) if (k && !tk.some(t => num(t._text) === k && t["text-anchor"] === "end" && Math.abs(+t.y + k * G.u) <= 1 && +t.x < 0 && t["dominant-baseline"] === "central")) miss.push("y " + k);
+    const nW = (G.x1 - G.x0 + 1) + (G.y1 - G.y0 + 1) - 2 - (G.x0 <= 0 && G.x1 >= 0 ? 0 : 1) - (G.y0 <= 0 && G.y1 >= 0 ? 0 : 1);
+    ok(!miss.length && tk.length === nW, `${id}: read grid: all ${nW} whole numbers shown, each centred on its tick, below the x-axis or left of the y-axis` + list(miss));
+    const lastStroke = Math.max(-1, ...[...html.matchAll(/<path[^>]*data-curve|<line[^>]*data-(eq|line)=/g)].map(m => m.index)), firstTk = html.indexOf('class="ftk');
+    ok(tk.every(t => /\bfth\b/.test(t.class)) && firstTk > lastStroke, `${id}: read grid: the numbers have the wide halo and are drawn after every curve and line`);
   }
   // every point at its coordinates
   const dots = G.circles.filter(c => /\bfpt\b/.test(c.class)), shown = (f.pts || []).filter(p => p.dot !== false);
@@ -168,6 +184,16 @@ for (const it of items) {
     if (/^y=/.test(squash(ans))) ok(G.lines.filter(l => l["data-line"]).every(l => Math.min(+l.x1, +l.x2) > 2) && !G.texts.some(t => t["data-crv"] && squash(t._text) === squash(ans)), `${id}: the line stops before the y-axis and no curve label gives the equation`);
   }
 }
+// ---- 10. every grid figure in the app: point labels near their own point, no last-resort label
+const allGrid = [...all.filter(q => q.fig && q.fig.t === "grid").map(q => [q.id, q.fig]), ...cardFigs.map(c => [c.id, c.f]), ...app.ASSESSMENT.filter(q => q.fig && q.fig.t === "grid").map(q => ["bank " + q.q.slice(0, 30), q.fig])];
+const CV = app.figCanvas(), far = [], fbs = []; let nPto = 0;
+allGrid.forEach(([id, f]) => { const html = app.renderFig(f);
+  if (/data-fb/.test(html)) fbs.push(id);
+  tags(html, "text").filter(t => t["data-pto"]).forEach(t => { nPto++; const [px_, py_] = t["data-pto"].split(" ").map(Number), o = { anchor: t["text-anchor"], base: t["dominant-baseline"] };
+    const b = CV.ink({ x: +t.x, y: +t.y }, t._text, o), sb = c => /[()]/.test(c) ? 0 : 1.2, q = [b[0] + sb(t._text[0]), b[1], b[2] - sb(t._text.slice(-1)), b[3]];
+    const d = Math.hypot(Math.max(q[0] - px_, 0, px_ - q[2]), Math.max(q[1] - py_, 0, py_ - q[3])); if (d > 14.05) far.push(`${id} "${t._text}" ${d.toFixed(1)}`); }); });
+ok(allGrid.length >= 42 && nPto >= 40 && !far.length, `every grid point label is at most 14 units from its own point (${nPto} labels in ${allGrid.length} grid figures)` + list(far));
+ok(!fbs.length, "no grid figure in the app needs the last-resort label spot" + list(fbs));
 ok(nCurve === 13 && nSampled === 130, `curves checked: ${nCurve} (12 questions and the Ch 17 card), ${nSampled} points sampled`);
 
 // ---- 7. Summary cards

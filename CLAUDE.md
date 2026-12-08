@@ -69,7 +69,12 @@
   graph is a sketch. Never mark or draw a turning point, intercept or axis of
   symmetry that is the answer, and never end a curve or line at an answer
   point. Curve and line labels are copied from the question text; leave the
-  curve unlabelled when its equation is the answer. Graph questions are
+  curve unlabelled when its equation is the answer. On a "Use the graph"
+  grid (`read: true`) every whole number is shown, centred on its tick, with
+  a halo over the curve; numbers are never moved off their ticks. A point
+  label's ink stays within 14 units of its own point, and at least one
+  character further from any other crossing (a line meeting an axis, two
+  lines meeting, O) (docs/diagram-audit.md 5.11). Graph questions are
   written in `tests/sympy_step3b.py` and put into index.html with `--write`.
 - Assessment bank (`ASSESSMENT` in index.html): edit only
   `tests/sympy_assessment_bank.py` and run it with `--write` (it rewrites

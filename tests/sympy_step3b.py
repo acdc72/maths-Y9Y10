@@ -36,6 +36,7 @@ def Q(ch, s, q, a, alts, h, kind, val, fig, unordered=False, need_text=None):
 def G(need, xr, yr, sketch=True, **kw):
     f = {'t': 'grid', 'need': need}
     if sketch: f['style'] = 'sketch'
+    elif need == 'R': f['read'] = True   # a "Use the graph" grid: every whole number on its tick (5.10)
     f.update(kw); f['x'] = xr; f['y'] = yr
     return f
 
@@ -79,7 +80,7 @@ Q(17, 'C', "A parabola crosses the x-axis at (−1, 0) and (4, 0), and the y-axi
   'eqy', 'through', G('H', [-2, 5], [-7, 4], pts=[pt([-1, 0], '(−1, 0)'), pt([4, 0], '(4, 0)'), pt([0, -4], '(0, −4)')], curves=[{'eq': 'y=x^2-3x-4'}]))
 Q(17, 'C', "The parabola y = x² + bx + c has its turning point at (−2, 1). Find b and c.", "b=4, c=5", ["b = 4, c = 5", "c = 5, b = 4"],
   "With turning point (−2, 1): y = (x + 2)² + 1 = x² + 4x + 4 + 1 = x² + 4x + 5. So b = 4 and c = 5.",
-  'pairs', 'bc', G('H', [-6, 2], [-1, 8], pts=[pt([-2, 1], '(−2, 1)')], curves=[{'eq': 'y=x^2+4x+5', 'l': 'y = x² + bx + c'}]))
+  'pairs', 'bc', G('H', [-5, 1], [-1, 9], pts=[pt([-2, 1], '(−2, 1)')], curves=[{'eq': 'y=x^2+4x+5', 'l': 'y = x² + bx + c'}]))
 Q(17, 'D', "For what value of k does the horizontal line y = k touch the parabola y = x² − 4x + 1 at exactly one point?", "−3", ["k = −3"],
   "x² − 4x + 1 = (x − 2)² − 3, so the turning point is (2, −3). A horizontal line meets the curve at exactly one point only through the turning point: k = −3.",
   'num', 'touch', G('H', [-1, 5], [-4, 6], curves=[{'eq': 'y=x^2-4x+1', 'l': 'y = x² − 4x + 1'}]))

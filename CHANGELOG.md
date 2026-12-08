@@ -19,10 +19,20 @@ before the branch workflow in `CLAUDE.md` was adopted.
   sketch and a worked-example grid (audit section 2).
 - **Marking fix:** a reply “y = …” is no longer accepted for an answer “x = …” with the same number (or the other way
   round). Found by the new tests (axis of symmetry x = −1).
-- **Tests:** new `diagrams-step3b.test.js` (308), `diagrams_step3b_ui.py` (122) and `sympy_step3b.py` (36), all in
+- **Tests:** new `diagrams-step3b.test.js` (323 after the review), `diagrams_step3b_ui.py` (122) and `sympy_step3b.py` (36), all in
   run-all; `figure_labels_ui.py` checks curve and line label ownership; `sympy_check.py` also checks the 18;
   step 3a suites now scoped to their 16 figures; Practice count 519 → 537 in the bank suites. 13 deliberate faults
   caught by the Node suite, and the ownership fault by `figure_labels_ui.py`. Local run: see the PR.
+- **Owner's review of PR #18** (`docs/diagram-audit.md` 5.11): answers and the marking fix kept.
+  - Point labels: ink at most 14 units from their own point, and at least one character further from any other
+    crossing (a line meeting an axis, two lines meeting, O), in every grid figure. Fixes
+    "(3, 0)" on the Ch 17 card, which read as a label for (1, 0), and "(1, −4)" against the dashed line. The card
+    and 17-0pih24o windows and the Ch 11 C1 sketch points were adjusted to make room; no question number changed.
+  - "Use the graph" grids (`read: true`): every whole number shown, centred on its tick, with a halo, drawn over
+    the curve. Fixes 17-0q1ok37, 17-018i56q and 11-1f3rd77. No number is moved off its tick on any grid.
+  - Curve labels keep the normal gap (17-0pih24o: 3.8 → 6.1 units).
+  - Tests: the point-label, tick-number and curve-gap rules in `figure_labels_ui.py` and
+    `diagrams-step3b.test.js`; 5 new deliberate faults caught by the Node suite and 4 by the label test.
 - Later (5.2, not started): distance–time graphs (Ch 18), solving by graph (Ch 14), the Ch 14 and 18 cards.
 
 ## 2026-12-08 — Ability test and study plan (assessment part 2) — PR #17, branch `feature/ability-test`

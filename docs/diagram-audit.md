@@ -589,7 +589,7 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #11 | `fix/test-line-endings` | `.gitattributes` (LF on every checkout); gallery test accepts CRLF | merged 2026-12-07 |
 | #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap and label-ownership tests and the owner's review fixes (see 5.5, 5.6, 5.7) | merged 2026-12-07 |
 | #15 | `feature/diagrams-step3a` | **Step 3a**: coordinate grid (the 16 HELPFUL Ch 11 questions), grid point-label ownership, grid tests (see 5.8); after the owner's review: sketch style for the 5 coordinate and equation answers, tick numbers kept clear of point labels (see 5.9) | merged 2026-12-08 |
-| (this PR) | `feature/diagrams-step3b` | **Step 3b**: parabolas (`curves`) and labelled lines on the grid figure; 18 new graph questions (12 in Ch 17 for 17E/17G, 6 in Ch 11 for 11D/11E); Ch 17 card “Graphs of quadratics”; the Ch 11 C1 and C2 card figures (see 5.10) | open, not merged |
+| (this PR) | `feature/diagrams-step3b` | **Step 3b**: parabolas (`curves`) and labelled lines on the grid figure; 18 new graph questions (12 in Ch 17 for 17E/17G, 6 in Ch 11 for 11D/11E); Ch 17 card “Graphs of quadratics”; the Ch 11 C1 and C2 card figures (see 5.10); owner's review fixes (see 5.11) | PR #18, open, not merged |
 | later | — | Distance–time graphs (Ch 18, gap 18A/18B), solving simultaneous equations by graph (Ch 14, gap 14A), the Ch 14 and Ch 18 card figures, the Ch 17 C2 three-parabola card figure (Δ > 0, = 0, < 0), 11H circles | not started |
 | later | — | Steps 4–8 (4.1) | not started |
 
@@ -974,12 +974,13 @@ fig: { t: "grid", need: "R", x: [-1, 7], y: [-5, 5],
   point of the drawn path lies on the parabola. It is clipped exactly where it crosses the top or bottom of the
   window, and uses the same unit on both axes as everything else.
 - **Curve and line labels** come from the question text only. A label is tried beside the end of each arm first, on
-  the outside of the bend, at 8 to 26 units, inside the grid window first and then just outside it. It is placed
-  only where it touches nothing else, its ink is at most 16 units from its own curve or line, and every other line is
-  more than 6 units further away. The label carries `data-crv`, matching its curve or line. A label that would need
+  the outside of the bend, at 10 to 26 units, inside the grid window first and then just outside it. It is placed
+  only where it touches nothing else, its ink is 7 to 16 units from its own curve or line (never closer than the
+  normal label gap), and every other line is more than 6 units further away. The label carries `data-crv`, matching its curve or line. A label that would need
   the last-resort spot is marked `data-fb`, and the tests fail on it; no figure needs it now.
-- **Tick numbers** where a curve or line crosses an axis at a whole number (the x-intercepts in a “Use the graph”
-  question) move a little to the side or above the axis, so the number stays readable beside the crossing.
+- **Tick numbers on a “Use the graph” grid** (`read: true`, see 5.11): every whole number in the window is shown,
+  centred on its tick, below the x-axis or left of the y-axis. Each has a wide halo and is drawn after the curves and
+  lines, so a curve passing through a number runs behind it, and the crossing on the axis itself stays visible.
 - **Alt text:** “a parabola opening upwards (or downwards), labelled …”, the labelled points, and “Sketch …” (5.9) or
   the axis ranges. A line from an equation with no label reads “a straight line across the grid”, so the equation is
   not given away; a vertical line reads “a dashed vertical line labelled x = 1”.
@@ -1046,3 +1047,58 @@ nearer it than any other line. The Node test fails on each of these deliberate f
 - alt text giving the wrong opening.
 
 `figure_labels_ui.py` fails when the curve labels are moved 30 units away from their curves.
+
+### 5.11 Owner's review of PR #18 (2026-12-08): labels by their own point, numbers on their ticks
+
+The owner checked the 18 answers (all correct) and kept the x =/y = marking fix. Figure changes on the same branch:
+
+- **Point labels stay by their own point.** On the Ch 17 card, “(3, 0)” sat by the place where the dashed line x = 1
+  meets the x-axis, and read as a label for (1, 0). The rule now, for every grid figure (step 3a and the assessment
+  bank too): a point label's ink is at most 14 units from its own point. For every crossing (a line or curve meeting
+  an axis, two lines meeting, or O) other than one at the point itself, the label's centre is nearer its own point,
+  and its ink is at least one character width (the ink width of “0”, about 9 units; 10 in the engine) further from
+  the crossing than from its own point. The margin matters: the old “(3, 0)” was 12.4 units of ink from its own
+  point and 13.0 from the crossing at (1, 0), so a bare “nearer” test passed it.
+  - A label is tried in 16 directions: first with 2 units more than the usual sideways gap from every line, then
+    with the usual gap. “(1, −4)” now stands clear of the dashed line.
+  - **How the rule is read:** “no other line nearer than its own point” cannot hold for a point 1 unit from an
+    axis. In `17-0pih24o`, any label beside the turning point (−2, 1) is nearer the x-axis than the point, at a unit
+    of 30. So the engine and the tests apply the rule to crossings: the places a label could be mistaken for.
+  - **Data changes to make room** (no number in any question changed):
+    - the Ch 17 card's window is x −3 to 4 (it was −2 to 4; the room on the left lets the unit stay 30, so the spot
+      beside (3, 0) is clear of the arrowhead and the figure stays narrow enough for 14 px labels at 320 px);
+    - the Ch 11 C1 card sketch has A at (1, 2) and B at (5, 5) (the same slope; A was 1 unit from both axes);
+    - `17-0pih24o` has the window x −5 to 1, y −1 to 9.
+- **“Use the graph” grids: numbers stay on their ticks.** The 6 REQUIRED numbered grids have `read: true`.
+  - The tick step is 1, and every whole number in the window is shown, centred on its tick, below the x-axis and
+    left of the y-axis.
+  - Each number has a 3.5-unit halo and is drawn after the curve or line.
+  - Before, numbers next to a crossing were moved aside (“−1” above the axis in `17-0q1ok37`, “1” and “5” off their
+    ticks in `17-018i56q`) or left out (y “3” in `11-1f3rd77`).
+  - O is left out on these grids when it would come within a character of “−1”.
+  - Other numbered grids keep the 5.9 rule: a number with no room is left out, never moved.
+  - Short bits of grid line (6 units or less) left between labels are no longer drawn.
+- **Curve labels keep the normal label gap:** at least 7 units from their own curve by the engine's estimate (5 or
+  more on screen). In `17-0pih24o` the curve came 3.8 units from the “c”; it is now 6.1.
+
+**New tests:**
+
+- `figure_labels_ui.py`:
+  - the point-label rule (ink at most 14 from its own point; centre nearer its own point than any other crossing, and
+    ink at least a character further from it) for every grid figure, cards and bank included. It fails on the PR as
+    first opened, on the Ch 17 card's “(3, 0)”;
+  - curve labels at least 5 from their own curve;
+  - on every read grid, each whole number present and centred on its tick (within 1 unit) on the normal side;
+  - a curve or line may run behind a read-grid number only when the number is drawn after it;
+  - a check that the 5 card grids are covered.
+- `diagrams-step3b.test.js`:
+  - `read` on exactly the “Use the graph” grids;
+  - every whole number on its tick, on the normal side, with the halo, drawn after the curves;
+  - every grid point label within 14 units (the engine's estimate) in all 42 grid figures;
+  - no last-resort label anywhere.
+- **Deliberate faults**, all caught:
+  - The Node suite, besides the 13 faults of 5.10: a tick number moved 6 units off its tick, a number left out, the
+    numbers drawn under the curve, a point label moved 40 units, and a point label in the last-resort spot.
+  - `figure_labels_ui.py`: the label moved 40 units, the tick number moved, the numbers drawn under the curve, and
+    the curve labels placed as first built (gap 4.5 in `17-0y2vbt8`), and the PR as first opened (the card's
+    “(3, 0)”).
