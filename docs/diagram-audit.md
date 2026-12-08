@@ -589,7 +589,12 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #11 | `fix/test-line-endings` | `.gitattributes` (LF on every checkout); gallery test accepts CRLF | merged 2026-12-07 |
 | #12 | `feature/diagrams-step2` | **Step 2**: quadrilateral, triangle pair, nested triangles, general triangle, angle figure (51 questions, Ch 7 C1/C2, Ch 9 C1/C2 and Ch 13 C2 cards), 7 rewordings, label-overlap and label-ownership tests and the owner's review fixes (see 5.5, 5.6, 5.7) | merged 2026-12-07 |
 | #15 | `feature/diagrams-step3a` | **Step 3a**: coordinate grid (the 16 HELPFUL Ch 11 questions), grid point-label ownership, grid tests (see 5.8); after the owner's review: sketch style for the 5 coordinate and equation answers, tick numbers kept clear of point labels (see 5.9) | merged 2026-12-08 |
-| later | — | Step 3b (parabolas, distance–time graphs), the coordinate-grid cards (Ch 11, 14, 18) and gap questions; steps 4–8 (4.1) | not started |
+| #18 | `feature/diagrams-step3b` | **Step 3b**: parabolas (`curves`) and labelled lines on the grid figure; 18 new graph questions (12 in Ch 17 for 17E/17G, 6 in Ch 11 for 11D/11E); Ch 17 card “Graphs of quadratics”; the Ch 11 C1 and C2 card figures (see 5.10); owner's review fixes (see 5.11) | merged 2026-12-08 |
+| later | — | Distance–time graphs (Ch 18, gap 18A/18B), solving simultaneous equations by graph (Ch 14, gap 14A), the Ch 14 and Ch 18 card figures, the Ch 17 C2 three-parabola card figure (Δ > 0, = 0, < 0), 11H circles | not started |
+| later | — | Steps 4–8 (4.1) | not started |
+| later (low priority) | — | Read grids: when the window starts at −1, the x-axis “−1” and the y-axis “−1” sit stacked in the corner | not started |
+| later (low priority) | — | The y = 3x − 2 read grid (Ch 11, `11-0hqurv7`): the halos of the y-axis numbers −3 and −4 break the line into short bits | not started |
+| later (low priority) | — | `figure_labels_ui.py` measures with Segoe UI only; a check with another font (iPad, Mac) is not covered | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
 and are unchanged):
@@ -946,3 +951,157 @@ fails when it is less than the ink width of “0” in the tick's font (9.0 unit
 character and still read as crowded. The engine therefore keeps two character widths (about 19 units) in hand and
 leaves a number out when it is closer. That drops “4” and the y-axis “−2” in those two figures, x “2” in `11-0of6ihr`
 and `11-1plqjo0`, and y “3” in `11-1i1s886`. Every grid line is still drawn, so the scale can be read by counting.
+
+### 5.10 Step 3b as built: parabolas and line graphs (Ch 17 and Ch 11)
+
+**Scope:** gap topics 17E and 17G (graphs of quadratics) and 11D and 11E (the equation and graph of a line). Ch 14
+(solving by graph), Ch 18 (distance–time graphs) and their cards are a later step (5.2).
+
+**Format:** the existing `grid` figure gets two more parts. Everything in 5.8 and 5.9 still applies.
+
+```js
+fig: { t: "grid", need: "R", x: [-1, 7], y: [-5, 5],
+       curves: [ { eq: "y=x^2-6x+5", l: "y = x² − 6x + 5" } ],  // a parabola y = ax² + bx + c; brackets allowed,
+                                                              // e.g. "y=(x-2)^2+3"; l is copied from the question
+       lines:  [ { eq: "y=2x+1", l: "..." }, { x: 1, dash: true, l: "x = 1" } ],  // a line may carry a label;
+                                                              // { x: h } is a vertical line
+       pts:    [ { at: [5, 1], dot: false } ],                // a corner with no dot (card rise/run triangle)
+       segs:   [ ["A", "C", "d", "run", "B"] ],               // an interval with a label, placed away from point B
+       style: "sketch" }
+```
+
+**How a curve is drawn**
+
+- **From the equation:** `gridPoly` reads the equation (up to x², with brackets). The curve is drawn as exact
+  quadratic Bézier pieces, one per unit of x: the control point is where the tangents at the two ends meet, so every
+  point of the drawn path lies on the parabola. It is clipped exactly where it crosses the top or bottom of the
+  window, and uses the same unit on both axes as everything else.
+- **Curve and line labels** come from the question text only. A label is tried beside the end of each arm first, on
+  the outside of the bend, at 10 to 26 units, inside the grid window first and then just outside it. It is placed
+  only where it touches nothing else, its ink is 7 to 16 units from its own curve or line (never closer than the
+  normal label gap), and every other line is more than 6 units further away. The label carries `data-crv`, matching its curve or line. A label that would need
+  the last-resort spot is marked `data-fb`, and the tests fail on it; no figure needs it now.
+- **Tick numbers on a “Use the graph” grid** (`read: true`, see 5.11): every whole number in the window is shown,
+  centred on its tick, below the x-axis or left of the y-axis. Each has a wide halo and is drawn after the curves and
+  lines, so a curve passing through a number runs behind it, and the crossing on the axis itself stays visible.
+- **Alt text:** “a parabola opening upwards (or downwards), labelled …”, the labelled points, and “Sketch …” (5.9) or
+  the axis ranges. A line from an equation with no label reads “a straight line across the grid”, so the equation is
+  not given away; a vertical line reads “a dashed vertical line labelled x = 1”.
+
+**Which figure (5.9 applied to graphs)**
+
+- **Numbered grid** (REQUIRED) only when reading the graph is the skill: the question starts “Use the graph” and the
+  answer is a number or a list of x-values (x-intercepts, number of solutions, a gradient or a y-intercept read off
+  the grid). All six have tick step 1, so every whole number is labelled.
+- **Sketch** (HELPFUL) for every other question: turning points, intercepts as points, axes of symmetry, equations,
+  and the C/D questions. Each can be done from its text alone.
+- **The answer never appears:** no turning point, intercept or axis of symmetry is marked or drawn unless the
+  question gives it; no curve or line ends at an answer point (the windows were chosen so); a curve whose equation is
+  the answer (`17-0bdg2v5`) has no label; the equation-of-a-line sketch stops 0.6 units past its points, before the
+  y-axis.
+- **Windows:** each question has its own `x` and `y` range, chosen so the arms and labels fit in 300 units, the label
+  sits inside the grid, and the “Use the graph” grids keep a unit of 30.
+
+**Questions (18; listed in `docs/new-questions-review.md`, section “Step 3b”):**
+
+- **Ch 17:**
+  - 4 A: read the x-intercepts from the graph; the y-intercept; the turning point and the axis of symmetry from
+    turning-point form.
+  - 4 B: x-intercepts by factorising; the turning point by completing the square; the number of solutions from the
+    graph; the x-intercepts of a downward parabola from the graph.
+  - 2 C: the equation from three labelled intercepts; b and c from the turning point.
+  - 2 D: the value of k where y = k touches the parabola; the area of the triangle made by the intercepts.
+- **Ch 11:**
+  - 2 A: read the y-intercept; read the gradient.
+  - 2 B: read a negative gradient; the equation through two labelled points.
+  - 1 C: where the line through A and B crosses the x-axis.
+  - 1 D: the area of the triangle cut off by a line.
+
+Every answer and alternative is recomputed with sympy from the figure's own equation or points
+(`tests/sympy_step3b.py`, also run by `sympy_check.py`).
+
+**Cards**
+
+- **Ch 17:** a new card, “Graphs of quadratics”. It has a summary, the turning-point form, the worked example
+  “Sketch y = x² − 2x − 3” with a sketch of its intercepts, turning point and the dashed axis x = 1, and a new formula
+  line. The curve on this card has no label: there was no clear spot beside the four point labels and the axis label.
+- **Ch 11 C1** (gradient, distance and midpoint): a sketch of A(x₁, y₁), B(x₂, y₂), the dashed rise and run under AB,
+  and M. The worked example gets a numbered grid with A(1,2), B(5,10) and M = (3,6); the card text already gives M,
+  so nothing is given away.
+- **Ch 11 C2** (equation of a line): a sketch of y = mx + b crossing the y-axis at (0, b); the card text now says so.
+  The worked example gets a numbered grid with y = 3x−1 through (2,5).
+- No card title changed, so the assessment bank's concept tags still match.
+
+**Marking change:** an answer written “x = …” is no longer accepted when the reply is “y = …” with the same number,
+or the other way round. The new tests found this: “y = −1” was accepted for the axis of symmetry x = −1.
+
+**Tests:** `diagrams-step3b.test.js` (Node), `diagrams_step3b_ui.py` (browser) and `sympy_step3b.py`.
+`figure_labels_ui.py` now also checks every curve and line label: at most 20 units from its own curve or line, and
+nearer it than any other line. The Node test fails on each of these deliberate faults:
+
+- the curve drawn 1 unit up, or 1 unit sideways;
+- the turning point marked (with or without a label) when it is the answer;
+- an x-intercept marked when it is the answer;
+- a numbered grid on an equation question (line or parabola);
+- a curve label not in the question text (a changed equation, or a word);
+- the axis of symmetry drawn when it is the answer;
+- a “Use the graph” figure made HELPFUL;
+- a window that ends the curve at an answer point;
+- alt text giving the wrong opening.
+
+`figure_labels_ui.py` fails when the curve labels are moved 30 units away from their curves.
+
+### 5.11 Owner's review of PR #18 (2026-12-08): labels by their own point, numbers on their ticks
+
+The owner checked the 18 answers (all correct) and kept the x =/y = marking fix. Figure changes on the same branch:
+
+- **Point labels stay by their own point.** On the Ch 17 card, “(3, 0)” sat by the place where the dashed line x = 1
+  meets the x-axis, and read as a label for (1, 0). The rule now, for every grid figure (step 3a and the assessment
+  bank too): a point label's ink is at most 14 units from its own point. For every crossing (a line or curve meeting
+  an axis, two lines meeting, or O) other than one at the point itself, the label's centre is nearer its own point,
+  and its ink is at least one character width (the ink width of “0”, about 9 units; 10 in the engine) further from
+  the crossing than from its own point. The margin matters: the old “(3, 0)” was 12.4 units of ink from its own
+  point and 13.0 from the crossing at (1, 0), so a bare “nearer” test passed it.
+  - A label is tried in 16 directions: first with 2 units more than the usual sideways gap from every line, then
+    with the usual gap. “(1, −4)” now stands clear of the dashed line.
+  - **How the rule is read:** “no other line nearer than its own point” cannot hold for a point 1 unit from an
+    axis. In `17-0pih24o`, any label beside the turning point (−2, 1) is nearer the x-axis than the point, at a unit
+    of 30. So the engine and the tests apply the rule to crossings: the places a label could be mistaken for.
+  - **Data changes to make room** (no number in any question changed):
+    - the Ch 17 card's window is x −3 to 4 (it was −2 to 4; the room on the left lets the unit stay 30, so the spot
+      beside (3, 0) is clear of the arrowhead and the figure stays narrow enough for 14 px labels at 320 px);
+    - the Ch 11 C1 card sketch has A at (1, 2) and B at (5, 5) (the same slope; A was 1 unit from both axes);
+    - `17-0pih24o` has the window x −5 to 1, y −1 to 9.
+- **“Use the graph” grids: numbers stay on their ticks.** The 6 REQUIRED numbered grids have `read: true`.
+  - The tick step is 1, and every whole number in the window is shown, centred on its tick, below the x-axis and
+    left of the y-axis.
+  - Each number has a 3.5-unit halo and is drawn after the curve or line.
+  - Before, numbers next to a crossing were moved aside (“−1” above the axis in `17-0q1ok37`, “1” and “5” off their
+    ticks in `17-018i56q`) or left out (y “3” in `11-1f3rd77`).
+  - O is left out on these grids when it would come within a character of “−1”.
+  - Other numbered grids keep the 5.9 rule: a number with no room is left out, never moved.
+  - Short bits of grid line (6 units or less) left between labels are no longer drawn.
+- **Curve labels keep the normal label gap:** at least 7 units from their own curve by the engine's estimate (5 or
+  more on screen). In `17-0pih24o` the curve came 3.8 units from the “c”; it is now 6.1.
+
+**New tests:**
+
+- `figure_labels_ui.py`:
+  - the point-label rule (ink at most 14 from its own point; centre nearer its own point than any other crossing, and
+    ink at least a character further from it) for every grid figure, cards and bank included. It fails on the PR as
+    first opened, on the Ch 17 card's “(3, 0)”;
+  - curve labels at least 5 from their own curve;
+  - on every read grid, each whole number present and centred on its tick (within 1 unit) on the normal side;
+  - a curve or line may run behind a read-grid number only when the number is drawn after it;
+  - a check that the 5 card grids are covered.
+- `diagrams-step3b.test.js`:
+  - `read` on exactly the “Use the graph” grids;
+  - every whole number on its tick, on the normal side, with the halo, drawn after the curves;
+  - every grid point label within 14 units (the engine's estimate) in all 42 grid figures;
+  - no last-resort label anywhere.
+- **Deliberate faults**, all caught:
+  - The Node suite, besides the 13 faults of 5.10: a tick number moved 6 units off its tick, a number left out, the
+    numbers drawn under the curve, a point label moved 40 units, and a point label in the last-resort spot.
+  - `figure_labels_ui.py`: the label moved 40 units, the tick number moved, the numbers drawn under the curve, and
+    the curve labels placed as first built (gap 4.5 in `17-0y2vbt8`), and the PR as first opened (the card's
+    “(3, 0)”).

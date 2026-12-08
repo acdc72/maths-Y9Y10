@@ -38,7 +38,7 @@ with sync_playwright() as p:
                 shown += pg.evaluate("document.querySelectorAll('#tabPractice .q-card').length")
                 seen += pg.evaluate(FOUND)
                 pg.evaluate('goHome()')
-            ok(shown == 519 and not seen, f'{tag}: Practice in all 18 chapters ({shown} questions drawn) shows no bank question' + (f' — {seen[:2]}' if seen else ''))
+            ok(shown == 537 and not seen, f'{tag}: Practice in all 18 chapters ({shown} questions drawn) shows no bank question' + (f' — {seen[:2]}' if seen else ''))
             # the normal Practice opening (its own question choice) for each chapter
             seen = []
             for ch in pg.evaluate('CHAPTERS.map(c=>c.id)'):

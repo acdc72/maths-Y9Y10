@@ -1,8 +1,10 @@
-"""Label check for EVERY SVG figure in the app (step 1 right triangles, step 2 shapes, step 3a coordinate grids, all card figures).
+"""Label check for EVERY SVG figure in the app (step 1 right triangles, step 2 shapes, step 3a and 3b coordinate grids with curves, all card figures).
 Part 1 opens index.html?gallery, which draws every question and Summary card figure, and for each figure measures the
 ink box of every text label (the glyphs, from the browser's font metrics, not the font's line box). It fails when:
   1. two labels come closer than 2 units (each label has a 2-unit halo that would cut into the other);
   2. a drawn line, arc, arrow, tick or outline comes closer to a label than its halo plus half the line's width.
+     The one exception (5.10): on a "Use the graph" grid a curve or line may run behind a tick number, which has a wide
+     halo and is drawn after it (so the number stays readable and sits on its tick).
 Every failing figure is listed with the labels involved. The assessment bank's figures (not shown in the app yet) are
 added to the test's copy of the gallery page and checked the same way. The SVG is drawn in its own units (viewBox), so this part does
 not depend on the screen size; it runs once, in light mode at 390 px. It also checks that "13 cm" in 7-078n7h1 sits
@@ -29,7 +31,10 @@ MEASURE = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
     for(let i=0;i<labs.length;i++)for(let j=i+1;j<labs.length;j++){const a=labs[i],b=labs[j],g=2;
       if(a.x0<b.x1+g&&b.x0<a.x1+g&&a.y0<b.y1+g&&b.y0<a.y1+g)bad.push(`labels "${a.s}" and "${b.s}" overlap`);}
     const shapes=[...svg.querySelectorAll('line,polyline,polygon,path')].filter(e=>getComputedStyle(e).stroke!=='none').map(e=>({e,w:parseFloat(getComputedStyle(e).strokeWidth)/2}));
-    labs.forEach(l=>{const hit=new Set();shapes.forEach(({e,w})=>{const lim=l.halo+w;const n=e.getTotalLength();for(let d=0;d<=n;d+=0.5){const p=e.getPointAtLength(d);
+    const texts=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim());
+    labs.forEach((l,li)=>{const hit=new Set(),te=texts[li],fth=te.classList.contains('fth');shapes.forEach(({e,w})=>{
+      if(fth&&(e.matches('path[data-curve],line[data-eq],line[data-line]'))){if(e.compareDocumentPosition(te)&Node.DOCUMENT_POSITION_FOLLOWING)return;bad.push(`tick number "${l.s}" is drawn under a curve or line (its halo must cover it)`);return;}
+      const lim=l.halo+w;const n=e.getTotalLength();for(let d=0;d<=n;d+=0.5){const p=e.getPointAtLength(d);
         if(Math.hypot(Math.max(l.x0-p.x,0,p.x-l.x1),Math.max(l.y0-p.y,0,p.y-l.y1))<lim){hit.add(e.tagName+(e.getAttribute('class')?'.'+e.getAttribute('class'):''));break;}}});
       if(hit.size)bad.push(`a line (${[...hit].join(', ')}) runs through "${l.s}"`);});
     out.push({id:name(sec),n:labs.length,bad});});
@@ -98,11 +103,39 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
     svg.querySelectorAll('text[data-pto]').forEach(t=>{const v=nums(t.dataset.pto),q=ink(t),c=[(q[0]+q[2])/2,(q[1]+q[3])/2],dOwn=Math.hypot(c[0]-v[0],c[1]-v[1]);
       const near=dots.filter(w=>Math.hypot(w[0]-v[0],w[1]-v[1])>1).map(w=>Math.hypot(c[0]-w[0],c[1]-w[1])).filter(d=>d<=dOwn);
       if(near.length)bad.push(`point label "${t.textContent}" is ${dOwn.toFixed(1)} from its own point but ${Math.min(...near).toFixed(1)} from another`);});
+    // a point label (5.11): its ink at most 14 units from its own point; for every crossing (a line or curve meeting an axis,
+    // two lines meeting, O) other than at its own point, the label's centre is nearer its own point, and its ink is at least
+    // one character width (the ink width of "0") further from the crossing than from its own point
+    const sk=[...svg.querySelectorAll('line.fs,line.fd,line.fax,polygon.fs,path.fs')].map(e=>{const n=e.getTotalLength(),ps=[];for(let d=0;d<=n;d+=1)ps.push(e.getPointAtLength(d));ps.push(e.getPointAtLength(n));return{e,ps};});
+    const crs=[[0,0]];for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){const A=sk[i].ps,B=sk[j].ps;
+      for(let a=0;a+1<A.length;a++)for(let b=0;b+1<B.length;b++){const p=A[a],r=[A[a+1].x-p.x,A[a+1].y-p.y],q=B[b],s=[B[b+1].x-q.x,B[b+1].y-q.y],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)continue;
+        const w=[q.x-p.x,q.y-p.y],t=(w[0]*s[1]-w[1]*s[0])/den,v=(w[0]*r[1]-w[1]*r[0])/den;if(t>=0&&t<=1&&v>=0&&v<=1){const c=[p.x+r[0]*t,p.y+r[1]*t];if(!crs.some(z=>Math.hypot(z[0]-c[0],z[1]-c[1])<1))crs.push(c);}}}
+    let pto14=0;svg.querySelectorAll('text[data-pto]').forEach(t=>{const v=nums(t.dataset.pto),q=ink(t),bd=(x,y)=>Math.hypot(Math.max(q[0]-x,0,x-q[2]),Math.max(q[1]-y,0,y-q[3])),dO=bd(v[0],v[1]);pto14++;
+      if(dO>14)bad.push(`point label "${t.textContent}" is ${dO.toFixed(1)} from its own point (more than 14)`);
+      const m=[(q[0]+q[2])/2,(q[1]+q[3])/2],dm=Math.hypot(m[0]-v[0],m[1]-v[1]);cv.font=`${getComputedStyle(t).fontSize} ${getComputedStyle(t).fontFamily}`;const z=cv.measureText('0'),cw=z.actualBoundingBoxRight+z.actualBoundingBoxLeft;
+      const c=crs.filter(c=>Math.hypot(c[0]-v[0],c[1]-v[1])>=2&&(Math.hypot(m[0]-c[0],m[1]-c[1])<=dm||bd(c[0],c[1])<dO+cw));
+      if(c.length)bad.push(`point label "${t.textContent}": ink ${dO.toFixed(1)} and centre ${dm.toFixed(1)} from its own point, but ink ${bd(c[0][0],c[0][1]).toFixed(1)} and centre ${Math.hypot(m[0]-c[0][0],m[1]-c[0][1]).toFixed(1)} from the crossing at (${c[0].map(z=>z.toFixed(0)).join(', ')}) (needs a character, ${cw.toFixed(1)}, more)`);});
+    // a curve or line label (step 3b): its ink box at most 20 units from its own curve or line, and nearer it than any other
+    // line of the figure (axes, other lines, segments, outlines, other curves)
+    let crv=0;svg.querySelectorAll('text[data-crv]').forEach(t=>{const own=svg.querySelector(`path[data-crv="${t.dataset.crv}"],line[data-crv="${t.dataset.crv}"]`),q=ink(t);crv++;
+      if(!own){bad.push(`label "${t.textContent}" has no curve or line of its own`);return;}
+      const bd=p=>Math.hypot(Math.max(q[0]-p.x,0,p.x-q[2]),Math.max(q[1]-p.y,0,p.y-q[3])),dEl=e=>{const n=e.getTotalLength();let m=1e9;for(let d=0;d<=n;d+=0.5)m=Math.min(m,bd(e.getPointAtLength(d)));return m;};
+      const dOwn=dEl(own),oth=[...svg.querySelectorAll('line.fs,line.fd,line.fax,polygon.fs,path.fs')].filter(e=>e!==own).map(dEl).filter(d=>d<=dOwn);
+      if(dOwn>20)bad.push(`curve label "${t.textContent}" is ${dOwn.toFixed(1)} from its own curve or line (more than 20)`);
+      // the normal label gap (5.10): at least 5 units of ink gap from its own curve or line, as a point label from its point
+      if(dOwn<5)bad.push(`curve label "${t.textContent}" is only ${dOwn.toFixed(1)} from its own curve or line (less than the normal gap, 5)`);
+      if(oth.length)bad.push(`curve label "${t.textContent}" is ${dOwn.toFixed(1)} from its own curve or line but ${Math.min(...oth).toFixed(1)} from another line`);});
     // a tick number on a coordinate grid keeps at least one character width (the ink width of "0" in its own font) from every point label
     let gaps=0;svg.querySelectorAll('text.ftk').forEach(t=>{const q=ink(t),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText('0'),cw=m.actualBoundingBoxRight+m.actualBoundingBoxLeft;
       svg.querySelectorAll('text[data-pto]').forEach(l=>{const p=ink(l),g=Math.hypot(Math.max(p[0]-q[2],0,q[0]-p[2]),Math.max(p[1]-q[3],0,q[1]-p[3]));gaps++;
         if(g<cw)bad.push(`tick number "${t.textContent}" is ${g.toFixed(1)} from point label "${l.textContent}" (less than one character, ${cw.toFixed(1)})`);});});
-    out.push({id:name(sec),bad,gaps,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
+    // a "Use the graph" grid (data-read): every whole number in the window has its number, centred on its tick (within 1
+    // unit, from its text box, which the anchor centres; the ink of a digit such as 4 is not symmetric) on the normal side:
+    // below the x-axis, left of the y-axis
+    let rdn=0;const fg=svg.closest('figure');if(fg&&fg.dataset.read){const g=fg.dataset.grid.split(' ').map(Number),[x0,x1,y0,y1,u]=g,tk=[...svg.querySelectorAll('text.ftk')].map(t=>{const b=t.getBBox();return {s:t.textContent.replace('−','-'),q:[b.x,b.y,b.x+b.width,b.y+b.height]};});
+      for(let k=x0;k<=x1;k++)if(k){const m=tk.find(t=>+t.s===k&&t.q[1]>0&&Math.abs((t.q[0]+t.q[2])/2-k*u)<=1);rdn++;if(!m)bad.push(`read grid: x-axis number ${k} missing or not centred below its tick`);}
+      for(let k=y0;k<=y1;k++)if(k){const m=tk.find(t=>+t.s===k&&t.q[2]<0&&Math.abs((t.q[1]+t.q[3])/2+k*u)<=1.5);rdn++;if(!m)bad.push(`read grid: y-axis number ${k} missing or not centred left of its tick`);}}
+    out.push({id:name(sec),bad,gaps,crv,rdn,pto14,card:!sec.id,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
   return out;})()"""
 
 with sync_playwright() as p:
@@ -130,6 +163,13 @@ with sync_playwright() as p:
     for f in wrong:
         for m in f['bad']: print(f'  {f["id"]}: {m}')
     ok(not wrong, f'every side label nearest its own segment, every angle label nearest its own vertex, every grid point label nearest its own point, pair names a character apart, tick numbers a character from every point label ({len(wrong)} figures with problems)')
+    n_crv = sum(f['crv'] for f in own)
+    n_p14, n_rd = sum(f['pto14'] for f in own), sum(f['rdn'] for f in own)
+    ok(n_p14 >= 40, f'grid point labels checked: ink at most 14 units from their own point, no crossing nearer ({n_p14})')
+    ok(n_rd >= 90, f'"Use the graph" grids: every whole number checked for its tick number, centred, on the normal side ({n_rd})')
+    n_card = pg.evaluate("[...document.querySelectorAll('.gal-item')].filter(s=>/Summary card/.test(s.textContent)&&s.querySelector('figure.fig-grid-xy')).length")
+    ok(n_card == 5 and sum(1 for f in own if f['card'] and f['pto14'] + f['crv'] > 0) >= 4, f'the Summary card grids are covered by these checks ({n_card} card grids)')
+    ok(n_crv >= 14, f'curve and line labels checked for ownership: each nearest its own curve or line, at most 20 units away ({n_crv})')
     n_gap = sum(f['gaps'] for f in own)
     ok(n_gap >= 30, f'tick number to point label gaps measured on the numbered grids ({n_gap} pairs)')
     # 7-078n7h1: "13 cm" sits beside the midpoint of one side of the rhombus, well away from the 24 cm dimension line

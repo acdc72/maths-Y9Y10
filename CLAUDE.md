@@ -63,6 +63,19 @@
   tick numbers), not a numbered grid. Numbered grids are for distance, area,
   perimeter and gradient. On a numbered grid, tick numbers keep at least one
   character width from every point label. See docs/diagram-audit.md 5.9.
+- Graphs (parabolas and lines on the grid figure, docs/diagram-audit.md 5.10):
+  a numbered grid only when the question says "Use the graph" and the answer
+  is a number or a list of x-values (that figure is REQUIRED); every other
+  graph is a sketch. Never mark or draw a turning point, intercept or axis of
+  symmetry that is the answer, and never end a curve or line at an answer
+  point. Curve and line labels are copied from the question text; leave the
+  curve unlabelled when its equation is the answer. On a "Use the graph"
+  grid (`read: true`) every whole number is shown, centred on its tick, with
+  a halo over the curve; numbers are never moved off their ticks. A point
+  label's ink stays within 14 units of its own point, and at least one
+  character further from any other crossing (a line meeting an axis, two
+  lines meeting, O) (docs/diagram-audit.md 5.11). Graph questions are
+  written in `tests/sympy_step3b.py` and put into index.html with `--write`.
 - Assessment bank (`ASSESSMENT` in index.html): edit only
   `tests/sympy_assessment_bank.py` and run it with `--write` (it rewrites
   the bank line and docs/assessment-bank-review.md). Every question needs

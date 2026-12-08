@@ -3,6 +3,38 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-08 — Diagrams step 3b: parabolas and line graphs (Ch 17 and Ch 11) — PR #18, branch `feature/diagrams-step3b`
+- **Grid figure: curves and labelled lines** (`docs/diagram-audit.md` 5.10). `curves: [{eq, l}]` draws a parabola from
+  its equation (brackets allowed) as exact quadratic Bézier pieces, clipped to the window, same unit on both axes, in
+  both styles (numbered grid and sketch). Lines may now carry a label, and `{x: h}` draws a vertical line. Curve and
+  line labels are copied from the text and placed beside their own curve (ink at most 16 units away, every other line
+  further). Tick numbers at a crossing move aside. Alt text says which way the parabola opens.
+- **18 new questions** (`docs/new-questions-review.md`, step 3b): Ch 17, 12 (4 A, 4 B, 2 C, 2 D: intercepts, turning
+  point, axis of symmetry, number of solutions, equation from intercepts, b and c from the turning point, y = k
+  touching, triangle area); Ch 11, 6 (2 A, 2 B, 1 C, 1 D: read the gradient and y-intercept, equation through two
+  points, x-axis crossing, triangle area). 6 “Use the graph” questions have a REQUIRED numbered grid; the other 12 a
+  HELPFUL sketch. The answer is never on the figure. Written from the skills of ICE-EM Year 9 17E, 17G, 11D and 11E;
+  nothing copied. Every answer and alt recomputed with sympy (`tests/sympy_step3b.py`).
+- **Cards:** Ch 17 new card “Graphs of quadratics” (worked example with a sketch); Ch 11 C1 and C2 each get a concept
+  sketch and a worked-example grid (audit section 2).
+- **Marking fix:** a reply “y = …” is no longer accepted for an answer “x = …” with the same number (or the other way
+  round). Found by the new tests (axis of symmetry x = −1).
+- **Tests:** new `diagrams-step3b.test.js` (323 after the review), `diagrams_step3b_ui.py` (122) and `sympy_step3b.py` (36), all in
+  run-all; `figure_labels_ui.py` checks curve and line label ownership; `sympy_check.py` also checks the 18;
+  step 3a suites now scoped to their 16 figures; Practice count 519 → 537 in the bank suites. 13 deliberate faults
+  caught by the Node suite, and the ownership fault by `figure_labels_ui.py`. Local run: see the PR.
+- **Owner's review of PR #18** (`docs/diagram-audit.md` 5.11): answers and the marking fix kept.
+  - Point labels: ink at most 14 units from their own point, and at least one character further from any other
+    crossing (a line meeting an axis, two lines meeting, O), in every grid figure. Fixes
+    "(3, 0)" on the Ch 17 card, which read as a label for (1, 0), and "(1, −4)" against the dashed line. The card
+    and 17-0pih24o windows and the Ch 11 C1 sketch points were adjusted to make room; no question number changed.
+  - "Use the graph" grids (`read: true`): every whole number shown, centred on its tick, with a halo, drawn over
+    the curve. Fixes 17-0q1ok37, 17-018i56q and 11-1f3rd77. No number is moved off its tick on any grid.
+  - Curve labels keep the normal gap (17-0pih24o: 3.8 → 6.1 units).
+  - Tests: the point-label, tick-number and curve-gap rules in `figure_labels_ui.py` and
+    `diagrams-step3b.test.js`; 5 new deliberate faults caught by the Node suite and 4 by the label test.
+- Later (5.2, not started): distance–time graphs (Ch 18), solving by graph (Ch 14), the Ch 14 and 18 cards.
+
 ## 2026-12-08 — Ability test and study plan (assessment part 2) — PR #17, branch `feature/ability-test`
 - **Ability test → study plan, part 2 of 2** (`docs/requirements-assessment.md` part A; spec and decisions in the new
   `docs/ability-test.md`). Home card **🧭 Ability test**: four parts of 15 minutes (Ch 1–5; Ch 6–9 and 11; Ch 12–15;

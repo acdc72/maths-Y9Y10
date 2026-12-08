@@ -16,7 +16,9 @@ res = []
 def ok(c, m):
     res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + m)
 
-OPEN = """(()=>{const ch=CHAPTERS.find(c=>c.id===11);openChapter(ch);switchTab('practice');currentQuestions=ch.questionPool.filter(q=>q.fig&&q.fig.t==='grid');buildQuestions();})()"""
+# the 16 grid questions of step 3a (step 3b adds more grids to Ch 11; diagrams_step3b_ui.py checks those)
+IDS = '["11-1plqjo0","11-0s1524v","11-0637rfn","11-0zb39gd","11-08d5v6g","11-077xaq3","11-182h7ud","11-0gbeiy6","11-1x9uihf","11-14m6b2r","11-11e0i8g","11-1i1s886","11-0of6ihr","11-0o5di72","11-0vclqsv","11-0mp6ob7"]'
+OPEN = """(()=>{const ch=CHAPTERS.find(c=>c.id===11);openChapter(ch);switchTab('practice');currentQuestions=ch.questionPool.filter(q=>q.fig&&q.fig.t==='grid'&&""" + IDS + """.includes(q.id));buildQuestions();})()"""
 # per figure: on-screen size, the drawing's extent against the viewBox, label sizes, colours
 MEASURE = r"""(()=>{const lum=c=>{const m=c.match(/[\d.]+/g).map(Number).slice(0,3).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2];};
   const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
@@ -64,7 +66,7 @@ with sync_playwright() as p:
             if dev in ('phone320', 'laptop'):
                 pg.locator('#tabPractice figure.fig-grid-xy').nth(11).screenshot(path=os.path.join(shots, f'{dev}-{scheme}-grid.png'))
             # Show diagrams off: HELPFUL grids hidden
-            pg.evaluate("setShowDiagrams(false);goHome();(()=>{const ch=CHAPTERS.find(c=>c.id===11);openChapter(ch);switchTab('practice');currentQuestions=ch.questionPool.filter(q=>q.fig&&q.fig.t==='grid');buildQuestions();})()")
+            pg.evaluate("setShowDiagrams(false);goHome();(()=>{const ch=CHAPTERS.find(c=>c.id===11);openChapter(ch);switchTab('practice');currentQuestions=ch.questionPool.filter(q=>q.fig&&q.fig.t==='grid'&&" + IDS + ".includes(q.id));buildQuestions();})()")
             pg.wait_for_timeout(150)
             ok(pg.locator('#tabPractice figure.fig-grid-xy:visible').count() == 0, f'{tag}: "Show diagrams" off hides the grids')
             pg.evaluate("setShowDiagrams(true)")
@@ -72,9 +74,9 @@ with sync_playwright() as p:
             ctx.close()
     # gallery: the 16 grids, answers only on localhost
     pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.goto(base + '?gallery'); pg.wait_for_selector('.gal-item'); pg.wait_for_timeout(200)
-    n = pg.locator('.gal-item:has(figure.fig-grid-xy)').count()
+    n = pg.evaluate("(ids=>ids.filter(i=>document.querySelector('#g_'+i+' figure.fig-grid-xy')).length)(" + IDS + ")")
     local = any(h in base for h in ('localhost', '127.0.0.1'))
-    answers = pg.locator('.gal-item:has(figure.fig-grid-xy) >> text=/^Answer:/').count()
+    answers = pg.evaluate("(ids=>ids.filter(i=>[...document.querySelectorAll('#g_'+i+' .me-sub')].some(e=>/^Answer:/.test(e.textContent))).length)(" + IDS + ")")
     ok(n == 16, f'gallery shows the 16 grid figures ({n})')
     ok(answers == (16 if local else 0), f'gallery answers {"shown on localhost" if local else "hidden on the live site"} ({answers})')
     b.close()

@@ -39,10 +39,11 @@ const all = app.CHAPTERS.flatMap(c => c.questionPool);
 // ---- 1. which questions
 const IDS = ["11-1plqjo0", "11-0s1524v", "11-0637rfn", "11-0zb39gd", "11-08d5v6g", "11-077xaq3", "11-182h7ud", "11-0gbeiy6", "11-1x9uihf", "11-14m6b2r",
   "11-11e0i8g", "11-1i1s886", "11-0of6ihr", "11-0o5di72", "11-0vclqsv", "11-0mp6ob7"];
-const grid = all.filter(q => q.fig && q.fig.t === "grid");
+// step 3b (diagrams-step3b.test.js) adds more grid figures in Ch 11 and Ch 17 and on cards; this suite checks the 16 of step 3a
+const grid = all.filter(q => q.fig && q.fig.t === "grid" && IDS.includes(q.id));
 ok(grid.length === 16 && IDS.every(id => grid.some(q => q.id === id)), `the 16 HELPFUL Ch 11 questions from the audit have a grid figure (${grid.length})`);
 ok(grid.every(q => q.fig.need === "H"), "all 16 are HELPFUL (hidden when Show diagrams is off)");
-ok(app.CHAPTERS.every(c => c.concepts.every(k => !(k.figs || []).some(f => f.t === "grid"))), "no Summary card has a grid figure yet (cards come later)");
+ok(app.CHAPTERS.filter(c => c.concepts.some(k => (k.figs || []).some(f => f.t === "grid"))).every(c => c.id === 11 || c.id === 17), "grid figures on Summary cards only in Ch 11 and Ch 17 (step 3b; checked by diagrams-step3b.test.js)");
 
 for (const q of grid) {
   const f = q.fig, html = app.renderFig(f), G = parse(html), id = q.id, text = squash(q.q);
@@ -109,15 +110,17 @@ for (const q of grid) {
 // ---- 1b. sketch rule: a figure for a question whose answer is a coordinate pair (a point, a midpoint, a centre) or an
 // equation is a sketch, never a numbered grid. Every grid figure in the app is checked (questions and Summary cards).
 const isCoord = a => /^\(\s*[−-]?[\d.\/√]+\s*,\s*[−-]?[\d.\/√]+\s*\)$/.test(String(a).trim());
-const isEq = a => /=/.test(String(a));
+// a list of x-values ("x=1 or x=5", read off a "Use the graph" grid in step 3b) is not an equation
+const isXList = a => /^x\s*=\s*[−-]?[\d.\/]+(\s*or\s*x\s*=\s*[−-]?[\d.\/]+)+$/.test(String(a).trim());
+const isEq = a => /=/.test(String(a)) && !isXList(a);
 const gridFigs = [...all.filter(q => q.fig && q.fig.t === "grid").map(q => ({ id: q.id, a: q.a, f: q.fig })),
   ...app.CHAPTERS.flatMap(c => c.concepts.flatMap((k, i) => (k.figs || []).filter(f => f.t === "grid").map(f => ({ id: `card ${c.id}.${i}`, a: f.ans || "", f }))))];
 const bad = gridFigs.filter(g => (isCoord(g.a) || isEq(g.a)) && g.f.style !== "sketch");
 ok(bad.length === 0, `sketch rule: no numbered grid for an answer that is a coordinate or an equation` + (bad.length ? ` — ${bad.map(g => g.id + " (" + g.a + ")").join(", ")}` : ""));
-const SK = ["11-0gbeiy6", "11-1x9uihf", "11-11e0i8g", "11-14m6b2r", "11-0mp6ob7"], sk = gridFigs.filter(g => g.f.style === "sketch").map(g => g.id);
+const SK = ["11-0gbeiy6", "11-1x9uihf", "11-11e0i8g", "11-14m6b2r", "11-0mp6ob7"], sk = gridFigs.filter(g => g.f.style === "sketch" && IDS.includes(g.id)).map(g => g.id);
 ok(sk.length === 5 && SK.every(i => sk.includes(i)), `the 5 coordinate and equation questions are sketches (${sk.join(", ")})`);
-ok(gridFigs.filter(g => g.f.style !== "sketch").every(g => !isCoord(g.a) && !isEq(g.a)) && gridFigs.filter(g => g.f.style !== "sketch").length === 11, `the 11 distance, area, perimeter and gradient questions keep the full grid`);
-ok(isCoord("(5,7)") && isCoord("(−2, 3)") && isEq("y=2x+1") && !isCoord("5") && !isEq("√10") && !isCoord("−1/2"), "the rule's answer checks: (5,7) and (−2, 3) are coordinates, y=2x+1 an equation; 5, √10 and −1/2 are neither");
+ok(gridFigs.filter(g => g.f.style !== "sketch").every(g => !isCoord(g.a) && !isEq(g.a)) && gridFigs.filter(g => g.f.style !== "sketch" && IDS.includes(g.id)).length === 11, `the 11 distance, area, perimeter and gradient questions keep the full grid`);
+ok(isCoord("(5,7)") && isCoord("(−2, 3)") && isEq("y=2x+1") && isEq("x=−1") && !isEq("x=1 or x=5") && !isCoord("5") && !isEq("√10") && !isCoord("−1/2"), "the rule's answer checks: (5,7) and (−2, 3) are coordinates, y=2x+1 and x=−1 equations; 5, √10, −1/2 and the list x=1 or x=5 are neither");
 // the rule test itself fails on a numbered grid for a midpoint answer (deliberate fault)
 const fake = [{ a: "(5,7)", f: { t: "grid" } }, { a: "y=3x", f: { t: "grid" } }, { a: "(1,1)", f: { t: "grid", style: "sketch" } }].filter(g => (isCoord(g.a) || isEq(g.a)) && g.f.style !== "sketch");
 ok(fake.length === 2, "the rule check catches a numbered grid with a coordinate answer and one with an equation answer");
