@@ -591,7 +591,7 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #15 | `feature/diagrams-step3a` | **Step 3a**: coordinate grid (the 16 HELPFUL Ch 11 questions), grid point-label ownership, grid tests (see 5.8); after the owner's review: sketch style for the 5 coordinate and equation answers, tick numbers kept clear of point labels (see 5.9) | merged 2026-12-08 |
 | #18 | `feature/diagrams-step3b` | **Step 3b**: parabolas (`curves`) and labelled lines on the grid figure; 18 new graph questions (12 in Ch 17 for 17E/17G, 6 in Ch 11 for 11D/11E); Ch 17 card “Graphs of quadratics”; the Ch 11 C1 and C2 card figures (see 5.10); owner's review fixes (see 5.11) | merged 2026-12-08 |
 | later | — | Distance–time graphs (Ch 18, gap 18A/18B), solving simultaneous equations by graph (Ch 14, gap 14A), the Ch 14 and Ch 18 card figures, the Ch 17 C2 three-parabola card figure (Δ > 0, = 0, < 0), 11H circles | not started |
-| #19 | `feature/diagrams-step4` | **Step 4**: solids (18 questions: 16 in Ch 16, `1-05c3a3n`, `2-17akyuh` with its 4.3 rewording) and composite shapes (3 Ch 16 questions), the Ch 16 C1 and C2 card figures, `sympy_new_bank.py --write` for figures (see 5.12) | open |
+| #19 | `feature/diagrams-step4` | **Step 4**: solids (18 questions: 16 in Ch 16, `1-05c3a3n`, `2-17akyuh` with its 4.3 rewording) and composite shapes (3 Ch 16 questions), the Ch 16 C1 and C2 card figures, `sympy_new_bank.py --write` for figures (see 5.12) | merged 2026-12-09 |
 | later | — | Steps 5–8 (4.1); the area models of step 6 (Ch 1, 4 and 17 questions; the Ch 1 C2 and C4 and Ch 4 C3 cards) | not started |
 | later | — | The 7 Ch 16 NO questions (circle, sphere, time) if a figure is wanted after all; figures for the assessment bank's Ch 16 questions | not started |
 | later (low priority) | — | Read grids: when the window starts at −1, the x-axis “−1” and the y-axis “−1” sit stacked in the corner | not started |
@@ -1200,11 +1200,12 @@ if the two differ. The other 7 are original Ch 16 questions, edited in `CHAPTERS
 
 **Tests:** `diagrams-step4.test.js` (Node), `diagrams_step4_ui.py` (browser) and the step 4 check in
 `figure_labels_ui.py` (every dimension label nearer its own line than any other stroke, measured on the real strokes). The
-Node suite fails, each for the right reason, on 11 deliberate faults: the answer in a label, a radius label moved to the
+Node suite fails, each for the right reason, on 12 deliberate faults: the answer in a label, a radius label moved to the
 height line, a hidden edge drawn solid, the hexagon's six triangles drawn, a missing alt text, the `2-17akyuh` stick
 labelled with its length, an unknown not in the accent colour, a cylinder's back arc drawn solid, a label not from the
-question, and (PR #19 review) the `16-14o3ouw` pointer drawn across the slant edge and the C1 card's A₁ back inside the
-shading. Both suites check that no pointer crosses another stroke (the radius exception above); both fail on the PR as
+question, and (PR #19 review and approval) the `16-14o3ouw` pointer drawn across the slant edge, the C1 card's A₁ back
+inside the shading, and the `16-14kfffc` cylinder's radius pointer drawn across the height dimension line (a radius
+pointer may cross curves, never a straight line). Both suites check that no pointer crosses another stroke (the radius exception above); both fail on the PR as
 first opened (`16-14o3ouw`, and the Node suite also on the C1 card). `figure_labels_ui.py` fails when the label placer ignores the “nearer its own line” rule (“12 cm” in
 `16-0lpipgk` ends up nearer the cone's dashed back arc), a stroke the earlier lines-only check did not measure.
 

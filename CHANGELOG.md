@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Diagrams step 4: solids and composite shapes (Ch 16) — branch `feature/diagrams-step4`
+## 2026-12-09 — Diagrams step 4: solids and composite shapes (Ch 16) — PR #19, branch `feature/diagrams-step4`
 - **Solids** (`t: "solid"`, `docs/diagram-audit.md` 5.12): cube, rectangular prism, triangular prism, cylinder, cone,
   sphere, hemisphere on a cylinder, and two solids with an arrow. One orthographic projection for every solid, hidden
   edges found from the faces and drawn dashed; on a cylinder's or cone's base the front arc is solid and the back arc
@@ -24,7 +24,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
   (and A), and the worked example cylinder r = 3, h = 10.
 - **Generated questions:** `sympy_new_bank.py --write` writes a question's `fig` and `idq` from the script into
   `EXTRA_QUESTIONS` in place (14 of the 21); `sympy_check.py` fails if they differ.
-- **Tests:** new `diagrams-step4.test.js` (82 after the review, with 11 deliberate faults each caught for the right reason) and
+- **Tests:** new `diagrams-step4.test.js` (83 after the review, with 12 deliberate faults each caught for the right reason) and
   `diagrams_step4_ui.py` (146), both in run-all; `figure_labels_ui.py` checks every solid and composite label against all
   strokes (arcs and dashed lines included) and that no pointer crosses a stroke, and has a report-only `--font Arial` mode; `wording-step0.test.js` counts 17
   reworded questions and uses a still-unbuilt type. Local run: 45 of 45 suites passed. Arial font check: no problem in a
@@ -38,7 +38,9 @@ before the branch workflow in `CLAUDE.md` was adopted.
     edge and read as the slant height); the cone is drawn larger in the pair (still “Not to scale”).
   - New rule: a pointer crosses no other stroke; owner's exception: a radius label's pointer may cross the curves round a
     radius too small for its label. In the engine, `diagrams-step4.test.js` and `figure_labels_ui.py`; 2 new deliberate
-    faults (the pointer across the slant edge, A₁ inside the shading), both caught. Answers unchanged.
+    faults (the pointer across the slant edge, A₁ inside the shading), both caught; on approval, a third (a radius
+    pointer across the `16-14kfffc` height dimension line: radius pointers may cross curves, never a straight line),
+    caught. Answers unchanged.
 
 ## 2026-12-08 — Diagrams step 3b: parabolas and line graphs (Ch 17 and Ch 11) — PR #18, branch `feature/diagrams-step3b`
 - **Grid figure: curves and labelled lines** (`docs/diagram-audit.md` 5.10). `curves: [{eq, l}]` draws a parabola from

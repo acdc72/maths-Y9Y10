@@ -23,7 +23,8 @@
 // 11. deliberate faults, each caught by the checks above: the answer in a label, a radius label moved to the height line,
 //    a hidden edge drawn solid, the hexagon's six triangles drawn, a missing alt text, the 2-17akyuh stick labelled with its
 //    length, an unknown not in the accent colour, a cylinder's back arc drawn solid, a label not from the question;
-//    from the PR #19 review: the 16-14o3ouw pointer drawn across the slant edge, the C1 card's A₁ back inside the shading.
+//    from the PR #19 review: the 16-14o3ouw pointer drawn across the slant edge, the C1 card's A₁ back inside the shading,
+//    the 16-14kfffc cylinder's radius pointer drawn across the height dimension line.
 // 12. a pointer crosses no other stroke (a radius label's pointer may cross the curves round it); the C1 hole figure and
 //    text name A₁ as the whole rectangle; 16-14o3ouw's height label is on its dashed line.
 // Usage: node diagrams-step4.test.js [path/to/index.html]   (default: ../index.html)
@@ -282,7 +283,17 @@ faults.forEach(([name, why, id, f]) => { let pr; try { pr = check(f(H(id)), ctxQ
   const pr = A ? check(app.renderFig(f), { text: C1.title + " " + C1.summary + " " + C1.detail, answer: null, unknown: null, kind: "hole", items: [], notScale: false, card: true }) : null;
   const hit = pr ? pr.filter(m => /"A₁" is inside the shading/.test(m)) : [];
   ok(hit.length > 0, "deliberate fault caught for the right reason: the C1 card's A₁ back inside the shading" + (hit.length ? list(hit, 1) : pr ? " — only: " + list(pr, 3) : " (could not set up)")); }
-ok(faults.length + 2 >= 6, `${faults.length + 2} deliberate faults tried`);
+// a radius pointer may cross curves, never a straight line: the cylinder's "3 cm" pointer in 16-14kfffc redrawn across the
+// height dimension line (owner, PR #19 approval)
+{ const s0 = H("16-14kfffc"), rs = tags(s0, "text").filter(x => x["data-role"] === "r" && x["data-ptr"]), dim = tags(s0, "line").find(l => l["data-dim"]);
+  let pr = null; if (rs.length === 2 && dim) { const t = rs.sort((a, b) => +a["data-ptr"].split(" ")[0] - +b["data-ptr"].split(" ")[0])[1], st = P(...t["data-ptr"].split(" "));
+    const pl = (s0.match(/<line\b[^>]*data-ptrline="1"[^>]*>/g) || []).find(x => { const a = attrs(x); return dist(P(a.x1, a.y1), st) < 0.2; });
+    const end = P(Math.max(+dim.x1, +dim.x2) + 20, (+dim.y1 + +dim.y2) / 2), tag = (s0.match(/<text\b[^>]*>[^<]*<\/text>/g) || []).find(x => x.includes(`data-ptr="${t["data-ptr"]}"`));
+    if (pl && tag) { const bad = sub(sub(s0, pl, `<line x1="${st.x}" y1="${st.y}" x2="${end.x}" y2="${end.y}" class="fa" data-ptrline="1"/>`), tag, tag.replace(/ x="[^"]*" y="[^"]*"/, ` x="${end.x + 22}" y="${end.y}"`));
+      pr = check(bad, ctxQ(byId("16-14kfffc"))); } }
+  const hit = pr ? pr.filter(m => /pointer of "3 cm" crosses another stroke/.test(m)) : [];
+  ok(hit.length > 0, "deliberate fault caught for the right reason: the 16-14kfffc cylinder's radius pointer drawn across the height dimension line" + (hit.length ? list(hit, 1) : pr ? " — only: " + list(pr, 3) : " (could not set up)")); }
+ok(faults.length + 3 >= 6, `${faults.length + 3} deliberate faults tried`);
 // the C1 "Subtract the hole" figure and text (PR #19 review): A₁ is the whole rectangle, outside the shading with a pointer
 ok(C1.figs[1].outA && C1.figs[1].outA.l === "A₁" && !C1.figs[1].inA && C1.figs[1].inB.l === "A₂", "C1 hole figure: A₁ on the outer rectangle (outside, with a pointer), A₂ in the hole");
 ok(C1.detail.includes("shaded area = A₁ − A₂, where A₁ is the whole rectangle and A₂ is the hole."), "C1 text: A₁ is the whole rectangle and A₂ is the hole");
