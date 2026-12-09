@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 0a: course layer design — branch `feature/course-layer-design`
+## 2026-12-09 — Phase 0a: course layer design — PR #20, branch `feature/course-layer-design`
 - **Design only, no app change** (`docs/courses-design.md`): how the app will hold more than one course (`y9` now;
   `s4`, Years 7–8, next; `s3` and `s2` later), each student on their own Google account choosing the course.
 - **Inventory** with line references: question IDs and every reader and writer, everything keyed by chapter, every
