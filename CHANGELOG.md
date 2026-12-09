@@ -3,6 +3,19 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 0a: course layer design — branch `feature/course-layer-design`
+- **Design only, no app change** (`docs/courses-design.md`): how the app will hold more than one course (`y9` now;
+  `s4`, Years 7–8, next; `s3` and `s2` later), each student on their own Google account choosing the course.
+- **Inventory** with line references: question IDs and every reader and writer, everything keyed by chapter, every
+  Firestore field and localStorage key (shape, writer, reader), the rules and the Parent view's reads, and the tools and
+  tests that parse `index.html`. A heavy Year 9 record (3 years) is about 181 KiB (17.7% of 1 MiB) and about 24,400 of
+  the 40,000 index entries a document may have.
+- **Recommendations for the owner:** one Firestore document per course (`users/{uid}/courses/{courseId}`) with one
+  additive parent rule; Year 9 stays inline in `index.html` and each new course goes in `content/<course>.js`; one daily
+  goal across all courses (no migration). Idempotent migration with the legacy fields kept and written during the
+  transition; Year 9 IDs never change (an ID snapshot test); new-course IDs include the course. 14 open questions.
+- **Tests:** none changed. Baseline on `main` (`ea80a27`): local 45 of 45 suites passed, `--live` 46 of 46.
+
 ## 2026-12-09 — Diagrams step 4: solids and composite shapes (Ch 16) — PR #19, branch `feature/diagrams-step4`
 - **Solids** (`t: "solid"`, `docs/diagram-audit.md` 5.12): cube, rectangular prism, triangular prism, cylinder, cone,
   sphere, hemisphere on a cylinder, and two solids with an arrow. One orthographic projection for every solid, hidden
