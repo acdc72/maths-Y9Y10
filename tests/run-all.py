@@ -64,6 +64,10 @@ SUITES = [
     ('Assessment bank (counts, tags, kept apart, near-duplicates, cross-check)', [NODE, 'assessment-bank.test.js', html]),
     ('sympy: every assessment bank answer and alt', [PY, 'sympy_assessment_bank.py', html]),
     ('Ability test and study plan', [NODE, 'ability-test.test.js', html]),
+    ('Year 9 ID snapshot (= main, deliberate faults 1-3)', [NODE, 'ids-snapshot.test.js', html]),
+    ('Marking diff = 0 (main and this page)', [NODE, 'marking-diff.test.js', html]),
+    ('Course layer (registry, switching, localStorage, Parent view, indexes, fault 10)', [NODE, 'course-layer.test.js', html]),
+    ('Course migration (emulator, deliberate faults 4-9)', [PY, 'rules_emulator.py', 'migration.test.js', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -85,6 +89,7 @@ if not args.no_browser:
         ('Browser: parent view security (HTML payload)', [PY, 'parent_xss_ui.py', url]),
         ('Browser: assessment bank never shown', [PY, 'assessment_bank_ui.py', url]),
         ('Browser: ability test and study plan', [PY, 'ability_test_ui.py', url, shots]),
+        ('Browser: course picker and switching (fixture course)', [PY, 'course_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

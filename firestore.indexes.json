@@ -1,0 +1,85 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "users",
+      "fieldPath": "progress",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "scores",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "disputes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "mistakes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "mastered",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "disputesRemoved",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "history",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "goalByDay",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "users",
+      "fieldPath": "abilityTests",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "courses",
+      "fieldPath": "progress",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "courses",
+      "fieldPath": "scores",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "courses",
+      "fieldPath": "disputes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "courses",
+      "fieldPath": "mistakes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "courses",
+      "fieldPath": "mastered",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "courses",
+      "fieldPath": "disputesRemoved",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "courses",
+      "fieldPath": "abilityTests",
+      "indexes": []
+    }
+  ]
+}

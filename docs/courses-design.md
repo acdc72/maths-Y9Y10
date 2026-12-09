@@ -1,6 +1,7 @@
 # Course layer: design and inventory (Phase 0a)
 
-Status: **design; the owner's decisions are in 2.11.** No app code, rules, tests or tools change in Phase 0a.
+Status: **Phase 0b built** (branch `feature/course-layer`): the owner's decisions are in 2.11, and what was built and how
+it differs from this design is in 2.12. No app code, rules, tests or tools changed in Phase 0a.
 Line numbers refer to `main` at `ea80a27` (2026-12-09).
 
 The app will hold more than one course:
@@ -455,3 +456,53 @@ later, if wanted (it would need a per-course count, not part of Phase 0).
 13. **s4 content:** own questions only; no NESA or textbook wording.
 14. **Deploy order:** the rules and the index exemptions are deployed (only on the owner's say-so) before the Phase 0b PR
     is merged.
+
+### 2.12 As built (Phase 0b, branch `feature/course-layer`)
+
+**Registry and content (2.4, 2.5, decision 1).** `COURSES` in `index.html`: `y9` (inline, ready, ability test, pick
+5 A + 5 B + 3 C + 2 D, the four section names) and `s4` (`content/s4.js`, `ready: false`, no units yet; pick
+6 L1 + 5 L2 + 4 L3). `content/s4.js` calls `registerCourseContent({...})`, which gives every question its ID
+`s4-hashId("s4|" + (idq or q))`. A content file is loaded with a script tag `?v=<version>`, where `version` is the first
+10 hex of the file's sha256 (`1ffb868bb4` for the stub), checked by `tests/course-layer.test.js`. `CHAPTERS`, `QBYID`
+and `CHBYID` are now `let` and point at the current course (`useCourse`); `Y9_CHAPTERS` keeps Year 9. The practice set
+(`pickQuestions`), the section headings, a question's level label ("Section A" in Year 9, "Level 1" in another course),
+"chapters" / "units", the ability test card and `REVIEW_NOTES` come from the current course.
+
+**Data (2.1, 2.2, 2.7).** As designed. Every cloud write is one batch: the current course's document (only the eight
+course fields + `schema: 1` + `updatedAt`) and the account document with `mergeFields` (the daily fields, `courseIds`,
+`lastCourse`, and for Year 9 the legacy copy). At every sign-in `syncCloud` reads the account document and the course
+documents of Year 9 and the current course, merges as in 2.2 (legacy fields into `courses/y9`; local data when this
+device changed since its last merge), writes one batch and sets the merged markers (`y9mergedAt`, which also covers the
+daily fields, or `<course>mergedAt`) only after the batch succeeds. Signed out, a course other than Year 9 saves to
+`<course><field>` keys (`fxprogress`, ...) and `<course>localUpdatedAt`; the daily fields stay in the `y9...` keys.
+
+**Rules and indexes (2.1, decision 10).** `firestore.rules`: the parent rule of 2.1 added after the existing rules,
+which are unchanged. `firestore.indexes.json`: single-field exemptions (`"indexes": []`) for `users`: progress, scores,
+disputes, mistakes, mastered, disputesRemoved, history, goalByDay, abilityTests; for `courses`: the same course fields
+(progress, scores, disputes, mistakes, mastered, disputesRemoved, abilityTests; `resetAt` is a short string, left as it
+is, as on `users`). `parentEmails` keeps its index. Firebase's documentation (index overview, "index exemptions") says
+an exemption on a map field is inherited by its subfields, so one entry covers every key of `progress` etc.; a
+`fieldOverrides` entry is `{collectionGroup, fieldPath, indexes}` and `courses` as a collection group covers every
+`users/{uid}/courses`. Not deployed; how to deploy is in `tests/README.md`.
+
+**Parent view (2.8).** As designed: course documents read after the student query and on Refresh; Year 9 from
+`courses/y9`, or from the legacy fields when it does not exist; each course cleaned against its own units and
+questions. Course chips appear only when the student has two or more courses this app offers, so with Year 9 only the
+Parent view is the same as on `main` (tested string for string).
+
+**Differences from the design.**
+
+1. **Picker (2.6):** built as one chip per ready course under the home title, shown only when two or more courses are
+   ready (decision 8), not the "Year 9 ▾" list with "Add a course" and "My courses". The "new account sees the picker
+   once" step and choosing the course from `lastCourse` (written, not yet read) wait for the phase that offers a
+   second course. `courseCurrent` reopens the course last used on this device, if it is ready.
+2. **Display name write after the sign-in read (new).** `storeDisplayName` used to run just before the sign-in read.
+   In the emulator (Node SDK), a read made while that write was still pending returned only `{displayName}`, so the
+   migration merged against an empty account and wrote empty course fields. The write now runs after the sign-in read
+   and merge. It is not known whether the browser SDK does the same; `main` has the old order. The migration test has
+   a deliberate fault for it.
+3. **The sign-in batch is not awaited by the screen:** the app shows the merged data at once; the markers wait for
+   the batch (as 2.2 requires).
+4. **Index exemptions for `courses`** cover the seven map and array course fields, not `resetAt` (see above).
+5. **`tests/rules_emulator.py`** now takes the script to run (`migration.test.js <index.html>`); with no argument it
+   runs the rules tests as before.

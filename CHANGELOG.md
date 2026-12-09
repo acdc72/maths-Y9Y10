@@ -3,6 +3,36 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 0b: course layer (no visible change for Year 9) — branch `feature/course-layer`
+- **Course registry** (`COURSES` in `index.html`, `docs/courses-design.md` 2.12): `y9` inline and ready; `s4` in the
+  new `content/s4.js` (a stub with no units), `ready: false`. Only ready courses are offered; with one there is no
+  picker, so the home page, title, practice sets, Me panel and Parent view are exactly as on `main` (screenshots at
+  320 px light and dark, and string checks, identical). A course file is loaded only when chosen ("Loading…", an error
+  message if it fails), with `?v=` its content hash. Practice set, level names, question labels, "chapters" / "units",
+  the ability test card and the review notes come from the current course.
+- **Data:** each course in `users/{uid}/courses/{courseId}` (only the eight course fields, `schema`, `updatedAt`); the
+  account document keeps the daily goal fields (one goal for all courses), `courseIds`, `lastCourse` and the Year 9
+  legacy copy (dual write). Every write is one batch. **Migration at every sign-in** (2.2): legacy fields and the
+  course document merged, local data merged when it changed, one batch; the merged marker is set only after the batch
+  succeeds; nothing deleted. Signed out, another course uses its own `<course>…` keys; the `y9…` keys are unchanged.
+- **Display name written after the sign-in read** (was before): in the emulator a read made while that write was
+  pending returned only the display name, which emptied the merged progress. `main` has the old order.
+- **Rules:** one added rule: a linked parent may `get` and `list` `users/{uid}/courses/{courseId}`. Existing rules
+  unchanged. **Index exemptions:** new `firestore.indexes.json` (9 `users` and 7 `courses` map/array fields; `parentEmails`
+  still indexed). Neither is deployed (decision 14: deploy before merging, only on the owner's say-so).
+- **Parent view:** reads the course documents (falls back to the legacy fields when `courses/y9` does not exist),
+  Refresh re-reads them, each course cleaned against its own questions; course chips only for two or more courses.
+- **CLAUDE.md:** the single-file rule updated (decision 1); new "Course rules" section. README, `tests/README.md`
+  (new suites; how to deploy rules and indexes) and `docs/courses-design.md` 2.12 (as built, differences) updated.
+- **Tests (new):** Year 9 ID snapshot (`tests/ids-y9.json`, 699 IDs from `main` 06419df; faults 1–3), marking diff = 0
+  (11,753 pairs), course layer (Node; fault 10), course migration in the emulator (faults 4–9 and the display-name
+  order), course picker in the browser (fixture course `tests/fixtures/fx-course.js`, test-only), 24 new rules checks.
+  The Node and browser Firebase mocks gain sub-collections and `batch()` (`tests/fs-compat.js`).
+- **Test results:** local 50 of 50 suites passed (5,678 checks; was 45 suites on `main`): rules 60/60 (36 unchanged +
+  24 new), migration 35/35, course layer 39/39, ID snapshot 10/10, marking diff 3/3 (0 differences), course picker
+  72/72; every earlier suite unchanged in count. Screenshots of home, a practice set, the Me panel and the Parent view at
+  320 px, light and dark: pixel-identical to `main`. `--live` (still `main`): 51 of 51 suites passed (the course suites report "no course layer yet" on `main`).
+
 ## 2026-12-09 — Phase 0a: course layer design — PR #20, branch `feature/course-layer-design`
 - **Design only, no app change** (`docs/courses-design.md`): how the app will hold more than one course (`y9` now;
   `s4`, Years 7–8, next; `s3` and `s2` later), each student on their own Google account choosing the course.
