@@ -1,0 +1,457 @@
+# Course layer: design and inventory (Phase 0a)
+
+Status: **design; the owner's decisions are in 2.11.** No app code, rules, tests or tools change in Phase 0a.
+Line numbers refer to `main` at `ea80a27` (2026-12-09).
+
+The app will hold more than one course:
+
+| Course id | Content | Who | When |
+|---|---|---|---|
+| `y9` | the current Year 9 content (ICE-EM chapters) | the current student | now |
+| `s4` | Stage 4, Years 7–8 (NSW syllabus) | the current student | next |
+| `s3`, `s2` | Stage 3 and Stage 2, Years 5–6 and 3–4 (NSW OC prep) | a second student | later |
+
+The second student signs in with their own Google account, so there are no in-app profiles. The student chooses the
+course, and one account can have more than one course. No student is named anywhere (app, code, docs, tests).
+
+**Recommendations in short**
+
+| Decision | Recommendation |
+|---|---|
+| 8. Data model | **(a) one document per course**, `users/{uid}/courses/{courseId}`; account-level fields stay in `users/{uid}` |
+| 11. Content files | **(a) Year 9 stays inline** in `index.html`; each new course goes in `content/<course>.js`, loaded only when chosen |
+| 14. Daily goal | **(b) one goal across all courses**, kept in the existing top-level fields (no migration) |
+
+---
+
+## Part 1 — Inventory (facts)
+
+### 1.1 Question IDs (item 3)
+
+**The ID function** (`index.html:302–304`):
+
+```js
+// Stable question ID: chapter + short FNV-1a hash of the question text (never the array position).
+function hashId(s){let x=0x811c9dc5;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,0x01000193)>>>0;}return x.toString(36).padStart(7,'0');}
+CHAPTERS.forEach(ch=>ch.questionPool.forEach(q=>{q.ch=ch.id;q.id=ch.id+'-'+hashId(ch.id+'|'+(q.idq||q.q));}));
+```
+
+- Inputs: the chapter number `ch.id` and the question text: `q.idq` if present (the old text of a reworded question),
+  else `q.q`. The text is hashed exactly as stored, HTML tags included.
+- Hash: 32-bit FNV-1a over code points (`>>>0`), in base 36, padded to 7 characters.
+- Practice ID: `<chapter>-<7 chars>`, for example `16-14o3ouw`. 537 Practice questions in 18 chapters (Ch 1–9, 11–19),
+  all IDs unique; 17 carry an `idq`.
+- Assessment ID (`index.html:306–307`): `'T'+q.ch+'-'+hashId('T|'+q.ch+'|'+(q.idq||q.q))`, for example `T16-…`. 162
+  questions. The `T` prefix keeps them apart from Practice IDs; they are not in `QBYID`.
+- The question order (`index.html:298`): `EXTRA_QUESTIONS[ch.id]` is appended to each chapter's pool before the IDs are
+  computed. The ID does not depend on the position.
+
+**Where IDs are read or written**
+
+| Where | What it does with the ID |
+|---|---|
+| `index.html:305` | `QBYID` map: ID → question (Practice only) |
+| `index.html:308` | `CHBYID` map: chapter number → chapter |
+| `index.html:337` | `mergeData`: dispute key `qid+'|'+day`; `disputesRemoved` keys use the same form |
+| `index.html:341–347` | `mergeData`: `mistakes` and `mastered` keyed by ID |
+| `index.html:355–358` | `recordWrong` / `recordRight`: write `mistakes[q.id]`, `mastered[q.id]` |
+| `index.html:359` | `bookEntries`: keeps only IDs in `QBYID`; reads `QBYID.get(id).ch` |
+| `index.html:362–366` | `disputeAnswer` writes `{qid: q.id, …}`; `removeDispute` writes `disputesRemoved[qid|day]` |
+| `index.html:456–460` | `cleanStudent` (Parent view): drops mistakes / mastered whose ID is not in `QBYID`; disputes keep `qid` (≤ 80 chars) |
+| `index.html:546` | `parentStats`: mistakes book from `QBYID` |
+| `index.html:606` | `AB_ID_RE=/^T\d{1,2}-[0-9a-z]{7}$/`: the only accepted shape of an assessment ID in saved ability tests |
+| `index.html:617` | `ABQ` map: assessment ID → question |
+| `index.html:621–634` | `cleanAbility` / `abMergeTest`: `b`, `n`, `seen` must match `AB_ID_RE` |
+| `index.html:644, 657–658` | `abRatings` (skill of a wrong A question), `abPick` (questions not seen in this test or the last one) |
+| `index.html:675–699` | the test run: pushes to `seen`, writes `r.b`, `r.n` |
+| `index.html:764, 768` | Review mistakes: questions and per-chapter counts from `QBYID` |
+| `index.html:1379` | gallery: `id="g_<ID>"` on each item (the browser tests find figures by it) |
+| `index.html:1505` (`proofCard`), `data-q` attributes (`index.html:583, 679`) | display only |
+
+**Tests and tools that depend on IDs:** hard-coded IDs in `diagrams-step1…4.test.js`, `wording-step0.test.js`,
+`ability-test.test.js`, `features.test.js`, `parent_xss*.{js,py}`, `step0_ui.py`, `diagrams_step*_ui.py`,
+`figure_labels_ui.py`, `sympy_check.py`. `wording-step0.test.js` checks the 17 `idq` rewordings keep their IDs. **No
+test today snapshots every ID** (see 10).
+
+### 1.2 Everything keyed by chapter number (item 4)
+
+| Item | Where | Keyed by |
+|---|---|---|
+| Chapter list `CHAPTERS` (`id`, `num`, `title`, `strand`, `concepts` = Summary cards, `questionPool`) | `index.html:290` | `id` = chapter number 1–9, 11–19 |
+| Summary cards (`concepts`, card `figs`) | inside `CHAPTERS` | chapter, then card position (`toggleConcept(i)`, `cc_<i>`, `index.html:1382–1383`) |
+| `EXTRA_QUESTIONS` | `index.html:292`, merged at `index.html:298` | `"1"`…`"19"` (string chapter numbers) |
+| `ASSESSMENT` | `index.html:296`, IDs `index.html:307` | each item's `ch` |
+| Question ID | `index.html:304` | chapter number is the ID prefix and part of the hash input |
+| Review chapters Ch 10 and Ch 20 | `rv: 10` / `rv: 20` on 69 questions; notes `REVIEW_NOTES` `index.html:421–422` | chapter the question is mixed into |
+| Dependency map `DEPS` | `index.html:615–616` | pairs of chapter numbers |
+| Ability test parts `AB_PARTS`, `AB_LABEL` | `index.html:604–605` | part → chapter numbers |
+| Study plan `studyPlan` | `index.html:645–651` | chapter ratings, `DEPS` order |
+| Year 8 pointer `YEAR8` | `index.html:613–614` | basic skill → Year 8 textbook chapter (text) |
+| Ability test question choice `abPick`, names `abChName`, `abOpen` | `index.html:654–658, 716` | chapter |
+| Saved progress `progress`, `scores` | written `index.html:1509` (`markChapterDone`) | chapter number |
+| Mistakes `{ch}`, disputes `{ch}` | `index.html:356, 364` | chapter stored with each item |
+| Home grid, "x / 18 chapters complete" | `index.html:423` | `CHAPTERS` |
+| Review mistakes chips | `index.html:763–769` | chapter |
+| Gallery | `index.html:1376–1380` | all chapters' questions and cards |
+| Parent view: `chOf`, `cleanStudent`, `parentStats`, `renderParent` (chapters, mistakes per chapter, disputes), `abParentHtml` | `index.html:441, 447–462, 544–549, 562–591, 732–745` | chapter |
+| Disputes copy text ("Year 9 Maths Review") | `index.html:367` | `CHBYID` |
+| Page title and header ("Year 9 Maths Review") | `index.html:6, 254, 263` | — |
+
+### 1.3 Saved data (item 5)
+
+**Firestore `users/{uid}`**: one document per signed-in user (`userDoc`, `index.html:406`). Every progress field is
+written by `saveProgress` (`index.html:412`) with `set(snapshot(), {mergeFields: <all progress fields>})`, which replaces
+each field whole. Other fields are written separately with `{merge: true}`.
+
+| Field | Shape | Written by | Read by |
+|---|---|---|---|
+| `progress` | `{ "<ch>": true }` | `markChapterDone` 1509; `resetScores` 376 (clears) | `renderHome` 423, `parentStats` 544, `abParentHtml` 732 |
+| `scores` | `{ "<ch>": number (legacy) \| {v:2, best, of, at: ISO, legacy?} }` | `markChapterDone` 1509; `resetScores` 376 | `renderHome` 423, `renderParent` 576, `lastActive` 536 |
+| `disputes` | `[ {qid, ch, q (plain text), given, stored, alts[], at: ISO, day} ]` | `disputeAnswer` 362–364, `removeDispute` 366 | `renderMe` 752, `disputesText` 367, Parent view |
+| `mistakes` | `{ "<ID>": {ch, wrong, added: ISO, at: ISO, lastWrong: day, correctDays: [day]} }` | `recordWrong` / `recordRight` 355–358 | `bookEntries` 359, `openReview` 763, Parent view |
+| `mastered` | `{ "<ID>": ISO }` (tombstone: removes a mistake in a merge) | `recordRight` 358 | `mergeData` 341–347, `lastActive` |
+| `disputesRemoved` | `{ "<ID>|<day>": ISO }` (tombstone) | `removeDispute` 366 | `mergeData` 336–337 |
+| `resetAt` | ISO or `''` | `resetScores` 376 | `mergeData` 322–334 |
+| `history` | `{ "<day>": count }` | `countCorrect` 389 | `renderToday` 394, streaks 384–387, Parent view |
+| `goalByDay` | `{ "<day>": goal }` (today's goal, frozen) | `countCorrect` 389, `setDailyGoal` 391 | `goalFor` 383 |
+| `dailyGoal` | 5, 10, 15 or 20 | `setDailyGoal` 391 | `goalFor`, Me panel |
+| `goalSetAt` | ISO | `setDailyGoal` 391 | `mergeData` 349 (latest choice wins) |
+| `goalFrom` | day | `setDailyGoal` 391 | `pendingGoalText` 393 |
+| `abilityTests` | `[ {id: ISO, parts: {"1".."4": {at, un, res: {"<ch>": {b, bOk, n?, nOk, r, sk?}}}}, seen: [assessment ID]} ]` (comment at 598–603) | `abStart` 670, `abShow` 675, `abFinish` 694 | `abilityHtml` 721, `studyPlan` 647, `abPick` 657, Parent view 732 |
+| `parentEmails` | `[lower-case email]`, at most 2 | `linkParent` / `unlinkParent` 470–481 (`merge: true`) | `loadCloudProgress` 414, rules, the parent's query in `findStudents` 492 |
+| `displayName` | string (from Google) | `storeDisplayName` 468 at every sign-in (`merge: true`) | Parent view (`cleanStudent` 448, invite 510) |
+| `parentAccepted`, `parentDeclined` | `[uid]` (≤ 50 each), **in a parent's own document** | `setChoice` 512–515 (`merge: true`) | `findStudents` 492 via `cleanChoice` 465 |
+
+Sign-in (`index.html:414, 418`): read `users/{uid}`; if this device's local data changed since its last merge for this
+uid (`y9localUpdatedAt` > `y9mergedAt[uid]`), `mergeData(local, cloud)`, else `mergeData(cloud, {})`; then
+`saveProgress()`. `mergeData` (`index.html:321–353`) is pure and order-independent for every field (union with
+"higher / later wins" rules and the two tombstone maps), which the migration below relies on.
+
+**localStorage** (signed out the app saves here; signed in it does not write these):
+
+| Key | Shape | Written by | Read by |
+|---|---|---|---|
+| `y9progress`, `y9scores`, `y9disputes`, `y9mistakes`, `y9mastered`, `y9disputesRemoved`, `y9resetAt`, `y9history`, `y9goalByDay`, `y9dailyGoal`, `y9goalSetAt`, `y9goalFrom`, `y9abilityTests` | JSON of the field of the same name (map `LS`, `index.html:407`) | `saveProgress` 412 (signed out) | `readLocal` 408, `loadProgress` 409, the sign-in merge 414 |
+| `y9localUpdatedAt` | ms timestamp (string) | `saveProgress` 412 | `loadCloudProgress` 414 |
+| `y9mergedAt` | `{ "<uid>": ms }` | `loadCloudProgress` 414 | `loadCloudProgress` 414 |
+| `y9showDiagrams` | `'1'` / `'0'` (device setting) | `setShowDiagrams` 781 | `index.html:779` |
+
+No `sessionStorage` or IndexedDB.
+
+**Document size for a heavy Year 9 user.** Measured with Firestore's documented size rules (string = UTF-8 bytes + 1,
+number 8, boolean 1, map = keys + 1 + values, + 32 per document) on a test record built from the real question IDs
+(script in `tests/output/p0a/size.js`, not committed): a goal met every day; every chapter done with a score; 250
+questions in the mistakes book (each with a correct day); every other Practice question (287) mastered; 200 disputes with
+the real question text; 100 removed disputes; an ability test every 28 days with all four parts.
+
+| Use | Size | Share of 1 MiB | Index entries (limit 40,000 per document) |
+|---|---|---|---|
+| 1 year | 115 KiB | 11.3% | about 13,800 |
+| 2 years | 148 KiB | 14.5% | — |
+| 3 years | 181 KiB | 17.7% | about 24,400 |
+
+The biggest fields after 3 years: `abilityTests` 60 KB (grows 20 KB a year), `mistakes` 35 KB and `disputes` 33 KB
+(both bounded by the question count), `history` and `goalByDay` 21 KB each (7 KB a year each). **The tighter limit is
+index entries, not bytes**: Firestore indexes every field path of every map by default (two entries each), and the
+date- and ID-keyed maps add one path per key. One Year 9 course alone is safe for years; two or more courses in one
+document (with the legacy Year 9 copy kept, item 9) would pass 40,000 entries. That favours one document per course.
+
+### 1.4 Firestore rules (item 6)
+
+`firestore.rules` (28 lines), tested by `tests/rules/rules.test.js` (36 checks, run by `tests/rules_emulator.py`):
+
+| Lines | Rule |
+|---|---|
+| 9–14 | `isLinkedParent()`: signed in, `email_verified == true`, email is a string, `email.lower() in resource.data.parentEmails` |
+| 17–19 | `match /users/{userId}/{document=**}`: the owner (`request.auth.uid == userId`) may read and write their document **and everything under it** (sub-collections included) |
+| 22–24 | `match /users/{userId}`: a linked parent may `get` and `list` the student document itself (the `list` serves the query `where('parentEmails','array-contains', <own email>)`); no write |
+| 26 | everything else denied |
+
+**What the Parent view reads:** the query `users where parentEmails array-contains <own verified email>`
+(`findStudents`, `index.html:495`), the parent's own document for `parentAccepted` / `parentDeclined` (`index.html:497`),
+and a `get` of `users/{studentUid}` on Refresh (`refreshStudent`, `index.html:530`). It writes only the parent's own
+document (`setChoice`). The rules test checks that a parent **cannot** read below the student document
+(`users/s1/extra/x`), so per-course documents need one new rule (2.1).
+
+### 1.5 Tools that write into index.html, and tests that parse it (item 7)
+
+| Tool | What it writes |
+|---|---|
+| `tests/sympy_new_bank.py --write` (`:418–`) | parses the `const EXTRA_QUESTIONS=` line as JSON, patches the `fig` / `idq` / `q` of matching entries in place, writes the line back; updates `docs/new-questions-review.md` |
+| `tests/sympy_step3b.py --write` (`:225–244`) | parses the same line, replaces or appends its 18 questions, writes the line back; updates the review file |
+| `tests/sympy_assessment_bank.py --write` (`:545, 571–594`) | replaces the whole `^const ASSESSMENT=.*;$` line; rewrites `docs/assessment-bank-review.md` |
+
+All three depend on `EXTRA_QUESTIONS` and `ASSESSMENT` each being **one line** of `index.html` in that exact form.
+
+**Tests that parse index.html:** every Node suite (22 `*.test.js`) takes the first `<script>…</script>` of `index.html`
+and runs it with stubbed `document`, `localStorage` and `firebase`, then reads globals (`CHAPTERS`, `ASSESSMENT`,
+`EXTRA_QUESTIONS`, `mergeData`, `cleanStudent`, …). `tests/dump-chapters.js:8` does the same for `sympy_check.py`
+(which also matches the bank against `EXTRA_QUESTIONS`) and `sympy_step3b.py`. `privacy.py` scans every tracked file.
+The browser suites load `http://localhost:8000/` (or the live URL) and seed `y9…` localStorage keys
+(`browser_audit.py`, `feature_ui.py`, `diagrams_step1_ui.py`) or use the app's globals. `figure_labels_ui.py` adds the
+assessment figures to its own copy of the page.
+
+---
+
+## Part 2 — Design
+
+### 2.1 Data model (item 8)
+
+**(a) One document per course**: `users/{uid}/courses/{courseId}`
+
+```
+users/{uid}                      account level (as today)
+  displayName, parentEmails, parentAccepted, parentDeclined
+  history, goalByDay, dailyGoal, goalSetAt, goalFrom          the one daily goal (2.7)
+  courseIds: ["y9", "s4"]        the courses this account has chosen, in the order chosen
+  lastCourse: "y9"               the course to open on a new device
+  progress, scores, … abilityTests   LEGACY Year 9 fields: kept, still written during the transition (2.2)
+users/{uid}/courses/{courseId}   one per course
+  progress, scores, disputes, mistakes, mastered, disputesRemoved, resetAt, abilityTests   (same shapes as today)
+  schema: 1, updatedAt: ISO
+```
+
+**(b) A per-course map inside `users/{uid}`**: `courses: { y9: {progress, …}, s4: {…} }`.
+
+| | (a) per-course documents | (b) map in one document |
+|---|---|---|
+| Size and index entries | each course has its own 1 MiB and 40,000 entries; Year 9 heavy use ≈ 181 KiB / 24,400 entries after 3 years (1.3) | all courses **plus the legacy Year 9 copy** share one limit: Year 9 alone is counted twice (≈ 49,000 entries after 3 years) — over the limit, and writes would fail |
+| Owner rules | none: `users/{userId}/{document=**}` already covers `courses/*` | none |
+| Parent rules | one new, additive rule: a linked parent may `get`/`list` `users/{uid}/courses/{id}`, checked with `get()` of the student document | none |
+| Parent reads | the query (as today) + one `get` per course | the query only |
+| Writes | the course document and the account document together, in one batch | one write; nested `mergeFields` paths (`courses.y9.mistakes`) |
+| Migration | new documents; the legacy fields are untouched | new map in the same document; legacy fields untouched, but they share its size |
+| A new course | its own document; nothing else grows | the shared document grows |
+| Cost | one more read per course at sign-in and in the Parent view | — |
+
+**Recommendation: (a).** Per-course documents keep every course and the legacy copy inside its own limits, the owner
+rule already allows them, and the only rule change is one additive parent rule.
+
+New parent rule (Phase 0b; full diff in its PR):
+
+```
+// Linked parent of the student: read only the student's course documents (not anything else below the student).
+function isLinkedParentOf(userId) {
+  return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string
+    && request.auth.token.email.lower() in get(/databases/$(database)/documents/users/$(userId)).data.parentEmails;
+}
+match /users/{userId}/courses/{courseId} {
+  allow get, list: if isLinkedParentOf(userId);
+}
+```
+
+The existing rules stay as they are, so the old app and the old Parent view keep working. Each parent read of a course
+document costs one extra document read (the `get()` in the rule).
+
+### 2.2 Migration of the legacy Year 9 data (item 9)
+
+**Principles:** idempotent; no field is ever deleted in Phase 0; the old live app keeps working until the new app is
+published (and an old tab left open after that loses nothing).
+
+**Cloud, at every sign-in (not once):**
+
+1. Read `users/{uid}` and `users/{uid}/courses/y9`.
+2. `remoteY9 = mergeData(courseDoc, legacyY9(userDoc))`, where `legacyY9` takes the eight legacy course fields
+   (`progress, scores, disputes, mistakes, mastered, disputesRemoved, resetAt, abilityTests`).
+3. The device merge as today: if this device's local Year 9 data changed since its last merge for this uid,
+   `y9 = mergeData(localY9, remoteY9)`, else `y9 = remoteY9`. The daily fields merge the same way at account level.
+4. Write in one batch: `courses/y9` = `y9` (+ `schema`, `updatedAt`); `users/{uid}`: the legacy fields = the same
+   `y9` (dual write, below), the daily fields, `courseIds` (add `"y9"` if missing; an account with legacy data and no
+   `courseIds` gets `["y9"]`), `lastCourse`.
+
+Why it is safe:
+
+- **Idempotent.** `mergeData` is a union with "higher / later / earlier-added wins" rules and two tombstone maps, so
+  re-merging the legacy fields every time changes nothing once they are in. Checked on a test record for this design:
+  `mergeData(mergeData(a,b), b)` equals `mergeData(a,b)`, and `mergeData(b,a)` equals it up to map key order (which
+  Firestore does not keep). A mastered mistake
+  or a removed dispute does not come back (the tombstones travel with the merge). Phase 0b tests this property directly.
+- **Nothing deleted.** The legacy fields stay; they are even kept up to date.
+- **Dual write during the transition.** The new app also writes Year 9 back to the legacy fields (same shapes, same
+  `mergeFields` write as today). So: (1) the old app, still open on another device or tab, reads current progress; (2)
+  rolling back the new app (reverting `index.html`) loses nothing. Size: the account document then holds one Year 9
+  copy (≈ 181 KiB after 3 years) and each course document its own. Dual writing stops in a later phase that the owner
+  approves; the legacy fields are deleted even later, never in Phase 0.
+- **The old app writing after the migration** (an old tab): it replaces the legacy fields whole with its own view.
+  Nothing is lost, because the next sign-in in the new app merges the legacy fields into `courses/y9` again (step 2).
+  Writes between two open apps can still overwrite each other until the next load — the same as two devices today.
+- **Sign-in merge during the migration:** a device that has signed-out Year 9 progress and signs in to an account
+  with only legacy cloud data gets local ∪ legacy in `courses/y9` and in the legacy fields, in one batch. If the batch
+  fails, nothing is written and the next sign-in tries again (the `y9mergedAt` marker is set only after a successful
+  write — a change from today, where it is set after a write that is not awaited).
+
+**localStorage:** no migration is needed for Year 9. The keys are already `y9`-prefixed, so they become the Year 9
+course's local store unchanged. New courses use the same pattern with their own prefix (`s4progress`, …,
+`s4localUpdatedAt`, `s4mergedAt`). The daily fields stay in `y9history`, `y9goalByDay`, `y9dailyGoal`, `y9goalSetAt`,
+`y9goalFrom` and become account-wide (the names stay so an old copy of the app still finds them; the prefix is then a
+historical name). New device-level keys: `courseCurrent` (the course last open on this device). `y9showDiagrams` stays
+one setting for all courses.
+
+**Rules during the transition:** the new parent rule is additive and is deployed before the new app is published
+(the old app does not read course documents, so it is unaffected). No existing rule changes.
+
+### 2.3 Question IDs (item 10)
+
+**Year 9 IDs never change.** Year 9 keeps its exact function and inputs (`<chapter>-hashId(<chapter>|<idq or q>)`, and
+`T<chapter>-…` for the assessment bank). The course layer adds `courseId: "y9"` to each Year 9 question but never feeds it
+into the Year 9 hash, and saved Year 9 data keeps bare IDs.
+
+**New courses:** `"<course>-" + hashId("<course>|" + (idq || q))`, for example `s4-0k3x9ab`; assessment questions
+`"<course>T-" + hashId("<course>|T|" + (idq || q))`. The course is in both the prefix and the hash input, so no ID can
+match a Year 9 ID (those start with a digit or `T<digit>`) or another course's. The unit is **not** in the ID, so moving
+a question to another unit, topic or level never changes its ID (a Year 9 chapter move does; Year 9 keeps that). The
+`idq` rule (keep the old text when rewording) applies to every course. Saved data keeps IDs as keys, so a course
+document's maps are keyed exactly like today's. `AB_ID_RE` gets a per-course form.
+
+**The ID snapshot test** (Phase 0b, `tests/ids-snapshot.test.js`, in run-all):
+
+- A committed file `tests/ids-y9.json` made from `main` at the start of Phase 0b: for each of the 537 Practice and 162
+  assessment questions, `{id, ch, level, text hash}`.
+- The test computes the same list from `git show main:index.html` and from the working `index.html` (with the course
+  layer loaded) and fails on **any** difference in either direction from the snapshot: an ID missing, an ID added, an
+  ID that now belongs to a different question, or a question whose ID changed. A deliberate Year 9 addition updates the
+  snapshot in the same PR, and the test prints the change.
+- It also fails if a new course's ID could be read as a Year 9 one (`/^T?\d/`), or if two IDs collide anywhere.
+
+### 2.4 Content files (item 11)
+
+| | (a) Year 9 inline; `content/<course>.js` for each new course | (b) move Year 9 out too |
+|---|---|---|
+| Year 9 risk | none: `index.html` content is unchanged byte for byte | every Year 9 question moves; IDs safe only if every byte of every text survives the move |
+| `--write` tools | unchanged for Year 9; new course tools write `content/<course>.js` | all three rewritten for a new file |
+| Tests | the 22 Node suites and `dump-chapters.js` keep reading `index.html`; new suites load `index.html` + `content/s4.js` | all 22 suites, `dump-chapters.js`, `sympy_check.py` and the browser tests change their loading |
+| Page size | `index.html` stays 375 KB; a course file is fetched only when that course is chosen | `index.html` shrinks; Year 9 users fetch a second file |
+| Consistency | two loading paths (inline and file) | one loading path |
+| `CLAUDE.md` | the single-file rule needs an owner-approved change: "the app is `index.html`; course content may be in `content/<course>.js`" | the same change |
+
+**Recommendation: (a).** It keeps Year 9 — the only course with live users and saved progress — exactly as it is,
+and costs no tool or test rewrite. A course file sets `window.COURSES[<id>] = {…}` and is loaded with a cache-busting
+version (`content/s4.js?v=<hash>`). Moving Year 9 out can be a later, separate decision with its own ID snapshot.
+
+### 2.5 Course structure (item 12)
+
+```
+course   { id, title, short, years: [7, 8], levels: [...], units: [...], features: {ability, bank, diagrams} }
+unit     { id, title, year?, topics: [...] }           Year 9: unit = chapter (id = the chapter number, num, strand)
+topic    { id, title, concepts (Summary cards), questionPool }
+question { s: level, q, a, alts, h, fig?, idq?, rv?, strategy? }
+```
+
+- **Year 9:** unit = chapter (Ch 1–9, 11–19; `id` = chapter number, so every saved key stays valid). Each chapter is one
+  topic (its Summary cards and question pool as now). Levels A, B, C, D, unchanged. Ch 10 and Ch 20 stay review
+  chapters (`rv`), mixed into the chapters they review. The ability test, `DEPS`, `YEAR8` and the assessment bank are
+  Year 9 course data.
+- **s4 (Stage 4):** units = the NSW Stage 4 focus areas (the list is to be taken from the current NSW syllabus when the
+  content is written; open question 4), each tagged `year: 7` or `year: 8`, so the home screen can show Year 7 and Year
+  8 groups. Levels `L1`, `L2`, `L3`. An optional `strategy` tag on a question (for example "draw a diagram", "work
+  backwards") for problem-solving practice, more important for `s3` / `s2` (OC prep). Saved progress is keyed by unit
+  id; the daily goal is shared (2.7).
+- `pickQuestions` (`index.html:420`) takes its counts per level from the course (Year 9: 5 A, 5 B, 3 C, 2 D).
+
+### 2.6 UI (item 13)
+
+- **Picker:** the home header (where "Year 9 Maths Review" is, `index.html:263`) shows the current course as a button
+  ("Year 9 ▾"). Tapping it opens a list: the account's courses, then "Add a course". The nav logo text and page title
+  follow the course. The Me panel gets "My courses" (add; hide a course from the list — its data is kept).
+- **Default:** an account with legacy Year 9 data (or signed-out `y9…` keys) opens Year 9 with no question asked. A new
+  account or device with no data sees the picker once. Afterwards: `courseCurrent` on this device, else `lastCourse` in
+  the account.
+- **Switching:** loads `content/<course>.js` if needed (with a "Loading…" state and an error message if it fails), keeps
+  the signed-in state, and shows that course's home. A running ability test asks first (`abGuard`, as today).
+- **Hidden for a course without an ability test or assessment bank:** the ability test card and "Your study plan"
+  (`abilitySlot`), the Parent view's Ability tests and Exams sections, and the Year 8 pointer. Also course-specific:
+  `REVIEW_NOTES` (Year 9 only), the dependency map. Today, Review mistakes, disputes, the gallery (course figures only)
+  and "Show diagrams" work in every course.
+
+### 2.7 Daily goal (item 14)
+
+| | (a) one goal per course | (b) one goal across all courses |
+|---|---|---|
+| Habit | separate streaks; practising another course does not count for this one | one daily habit and one streak, whatever the course |
+| Data | `history`, `goalByDay`, `dailyGoal`, `goalSetAt`, `goalFrom` move into each course document: a migration | **no migration**: these fields stay in `users/{uid}` and `y9history`, … as today |
+| Old app during the transition | its daily fields would split from the new app's | the old and new apps share the same daily fields and rules |
+| Parent view | one chart per course | one chart, as today |
+| Second student | own account, so own goal either way | the same |
+
+The counting rules stay exactly as they are: only first-try correct answers without a hint count (proofs: the first "I
+got it"); each question in a set counts once; a goal change starts the next Sydney day; today's goal is frozen in
+`goalByDay`; ability test answers never count.
+
+**Recommendation: (b).** The goal is about practising every day, the fields stay where they are (no migration), and the
+old app and the new app agree during the transition. The Today box can say which course the counted answers came from
+later, if wanted (it would need a per-course count, not part of Phase 0).
+
+### 2.8 Parent view (item 15)
+
+- After the student query (as today), read `courseIds` and `get` each `users/{uid}/courses/{id}`. If `courses/y9` does
+  not exist yet (the student has not opened the new app), show Year 9 from the legacy fields. Each course document goes
+  through the same cleaning as today (`cleanStudent`, extended per course: IDs checked against that course's questions,
+  chapter / unit keys against that course's units, ≤ limits). A course whose content file is not loaded is loaded first.
+- Layout: the summary and the daily history once (account level); then one chip per course ("Year 9", "Stage 4"), and
+  below it that course's units, mistakes, disputes and (if the course has one) ability tests.
+- Rules: a linked parent may read the student document (as today) and the student's `courses/*` documents (2.1), never
+  write, never read anything else below the student; the parent's own choices stay in the parent's own document.
+
+### 2.9 Test plan for Phase 0b (item 16)
+
+| Test | Checks |
+|---|---|
+| ID snapshot (`ids-snapshot.test.js`) | every Year 9 Practice and assessment ID equal to the committed snapshot and to `main`; no new-course ID can look like a Year 9 one; no collision (2.3) |
+| Marking diff = 0 | for every Year 9 question, `isCorrect` on the stored answer, every alt and the existing must-be-wrong lists gives the same result on `main` and on the branch (diff 0); the existing marking suites pass unchanged |
+| Migration (emulator) | legacy-only account → `courses/y9` equals the legacy data and the legacy fields are unchanged; run twice → no change (idempotent); legacy + `courses/y9` differing → the merge; mastered and removed tombstones not resurrected; old app writes after migration → picked up at the next sign-in; signed-out local data + legacy cloud → union in both places; failed batch → nothing written and `y9mergedAt` not set |
+| Rules (emulator) | owner reads and writes `users/{uid}` and `courses/*`; linked parent `get` / `list` of `courses/*`, cannot write them, cannot read other paths below the student (`extra/x` still denied); unlinked, unverified, signed-out and other students denied; **the old path still works** (every existing rules check passes unchanged) |
+| localStorage | an old-app snapshot of every `y9…` key → the new app shows the same Year 9 progress, goal and streak; no `y9…` key renamed or deleted; a new course writes only its own prefix |
+| Course picker (browser) | the default for a legacy account (Year 9, no question), for a new account (the picker), switching and back keeps progress, a missing course file shows an error, hidden sections for a course with no ability test; iPhone, iPad, laptop, light and dark |
+| Parent view (browser) | per-course chips; a student with only legacy data; a course document with hostile values (the XSS suite extended) |
+| Privacy scan | as today, on every tracked file including `content/*.js` |
+| Deliberate faults | the ID snapshot fails when (1) a Year 9 question text changes without `idq`, (2) `courseId` is fed into the Year 9 hash, (3) a Year 9 question is removed; the migration tests fail when (4) the migration deletes a legacy field, (5) a mastered mistake comes back after a second migration, (6) the local data is dropped in the sign-in merge, (7) the parent rule allows a write, (8) the parent rule allows reading `users/{uid}/extra/*` |
+
+### 2.10 Risks and open questions for the repo owner (item 17)
+
+1. **Single-file rule.** `CLAUDE.md` says "Keep the single-file HTML design for the app." Recommendation 2.4 (a) needs
+   it changed to allow `content/<course>.js`. Approve?
+2. **Daily goal across courses** (2.7 b): one streak for all of an account's courses. Approve, or one per course?
+3. **Dual write** of Year 9 to the legacy fields during the transition (2.2): approve, and who decides when it stops
+   (a later phase)? It roughly doubles Year 9's stored data until then.
+4. **s4 units:** confirm the source for the Stage 4 focus areas (the current NSW Mathematics K–10 syllabus) and how each
+   one is tagged Year 7 or Year 8 (the syllabus groups by stage, not year: the school's scope and sequence, or the
+   owner's choice?).
+5. **Levels:** `L1`/`L2`/`L3` for s4 — what does each level mean, and how many questions per level in a practice set?
+6. **Ability test for s4:** none at first (sections hidden, 2.6). Is a later s4 ability test wanted?
+7. **Year 8 pointer:** `YEAR8` (`index.html:614`) points a weak basic skill to a Year 8 textbook chapter. Once s4
+   exists, should it point to the matching s4 unit instead?
+8. **Course choice for the second student:** may any account add any course, or should `s3`/`s2` be offered only when
+   chosen? (No profiles; the student chooses.)
+9. **Parent view with two students** on different courses: the chips per student and per course — acceptable layout?
+10. **Index-entry limit:** heavy use is far below the limits per course (1.3), but `abilityTests` and the daily maps grow
+    without end. Add single-field index exemptions for the date-keyed maps (they are never queried), or cap them later?
+11. **Old tabs after the switch-over:** an old app left open can overwrite the legacy fields; the new app recovers at
+    the next sign-in (2.2). Acceptable, or show "a new version is available — reload" in the new app only?
+12. **Content tools for s4:** a new generator (like `sympy_new_bank.py`) writing `content/s4.js` with sympy-checked
+    answers — confirm the same rules (every answer recomputed, `idq` for rewordings, review list in `docs/`).
+13. **Textbook source for s4:** which textbook or syllabus examples are the skills source (the "never copy" rule applies
+    as for ICE-EM)?
+14. **Rules deploy:** the additive parent rule must be deployed (by the owner's say-so) before the new app is published;
+    confirm that order.
+
+### 2.11 Decisions (owner, 2026-12-09)
+
+1. **Single-file rule:** approved. New courses may live in `content/<course>.js`; Year 9 stays inline in `index.html`.
+2. **One daily goal across all courses:** approved (2.7 b).
+3. **Dual write of Year 9 to the legacy fields:** approved. It stops only when the owner says so; the legacy fields are
+   never deleted without the owner's approval.
+4. **s4 units:** the 18 Stage 4 topics of the owner's content map, one unit each, tagged year 7 or 8 (the list will be
+   given in the Phase 1 prompt).
+5. **s4 levels:** L1 school level, L2 two-step, L3 extension. Practice set: 6 L1 + 5 L2 + 4 L3. Bank: 8 L1 + 8 L2 + 6 L3
+   per unit.
+6. **No s4 ability test** for now.
+7. **Year 8 pointer:** will link to the matching s4 unit in Phase 1.
+8. **Courses offered:** only courses that have content.
+9. **Parent view layout** (2.8): approved.
+10. **Index growth:** add single-field index exemptions (Phase 0b).
+11. **Old tabs:** accepted; a "new version, reload" check is a later item.
+12. **s4 generator:** `tests/sympy_s4_bank.py --write` → `content/s4.js`, every answer checked by sympy, `idq` for
+    rewordings, review list `docs/s4-questions-review.md`.
+13. **s4 content:** own questions only; no NESA or textbook wording.
+14. **Deploy order:** the rules and the index exemptions are deployed (only on the owner's say-so) before the Phase 0b PR
+    is merged.
