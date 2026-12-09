@@ -13,7 +13,8 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Recommendations for the owner:** one Firestore document per course (`users/{uid}/courses/{courseId}`) with one
   additive parent rule; Year 9 stays inline in `index.html` and each new course goes in `content/<course>.js`; one daily
   goal across all courses (no migration). Idempotent migration with the legacy fields kept and written during the
-  transition; Year 9 IDs never change (an ID snapshot test); new-course IDs include the course. 14 open questions.
+  transition; Year 9 IDs never change (an ID snapshot test); new-course IDs include the course. 14 open questions,
+  decided by the owner on 2026-12-09 (2.11).
 - **Tests:** none changed. Baseline on `main` (`ea80a27`): local 45 of 45 suites passed, `--live` 46 of 46.
 
 ## 2026-12-09 — Diagrams step 4: solids and composite shapes (Ch 16) — PR #19, branch `feature/diagrams-step4`

@@ -1,6 +1,6 @@
 # Course layer: design and inventory (Phase 0a)
 
-Status: **design only, for the repo owner's decisions.** No app code, rules, tests or tools change in Phase 0a.
+Status: **design; the owner's decisions are in 2.11.** No app code, rules, tests or tools change in Phase 0a.
 Line numbers refer to `main` at `ea80a27` (2026-12-09).
 
 The app will hold more than one course:
@@ -433,3 +433,25 @@ later, if wanted (it would need a per-course count, not part of Phase 0).
     as for ICE-EM)?
 14. **Rules deploy:** the additive parent rule must be deployed (by the owner's say-so) before the new app is published;
     confirm that order.
+
+### 2.11 Decisions (owner, 2026-12-09)
+
+1. **Single-file rule:** approved. New courses may live in `content/<course>.js`; Year 9 stays inline in `index.html`.
+2. **One daily goal across all courses:** approved (2.7 b).
+3. **Dual write of Year 9 to the legacy fields:** approved. It stops only when the owner says so; the legacy fields are
+   never deleted without the owner's approval.
+4. **s4 units:** the 18 Stage 4 topics of the owner's content map, one unit each, tagged year 7 or 8 (the list will be
+   given in the Phase 1 prompt).
+5. **s4 levels:** L1 school level, L2 two-step, L3 extension. Practice set: 6 L1 + 5 L2 + 4 L3. Bank: 8 L1 + 8 L2 + 6 L3
+   per unit.
+6. **No s4 ability test** for now.
+7. **Year 8 pointer:** will link to the matching s4 unit in Phase 1.
+8. **Courses offered:** only courses that have content.
+9. **Parent view layout** (2.8): approved.
+10. **Index growth:** add single-field index exemptions (Phase 0b).
+11. **Old tabs:** accepted; a "new version, reload" check is a later item.
+12. **s4 generator:** `tests/sympy_s4_bank.py --write` → `content/s4.js`, every answer checked by sympy, `idq` for
+    rewordings, review list `docs/s4-questions-review.md`.
+13. **s4 content:** own questions only; no NESA or textbook wording.
+14. **Deploy order:** the rules and the index exemptions are deployed (only on the owner's say-so) before the Phase 0b PR
+    is merged.
