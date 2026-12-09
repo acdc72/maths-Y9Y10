@@ -591,10 +591,12 @@ fig: { t: "spinner", sectors: ["1","2","3","4","5","6","7","8"] }
 | #15 | `feature/diagrams-step3a` | **Step 3a**: coordinate grid (the 16 HELPFUL Ch 11 questions), grid point-label ownership, grid tests (see 5.8); after the owner's review: sketch style for the 5 coordinate and equation answers, tick numbers kept clear of point labels (see 5.9) | merged 2026-12-08 |
 | #18 | `feature/diagrams-step3b` | **Step 3b**: parabolas (`curves`) and labelled lines on the grid figure; 18 new graph questions (12 in Ch 17 for 17E/17G, 6 in Ch 11 for 11D/11E); Ch 17 card “Graphs of quadratics”; the Ch 11 C1 and C2 card figures (see 5.10); owner's review fixes (see 5.11) | merged 2026-12-08 |
 | later | — | Distance–time graphs (Ch 18, gap 18A/18B), solving simultaneous equations by graph (Ch 14, gap 14A), the Ch 14 and Ch 18 card figures, the Ch 17 C2 three-parabola card figure (Δ > 0, = 0, < 0), 11H circles | not started |
-| later | — | Steps 4–8 (4.1) | not started |
+| #19 | `feature/diagrams-step4` | **Step 4**: solids (18 questions: 16 in Ch 16, `1-05c3a3n`, `2-17akyuh` with its 4.3 rewording) and composite shapes (3 Ch 16 questions), the Ch 16 C1 and C2 card figures, `sympy_new_bank.py --write` for figures (see 5.12) | merged 2026-12-09 |
+| later | — | Steps 5–8 (4.1); the area models of step 6 (Ch 1, 4 and 17 questions; the Ch 1 C2 and C4 and Ch 4 C3 cards) | not started |
+| later | — | The 7 Ch 16 NO questions (circle, sphere, time) if a figure is wanted after all; figures for the assessment bank's Ch 16 questions | not started |
 | later (low priority) | — | Read grids: when the window starts at −1, the x-axis “−1” and the y-axis “−1” sit stacked in the corner | not started |
 | later (low priority) | — | The y = 3x − 2 read grid (Ch 11, `11-0hqurv7`): the halos of the y-axis numbers −3 and −4 break the line into short bits | not started |
-| later (low priority) | — | `figure_labels_ui.py` measures with Segoe UI only; a check with another font (iPad, Mac) is not covered | not started |
+| later (low priority) | — | `figure_labels_ui.py` measures with Segoe UI only. Step 4 added `--font Arial` (report only, 5.12): it finds the top y-axis number touching a thin line on 6 “Use the graph” grids; no other font is checked | not started |
 
 **Wording from 4.3, done in `fix/wording-and-step0`** (every number kept; the answers were recomputed with sympy
 and are unchanged):
@@ -619,8 +621,8 @@ and are unchanged):
 
 The histogram part of the Ch 19 C2 card waits for step 7.
 
-**Still to do from 4.3** (they refer to a figure, so each goes with its figure): `2-17akyuh` (solids, step 4),
-`7-0u4fvuw`, `7-1wgg6y2`, `7-13at71l`, `9-0a8rkv2`, `9-1woqx6t`, `9-06npq6r` (step 2).
+**Still to do from 4.3** (they refer to a figure, so each goes with its figure): `2-17akyuh` (solids, step 4; done in
+PR #19, see 5.12), `7-0u4fvuw`, `7-1wgg6y2`, `7-13at71l`, `9-0a8rkv2`, `9-1woqx6t`, `9-06npq6r` (step 2).
 
 ### 5.3 How it is built (for the next steps)
 
@@ -1105,3 +1107,108 @@ The owner checked the 18 answers (all correct) and kept the x =/y = marking fix.
   - `figure_labels_ui.py`: the label moved 40 units, the tick number moved, the numbers drawn under the curve, and
     the curve labels placed as first built (gap 4.5 in `17-0y2vbt8`), and the PR as first opened (the card's
     “(3, 0)”).
+
+### 5.12 Step 4 as built: solids and composite shapes (Ch 16)
+
+**Scope (owner's brief, 2026-12-09):** the 18 solid questions of section 1 (16 in Ch 16, `1-05c3a3n` in Ch 1, `2-17akyuh`
+in Ch 2, REQUIRED), the 3 composite 2D shapes of Ch 16 (`16-08vbeb3` REQUIRED, `16-1f9k7jj`, `16-17jp8x4`) and the two
+Ch 16 Summary cards. Composite shapes were step 6 in 4.1; they come here, and the area models stay for later (5.2).
+
+**Format**
+
+```js
+// a solid: kind cube | box | triprism | cyl | cone | sphere | hemicyl, or pair (two solids and an arrow)
+fig: { t: "solid", need: "H", kind: "cone", r: { l: "5 cm", v: 5 }, h: { l: "12 cm", v: 12 }, s: { l: "s" } }
+//   cube: a; box: w (front), d (depth), h (height); triprism: b (base), h (triangle height), len; cyl, hemicyl: r, h;
+//   cone: r, h (dashed, only when given), s (slant edge); sphere: r. Options: shade: "curved" (cylinder), rdir: "left"
+//   (radius to the left), stick: { l: "?" } (the 2-17akyuh diagonal), note: "V = 72π cm³", water: { l: "d" } (a box as a
+//   tank, the depth on a dimension line), area: { l: "A" } and shade: true (card prism), small, cap, desc, alt, scale.
+fig: { t: "solid", kind: "pair", items: [ { kind: "sphere", r: { … } }, { kind: "cyl", r: { … }, h: { l: "h" } } ] }
+//   in a pair an item may have zoom (drawn that many times larger; the pair is then not to scale), and a cone hon (its
+//   height label written on the dashed height, from that fraction of it up; PR #19 review)
+// a composite shape: kind semi (rectangle with a semicircle on the right end, or on: "top"), hole (shaded rectangle with a
+// circle cut out), hex (regular hexagon), split (card: an L-shape split in two)
+fig: { t: "comp", need: "R", kind: "semi", w: { l: "12 cm", v: 12 }, h: { l: "5 cm", v: 5 } }
+```
+
+**One projection for every solid:** a true orthographic view from 25° round and from above, with sin(elevation) = 0.4,
+so every horizontal circle is an ellipse 0.4 times as tall as it is wide, and every box, prism and cylinder is drawn the
+same way. Hidden edges come from the faces: a face is seen when its outward normal points towards the viewer, and an edge
+next to no seen face is dashed (on a box, the three edges at the back bottom-left corner). Cylinders: the top ellipse
+whole; the bottom ellipse solid at the front and dashed at the back. Cones: the slant sides touch the base ellipse where
+sin t = (ellipse height) / (cone height); the base arc in front of those points is solid, the arc behind them dashed.
+Sphere: an outline circle, the equator solid at the front and dashed at the back. Hemisphere on a cylinder: the join
+ellipse dashed at the back (hidden by the dome).
+
+**Marks**
+
+- Radius: a line from the centre of the top (cylinder) or base (cone; it ends where the slant side touches the base, so
+  height, radius and slant height make the right-angled triangle), with a dot at the centre and the label beside it.
+- Height: a dashed perpendicular inside a cone, with a right-angle mark, only when the question gives the height; a
+  dimension line with end ticks beside a cylinder or prism. Slant height: beside the slant edge.
+- The unknown: the question's own letter or “?”, in the accent colour (s on `16-0lpipgk`, r on `16-1tu0954`, h on
+  `16-14kfffc`, d on `16-14o3ouw`, “?” on the `2-17akyuh` stick). Nothing else is in the accent colour, and the cards'
+  r, h and A are plain (decision 6, 5.1).
+- `16-04f3ume`: the curved surface lightly shaded. `16-1f9k7jj`: the lawn shaded, the hole white (even-odd fill).
+  `16-17jp8x4`: six equal sides, one tick each, no line inside. `16-08vbeb3`: the rectangle–semicircle join dashed.
+- Two-object figures (`16-14kfffc`, `16-14o3ouw`): the two solids side by side, an arrow between them, the water shaded
+  in the tank and its depth d on a dimension line.
+
+**Labels.** Every label is copied from the question or card text. In three questions the text gives bare numbers with
+one unit at the end (“5×4×3 cm”, “radius 5, height 8 cm”, “radius 3, height 4 cm”); their labels are the bare numbers and
+the alt text starts “All lengths in cm.” A label is placed beside the middle part of its own line (t = 0.5, 0.42, 0.58,
+…, both sides, gaps 5, 8, 12) at the first spot that is clear of every stroke and label and nearer its own line than any
+other stroke, curves and dashed lines included (first 1.5 times as near and 8 units nearer, then 3 units nearer). If no
+spot works, the label goes just outside with a short pointer from the middle of its line (up to 86 units out), never in
+line with its own line. **A pointer crosses no other stroke** (outline, slant edge, rim, dashed edge; owner, PR #19
+review). The one exception, chosen by the owner: a radius label's pointer may cross the curves round the radius (the rim,
+the equator, a circle outline) when the radius is inside a closed rim too small for the label; never a straight edge.
+Radius pointers (that exception): both “3 cm” in `16-14kfffc`, “9 cm” in `16-14o3ouw`, “3 m” in `16-1f9k7jj`, and “r” on
+the small card cylinder, sphere and cone. Other pointers, crossing nothing: “15 cm” on the `16-14o3ouw` tank and A₁ on
+the C1 card. No label needs the last-resort spot (`data-fb`).
+
+**A label on its line** (PR #19 review). A pointer out of a cone crosses its slant edge, so in `16-14o3ouw` the height
+label “20 cm” is written on the dashed height (`hon`), the dashes broken round it, at the first spot from 0.45 of the
+height upwards that is 10 units clear of every other stroke; the cone is drawn twice as large and the tank 0.6 times
+(`zoom`, in a “Not to scale” pair), so the label sits well inside the cone. Before, “20 cm” sat outside the right slant
+edge with a pointer across it and read as the slant height.
+
+**Size.** One solid at most 280 units wide (labels 16.3 px at 320 px), a pair at most 320 (about 16 px), the small card
+figures 150, composite shapes 255. Drawn to scale from the given values. **“Not to scale”** on 5 figures:
+`16-1raevxf` (30 cm deep against a 1.5 m radius: drawn 0.6 of the radius deep, a readable shape as the owner asked), `16-1tu0954` (the
+radius is the unknown), `16-14kfffc` (the cylinder's height is the unknown), `16-14o3ouw` (the tank's height is not given
+and the water depth is the unknown), `1-05c3a3n` (algebra only).
+
+**Wording:** `2-17akyuh` now reads “… Find the length of the longest straight stick (dashed) that fits inside, correct to
+1 decimal place.” (4.3). The old text is its `idq`, so the ID and saved progress are unchanged; every number is kept. No
+other question text changed.
+
+**Cards.**
+- C1 “Area of composite shapes” (concept REQUIRED): an L-shape split by a dashed line into A₁ and A₂ (“Add the parts”) and
+  a shaded rectangle with a hole A₂ (“Subtract the hole”), where A₁ names the whole rectangle: outside its top-left corner,
+  with a short pointer to the outline, never inside the shading (PR #19 review: inside, it read as “A₁ = shaded area”). The
+  card text gains one line naming both: “A = A₁ + A₂” and “shaded area = A₁ − A₂, where A₁ is the whole rectangle and A₂
+  is the hole.”; the alt text says the same. Worked example (HELPFUL): rectangle 8 × 5 with a semicircle of radius 4 on the 8 side; the
+  example's first line now says “on the 8 side”.
+- C2 “Surface area & volume of solids” (HELPFUL): a prism (the triangular end face shaded and labelled A, the length h,
+  for V = Ah), a cylinder (r, h), a sphere (r) and a cone (r, h), captioned; worked example: cylinder r = 3, h = 10 to
+  scale. No card title changed, so the assessment bank's concept tags still match.
+
+**Generated questions.** 14 of the 21 come from `tests/sympy_new_bank.py`. Their `fig` (and the `2-17akyuh` `idq`) is
+in that script, and `python sympy_new_bank.py --write` writes them into `EXTRA_QUESTIONS` in place; `sympy_check.py` fails
+if the two differ. The other 7 are original Ch 16 questions, edited in `CHAPTERS` as before.
+
+**Tests:** `diagrams-step4.test.js` (Node), `diagrams_step4_ui.py` (browser) and the step 4 check in
+`figure_labels_ui.py` (every dimension label nearer its own line than any other stroke, measured on the real strokes). The
+Node suite fails, each for the right reason, on 12 deliberate faults: the answer in a label, a radius label moved to the
+height line, a hidden edge drawn solid, the hexagon's six triangles drawn, a missing alt text, the `2-17akyuh` stick
+labelled with its length, an unknown not in the accent colour, a cylinder's back arc drawn solid, a label not from the
+question, and (PR #19 review and approval) the `16-14o3ouw` pointer drawn across the slant edge, the C1 card's A₁ back
+inside the shading, and the `16-14kfffc` cylinder's radius pointer drawn across the height dimension line (a radius
+pointer may cross curves, never a straight line). Both suites check that no pointer crosses another stroke (the radius exception above); both fail on the PR as
+first opened (`16-14o3ouw`, and the Node suite also on the C1 card). `figure_labels_ui.py` fails when the label placer ignores the “nearer its own line” rule (“12 cm” in
+`16-0lpipgk` ends up nearer the cone's dashed back arc), a stroke the earlier lines-only check did not measure.
+
+**Font check (report only).** `figure_labels_ui.py --font Arial` draws every label in Arial: no problem in any step 4
+figure; 6 problems in 6 step 3b “Use the graph” grids (`11-0hqurv7`, `11-0lyct16`, `11-1f3rd77`, `17-018i56q`,
+`17-0q1ok37`, `17-19nysdo`), each the top y-axis number touching a thin line (`path.fa`). Listed under “later” in 5.2.

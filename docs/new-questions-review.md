@@ -81,7 +81,7 @@
   **Answer:** 19−6√2 *(Ch 10 review and problem-solving style)* — also accepts: 19-6sqrt(2)  
   *Hint/model:* (3√2)² − 2(3√2)(1) + 1 = 18 − 6√2 + 1 = 19 − 6√2  
   *Checked by:* sympy simplify(answer − expected) = 0
-- **[C]** A cylindrical jar has base radius 3 cm and height 9 cm. Find the length of the longest straight stick that fits inside, correct to 1 decimal place.  
+- **[C]** A cylindrical jar has base radius 3 cm and height 9 cm. Find the length of the longest straight stick (dashed) that fits inside, correct to 1 decimal place.  
   **Answer:** 10.8 *(Ch 10 review and problem-solving style)* — also accepts: 10.8 cm  
   *Hint/model:* The longest stick goes from one edge of the base to the opposite edge of the top: d² = 6² + 9² = 117; d = √117 ≈ 10.8 cm  
   *Checked by:* sympy value rounded to the stated d.p.

@@ -3,6 +3,45 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-09 — Diagrams step 4: solids and composite shapes (Ch 16) — PR #19, branch `feature/diagrams-step4`
+- **Solids** (`t: "solid"`, `docs/diagram-audit.md` 5.12): cube, rectangular prism, triangular prism, cylinder, cone,
+  sphere, hemisphere on a cylinder, and two solids with an arrow. One orthographic projection for every solid, hidden
+  edges found from the faces and drawn dashed; on a cylinder's or cone's base the front arc is solid and the back arc
+  dashed. Radius from the centre to the rim, a cone's height as a dashed perpendicular, a cylinder's or prism's height as a
+  dimension line, the slant height on the slant edge. Each label is placed beside its own line, nearer it than any other
+  stroke, or outside with a pointer.
+- **Composite shapes** (`t: "comp"`): a rectangle with a semicircle (join dashed), a shaded rectangle with a hole left
+  white, a regular hexagon with six equal ticks and no inner lines, and (card) an L-shape split in two.
+- **21 questions** get a figure: 18 solids (16 in Ch 16, `1-05c3a3n`, and `2-17akyuh`, REQUIRED) and 3 composite shapes
+  (`16-08vbeb3` REQUIRED, `16-1f9k7jj`, `16-17jp8x4`). The unknown is the question's own letter in the accent colour
+  (s, r, h, d, and “?” on the `2-17akyuh` stick); no answer is drawn. “Not to scale” on 5 (`16-1raevxf`, `16-1tu0954`,
+  `16-14kfffc`, `16-14o3ouw`, `1-05c3a3n`).
+- **Wording:** `2-17akyuh` reads “… the longest straight stick (dashed) that fits inside …” (4.3); the old text is its
+  `idq`, so the ID is unchanged; every number kept. No other question text changed; every answer unchanged (sympy).
+- **Cards:** Ch 16 C1 “Area of composite shapes”: “Add the parts” and “Subtract the hole” figures (REQUIRED) and the
+  worked example (8 × 5 rectangle with a semicircle of radius 4 on the 8 side); one line of card text added and the
+  example's first line made precise. C2 “Surface area & volume of solids”: prism, cylinder, sphere and cone with r and h
+  (and A), and the worked example cylinder r = 3, h = 10.
+- **Generated questions:** `sympy_new_bank.py --write` writes a question's `fig` and `idq` from the script into
+  `EXTRA_QUESTIONS` in place (14 of the 21); `sympy_check.py` fails if they differ.
+- **Tests:** new `diagrams-step4.test.js` (83 after the review, with 12 deliberate faults each caught for the right reason) and
+  `diagrams_step4_ui.py` (146), both in run-all; `figure_labels_ui.py` checks every solid and composite label against all
+  strokes (arcs and dashed lines included) and that no pointer crosses a stroke, and has a report-only `--font Arial` mode; `wording-step0.test.js` counts 17
+  reworded questions and uses a still-unbuilt type. Local run: 45 of 45 suites passed. Arial font check: no problem in a
+  step 4 figure; 6 step 3b “Use the graph” grids have the top y-axis number touching a thin line (listed as later).
+- Later (5.2): area models (Ch 1, 4, 17 and their cards), the 7 Ch 16 NO questions, the bank's Ch 16 figures.
+- **Owner's review of PR #19** (`docs/diagram-audit.md` 5.12):
+  - C1 card “Subtract the hole”: A₁ now names the whole rectangle, outside its corner with a pointer to the outline (it sat
+    inside the shading and read as “A₁ = shaded area”); text “shaded area = A₁ − A₂, where A₁ is the whole rectangle and A₂
+    is the hole.”; alt text to match.
+  - `16-14o3ouw`: “20 cm” is written on the cone's dashed height, the line broken round it (its pointer crossed the slant
+    edge and read as the slant height); the cone is drawn larger in the pair (still “Not to scale”).
+  - New rule: a pointer crosses no other stroke; owner's exception: a radius label's pointer may cross the curves round a
+    radius too small for its label. In the engine, `diagrams-step4.test.js` and `figure_labels_ui.py`; 2 new deliberate
+    faults (the pointer across the slant edge, A₁ inside the shading), both caught; on approval, a third (a radius
+    pointer across the `16-14kfffc` height dimension line: radius pointers may cross curves, never a straight line),
+    caught. Answers unchanged.
+
 ## 2026-12-08 — Diagrams step 3b: parabolas and line graphs (Ch 17 and Ch 11) — PR #18, branch `feature/diagrams-step3b`
 - **Grid figure: curves and labelled lines** (`docs/diagram-audit.md` 5.10). `curves: [{eq, l}]` draws a parabola from
   its equation (brackets allowed) as exact quadratic Bézier pieces, clipped to the window, same unit on both axes, in

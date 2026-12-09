@@ -76,6 +76,23 @@
   character further from any other crossing (a line meeting an axis, two
   lines meeting, O) (docs/diagram-audit.md 5.11). Graph questions are
   written in `tests/sympy_step3b.py` and put into index.html with `--write`.
+- Solids and composite shapes (`t: "solid"`, `t: "comp"`, docs/diagram-audit.md
+  5.12): one projection for every solid (the engine's orthographic view; a
+  horizontal circle is an ellipse 0.4 times as tall as it is wide). Hidden
+  edges are always dashed; on a cylinder's or cone's bottom ellipse the front
+  is solid and the back dashed. Radius: a line from the centre of the top or
+  base to the rim, labelled beside it. Height: a dashed perpendicular inside
+  a cone, a dimension line beside a cylinder or prism. Slant height: on the
+  slant edge. The unknown is the question's own letter or "?" in the accent
+  colour; never draw a value the student must find. Every dimension label is
+  nearer its own line than any other stroke (dashed ones and ellipse arcs
+  included) and never crossed by one. A pointer crosses no other stroke;
+  the one exception is a radius label's pointer, which may cross the curves
+  round a radius too small for its label. Draw to scale; where that would be
+  unreadable, or a size is not given, draw a readable shape with "Not to
+  scale". A figure for a question from `tests/sympy_new_bank.py` goes in that
+  script (`fig=`, and `idq=` for a rewording) and into index.html with
+  `python tests/sympy_new_bank.py --write`; never hand-edit `EXTRA_QUESTIONS`.
 - Assessment bank (`ASSESSMENT` in index.html): edit only
   `tests/sympy_assessment_bank.py` and run it with `--write` (it rewrites
   the bank line and docs/assessment-bank-review.md). Every question needs

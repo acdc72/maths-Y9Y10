@@ -10,11 +10,18 @@ added to the test's copy of the gallery page and checked the same way. The SVG i
 not depend on the screen size; it runs once, in light mode at 390 px. It also checks that "13 cm" in 7-078n7h1 sits
 beside a side's midpoint, far from the dimension lines.
 Part 2, at 320 and 390 px in the real Summary and Practice cards: ticks and arcs big enough to read (see MARKS).
-Usage: python figure_labels_ui.py [url]"""
+Step 4 (5.12), solids and composite shapes: every dimension label (or its pointer's start) is nearer its own edge, radius line
+or dimension line than any other stroke of the figure, measured along the real strokes (ellipse arcs, rims, dashed hidden
+edges and the dashed height included); the radius label is nearer its radius line than the rim or the height.
+Font check (report only): python figure_labels_ui.py [url] --font Arial draws every figure label in Arial and lists the
+figures with problems; it always exits 0 (docs/diagram-audit.md 5.12).
+Usage: python figure_labels_ui.py [url] [--font NAME]"""
 import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from playwright.sync_api import sync_playwright
-url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
+FONT = sys.argv[sys.argv.index('--font') + 1] if '--font' in sys.argv else None
+argv = [a for i, a in enumerate(sys.argv) if a != '--font' and (i == 0 or sys.argv[i - 1] != '--font')]
+url = argv[1] if len(argv) > 1 else 'http://localhost:8000/'
 base = url.split('?')[0]
 res = []
 def ok(c, m):
@@ -135,7 +142,23 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
     let rdn=0;const fg=svg.closest('figure');if(fg&&fg.dataset.read){const g=fg.dataset.grid.split(' ').map(Number),[x0,x1,y0,y1,u]=g,tk=[...svg.querySelectorAll('text.ftk')].map(t=>{const b=t.getBBox();return {s:t.textContent.replace('−','-'),q:[b.x,b.y,b.x+b.width,b.y+b.height]};});
       for(let k=x0;k<=x1;k++)if(k){const m=tk.find(t=>+t.s===k&&t.q[1]>0&&Math.abs((t.q[0]+t.q[2])/2-k*u)<=1);rdn++;if(!m)bad.push(`read grid: x-axis number ${k} missing or not centred below its tick`);}
       for(let k=y0;k<=y1;k++)if(k){const m=tk.find(t=>+t.s===k&&t.q[2]<0&&Math.abs((t.q[1]+t.q[3])/2+k*u)<=1.5);rdn++;if(!m)bad.push(`read grid: y-axis number ${k} missing or not centred left of its tick`);}}
-    out.push({id:name(sec),bad,gaps,crv,rdn,pto14,card:!sec.id,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
+    // step 4 (5.12): solids and composite shapes. A dimension label's centre (or its pointer's start) is nearer its own line
+    // than any other stroke (outline, rim and other ellipse arcs, dashed hidden edges, the dashed height, dimension lines,
+    // the arrow; not ticks, pointer lines, right-angle marks or arrowheads). Points of another stroke that lie on the
+    // label's own line do not count. A radius label is checked the same way against the rim and the height.
+    let sol=0,rad=0,sbad=0,npt=0,pbad=0;if(svg.closest('figure[data-solid],figure[data-comp]')){
+      const st=[...svg.querySelectorAll('line,path,polygon')].filter(e=>getComputedStyle(e).stroke!=='none'&&!e.matches('[data-ptrline],[data-tick]')&&!(e.tagName==='line'&&e.getTotalLength()<=12))
+        .map(e=>{const n=e.getTotalLength(),ps=[];for(let d=0;d<=n;d+=1){const p=e.getPointAtLength(d);ps.push([p.x,p.y]);}if(e.tagName==='polygon'){const v=nums(e.getAttribute('points'));for(let i=0;i<v.length;i+=2)ps.push([v[i],v[i+1]]);}return{e,ps};});
+      svg.querySelectorAll('text[data-own]').forEach(t=>{const o=nums(t.dataset.own),A=[o[0],o[1]],B=[o[2],o[3]],q=ink(t),c=t.dataset.ptr?nums(t.dataset.ptr):[(q[0]+q[2])/2,(q[1]+q[3])/2],dO=dPS(c,A,B);sol++;if(t.dataset.role==='r')rad++;
+        let worst=null;st.forEach(({e,ps})=>{const m=Math.min(1e9,...ps.filter(p=>dPS(p,A,B)>=0.8).map(p=>Math.hypot(p[0]-c[0],p[1]-c[1])));if(m<=dO&&(!worst||m<worst[0]))worst=[m,e.tagName+'.'+(e.getAttribute('class')||'')];});
+        if(worst){sbad++;}if(worst)bad.push(`${t.dataset.role==='r'?'radius ':''}label "${t.textContent}" is ${dO.toFixed(1)} from its own line but ${worst[0].toFixed(1)} from a ${worst[1]}`);});
+      // a pointer crosses no other stroke (PR #19 review): every point of it at least 1 unit from every stroke but its own
+      // line. The one exception: a radius label's pointer may cross curves (path: rim, equator, circle), never a straight edge
+      svg.querySelectorAll('line[data-ptrline]').forEach(pl=>{const a=[+pl.getAttribute('x1'),+pl.getAttribute('y1')],b=[+pl.getAttribute('x2'),+pl.getAttribute('y2')];npt++;
+        const t=[...svg.querySelectorAll('text[data-ptr]')].find(x=>{const q=nums(x.dataset.ptr);return Math.hypot(q[0]-a[0],q[1]-a[1])<0.3;});if(!t)return;const o=nums(t.dataset.own||'1e9 1e9 1e9 1e9'),A=[o[0],o[1]],B=[o[2],o[3]];
+        const hit=st.find(({e,ps})=>!(t.dataset.role==='r'&&e.tagName==='path')&&ps.some(p=>dPS(p,A,B)>=0.8&&dPS(p,a,b)<1));
+        if(hit){pbad++;bad.push(`the pointer of "${t.textContent}" crosses a ${hit.e.tagName}.${hit.e.getAttribute('class')||''}`);}});}
+    out.push({id:name(sec),bad,gaps,crv,rdn,pto14,sol,rad,sbad,npt,pbad,card:!sec.id,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
   return out;})()"""
 
 with sync_playwright() as p:
@@ -143,6 +166,14 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 390, 'height': 844}, color_scheme='light'); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(base + '?gallery'); pg.wait_for_selector('.gal-item'); pg.wait_for_timeout(300)
+    if FONT:  # report only: every figure label in another font
+        pg.add_style_tag(content=f".fig-svg text{{font-family:'{FONT}' !important}}"); pg.wait_for_timeout(300)
+        pg.evaluate(BANK_FIGS)
+        probs = [(f['id'], m) for f in pg.evaluate(MEASURE) + pg.evaluate(OWN) for m in f['bad']]
+        figs_bad = sorted({i for i, _ in probs})
+        for i, m in probs: print(f'  {i}: {m}')
+        print(f'FONT CHECK (report only) with labels in {FONT}: {len(probs)} problems in {len(figs_bad)} figures' + (': ' + ', '.join(figs_bad) if figs_bad else ''))
+        b.close(); sys.exit(0)
     # the assessment bank's figures are not in the gallery (the bank is not shown anywhere yet): this test adds them to
     # its own copy of the page, after the gallery, so the same label rules cover them
     n_bank = pg.evaluate(BANK_FIGS)
@@ -163,6 +194,11 @@ with sync_playwright() as p:
     for f in wrong:
         for m in f['bad']: print(f'  {f["id"]}: {m}')
     ok(not wrong, f'every side label nearest its own segment, every angle label nearest its own vertex, every grid point label nearest its own point, pair names a character apart, tick numbers a character from every point label ({len(wrong)} figures with problems)')
+    n_sol, n_rad = sum(f['sol'] for f in own), sum(f['rad'] for f in own)
+    n_sbad = sum(f['sbad'] for f in own)
+    n_pt, n_pbad = sum(f['npt'] for f in own), sum(f['pbad'] for f in own)
+    ok(n_sol >= 60 and n_rad >= 19 and not n_sbad, f'solids and composite shapes (5.12): every dimension label nearer its own line than any other stroke, rims and dashed lines included ({n_sol} labels, {n_rad} radius labels' + (f', {n_sbad} too near another stroke)' if n_sbad else ')'))
+    ok(n_pt >= 7 and not n_pbad, f'solids and composite shapes (PR #19 review): no pointer crosses another stroke; a radius pointer may cross only the curves round it ({n_pt} pointers' + (f', {n_pbad} crossing)' if n_pbad else ')'))
     n_crv = sum(f['crv'] for f in own)
     n_p14, n_rd = sum(f['pto14'] for f in own), sum(f['rdn'] for f in own)
     ok(n_p14 >= 40, f'grid point labels checked: ink at most 14 units from their own point, no crossing nearer ({n_p14})')

@@ -1,6 +1,12 @@
 """New question bank. Each answer is checked against an independent sympy computation from the question's givens.
 Usage (regenerate): python sympy_new_bank.py <out.js> <review.md>
-Imported by sympy_check.py, which only uses NEW and verify()."""
+       (figures): python sympy_new_bank.py --write [index.html]
+         Writes the figure (fig=) and the old text (idq=, for a reworded question) of every question that has one into
+         EXTRA_QUESTIONS in index.html, in place, and leaves every other question exactly as it is. Step 4 (solids and
+         composite shapes, docs/diagram-audit.md 5.12) uses this; the step 2 figures in EXTRA_QUESTIONS were added by hand
+         before this option existed and are not listed here. A reworded question's line in docs/new-questions-review.md is
+         updated too.
+Imported by sympy_check.py, which only uses NEW and verify() (and checks every fig= and idq= here is in index.html)."""
 import sys, json, math
 from sympy import *
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
@@ -19,7 +25,7 @@ Q(1,'A',"Evaluate 4p − 3q when p = 2, q = −5.","23",["23"],"4(2) − 3(−5)
 Q(1,'B',"Expand and simplify (x − 4)(x − 9).","x²−13x+36",["x^2-13x+36"],"x² − 9x − 4x + 36 = x² − 13x + 36",'expr',expand((x-4)*(x-9)))
 Q(1,'B',"Simplify 2x(x + 3) − x(x − 5).","x²+11x",["x^2+11x"],"2x² + 6x − x² + 5x = x² + 11x",'expr',expand(2*x*(x+3)-x*(x-5)))
 Q(1,'C',"A rectangle has length (x + 7) m and width (x − 2) m. Write an expanded expression for its area.","x²+5x−14",["x^2+5x-14"],"(x+7)(x−2) = x² − 2x + 7x − 14 = x² + 5x − 14",'expr',expand((x+7)*(x-2)))
-Q(1,'C',"A box has a square base of side x cm and height (x + 4) cm. Write an expanded expression for its volume.","x³+4x²",["x^3+4x^2"],"V = x × x × (x + 4) = x³ + 4x²",'expr',expand(x*x*(x+4)))
+Q(1,'C',"A box has a square base of side x cm and height (x + 4) cm. Write an expanded expression for its volume.","x³+4x²",["x^3+4x^2"],"V = x × x × (x + 4) = x³ + 4x²",'expr',expand(x*x*(x+4)),fig={"t":"solid","kind":"box","need":"H","w":{"l":"x cm"},"d":{"l":"x cm"},"h":{"l":"(x + 4) cm"}})
 Q(1,'D',"If a − b = 4 and ab = 6, find a² + b².","28",["28"],"a² + b² = (a − b)² + 2ab = 16 + 12 = 28",'num',4**2+2*6)
 
 # ---------------- CH2 Pythagoras & surds (A+1 B+3 C+2 D+2)
@@ -206,16 +212,16 @@ Q(15,'D',"Factorise 3x² + 2xy − 8y².","(3x−4y)(x+2y)",["(x+2y)(3x-4y)"],"a
 Q(16,'A',"Find the area of a circle with radius 5 cm (in terms of π).","25π",["25π cm²"],"A = π × 5² = 25π cm²",'expr',pi*5**2)
 Q(16,'A',"Find the area of a parallelogram with base 9 cm and height 4 cm.","36",["36 cm²"],"A = bh = 9 × 4 = 36 cm²",'num',9*4)
 Q(16,'A',"Convert 2.5 hours to minutes.","150",["150 min","150 minutes"],"2.5 × 60 = 150 minutes",'num',Rational(5,2)*60)
-Q(16,'B',"A triangular prism has a triangular face with base 6 cm and height 4 cm, and the prism is 10 cm long. Find its volume.","120",["120 cm³"],"V = Ah = (½ × 6 × 4) × 10 = 120 cm³",'num',Rational(1,2)*6*4*10)
-Q(16,'B',"Find the total surface area of a rectangular prism 6 cm × 4 cm × 3 cm.","108",["108 cm²"],"SA = 2(6×4 + 6×3 + 4×3) = 2(24 + 18 + 12) = 108 cm²",'num',2*(6*4+6*3+4*3))
+Q(16,'B',"A triangular prism has a triangular face with base 6 cm and height 4 cm, and the prism is 10 cm long. Find its volume.","120",["120 cm³"],"V = Ah = (½ × 6 × 4) × 10 = 120 cm³",'num',Rational(1,2)*6*4*10,fig={"t":"solid","kind":"triprism","need":"H","b":{"l":"6 cm","v":6},"h":{"l":"4 cm","v":4},"len":{"l":"10 cm","v":10}})
+Q(16,'B',"Find the total surface area of a rectangular prism 6 cm × 4 cm × 3 cm.","108",["108 cm²"],"SA = 2(6×4 + 6×3 + 4×3) = 2(24 + 18 + 12) = 108 cm²",'num',2*(6*4+6*3+4*3),fig={"t":"solid","kind":"box","need":"H","w":{"l":"6 cm","v":6},"d":{"l":"4 cm","v":4},"h":{"l":"3 cm","v":3}})
 Q(16,'B',"Find the volume of a sphere with radius 6 cm (in terms of π).","288π",["288π cm³"],"V = 4/3 × π × 6³ = 288π cm³",'expr',Rational(4,3)*pi*6**3)
-Q(16,'B',"Find the curved surface area of a cylinder with radius 4 cm and height 10 cm (in terms of π).","80π",["80π cm²"],"Curved SA = 2πrh = 2π × 4 × 10 = 80π cm²",'expr',2*pi*4*10)
+Q(16,'B',"Find the curved surface area of a cylinder with radius 4 cm and height 10 cm (in terms of π).","80π",["80π cm²"],"Curved SA = 2πrh = 2π × 4 × 10 = 80π cm²",'expr',2*pi*4*10,fig={"t":"solid","kind":"cyl","need":"H","r":{"l":"4 cm","v":4},"h":{"l":"10 cm","v":10},"shade":"curved"})
 Q(16,'B',"A trip starts at 9:45 am and ends at 2:20 pm. How long is it in minutes?","275",["275 min","4 h 35 min"],"9:45 am to 2:20 pm is 4 h 35 min = 275 minutes",'num',(14*60+20)-(9*60+45))
-Q(16,'C',"A cylindrical tank has radius 1 m and height 2 m. How many litres does it hold? (1 m³ = 1000 L; use π ≈ 3.14.)","6280",["6280 L","6,280"],"V = 3.14 × 1² × 2 = 6.28 m³ = 6280 L",'num',Rational(314,100)*1*2*1000)
-Q(16,'C',"A 20 m × 12 m lawn has a circular garden bed of radius 3 m cut out of it. Find the remaining lawn area (1 d.p.; use π ≈ 3.14).","211.7",["211.7 m²"],"240 − 3.14 × 9 = 240 − 28.26 = 211.74 ≈ 211.7 m²",'round',20*12-Rational(314,100)*9)
-Q(16,'C',"A cone has radius 5 cm and perpendicular height 12 cm. Find its slant height.","13",["13 cm"],"l² = 5² + 12² = 169; l = 13 cm",'num',sqrt(5**2+12**2))
-Q(16,'D',"A cylinder has volume 72π cm³ and height 8 cm. Find its radius.","3",["3 cm","r=3"],"πr² × 8 = 72π; r² = 9; r = 3 cm",'num',[s_ for s_ in solve(pi*r**2*8-72*pi,r) if s_>0][0])
-Q(16,'D',"A hemisphere of radius 6 cm sits on top of a cylinder of radius 6 cm and height 10 cm. Find the total volume (in terms of π).","504π",["504π cm³"],"Hemisphere ⅔π(6³) = 144π; cylinder π(6²)(10) = 360π; total 504π cm³",'expr',Rational(2,3)*pi*6**3+pi*6**2*10)
+Q(16,'C',"A cylindrical tank has radius 1 m and height 2 m. How many litres does it hold? (1 m³ = 1000 L; use π ≈ 3.14.)","6280",["6280 L","6,280"],"V = 3.14 × 1² × 2 = 6.28 m³ = 6280 L",'num',Rational(314,100)*1*2*1000,fig={"t":"solid","kind":"cyl","need":"H","r":{"l":"1 m","v":1},"h":{"l":"2 m","v":2}})
+Q(16,'C',"A 20 m × 12 m lawn has a circular garden bed of radius 3 m cut out of it. Find the remaining lawn area (1 d.p.; use π ≈ 3.14).","211.7",["211.7 m²"],"240 − 3.14 × 9 = 240 − 28.26 = 211.74 ≈ 211.7 m²",'round',20*12-Rational(314,100)*9,fig={"t":"comp","kind":"hole","need":"H","w":{"l":"20 m","v":20},"h":{"l":"12 m","v":12},"r":{"l":"3 m","v":3}})
+Q(16,'C',"A cone has radius 5 cm and perpendicular height 12 cm. Find its slant height.","13",["13 cm"],"l² = 5² + 12² = 169; l = 13 cm",'num',sqrt(5**2+12**2),fig={"t":"solid","kind":"cone","need":"H","r":{"l":"5 cm","v":5},"h":{"l":"12 cm","v":12},"s":{"l":"s"}})
+Q(16,'D',"A cylinder has volume 72π cm³ and height 8 cm. Find its radius.","3",["3 cm","r=3"],"πr² × 8 = 72π; r² = 9; r = 3 cm",'num',[s_ for s_ in solve(pi*r**2*8-72*pi,r) if s_>0][0],fig={"t":"solid","kind":"cyl","need":"H","r":{"l":"r"},"h":{"l":"8 cm","v":8},"note":"V = 72π cm³"})
+Q(16,'D',"A hemisphere of radius 6 cm sits on top of a cylinder of radius 6 cm and height 10 cm. Find the total volume (in terms of π).","504π",["504π cm³"],"Hemisphere ⅔π(6³) = 144π; cylinder π(6²)(10) = 360π; total 504π cm³",'expr',Rational(2,3)*pi*6**3+pi*6**2*10,fig={"t":"solid","kind":"hemicyl","need":"H","r":{"l":"6 cm","v":6},"h":{"l":"10 cm","v":10}})
 
 # ---------------- CH17 Quadratic equations (A+3 B+5 C+2 D+2)
 Q(17,'A',"Solve x² − 36 = 0.","x=6 or x=−6",["±6","x=±6"],"(x + 6)(x − 6) = 0",'set',set(solve(x**2-36)))
@@ -273,7 +279,7 @@ Q(1,'C',"Rectangle A is x m wide and (x + 6) m long. Rectangle B is made by incr
 # CH2
 Q(2,'A',"The two shorter sides of a right-angled triangle are 9 cm and 40 cm. Find the hypotenuse.","41",["41 cm"],"c² = 81 + 1600 = 1681; c = 41 cm",'num',sqrt(9**2+40**2),rv=10)
 Q(2,'B',"Expand and simplify (3√2 − 1)².","19−6√2",["19-6sqrt(2)"],"(3√2)² − 2(3√2)(1) + 1 = 18 − 6√2 + 1 = 19 − 6√2",'expr',expand((3*sqrt(2)-1)**2),rv=10)
-Q(2,'C',"A cylindrical jar has base radius 3 cm and height 9 cm. Find the length of the longest straight stick that fits inside, correct to 1 decimal place.","10.8",["10.8 cm"],"The longest stick goes from one edge of the base to the opposite edge of the top: d² = 6² + 9² = 117; d = √117 ≈ 10.8 cm",'round',sqrt(6**2+9**2),rv=10)
+Q(2,'C',"A cylindrical jar has base radius 3 cm and height 9 cm. Find the length of the longest straight stick (dashed) that fits inside, correct to 1 decimal place.","10.8",["10.8 cm"],"The longest stick goes from one edge of the base to the opposite edge of the top: d² = 6² + 9² = 117; d = √117 ≈ 10.8 cm",'round',sqrt(6**2+9**2),rv=10,fig={"t":"solid","kind":"cyl","need":"R","r":{"l":"3 cm","v":3},"h":{"l":"9 cm","v":9},"rdir":"left","stick":{"l":"?"}},idq="A cylindrical jar has base radius 3 cm and height 9 cm. Find the length of the longest straight stick that fits inside, correct to 1 decimal place.")
 Q(2,'D',"Express 4/(√7 − √3) with a rational denominator, in simplest form.","√7+√3",["sqrt(7)+sqrt(3)","√3+√7"],"Multiply by (√7 + √3)/(√7 + √3): 4(√7 + √3)/(7 − 3) = √7 + √3",'expr',radsimp(4/(sqrt(7)-sqrt(3))),rv=10)
 # CH3
 Q(3,'B',"What single percentage change is the same as a 20% increase followed by a 15% decrease?","2",["2%","2% increase","+2%"],"1.20 × 0.85 = 1.02, so a 2% increase",'num',(Rational(120,100)*Rational(85,100)-1)*100,rv=10)
@@ -335,10 +341,10 @@ Q(15,'B',"Factorise 6x² + 11x − 10.","(3x−2)(2x+5)",["(2x+5)(3x-2)"],"ac = 
 Q(15,'B',"Factorise by grouping: 6ab + 9b − 4a − 6.","(2a+3)(3b−2)",["(3b-2)(2a+3)"],"3b(2a + 3) − 2(2a + 3) = (2a + 3)(3b − 2)",'factor',6*a*b+9*b-4*a-6,rv=20)
 Q(15,'C',"Write x² + 8x + 3 in the form (x + h)² + k.","(x+4)²−13",["(x+4)^2-13"],"Half of 8 is 4: x² + 8x + 16 − 16 + 3 = (x + 4)² − 13",'expr',x**2+8*x+3,rv=20)
 # CH16
-Q(16,'A',"Find the surface area of a cube with side length 1.5 m.","13.5",["13.5 m²","13.5 m^2"],"6 × 1.5² = 6 × 2.25 = 13.5 m²",'num',6*Rational(3,2)**2,rv=20)
-Q(16,'B',"A child's pool is a cylinder of radius 1.5 m and depth 30 cm. Find how many litres it holds, to the nearest litre.","2121",["2121 L"],"V = π × 1.5² × 0.3 ≈ 2.1206 m³ = 2120.6 L ≈ 2121 L",'round',pi*Rational(3,2)**2*Rational(3,10)*1000,dp=0,rv=20)
-Q(16,'C',"A cone of height 20 cm and radius 9 cm is filled with water. The water is poured into a rectangular tank whose base is 15 cm by 20 cm. How deep is the water in the tank? Answer correct to 2 decimal places.","5.65",["5.65 cm"],"Cone: V = ⅓π × 9² × 20 = 540π ≈ 1696.5 cm³. Depth = 1696.5 ÷ (15 × 20) ≈ 5.65 cm",'round',Rational(1,3)*pi*81*20/(15*20),rv=20)
-Q(16,'D',"A garden bed is a regular hexagon with side length 2 m. Find its area, correct to 2 decimal places.","10.39",["10.39 m²","10.39 m^2"],"A regular hexagon is 6 equilateral triangles: 6 × (√3/4) × 2² = 6√3 ≈ 10.39 m²",'round',6*sqrt(3)/4*2**2,rv=20)
+Q(16,'A',"Find the surface area of a cube with side length 1.5 m.","13.5",["13.5 m²","13.5 m^2"],"6 × 1.5² = 6 × 2.25 = 13.5 m²",'num',6*Rational(3,2)**2,rv=20,fig={"t":"solid","kind":"cube","need":"H","a":{"l":"1.5 m","v":1.5}})
+Q(16,'B',"A child's pool is a cylinder of radius 1.5 m and depth 30 cm. Find how many litres it holds, to the nearest litre.","2121",["2121 L"],"V = π × 1.5² × 0.3 ≈ 2.1206 m³ = 2120.6 L ≈ 2121 L",'round',pi*Rational(3,2)**2*Rational(3,10)*1000,dp=0,rv=20,fig={"t":"solid","kind":"cyl","need":"H","r":{"l":"1.5 m","v":1.5},"h":{"l":"30 cm","v":0.3}})
+Q(16,'C',"A cone of height 20 cm and radius 9 cm is filled with water. The water is poured into a rectangular tank whose base is 15 cm by 20 cm. How deep is the water in the tank? Answer correct to 2 decimal places.","5.65",["5.65 cm"],"Cone: V = ⅓π × 9² × 20 = 540π ≈ 1696.5 cm³. Depth = 1696.5 ÷ (15 × 20) ≈ 5.65 cm",'round',Rational(1,3)*pi*81*20/(15*20),rv=20,fig={"t":"solid","kind":"pair","need":"H","items":[{"kind":"cone","zoom":2,"hon":0.45,"r":{"l":"9 cm","v":9},"h":{"l":"20 cm","v":20}},{"kind":"box","zoom":0.6,"w":{"l":"20 cm","v":20},"d":{"l":"15 cm","v":15},"water":{"l":"d"}}]})
+Q(16,'D',"A garden bed is a regular hexagon with side length 2 m. Find its area, correct to 2 decimal places.","10.39",["10.39 m²","10.39 m^2"],"A regular hexagon is 6 equilateral triangles: 6 × (√3/4) × 2² = 6√3 ≈ 10.39 m²",'round',6*sqrt(3)/4*2**2,rv=20,fig={"t":"comp","kind":"hex","need":"H","s":{"l":"2 m","v":2}})
 # CH17
 Q(17,'A',"Solve x² − 3x − 40 = 0.","x = 8 or x = −5",["8,-5","x=-5 or x=8"],"(x − 8)(x + 5) = 0",'set',solve(x**2-3*x-40,x),unordered=True,rv=20)
 Q(17,'B',"Solve 6x² − x − 2 = 0.","x = 2/3 or x = −1/2",["2/3,-1/2","x=-1/2 or x=2/3"],"(3x − 2)(2x + 1) = 0, so x = 2/3 or x = −1/2",'set',solve(6*x**2-x-2,x),unordered=True,rv=20)
@@ -398,6 +404,43 @@ def verify(e):
     if kd == 'proof': return True
     return False
 
+def as_app(e, old):
+    """The question as it appears in EXTRA_QUESTIONS, with its fig and idq; keys in the order of the app's reworded questions."""
+    o = {'s': e['s']}
+    if e.get('idq'): o['idq'] = e['idq']
+    o['q'] = e['q']
+    if e.get('fig'): o['fig'] = e['fig']
+    o.update(a=e['a'], alts=e['alts'], h=e['h'])
+    for kk in ('unordered', 'proof', 'rv'):
+        if kk in old: o[kk] = old[kk]
+    return o
+
+if __name__ == '__main__' and '--write' in sys.argv:
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    args = [a_ for a_ in sys.argv[1:] if a_ != '--write']
+    html = args[0] if args else os.path.join(here, '..', 'index.html')
+    bad = [e for e in NEW if not verify(e)]
+    assert not bad, 'fix the sympy mismatches before writing'
+    src = open(html, encoding='utf-8', newline='').read()
+    i_ = src.index('const EXTRA_QUESTIONS='); j_ = src.index('\n', i_)
+    EX = json.loads(src[i_ + len('const EXTRA_QUESTIONS='):j_].rstrip(';'))
+    done = 0
+    for e in [e for e in NEW if e.get('fig') or e.get('idq')]:
+        pool = EX[str(e['ch'])]
+        hit = [k_ for k_, o in enumerate(pool) if o['q'] in (e['q'], e.get('idq'))]
+        assert len(hit) == 1, f"not found once in EXTRA_QUESTIONS: {e['q']}"
+        old = pool[hit[0]]
+        assert (old['a'], old['alts'], old['h'], old['s']) == (e['a'], e['alts'], e['h'], e['s']), f"answer, alts, hint or level differ: {e['q']}"
+        pool[hit[0]] = as_app(e, old); done += 1
+    src = src[:i_] + 'const EXTRA_QUESTIONS=' + json.dumps(EX, ensure_ascii=False, separators=(',', ':')) + ';' + src[j_:]
+    open(html, 'w', encoding='utf-8', newline='').write(src)
+    md_p = os.path.join(here, '..', 'docs', 'new-questions-review.md'); md = open(md_p, encoding='utf-8', newline='').read()
+    for e in [e for e in NEW if e.get('idq')]: md = md.replace(f"** {e['idq']}  ", f"** {e['q']}  ")
+    open(md_p, 'w', encoding='utf-8', newline='').write(md)
+    print(f'wrote the fig and idq of {done} questions to {html}')
+    sys.exit(0)
+
 if __name__ == '__main__':
     bad = [e for e in NEW if not verify(e)]
     for e in bad: print('MISMATCH', e['ch'], e['s'], e['q'], '| stored', e['a'], '| computed', e['val'])
@@ -410,7 +453,7 @@ if __name__ == '__main__':
     # ================= outputs
     by = {}
     for e in NEW:
-        o = {'s': e['s'], 'q': e['q'], 'a': e['a'], 'alts': e['alts'], 'h': e['h']}
+        o = as_app(e, {})
         if e.get('unordered'): o['unordered'] = True
         if e.get('proof'): o['proof'] = True
         if e.get('rv'): o['rv'] = e['rv']
