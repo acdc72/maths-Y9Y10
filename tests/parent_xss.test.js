@@ -25,6 +25,7 @@ const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateC
   firestore: () => ({ collection: c => ({ doc: docRef, where: (f, op, v) => ({ get: async () =>
     ({ docs: Object.entries(cloud).filter(([, d]) => op === "array-contains" && Array.isArray(d[f]) && d[f].includes(v)).map(([id, d]) => ({ id, data: () => clone(d) })) }) }) }) }) };
 
+firebase.firestore = require(require("path").join(__dirname, "fs-compat.js"))(firebase.firestore);  // course layer: sub-collections and batch()
 const app = new Function("document", "localStorage", "firebase", "alert", "navigator", code + `;return{openParent,renderParent,renderMe,refreshStudent,parentStats,sydneyDate,dayShift,QBYID,
   acceptStudent:typeof acceptStudent==='function'?acceptStudent:null,get parentStudents(){return parentStudents}};`)(document, localStorage, firebase, () => {}, {});
 
@@ -104,6 +105,6 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
   ok(injected(els.parentView.innerHTML) === 0, "after Refresh: 0 injected elements");
   // the parent's own Me panel
   app.renderMe(); ok(injected(els.meView.innerHTML) === 0, `parent's Me panel: 0 injected elements`);
-  ok(writes.every(w => w.id === "p1"), "no write to the student's document");
+  ok(writes.every(w => w.id === "p1" || w.id.startsWith("p1/")), "no write to the student's document");
   console.log("RESULT " + P + "/" + (P + F)); process.exit(F ? 1 : 0);
 })().catch(e => { console.log("FAIL crashed: " + (e.stack || e)); console.log("RESULT " + P + "/" + (P + F + 1)); process.exit(1); });

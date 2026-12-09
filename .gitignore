@@ -13,6 +13,10 @@
 !docs/**/
 !docs/**/*.md
 
+# --- Allowed: course content files (content/<course>.js, written by a sympy script; docs/courses-design.md 2.5)
+!content/
+!content/*.js
+
 # --- Allowed: the Firestore security rules (no secrets; every change is reviewed in a PR and tested in the emulator)
 !firestore.rules
 

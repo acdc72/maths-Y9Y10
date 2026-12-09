@@ -8,6 +8,7 @@ const store={};const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{sto
 const cloud={};let authCb;
 const firebase={initializeApp(){},auth:Object.assign(()=>({onAuthStateChanged:cb=>{authCb=cb},signOut(){}}),{GoogleAuthProvider:function(){}}),
  firestore:()=>({collection:c=>({doc:id=>({get:async()=>({exists:!!cloud[id],data:()=>cloud[id]}),set:async(d,o)=>{cloud[id]=o&&o.merge?{...(cloud[id]||{}),...d}:JSON.parse(JSON.stringify(d))}})})})};
+firebase.firestore = require(require("path").join(__dirname, "fs-compat.js"))(firebase.firestore);  // course layer: sub-collections and batch()
 const run=new Function("document","localStorage","firebase","alert",code+";return{get progress(){return progress},get cs(){return chapterScores},markChapterDone,setCh:c=>{currentChapter=c},setScores:s=>{scores=s}};");
 const app=run(document,localStorage,firebase,()=>{});
 let P=0,F=0;const ok=(c,m)=>{c?P++:F++;console.log((c?"PASS ":"FAIL ")+m)};

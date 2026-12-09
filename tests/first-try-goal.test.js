@@ -22,6 +22,7 @@ function boot(store, cloud = {}) {
       set: async (d, o) => { (cloud[id] = o && o.mergeFields ? Object.assign({ ...(cloud[id] || {}) }, ...o.mergeFields.map(f => ({ [f]: JSON.parse(JSON.stringify(d[f])) }))) : o && o.merge ? { ...(cloud[id] || {}), ...JSON.parse(JSON.stringify(d)) } : JSON.parse(JSON.stringify(d))); } }) }) }) };
   const api = "{CHAPTERS,isProof,checkAnswer,selfMark,buildQuestions,switchTab,openReview,openChapter,setDailyGoal,renderToday,renderMe,mergeData,currentStreak,bestStreak,sydneyDate," +
     "get s(){return snapshot()},set cq(v){currentQuestions=v},get cqs(){return currentQuestions},get scores(){return scores},get today(){return history[sydneyDate()]||0}}";
+  firebase.firestore = require(require("path").join(__dirname, "fs-compat.js"))(firebase.firestore);  // course layer: sub-collections and batch()
   const app = new Function("document", "localStorage", "firebase", "Date", "window", "navigator", "console", code + ";return " + api + ";")(
     document, localStorage, firebase, FakeDate, { scrollTo() {}, isSecureContext: false }, {}, { log() {}, warn() {}, error() {} });
   app.auth = u => authCb(u);

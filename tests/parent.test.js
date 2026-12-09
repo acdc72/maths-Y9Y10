@@ -26,6 +26,7 @@ const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateC
   firestore: () => ({ collection: c => ({ doc: docRef, where: (f, op, v) => ({ get: async () => { queries.push([c, f, op, v]); if (denyQuery) throw Object.assign(new Error("Missing or insufficient permissions."), { code: "permission-denied" });
     return { docs: Object.entries(cloud).filter(([, d]) => op === "array-contains" && Array.isArray(d[f]) && d[f].includes(v)).map(([id, d]) => ({ id, data: () => clone(d) })) }; } }) }) }) };
 
+firebase.firestore = require(require("path").join(__dirname, "fs-compat.js"))(firebase.firestore);  // course layer: sub-collections and batch()
 const app = new Function("document", "localStorage", "firebase", "alert", "navigator", code + `;return{linkParent,unlinkParent,parentStats,renderParent,openParent,pickStudent,refreshStudent,disputesText,
   recordWrong,renderMe,sydneyDate,dayShift,QBYID,CHAPTERS,currentStreak,bestStreak,acceptStudent,declineStudent,hideStudent,showStudentAgain,
   get parentPending(){return parentPending},get parentDeclined(){return parentDeclined},
@@ -153,7 +154,7 @@ const msg = () => el("parentMsg").textContent;
   app.refreshStudent(); await tick();
   const wp = writes.slice(w1);
   ok(JSON.stringify({ s1: cloud.s1, s2: cloud.s2, s3: cloud.s3 }) === before, "the parent view never changes a student's document");
-  ok(wp.length > 0 && wp.every(w => w.id === "p2"), `after the parent signed in, every write went to the parent's own document (${wp.length} writes: ${[...new Set(wp.map(w => w.id))].join()})`);
+  ok(wp.length > 0 && wp.every(w => w.id === "p2" || w.id.startsWith("p2/")), `after the parent signed in, every write went to the parent's own document (${wp.length} writes: ${[...new Set(wp.map(w => w.id))].join()})`);
 
   // ---------- unverified email, or the query denied (rules not deployed): no Parent view
   await authCb({ uid: "p3", displayName: "Test Parent", email: "parent.two@example.com", emailVerified: false }); await tick();
