@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 0b: course layer (no visible change for Year 9) — branch `feature/course-layer`
+## Unreleased — Phase 0b: course layer (no visible change for Year 9) — PR #21, branch `feature/course-layer`
 - **Course registry** (`COURSES` in `index.html`, `docs/courses-design.md` 2.12): `y9` inline and ready; `s4` in the
   new `content/s4.js` (a stub with no units), `ready: false`. Only ready courses are offered; with one there is no
   picker, so the home page, title, practice sets, Me panel and Parent view are exactly as on `main` (screenshots at
