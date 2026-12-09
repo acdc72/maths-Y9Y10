@@ -24,12 +24,21 @@ before the branch workflow in `CLAUDE.md` was adopted.
   (and A), and the worked example cylinder r = 3, h = 10.
 - **Generated questions:** `sympy_new_bank.py --write` writes a question's `fig` and `idq` from the script into
   `EXTRA_QUESTIONS` in place (14 of the 21); `sympy_check.py` fails if they differ.
-- **Tests:** new `diagrams-step4.test.js` (76, with 9 deliberate faults each caught for the right reason) and
+- **Tests:** new `diagrams-step4.test.js` (82 after the review, with 11 deliberate faults each caught for the right reason) and
   `diagrams_step4_ui.py` (146), both in run-all; `figure_labels_ui.py` checks every solid and composite label against all
-  strokes (arcs and dashed lines included) and has a report-only `--font Arial` mode; `wording-step0.test.js` counts 17
+  strokes (arcs and dashed lines included) and that no pointer crosses a stroke, and has a report-only `--font Arial` mode; `wording-step0.test.js` counts 17
   reworded questions and uses a still-unbuilt type. Local run: 45 of 45 suites passed. Arial font check: no problem in a
   step 4 figure; 6 step 3b “Use the graph” grids have the top y-axis number touching a thin line (listed as later).
 - Later (5.2): area models (Ch 1, 4, 17 and their cards), the 7 Ch 16 NO questions, the bank's Ch 16 figures.
+- **Owner's review of PR #19** (`docs/diagram-audit.md` 5.12):
+  - C1 card “Subtract the hole”: A₁ now names the whole rectangle, outside its corner with a pointer to the outline (it sat
+    inside the shading and read as “A₁ = shaded area”); text “shaded area = A₁ − A₂, where A₁ is the whole rectangle and A₂
+    is the hole.”; alt text to match.
+  - `16-14o3ouw`: “20 cm” is written on the cone's dashed height, the line broken round it (its pointer crossed the slant
+    edge and read as the slant height); the cone is drawn larger in the pair (still “Not to scale”).
+  - New rule: a pointer crosses no other stroke; owner's exception: a radius label's pointer may cross the curves round a
+    radius too small for its label. In the engine, `diagrams-step4.test.js` and `figure_labels_ui.py`; 2 new deliberate
+    faults (the pointer across the slant edge, A₁ inside the shading), both caught. Answers unchanged.
 
 ## 2026-12-08 — Diagrams step 3b: parabolas and line graphs (Ch 17 and Ch 11) — PR #18, branch `feature/diagrams-step3b`
 - **Grid figure: curves and labelled lines** (`docs/diagram-audit.md` 5.10). `curves: [{eq, l}]` draws a parabola from

@@ -22,7 +22,10 @@
 // 10. marking both ways for the 21 questions, and every answer unchanged from main;
 // 11. deliberate faults, each caught by the checks above: the answer in a label, a radius label moved to the height line,
 //    a hidden edge drawn solid, the hexagon's six triangles drawn, a missing alt text, the 2-17akyuh stick labelled with its
-//    length, an unknown not in the accent colour, a cylinder's back arc drawn solid.
+//    length, an unknown not in the accent colour, a cylinder's back arc drawn solid, a label not from the question;
+//    from the PR #19 review: the 16-14o3ouw pointer drawn across the slant edge, the C1 card's A₁ back inside the shading.
+// 12. a pointer crosses no other stroke (a radius label's pointer may cross the curves round it); the C1 hole figure and
+//    text name A₁ as the whole rectangle; 16-14o3ouw's height label is on its dashed line.
 // Usage: node diagrams-step4.test.js [path/to/index.html]   (default: ../index.html)
 const fs = require("fs");
 const h = fs.readFileSync(process.argv[2] || require("path").join(__dirname, "..", "index.html"), "utf8");
@@ -48,6 +51,11 @@ const dSeg = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + 
 const pathPts = d => { const n = (d.match(/-?[\d.]+/g) || []).map(Number), out = []; for (let i = 0; i + 1 < n.length; i += 2) out.push(P(n[i], n[i + 1])); return out; };
 const nums = s => (plain(s).replace(/(\d) (?=\d{3}\b)/g, "$1").match(/\d+(?:\.\d+)?/g) || []).map(Number);
 const CV = app.figCanvas();
+const inkB = t => CV.ink(P(t.x, t.y), t._text, { anchor: t["text-anchor"], base: t["dominant-baseline"] });
+const segSeg = (a, b, c, d) => { const o = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  if (o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0) return 0; return Math.min(dSeg(a, c, d), dSeg(b, c, d), dSeg(c, a, b), dSeg(d, a, b)); };
+const segHitsBox = (p, q, b) => { const c = [P(b[0], b[1]), P(b[2], b[1]), P(b[2], b[3]), P(b[0], b[3])], inB = z => z.x > b[0] && z.x < b[2] && z.y > b[1] && z.y < b[3];
+  return inB(p) || inB(q) || c.some((z, i) => segSeg(p, q, z, c[(i + 1) % 4]) === 0); };
 const inkC = t => { const b = CV.ink(P(t.x, t.y), t._text, { anchor: t["text-anchor"], base: t["dominant-baseline"] }); return P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2); };
 
 // ---- what each figure should be
@@ -125,17 +133,40 @@ function check(html, ctx) {
   const others = lines.filter(l => !/\bfa\b/.test(l.class) && Math.hypot(l.x2 - l.x1, l.y2 - l.y1) > 12 || l["data-arrow"]).map(l => [P(l.x1, l.y1), P(l.x2, l.y2)]);
   labs.filter(t => t["data-own"]).forEach(t => { const [a, b] = own(t), c = t["data-ptr"] ? P(...t["data-ptr"].split(" ")) : inkC(t), dO = dSeg(c, a, b);
     const segsAll = [...lines.map(l => [P(l.x1, l.y1), P(l.x2, l.y2)]), ...polys.flatMap(pg => { const v = pathPts(pg.points); return v.map((p, i) => [p, v[(i + 1) % v.length]]); })];
-    if (!segsAll.some(([p, q]) => (dist(p, a) < 0.2 && dist(q, b) < 0.2) || (dist(p, b) < 0.2 && dist(q, a) < 0.2))) pr.push(`label "${t._text}" has no line of its own`);
+    // its own line: one stroke from a to b, or (a label written on its line, 5.12) two pieces of the line a–b, broken round the label
+    const pcs = segsAll.filter(([p, q]) => dSeg(p, a, b) < 0.2 && dSeg(q, a, b) < 0.2), whole = segsAll.some(([p, q]) => (dist(p, a) < 0.2 && dist(q, b) < 0.2) || (dist(p, b) < 0.2 && dist(q, a) < 0.2));
+    const broken = !whole && pcs.some(([p, q]) => dist(p, a) < 0.2 || dist(q, a) < 0.2) && pcs.some(([p, q]) => dist(p, b) < 0.2 || dist(q, b) < 0.2);
+    if (!whole && !broken) pr.push(`label "${t._text}" has no line of its own`);
+    if (broken) { const bx = inkB(t), arcs = paths.filter(p => !p["data-shade"] && !p["data-curved"] && !p["data-water"]).flatMap(p => { const v = pathPts(p.d); return v.slice(1).map((q, i) => [v[i], q]); });
+      if ([...segsAll, ...arcs].some(([p, q]) => segHitsBox(p, q, bx))) pr.push(`label "${t._text}" on its line is crossed by a stroke (the line must be broken round it)`); }
     const near = others.filter(([p, q]) => !((dist(p, a) < 0.2 && dist(q, b) < 0.2) || (dist(p, b) < 0.2 && dist(q, a) < 0.2))).map(([p, q]) => dSeg(c, p, q)).filter(d => d <= dO);
     if (near.length) pr.push(`label "${t._text}" is ${dO.toFixed(1)} from its own line but ${Math.min(...near).toFixed(1)} from another`); });
   labs.filter(t => t["data-role"] === "r").forEach(t => { const [a, b] = own(t); if (!lines.some(l => l["data-r"] && ((dist(P(l.x1, l.y1), a) < 0.2 && dist(P(l.x2, l.y2), b) < 0.2)))) pr.push(`radius label "${t._text}" is not by its radius line`); });
-  labs.filter(t => t["data-role"] === "h").forEach(t => { const [a, b] = own(t), L = lines.find(l => dist(P(l.x1, l.y1), a) < 0.2 && dist(P(l.x2, l.y2), b) < 0.2) || {};
+  labs.filter(t => t["data-role"] === "h").forEach(t => { const [a, b] = own(t), L = lines.find(l => dist(P(l.x1, l.y1), a) < 0.2 && dist(P(l.x2, l.y2), b) < 0.2)
+      || lines.find(l => l["data-hline"] && dSeg(P(l.x1, l.y1), a, b) < 0.2 && dSeg(P(l.x2, l.y2), a, b) < 0.2) || {};
     const cone = kinds.includes("cone") && L["data-hline"], dimL = L["data-dim"], tri = kinds.includes("triprism") && /\bfs\b/.test(L.class || "");
     if (!(cone && /\bfd\b/.test(L.class)) && !dimL && !tri) pr.push(`height label "${t._text}" is not on a dashed perpendicular (cone) or a dimension line`); });
   labs.filter(t => t["data-role"] === "s").forEach(t => { const [a, b] = own(t); if (!lines.some(l => l["data-slant"] && dist(P(l.x1, l.y1), a) < 0.2 && dist(P(l.x2, l.y2), b) < 0.2) && ctx.kind !== "hex") pr.push(`slant label "${t._text}" is not on the slant edge`); });
   // nothing drawn outside the viewBox
   const vb = (sa.viewBox || "0 0 0 0").split(" ").map(Number), inVB = p => p.x >= vb[0] - 0.5 && p.y >= vb[1] - 0.5 && p.x <= vb[0] + vb[2] + 0.5 && p.y <= vb[1] + vb[3] + 0.5;
   if (![...lines.flatMap(l => [P(l.x1, l.y1), P(l.x2, l.y2)]), ...paths.flatMap(p => pathPts(p.d))].every(inVB)) pr.push("a line is drawn outside the viewBox");
+  // a pointer crosses no other stroke (PR #19 review). The one exception: a radius label's pointer may cross curves (the rim,
+  // the equator, a circle outline) round a radius too small for its label; never a straight edge
+  lines.filter(l => l["data-ptrline"]).forEach(pl => { const a = P(pl.x1, pl.y1), b = P(pl.x2, pl.y2), t = labs.find(t => t["data-ptr"] && dist(P(...t["data-ptr"].split(" ")), a) < 0.2) || {};
+    const [oa, ob] = t["data-own"] ? own(t) : [P(1e9, 1e9), P(1e9, 1e9)], onOwn = z => dSeg(z, oa, ob) < 0.8;
+    const strokes = [...lines.filter(l => l !== pl && !l["data-ptrline"] && !l["data-tick"]).map(l => ({ c: 0, s: [[P(l.x1, l.y1), P(l.x2, l.y2)]] })),
+      ...polys.map(pg => { const v = pathPts(pg.points); return { c: 0, s: v.map((p, i) => [p, v[(i + 1) % v.length]]) }; }),
+      ...paths.filter(p => !/\bfsh\b/.test(p.class)).map(p => { const v = pathPts(p.d); return { c: 1, s: v.slice(1).map((q, i) => [v[i], q]) }; })];
+    const hit = strokes.find(st => !(st.c && t["data-role"] === "r") && st.s.some(([p, q]) => !(onOwn(p) && onOwn(q)) && segSeg(a, b, p, q) < 1));
+    if (hit) pr.push(`the pointer of "${t._text}" crosses another stroke`); });
+  // a shape with a hole: no label but the hole's sits in the shading, so the figure cannot read "A₁ = shaded area"
+  // (PR #19 review); the whole rectangle's label (role whole) sits outside it with a pointer to the outline
+  if (ctx.kind === "hole") { const sh = paths.find(p => p["data-shade"]), ho = paths.find(p => p["data-hole"]);
+    if (sh && ho) { const v = pathPts(sh.d), hv = pathPts(ho.d), x0 = Math.min(...v.map(p => p.x)), x1 = Math.max(...v.map(p => p.x)), y0 = Math.min(...v.map(p => p.y)), y1 = Math.max(...v.map(p => p.y));
+      const hc = P(hv.reduce((a, p) => a + p.x, 0) / hv.length, hv.reduce((a, p) => a + p.y, 0) / hv.length), hr = Math.max(...hv.map(p => dist(p, hc)));
+      labs.filter(t => ["part", "whole"].includes(t["data-role"])).forEach(t => { const c = inkC(t), inRect = c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1, inHole = dist(c, hc) < hr;
+        if (inRect && !inHole) pr.push(`"${t._text}" is inside the shading (it would read as the shaded area)`);
+        if (t["data-role"] === "whole" && (inRect || !t["data-ptr"])) pr.push(`"${t._text}" (the whole rectangle) is not outside it with a pointer to the outline`); }); } }
   // the hexagon (7)
   if (ctx.kind === "hex") { const pg = polys.find(p => /\bfs\b/.test(p.class)), v = pg ? pathPts(pg.points) : [];
     if (v.length !== 6) pr.push("the hexagon is not one six-sided outline");
@@ -240,6 +271,24 @@ const faults = [
 faults.forEach(([name, why, id, f]) => { let pr; try { pr = check(f(H(id)), ctxQ(byId(id))); } catch (e) { pr = null; console.log("  " + e.message); }
   const hit = pr ? pr.filter(m => why.test(m)) : [];
   ok(hit.length > 0, `deliberate fault caught for the right reason: ${name}` + (hit.length ? list(hit, 1) : pr ? " — only: " + list(pr, 3) : " (could not set up)")); });
-ok(faults.length >= 6, `${faults.length} deliberate faults tried`);
+// two more from the PR #19 review: a pointer drawn across the slant edge, and the C1 card's A₁ back inside the shading
+{ const s0 = H("16-14o3ouw"), t = tagOf(s0, x => /data-role="h"/.test(x)), hl = tags(s0, "line").filter(l => l["data-hline"]), sl = tags(s0, "line").find(l => l["data-slant"]);
+  let pr = null; if (t && hl.length && sl) { const st = P(+hl[0].x1, (+hl[0].y1 + +hl[hl.length - 1].y2) / 2), y = st.y, sx = +sl.x1 + (+sl.x2 - +sl.x1) * (y - +sl.y1) / (+sl.y2 - +sl.y1), end = P(sx + 30, y);
+    const bad = sub(s0, t, `<line x1="${st.x}" y1="${y}" x2="${end.x}" y2="${y}" class="fa" data-ptrline="1"/>` + t.replace(/ x="[^"]*" y="[^"]*"/, ` x="${end.x + 26}" y="${y}"`).replace(/data-role="h"/, `data-ptr="${st.x} ${y}" data-role="h"`));
+    pr = check(bad, ctxQ(byId("16-14o3ouw"))); }
+  const hit = pr ? pr.filter(m => /pointer of "20 cm" crosses another stroke/.test(m)) : [];
+  ok(hit.length > 0, "deliberate fault caught for the right reason: the 16-14o3ouw pointer drawn across the slant edge" + (hit.length ? list(hit, 1) : pr ? " — only: " + list(pr, 3) : " (could not set up)")); }
+{ const f = Object.assign({}, C1.figs[1]), A = f.outA; delete f.outA; f.inA = A;
+  const pr = A ? check(app.renderFig(f), { text: C1.title + " " + C1.summary + " " + C1.detail, answer: null, unknown: null, kind: "hole", items: [], notScale: false, card: true }) : null;
+  const hit = pr ? pr.filter(m => /"A₁" is inside the shading/.test(m)) : [];
+  ok(hit.length > 0, "deliberate fault caught for the right reason: the C1 card's A₁ back inside the shading" + (hit.length ? list(hit, 1) : pr ? " — only: " + list(pr, 3) : " (could not set up)")); }
+ok(faults.length + 2 >= 6, `${faults.length + 2} deliberate faults tried`);
+// the C1 "Subtract the hole" figure and text (PR #19 review): A₁ is the whole rectangle, outside the shading with a pointer
+ok(C1.figs[1].outA && C1.figs[1].outA.l === "A₁" && !C1.figs[1].inA && C1.figs[1].inB.l === "A₂", "C1 hole figure: A₁ on the outer rectangle (outside, with a pointer), A₂ in the hole");
+ok(C1.detail.includes("shaded area = A₁ − A₂, where A₁ is the whole rectangle and A₂ is the hole."), "C1 text: A₁ is the whole rectangle and A₂ is the hole");
+ok(/A₁, with a pointer to the outline, is the whole rectangle, and A₂ is the hole/.test(app.figAlt(C1.figs[1])) && !/shaded part is labelled/.test(app.figAlt(C1.figs[1])), "C1 hole figure alt text: A₁ is the whole rectangle");
+// 16-14o3ouw (PR #19 review): "20 cm" on the dashed height, inside the cone, with no pointer
+{ const s0 = H("16-14o3ouw"), t = tags(s0, "text").find(x => x["data-role"] === "h"), hl = tags(s0, "line").filter(l => l["data-hline"]);
+  ok(t && t._text === "20 cm" && !t["data-ptr"] && hl.length === 2 && Math.abs(+t.x - +hl[0].x1) < 0.5, '16-14o3ouw: "20 cm" written on the dashed height (broken round it), no pointer'); }
 
 console.log("RESULT " + pass + "/" + (pass + fail)); process.exit(fail ? 1 : 0);

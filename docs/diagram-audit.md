@@ -1124,6 +1124,8 @@ fig: { t: "solid", need: "H", kind: "cone", r: { l: "5 cm", v: 5 }, h: { l: "12 
 //   (radius to the left), stick: { l: "?" } (the 2-17akyuh diagonal), note: "V = 72π cm³", water: { l: "d" } (a box as a
 //   tank, the depth on a dimension line), area: { l: "A" } and shade: true (card prism), small, cap, desc, alt, scale.
 fig: { t: "solid", kind: "pair", items: [ { kind: "sphere", r: { … } }, { kind: "cyl", r: { … }, h: { l: "h" } } ] }
+//   in a pair an item may have zoom (drawn that many times larger; the pair is then not to scale), and a cone hon (its
+//   height label written on the dashed height, from that fraction of it up; PR #19 review)
 // a composite shape: kind semi (rectangle with a semicircle on the right end, or on: "top"), hole (shaded rectangle with a
 // circle cut out), hex (regular hexagon), split (card: an L-shape split in two)
 fig: { t: "comp", need: "R", kind: "semi", w: { l: "12 cm", v: 12 }, h: { l: "5 cm", v: 5 } }
@@ -1157,10 +1159,19 @@ one unit at the end (“5×4×3 cm”, “radius 5, height 8 cm”, “radius 3,
 the alt text starts “All lengths in cm.” A label is placed beside the middle part of its own line (t = 0.5, 0.42, 0.58,
 …, both sides, gaps 5, 8, 12) at the first spot that is clear of every stroke and label and nearer its own line than any
 other stroke, curves and dashed lines included (first 1.5 times as near and 8 units nearer, then 3 units nearer). If no
-spot works, the label goes just outside with a short pointer from the middle of its line (up to 86 units out). Pointers
-are used for: both “3 cm” in `16-14kfffc`, “20 cm” and “9 cm” in `16-14o3ouw` (the cone is small in the pair), “3 m” in
-`16-1f9k7jj` (the hole is 3 m in a 20 m lawn), and “r” on the small card cylinder, sphere and cone. No label needs the
-last-resort spot (`data-fb`).
+spot works, the label goes just outside with a short pointer from the middle of its line (up to 86 units out), never in
+line with its own line. **A pointer crosses no other stroke** (outline, slant edge, rim, dashed edge; owner, PR #19
+review). The one exception, chosen by the owner: a radius label's pointer may cross the curves round the radius (the rim,
+the equator, a circle outline) when the radius is inside a closed rim too small for the label; never a straight edge.
+Radius pointers (that exception): both “3 cm” in `16-14kfffc`, “9 cm” in `16-14o3ouw`, “3 m” in `16-1f9k7jj`, and “r” on
+the small card cylinder, sphere and cone. Other pointers, crossing nothing: “15 cm” on the `16-14o3ouw` tank and A₁ on
+the C1 card. No label needs the last-resort spot (`data-fb`).
+
+**A label on its line** (PR #19 review). A pointer out of a cone crosses its slant edge, so in `16-14o3ouw` the height
+label “20 cm” is written on the dashed height (`hon`), the dashes broken round it, at the first spot from 0.45 of the
+height upwards that is 10 units clear of every other stroke; the cone is drawn twice as large and the tank 0.6 times
+(`zoom`, in a “Not to scale” pair), so the label sits well inside the cone. Before, “20 cm” sat outside the right slant
+edge with a pointer across it and read as the slant height.
 
 **Size.** One solid at most 280 units wide (labels 16.3 px at 320 px), a pair at most 320 (about 16 px), the small card
 figures 150, composite shapes 255. Drawn to scale from the given values. **“Not to scale”** on 5 figures:
@@ -1174,8 +1185,10 @@ other question text changed.
 
 **Cards.**
 - C1 “Area of composite shapes” (concept REQUIRED): an L-shape split by a dashed line into A₁ and A₂ (“Add the parts”) and
-  a shaded rectangle A₁ with a hole A₂ (“Subtract the hole”). The card text gains one line naming both (A = A₁ + A₂;
-  shaded area = A₁ − A₂). Worked example (HELPFUL): rectangle 8 × 5 with a semicircle of radius 4 on the 8 side; the
+  a shaded rectangle with a hole A₂ (“Subtract the hole”), where A₁ names the whole rectangle: outside its top-left corner,
+  with a short pointer to the outline, never inside the shading (PR #19 review: inside, it read as “A₁ = shaded area”). The
+  card text gains one line naming both: “A = A₁ + A₂” and “shaded area = A₁ − A₂, where A₁ is the whole rectangle and A₂
+  is the hole.”; the alt text says the same. Worked example (HELPFUL): rectangle 8 × 5 with a semicircle of radius 4 on the 8 side; the
   example's first line now says “on the 8 side”.
 - C2 “Surface area & volume of solids” (HELPFUL): a prism (the triangular end face shaded and labelled A, the length h,
   for V = Ah), a cylinder (r, h), a sphere (r) and a cone (r, h), captioned; worked example: cylinder r = 3, h = 10 to
@@ -1187,10 +1200,12 @@ if the two differ. The other 7 are original Ch 16 questions, edited in `CHAPTERS
 
 **Tests:** `diagrams-step4.test.js` (Node), `diagrams_step4_ui.py` (browser) and the step 4 check in
 `figure_labels_ui.py` (every dimension label nearer its own line than any other stroke, measured on the real strokes). The
-Node suite fails, each for the right reason, on 9 deliberate faults: the answer in a label, a radius label moved to the
+Node suite fails, each for the right reason, on 11 deliberate faults: the answer in a label, a radius label moved to the
 height line, a hidden edge drawn solid, the hexagon's six triangles drawn, a missing alt text, the `2-17akyuh` stick
 labelled with its length, an unknown not in the accent colour, a cylinder's back arc drawn solid, a label not from the
-question. `figure_labels_ui.py` fails when the label placer ignores the “nearer its own line” rule (“12 cm” in
+question, and (PR #19 review) the `16-14o3ouw` pointer drawn across the slant edge and the C1 card's A₁ back inside the
+shading. Both suites check that no pointer crosses another stroke (the radius exception above); both fail on the PR as
+first opened (`16-14o3ouw`, and the Node suite also on the C1 card). `figure_labels_ui.py` fails when the label placer ignores the “nearer its own line” rule (“12 cm” in
 `16-0lpipgk` ends up nearer the cone's dashed back arc), a stroke the earlier lines-only check did not measure.
 
 **Font check (report only).** `figure_labels_ui.py --font Arial` draws every label in Arial: no problem in any step 4

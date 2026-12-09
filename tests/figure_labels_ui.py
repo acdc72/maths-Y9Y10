@@ -146,13 +146,19 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
     // than any other stroke (outline, rim and other ellipse arcs, dashed hidden edges, the dashed height, dimension lines,
     // the arrow; not ticks, pointer lines, right-angle marks or arrowheads). Points of another stroke that lie on the
     // label's own line do not count. A radius label is checked the same way against the rim and the height.
-    let sol=0,rad=0,sbad=0;if(svg.closest('figure[data-solid],figure[data-comp]')){
+    let sol=0,rad=0,sbad=0,npt=0,pbad=0;if(svg.closest('figure[data-solid],figure[data-comp]')){
       const st=[...svg.querySelectorAll('line,path,polygon')].filter(e=>getComputedStyle(e).stroke!=='none'&&!e.matches('[data-ptrline],[data-tick]')&&!(e.tagName==='line'&&e.getTotalLength()<=12))
         .map(e=>{const n=e.getTotalLength(),ps=[];for(let d=0;d<=n;d+=1){const p=e.getPointAtLength(d);ps.push([p.x,p.y]);}if(e.tagName==='polygon'){const v=nums(e.getAttribute('points'));for(let i=0;i<v.length;i+=2)ps.push([v[i],v[i+1]]);}return{e,ps};});
       svg.querySelectorAll('text[data-own]').forEach(t=>{const o=nums(t.dataset.own),A=[o[0],o[1]],B=[o[2],o[3]],q=ink(t),c=t.dataset.ptr?nums(t.dataset.ptr):[(q[0]+q[2])/2,(q[1]+q[3])/2],dO=dPS(c,A,B);sol++;if(t.dataset.role==='r')rad++;
         let worst=null;st.forEach(({e,ps})=>{const m=Math.min(1e9,...ps.filter(p=>dPS(p,A,B)>=0.8).map(p=>Math.hypot(p[0]-c[0],p[1]-c[1])));if(m<=dO&&(!worst||m<worst[0]))worst=[m,e.tagName+'.'+(e.getAttribute('class')||'')];});
-        if(worst){sbad++;}if(worst)bad.push(`${t.dataset.role==='r'?'radius ':''}label "${t.textContent}" is ${dO.toFixed(1)} from its own line but ${worst[0].toFixed(1)} from a ${worst[1]}`);});}
-    out.push({id:name(sec),bad,gaps,crv,rdn,pto14,sol,rad,sbad,card:!sec.id,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
+        if(worst){sbad++;}if(worst)bad.push(`${t.dataset.role==='r'?'radius ':''}label "${t.textContent}" is ${dO.toFixed(1)} from its own line but ${worst[0].toFixed(1)} from a ${worst[1]}`);});
+      // a pointer crosses no other stroke (PR #19 review): every point of it at least 1 unit from every stroke but its own
+      // line. The one exception: a radius label's pointer may cross curves (path: rim, equator, circle), never a straight edge
+      svg.querySelectorAll('line[data-ptrline]').forEach(pl=>{const a=[+pl.getAttribute('x1'),+pl.getAttribute('y1')],b=[+pl.getAttribute('x2'),+pl.getAttribute('y2')];npt++;
+        const t=[...svg.querySelectorAll('text[data-ptr]')].find(x=>{const q=nums(x.dataset.ptr);return Math.hypot(q[0]-a[0],q[1]-a[1])<0.3;});if(!t)return;const o=nums(t.dataset.own||'1e9 1e9 1e9 1e9'),A=[o[0],o[1]],B=[o[2],o[3]];
+        const hit=st.find(({e,ps})=>!(t.dataset.role==='r'&&e.tagName==='path')&&ps.some(p=>dPS(p,A,B)>=0.8&&dPS(p,a,b)<1));
+        if(hit){pbad++;bad.push(`the pointer of "${t.textContent}" crosses a ${hit.e.tagName}.${hit.e.getAttribute('class')||''}`);}});}
+    out.push({id:name(sec),bad,gaps,crv,rdn,pto14,sol,rad,sbad,npt,pbad,card:!sec.id,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
   return out;})()"""
 
 with sync_playwright() as p:
@@ -190,7 +196,9 @@ with sync_playwright() as p:
     ok(not wrong, f'every side label nearest its own segment, every angle label nearest its own vertex, every grid point label nearest its own point, pair names a character apart, tick numbers a character from every point label ({len(wrong)} figures with problems)')
     n_sol, n_rad = sum(f['sol'] for f in own), sum(f['rad'] for f in own)
     n_sbad = sum(f['sbad'] for f in own)
+    n_pt, n_pbad = sum(f['npt'] for f in own), sum(f['pbad'] for f in own)
     ok(n_sol >= 60 and n_rad >= 19 and not n_sbad, f'solids and composite shapes (5.12): every dimension label nearer its own line than any other stroke, rims and dashed lines included ({n_sol} labels, {n_rad} radius labels' + (f', {n_sbad} too near another stroke)' if n_sbad else ')'))
+    ok(n_pt >= 7 and not n_pbad, f'solids and composite shapes (PR #19 review): no pointer crosses another stroke; a radius pointer may cross only the curves round it ({n_pt} pointers' + (f', {n_pbad} crossing)' if n_pbad else ')'))
     n_crv = sum(f['crv'] for f in own)
     n_p14, n_rd = sum(f['pto14'] for f in own), sum(f['rdn'] for f in own)
     ok(n_p14 >= 40, f'grid point labels checked: ink at most 14 units from their own point, no crossing nearer ({n_p14})')

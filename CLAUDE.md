@@ -86,7 +86,9 @@
   slant edge. The unknown is the question's own letter or "?" in the accent
   colour; never draw a value the student must find. Every dimension label is
   nearer its own line than any other stroke (dashed ones and ellipse arcs
-  included) and never crossed by one. Draw to scale; where that would be
+  included) and never crossed by one. A pointer crosses no other stroke;
+  the one exception is a radius label's pointer, which may cross the curves
+  round a radius too small for its label. Draw to scale; where that would be
   unreadable, or a size is not given, draw a readable shape with "Not to
   scale". A figure for a question from `tests/sympy_new_bank.py` goes in that
   script (`fig=`, and `idq=` for a rewording) and into index.html with
