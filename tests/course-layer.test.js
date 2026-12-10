@@ -18,14 +18,17 @@ const tick = (ms = 15) => new Promise(r => setTimeout(r, ms));
 
 // ---- a fresh app with mocked DOM, localStorage and Firebase. Script elements: the fixture file runs (after a delay, so
 // "Loading…" can be seen); any other file fails to load.
-function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0 } = {}) {
+// real: the registry as index.html has it (Year 9 and s4 ready). Otherwise s4 is switched off in this copy only, so the
+// Phase 0b checks (one ready course, equal to main's) still test a Year 9 only app.
+function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0, real = false } = {}) {
+  if (!real) code = code.replace(/(\{id:'s4',[^}]*?)ready:true/, "$1ready:false");
   const els = {};
   const mk = id => ({ id, style: {}, textContent: "", innerHTML: "", value: "", hidden: false, classList: { toggle() {}, add() {}, remove() {} }, append(...k) { this.kids = k; }, set className(v) {}, appendChild() {}, querySelectorAll: () => [], setAttribute() {}, remove() {}, select() {} });
   const el = id => els[id] || (els[id] = mk(id));
   els.navParent = Object.assign(mk("navParent"), { hidden: true });
   const qsel = {};
   let A;
-  const head = { appendChild(s) { setTimeout(() => { if (String(s.src).split("?")[0] === FX.file) { new Function("registerCourseContent", FIXTURE)(A.registerCourseContent); s.onload && s.onload(); } else s.onerror && s.onerror(); }, delay); } };
+  const head = { appendChild(s) { setTimeout(() => { const src = String(s.src).split("?")[0]; if (src === FX.file || src === "content/s4.js") { new Function("registerCourseContent", src === FX.file ? FIXTURE : fs.readFileSync(path.join(ROOT, src), "utf8"))(A.registerCourseContent); s.onload && s.onload(); } else s.onerror && s.onerror(); }, delay); } };
   const document = { title: "Year 9 Maths Review", getElementById: el, querySelector: s => qsel[s] || (qsel[s] = mk(s)), querySelectorAll: () => [], createElement: t => mk(t), body: mk("body"), head, execCommand: () => true };
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   const writes = []; let authCb;
@@ -65,8 +68,17 @@ function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0 } = {})
   ok(!ov.some(o => o.fieldPath === "parentEmails") && Array.isArray(IX.indexes) && !IX.indexes.length && ov.length === 16, "firestore.indexes.json: parentEmails keeps its default index (the parent query); no composite index");
 
   // ---------- registry: one ready course = no picker, nothing on screen changes
-  let b = boot(CODE); b.A.renderHome();
-  ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === "y9" && s4 && s4.ready === false, "registry: y9 ready (inline), s4 not ready (content/s4.js)");
+  let b = boot(CODE, { real: true }); b.A.renderHome();
+  const reg = b.A.COURSES.find(c => c.id === "s4");
+  if (reg && reg.ready) {
+    ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === "y9,s4" && reg.title === "Years 7–8 Review" && reg.short === "Years 7–8", "registry: y9 (inline) and s4 (content/s4.js, \"Years 7–8 Review\") are ready");
+    const pk = b.els.coursePick.innerHTML;
+    ok((pk.match(/data-course=/g) || []).length === 2 && /aria-pressed="true"[^>]*data-course="y9"/.test(pk) && />Years 7–8</.test(pk), "picker: Year 9 (pressed) and Years 7–8");
+    b = boot(CODE, { real: true, store: { courseCurrent: "s4" } }); await tick(40);
+    ok(b.A.ACTIVE.id === "s4" && b.A.CHAPTERS.length === 10 && b.A.CHAPTERS.every(u => u.year === 7) && b.A.QBYID.size === 220, "start-up: courseCurrent s4 opens the s4 course (10 Year 7 units, 220 questions)");
+  } else ok(true, "registry: s4 is not ready in this index.html (main before Phase 1a)");
+  b = boot(CODE); b.A.renderHome();
+  ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === "y9" && s4, "registry with s4 switched off (test copy): only y9 ready");
   ok(b.A.coursePickHtml() === "" && b.els.coursePick.innerHTML === "", "one ready course: no picker");
   ok(b.document.title === "Year 9 Maths Review" && /chapters complete$/.test(b.els.progressLabel.textContent), "one ready course: same title and \"chapters complete\" label");
   ok(b.els.abilitySlot.innerHTML !== "", "Year 9: the ability test card is still on the home page");
@@ -106,7 +118,7 @@ function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0 } = {})
   ok(await b.A.switchCourse("y9") === true && b.A.progress[1] && b.A.progress[4] && !b.A.progress[2] === !old.y9progress[2] && b.document.title === "Year 9 Maths Review", "switching back: Year 9 progress and title as before");
   ok(b.A.dailyGoal === 15, "switching keeps the daily goal");
   // the course from courseCurrent opens at start-up only if it is ready; an unknown file shows an error and keeps the course
-  b = boot(CODE, { store: { courseCurrent: "s4" } }); await tick(); ok(b.A.ACTIVE.id === "y9", "start-up: a course that is not ready (s4) in courseCurrent is ignored");
+  b = boot(CODE, { store: { courseCurrent: "s4" } }); await tick(); ok(b.A.ACTIVE.id === "y9", "start-up: a course that is not ready (s4 switched off) in courseCurrent is ignored");
   b = boot(CODE, { fixture: true }); b.A.COURSES.push({ ...FX, id: "zz", file: "tests/fixtures/missing.js", short: "Missing" }); b.A.renderHome();
   ok(await b.A.switchCourse("zz") === false && /Could not load Missing/.test(b.els.courseMsg.textContent) && b.A.ACTIVE.id === "y9", "a missing course file: an error message, the current course stays open");
 
