@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 1b: Stage 4 Year 8 units and the ability-test link — branch `feature/s4-year8`
+## 2026-12-11 — Phase 1b: Stage 4 Year 8 units and the ability-test link — PR #23, branch `feature/s4-year8`
 - **Eight Year 8 units in "Years 7–8 Review" (`s4`):** 11 Pythagoras' theorem (MA4-PYT-C-01), 12 Circles (MA4-LEN-C-01,
   MA4-ARE-C-01), 13 Volume (MA4-VOL-C-01), 14 Ratios and rates (MA4-RAT-C-01), 15 Properties of geometrical figures
   (MA4-GEO-C-01), 16 Data analysis (MA4-DAT-C-02), 17 Linear relationships (MA4-LIN-C-01), 18 Probability
