@@ -1,7 +1,8 @@
 # Course layer: design and inventory (Phase 0a)
 
-Status: **Phase 0b built** (branch `feature/course-layer`): the owner's decisions are in 2.11, and what was built and how
-it differs from this design is in 2.12. No app code, rules, tests or tools changed in Phase 0a.
+Status: **Phase 0b built** (branch `feature/course-layer`), then Phase 1a (Year 7 units) and Phase 1b (Year 8 units,
+the ability-test link): the owner's decisions are in 2.11, and what was built and how it differs from this design is
+in 2.12. No app code, rules, tests or tools changed in Phase 0a.
 Line numbers refer to `main` at `ea80a27` (2026-12-09).
 
 The app will hold more than one course:
@@ -527,6 +528,28 @@ units (`year: 7`, an `outcome` each), 220 questions (8 L1 + 8 L2 + 6 L3 a unit) 
   but with no synonyms; as asked, the Year 7 units avoid them.
 - The Phase 0b tests for "one ready course" (`course-layer.test.js`, `course_ui.py`) switch s4 off in their own copy of
   the page; new checks cover the real registry.
+
+**Phase 1b (branch `feature/s4-year8`): Stage 4, the Year 8 units, and the ability-test link (decision 7).**
+`content/s4.js` adds units 11–18 (`year: 8`): Pythagoras' theorem, Circles, Volume, Ratios and rates, Properties of
+geometrical figures, Data analysis, Linear relationships, Probability; 176 questions (396 in all), written as in
+Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" headings over 18 unit cards. Notes:
+- Answer forms are the ones `isCorrect` already accepts (inventory in `docs/s4-questions-review.md`): exact π
+  ("10π", "100−25π"), rounding to a stated precision (the stored answer has exactly that many places; one more is
+  marked wrong), ratios as text in simplest form ("3:4" = "3 : 4"), probabilities as fractions or decimals.
+  `isCorrect` and `renderFig` are unchanged; Year 9's ID snapshot and marking diff = 0 pass untouched.
+- Figures are existing types (`rtri`, `tri`, `quad`, `solid`, `comp`, `grid`, tables). Grids follow 5.9 and 5.11 of
+  `docs/diagram-audit.md` (numbered only for a length, area or perimeter). The label test (`figure_labels_ui.py`)
+  now covers every s4 figure; it found one Phase 1a figure to fix (the rhombus `s4-00uey64`, data only).
+- **The link:** `S4_LINK = {map, titles}` in `index.html`, written by `--write` from `Y9_TO_S4` in the script
+  (1→4; 2→11,6; 3→3; 4→4; 5→5; 6→5,4; 7→15,9; 8→6; 9→14; 11→17; 12→18; 13→11,14; 14→5,17; 15→4; 16→8,12,13,7;
+  17→5,4; 18→14; 19→10,16). The titles are in `index.html` because the plan is drawn in Year 9, before `content/s4.js`
+  is loaded; the tests check they equal the units' titles. In "Your study plan" a Weak or Developing chapter keeps its
+  Year 8 textbook pointer (Weak only, as before) and gets one "Practise in Years 7–8: Unit N Title" button per unit,
+  below its plan item (a separate button, not inside the item's button). A tap calls `switchCourse('s4')` (Loading…,
+  or the error and Year 9 stays open), then opens the unit. Nothing about the ability test changes, and the Parent
+  view's study plan has no buttons.
+- `run-all.py --live` runs origin/main's copy of the three Stage 4 suites (the live page is origin/main's), so a
+  branch that adds units does not fail `--live` before it is merged.
 
 **Differences from the design.**
 

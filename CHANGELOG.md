@@ -3,6 +3,50 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 1b: Stage 4 Year 8 units and the ability-test link — branch `feature/s4-year8`
+- **Eight Year 8 units in "Years 7–8 Review" (`s4`):** 11 Pythagoras' theorem (MA4-PYT-C-01), 12 Circles (MA4-LEN-C-01,
+  MA4-ARE-C-01), 13 Volume (MA4-VOL-C-01), 14 Ratios and rates (MA4-RAT-C-01), 15 Properties of geometrical figures
+  (MA4-GEO-C-01), 16 Data analysis (MA4-DAT-C-02), 17 Linear relationships (MA4-LIN-C-01), 18 Probability
+  (MA4-PRO-C-01), each `year: 8`, 8 L1 + 8 L2 + 6 L3 (176 new questions, 396 in all), a hint on every question, a
+  strategy tag on every L2 and L3 question, 4 Summary cards a unit. The s4 home shows "Year 7" over units 1–10 and
+  "Year 8" over units 11–18. Own wording and numbers; no syllabus or textbook text.
+- **Answer forms (no change to `isCorrect`):** exact answers "in terms of π" ("10π", "100−25π"; alts "10pi" and with
+  the unit); answers rounded to a stated precision ("correct to 1 decimal place", "to the nearest metre"), stored with
+  exactly that many places; ratios in simplest form ("3:4", also typed "3 : 4"); probabilities as fractions or
+  decimals. Inventory, with a Year 9 example of each, in `docs/s4-questions-review.md`. New checks: every rounded
+  answer's question states its precision once and no other question asks for rounding; every π answer's question says
+  "in terms of π" and no other does; a rounded answer with π is the same with π = 3.14, or the question says to use
+  the π key (one question does).
+- **Figures (existing types only):** right triangles (`rtri`), solids (`cyl`, `box`, `cube`, `triprism`), composite
+  shapes (`comp` `semi` and `hole`), coordinate grids (numbered only for a length, area or perimeter; a sketch when
+  the answer is a coordinate) and tables; 34 figures in the Year 8 units, 57 in s4. Deferred to Phase 2 (list in the
+  review doc): circle and sector figures, a distance–time graph, polygon and kite angle figures, word answers for
+  triangle and quadrilateral types, surd answers, probability as a percentage, plotting by tapping, and more.
+- **Year 7 figure fix (from the new label check):** the rhombus `s4-00uey64` had "10 cm" nearer the other diagonal
+  than its own; its diagonal labels are now on dimension lines outside, as in Year 9 (data only; question and ID kept).
+- **Ability test link (decision 7):** `S4_LINK` in `index.html` (written by `sympy_s4_bank.py --write` from its
+  `Y9_TO_S4`) maps each Year 9 chapter except 10 and 20 to s4 units. In "Your study plan", a chapter rated Weak or
+  Developing keeps its Year 8 textbook pointer and gets one button per mapped unit, "Practise in Years 7–8: Unit N
+  Title". It switches to s4 with the normal `switchCourse` ("Loading…", or "Could not load Years 7–8 …" and Year 9
+  stays open) and opens the unit. The ability test results stay in Year 9, unchanged; the Parent view is unchanged.
+- **Tests:** `sympy_s4_bank.py` 26 checks (counts 18 × 22 = 396, units and years, the wording checks above, the map,
+  `S4_LINK` equal to the `--write` output, 57 typed student forms including 10π, 10pi, 100−25π, 31.4 accepted and
+  31.42 rejected for 1 decimal place, 3:4 and 3 : 4, 0.25 and 1/4, "25%" rejected; 1108 typical wrong answers
+  rejected; faults: a wrong answer, a missing hint, a wrong level count, a map entry pointing at a missing unit, a stale
+  version, the added alts removed). `s4-bank.test.js` 29 checks (adds the Year 7 IDs unchanged from main's
+  `content/s4.js`, the map against the real units and titles, the right-triangle, solid, composite and grid figures as
+  drawn and to scale, and the map fault). `s4_ui.py` 208 browser checks (adds the "Year 7" / "Year 8" headings and 18
+  cards, a Year 8 practice set and figures at 320 px, light and dark, and the study plan buttons: a made-up result
+  with Weak Ch 2 and Developing Ch 16 shows 6 buttons, tapping one opens that unit, switching back shows Year 9 and the
+  same plan, a failed load shows the error). `figure_labels_ui.py` now measures every s4 figure with the Year 9 label
+  rules. `course-layer.test.js`: the s4 start-up check counts any number of units (Year 7, then Year 8).
+  `run-all.py --live`: the three Stage 4 suites run as origin/main has them (a copy in `tests/output/main-tree`), since
+  the live page is origin/main's.
+- **Year 9 unchanged:** ID snapshot and marking diff = 0 pass untouched.
+- **Test results:** local `run-all.py` 55/55 suites. `--live` (the live page is main, before this PR) 55/56: the
+  new s4 check in `figure_labels_ui.py` fails on the live Year 7 rhombus `s4-00uey64`, the problem this PR fixes; the
+  three Stage 4 suites pass as origin/main's copies (24/24, 20/20, 144/144).
+
 ## 2026-12-10 — Phase 1a: Stage 4 course, Year 7 units — PR #22, branch `feature/s4-year7`
 - **New course offered: "Years 7–8 Review" (`s4`, short "Years 7–8").** Home shows a picker (Year 9, Years 7–8). The
   s4 home has a "Year 7" heading over its 10 unit cards (Year 8 comes in Phase 1b); Year 9's home has no heading and is

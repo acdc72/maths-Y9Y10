@@ -7,8 +7,12 @@ Usage (from the repo root or from tests/):
 
 Each suite prints a last line "RESULT <passed>/<total>". Logs and screenshots go to tests/output/ (git-ignored).
 Exit code 0 only if every suite passes.
+
+With --live, the suites that check a course's content (MAIN_COPY below) run as origin/main has them, from a copy of
+origin/main's tests/, content/ and docs/ in tests/output/main-tree: the live page is origin/main's index.html, so its
+content must be checked against origin/main's content and expectations, not against a branch's new units.
 """
-import argparse, os, socket, subprocess, sys, time, urllib.request
+import argparse, io, os, shutil, socket, subprocess, sys, tarfile, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -35,6 +39,8 @@ else:
     url = f'http://localhost:{PORT}/'
 
 PY, NODE = sys.executable, 'node'
+MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py'}  # with --live: origin/main's copy of these suites
+MAIN_TREE = os.path.join(OUT, 'main-tree')
 shots = os.path.join(OUT, 'screenshots', mode)
 SUITES = [
     ('Privacy scan (tracked files)', [PY, 'privacy.py']),
@@ -121,9 +127,15 @@ try:
         main_html = subprocess.run(['git', 'show', 'origin/main:index.html'], cwd=ROOT, capture_output=True).stdout
         same = bool(main_html) and main_html == open(html, 'rb').read()
         record('Live index.html = origin/main', int(same), 1, time.time() - t0, same, '' if same else 'live differs from origin/main')
+        shutil.rmtree(MAIN_TREE, ignore_errors=True)
+        tar = subprocess.run(['git', 'archive', '--format=tar', 'origin/main', 'tests', 'content', 'docs'], cwd=ROOT, capture_output=True).stdout
+        tarfile.open(fileobj=io.BytesIO(tar)).extractall(MAIN_TREE, filter='data')
     for name, cmd in SUITES:
         t0 = time.time()
-        p = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
+        cwd = HERE
+        if args.live and cmd[1] in MAIN_COPY and os.path.exists(os.path.join(MAIN_TREE, 'tests', cmd[1])):
+            cwd = os.path.join(MAIN_TREE, 'tests'); name += " (origin/main's copy)"
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
         log = p.stdout + p.stderr
         slug = cmd[1].split('.')[0]
         open(os.path.join(OUT, 'logs', f'{mode}-{slug}.log'), 'w', encoding='utf-8').write(log)
