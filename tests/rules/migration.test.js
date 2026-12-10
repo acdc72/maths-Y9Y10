@@ -2,6 +2,7 @@
 // the app's own sign-in code (from index.html) runs with the emulator's Firestore as fbDb. Then deliberate faults:
 // the same checks must fail when the app code is changed (4) to delete a legacy field, (5) to let a mastered mistake
 // come back, (6) to drop the local data in the sign-in merge, (9) to write a daily field to a course document; and the
+// sign-in must fail when (11) the guard against a cloud write before a successful sync is removed; and the
 // rules checks must fail when the rules are changed (7) to let a parent write, (8) to let a parent read users/{uid}/extra.
 // Run through ../rules_emulator.py migration.test.js <index.html>. All names and emails here are made up.
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
@@ -47,14 +48,23 @@ const quiet = { log() {}, warn() {}, error() {}, info() {} };
   // write the rules deny, so the whole batch fails (a real failed batch: nothing in it is written).
   async function signIn(code, uid, store, opt = {}) {
     const db = env.authenticatedContext(uid).firestore();
-    const fsx = !opt.failBatch ? db : new Proxy(db, { get(t, k) {
-      if (k === 'batch') return () => { const b = t.batch(); b.set(t.collection('other').doc('denied'), { a: 1 }); return b; };
-      const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+    // opt.net.offline: every read throws (as offline); writes still reach the emulator (as the SDK's queued writes would)
+    const net = opt.net || { offline: false }, real = new WeakMap(), bind = (t, k) => { const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; };
+    const wrapRef = r => { const p = new Proxy(r, { get(t, k) {
+      if (k === 'get') return (...a) => net.offline ? Promise.reject(new Error('Failed to get document because the client is offline.')) : t.get(...a);
+      if (k === 'collection') return (...a) => wrapCol(t.collection(...a));
+      return bind(t, k); } }); real.set(p, r); return p; };
+    const wrapCol = c => new Proxy(c, { get(t, k) { return k === 'doc' ? (...a) => wrapRef(t.doc(...a)) : bind(t, k); } });
+    const fsx = new Proxy(db, { get(t, k) {
+      if (k === 'collection') return (...a) => wrapCol(t.collection(...a));
+      if (k === 'batch') return () => { const b = t.batch(); if (opt.failBatch) b.set(t.collection('other').doc('denied'), { a: 1 });
+        return { set(r, d, o) { o ? b.set(real.get(r) || r, d, o) : b.set(real.get(r) || r, d); return this; }, commit: () => b.commit() }; };
+      return bind(t, k); } });
     let authCb;
     const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateChanged: cb => { authCb = cb; }, signOut() {} }), { GoogleAuthProvider: function () {} }), firestore: () => fsx };
     const ls = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
     const app = new Function('document', 'localStorage', 'firebase', 'alert', 'navigator', 'console', 'setTimeout', code +
-      ';return{get lastCloudWrite(){return lastCloudWrite},get progress(){return progress},get mistakes(){return mistakes},get history(){return history},COURSES,registerCourseContent,switchCourse,markChapterDone,saveProgress,setCh:c=>{currentChapter=c},setScores:s=>{scores=s}};')(
+      ';return{get lastCloudWrite(){return lastCloudWrite},retrySync:typeof retrySync!==\'undefined\'?retrySync:null,get progress(){return progress},get mistakes(){return mistakes},get history(){return history},COURSES,registerCourseContent,switchCourse,markChapterDone,saveProgress,setCh:c=>{currentChapter=c},setScores:s=>{scores=s}};')(
       page(), ls, firebase, () => {}, {}, quiet, (f, t) => 0);
     if (opt.fixture) { app.COURSES.push({ id: 'fx', title: 'Fixture Course', navTitle: 'Fixture', short: 'Fixture', ready: true, file: 'tests/fixtures/fx-course.js', version: 'test', unitWord: 'units' }); new Function('registerCourseContent', FIXTURE)(app.registerCourseContent); }
     await authCb({ uid, displayName: 'Test Student A' });
@@ -154,6 +164,25 @@ const quiet = { log() {}, warn() {}, error() {}, info() {} };
     chk(acct && same(pick(acct, COURSE_FIELDS), pick(legacy, COURSE_FIELDS)), 'another course: the account\'s Year 9 legacy fields are unchanged');
     chk(acct && same(acct.courseIds, ['y9', 'fx']) && acct.lastCourse === 'fx', 'another course: courseIds [y9, fx], lastCourse fx');
     chk(acct && DAILY_FIELDS.every(f => f in acct), 'another course: the daily fields stay on the account document');
+
+    // (i) the sign-in read fails (offline): the student practises, nothing is written; then the read works (the retry the
+    // "online" event runs): courses/y9 and the legacy fields = cloud + local, nothing lost (docs/courses-design.md 2.12)
+    const y9legacy = { ...pick(legacy, COURSE_FIELDS), schema: 1 };
+    await seed('users/m9', legacy); await seed('users/m9/courses/y9', y9legacy);
+    const net = { offline: true }, st9 = {};
+    const r9 = await signIn(code, 'm9', st9, { net });
+    r9.app.setCh({ id: 3 }); r9.app.setScores({ 0: true, 1: true, 2: true }); r9.app.markChapterDone();
+    r9.app.setCh({ id: 4 }); r9.app.setScores({ 0: true, 1: false }); r9.app.markChapterDone();
+    await r9.app.lastCloudWrite; await new Promise(r => setTimeout(r, 300));
+    chk(same(await read('users/m9'), legacy) && same(await read('users/m9/courses/y9'), y9legacy), 'offline at sign-in: the student practises, nothing is written (account and courses/y9 unchanged)');
+    chk(JSON.parse(st9.y9progress || '{}')[3] === true && !!st9.y9localUpdatedAt, 'offline at sign-in: the answers are saved on this device');
+    net.offline = false;
+    const back = r9.app.retrySync ? await r9.app.retrySync() : false; const w9 = await r9.app.lastCloudWrite;
+    y9 = await read('users/m9/courses/y9'); acct = await read('users/m9');
+    const union = o => !!o && o.progress[1] && o.progress[2] && o.progress[3] && o.progress[4] && o.scores[1].best === 14 && o.scores[3] && o.scores[3].best === 3;
+    chk(back && w9 && union(y9) && union(acct), 'back online: courses/y9 and the legacy fields = cloud + local (nothing lost)');
+    chk(acct && same(pick(acct, ['displayName', 'parentEmails', 'oldAppNote', 'history', 'goalByDay', 'dailyGoal']), pick(legacy, ['displayName', 'parentEmails', 'oldAppNote', 'history', 'goalByDay', 'dailyGoal'])), 'back online: every other account field kept');
+    chk(merged(st9, 'm9'), 'back online: y9mergedAt set after the batch succeeded');
     return failed;
   }
 
@@ -164,7 +193,8 @@ const quiet = { log() {}, warn() {}, error() {}, info() {} };
     ['(4) the migration deletes a legacy field (account write without mergeFields)', "b.set(userDoc(uid),a,{mergeFields:Object.keys(a)})", 'b.set(userDoc(uid),a)', 'legacy-only: no field of the account document deleted'],
     ['(5) a mastered mistake comes back (merge ignores mastered)', "for(const id of Object.keys(mistakes))if(mastered[id]&&mastered[id]>=(mistakes[id].at||''))delete mistakes[id];", '', 'tombstones: the mastered mistake and the removed dispute are not brought back'],
     ['(6) the local data is dropped in the sign-in merge', 'let m=pickF(f?mergeData(pickF(readLocal(c),COURSE_FIELDS),remote):mergeData(remote,{}),COURSE_FIELDS);', 'let m=pickF(mergeData(remote,{}),COURSE_FIELDS);', 'local + legacy: courses/y9 has the local and the cloud progress'],
-    ['(10a) the display name written before the sign-in read (pending write races the read)', 'if(u){await loadCloudProgress(u.uid);storeDisplayName(u);}', 'if(u){storeDisplayName(u);await loadCloudProgress(u.uid);}', 'legacy-only: courses/y9 equals the legacy course fields'],
+    ['(10a) the display name written before the sign-in read (pending write races the read)', 'if(u){if(await loadCloudProgress(u.uid))storeDisplayName(u);}', 'if(u){storeDisplayName(u);await loadCloudProgress(u.uid);}', 'legacy-only: courses/y9 equals the legacy course fields'],
+    ['(11) no guard: a save while not synced replaces the cloud copy (main\'s behaviour)', 'if(isSynced()){cloudSave(', 'if(fbUser&&fbDb){cloudSave(', 'back online: courses/y9 and the legacy fields = cloud + local (nothing lost)'],
     ['(9) a daily field written to a course document', 'b.set(courseDoc(uid,c),courseDocData(d));', 'b.set(courseDoc(uid,c),Object.assign(courseDocData(d),daily));', 'course document holds only the 8 course fields + schema + updatedAt (no daily field)'],
   ];
   for (const [name, from, to, expect] of FAULTS) {

@@ -67,7 +67,8 @@ SUITES = [
     ('Year 9 ID snapshot (= main, deliberate faults 1-3)', [NODE, 'ids-snapshot.test.js', html]),
     ('Marking diff = 0 (main and this page)', [NODE, 'marking-diff.test.js', html]),
     ('Course layer (registry, switching, localStorage, Parent view, indexes, fault 10)', [NODE, 'course-layer.test.js', html]),
-    ('Course migration (emulator, deliberate faults 4-9)', [PY, 'rules_emulator.py', 'migration.test.js', html]),
+    ('Course migration (emulator, deliberate faults 4-9 and 11)', [PY, 'rules_emulator.py', 'migration.test.js', html]),
+    ('No cloud write before a successful sync (faults 11-12)', [NODE, 'sync-guard.test.js', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -90,6 +91,7 @@ if not args.no_browser:
         ('Browser: assessment bank never shown', [PY, 'assessment_bank_ui.py', url]),
         ('Browser: ability test and study plan', [PY, 'ability_test_ui.py', url, shots]),
         ('Browser: course picker and switching (fixture course)', [PY, 'course_ui.py', url, shots]),
+        ('Browser: not synced yet (status line, retry when online)', [PY, 'sync_status_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

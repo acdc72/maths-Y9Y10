@@ -455,8 +455,24 @@ function loadProgress(){if(fbUser)return;applyData(readLocal());}
 // the current course's document users/{uid}/courses/{id} (its eight course fields, schema, updatedAt: never a daily field)
 // and the account document (the daily fields, courseIds, lastCourse, and for Year 9 the legacy copy of its course fields,
 // the dual write of 2.2/2.11, with mergeFields). Fields the student sets elsewhere (parentEmails, displayName) are kept.
-function saveProgress(){const d=snapshot();if(fbUser&&fbDb){cloudSave(fbUser.uid,d).catch(e=>console.error('Could not save progress to the cloud',e));return;}
-  try{const c=ACTIVE.id,now=String(Date.now());for(const f of Object.keys(LS))localStorage.setItem(lsKey(c,f),JSON.stringify(d[f]));localStorage.setItem('y9localUpdatedAt',now);if(c!=='y9')localStorage.setItem(lsMeta(c,'localUpdatedAt'),now);}catch(e){}}
+// Synced state (docs/courses-design.md 2.12): a course's cloud data is written only after syncCloud has read it for this
+// user (Year 9, the current course and the daily fields at sign-in; a course when it is switched to). Until then the
+// app saves to localStorage exactly as when signed out, so the next successful sync merges it (the local copy counts as
+// changed), and it never calls cloudSave: a failed read must not let the signed-out state replace the cloud copy.
+let synced={uid:null,ids:new Set(),daily:false},syncTry=0,syncBusy=false;
+const SYNC_WAIT='Not synced yet. Your answers are saved on this device and will be synced when you are back online.';
+const isSynced=()=>!!(fbUser&&fbDb&&synced.uid===fbUser.uid&&synced.daily&&synced.ids.has(ACTIVE.id));
+function saveProgress(){const d=snapshot();if(isSynced()){cloudSave(fbUser.uid,d).catch(e=>console.error('Could not save progress to the cloud',e));return;}
+  try{const c=ACTIVE.id,now=String(Date.now());for(const f of Object.keys(LS))localStorage.setItem(lsKey(c,f),JSON.stringify(d[f]));localStorage.setItem('y9localUpdatedAt',now);if(c!=='y9')localStorage.setItem(lsMeta(c,'localUpdatedAt'),now);}catch(e){}
+  if(fbUser&&fbDb&&Date.now()-syncTry>=30000)retrySync();}
+// Retry the sync (window "online", the page becoming visible, a save at least 30 s after the last try).
+async function retrySync(){if(!fbUser||!fbDb||syncBusy||courseBusy||isSynced())return false;const uid=fbUser.uid,daily=synced.uid===uid&&synced.daily;
+  syncBusy=true;let r=false;try{r=await syncCloud(uid,daily?[ACTIVE.id]:[...new Set(['y9',ACTIVE.id])],!daily);}finally{syncBusy=false;}
+  if(r&&!daily&&fbUser)storeDisplayName(fbUser);  // after the read, as at sign-in
+  if(r){if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();}
+  return r;}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',()=>{retrySync();});
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')retrySync();});
 let courseIds=[];const courseData={};
 const cleanCourseIds=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&COURSE_ID_RE.test(x)))].slice(0,20);
 function courseDoc(uid,c){return userDoc(uid).collection('courses').doc(c);}
@@ -476,11 +492,12 @@ const hasCourseData=d=>!!d&&COURSE_FIELDS.some(f=>{const v=d[f];return Array.isA
 // doing this every time changes nothing once merged. The daily fields merge the same way (account level, Year 9 keys).
 // Then one batch writes the course documents and the account document; no field is deleted.
 async function loadCloudProgress(uid){return syncCloud(uid,[...new Set(['y9',ACTIVE.id])],true);}
-async function syncCloud(uid,ids,withDaily){let acct={};const cdocs={};
+async function syncCloud(uid,ids,withDaily){let acct={};const cdocs={};syncTry=Date.now();
   try{const snap=await userDoc(uid).get();if(snap.exists)acct=snap.data()||{};
     for(const c of ids){const t=await courseDoc(uid,c).get();if(t.exists)cdocs[c]=t.data()||{};}}
   catch(e){console.error('Could not load progress from the cloud',e);return false;}
   if(!fbUser||fbUser.uid!==uid)return false;
+  if(synced.uid!==uid)synced={uid,ids:new Set(),daily:false};for(const c of ids)synced.ids.add(c);if(withDaily)synced.daily=true;
   parentEmails=Array.isArray(acct.parentEmails)?acct.parentEmails.map(normEmail).filter(Boolean):[];
   courseIds=[...new Set([...courseIds,...cleanCourseIds(acct.courseIds)])];
   const marks=c=>{try{return JSON.parse(localStorage.getItem(lsMeta(c,'mergedAt'))||'{}')||{};}catch(e){return {};}};
@@ -501,7 +518,7 @@ let lastCloudWrite=Promise.resolve(true);
 function renderAuth(){const el=document.getElementById('navAuth');if(!el)return;el.innerHTML='';if(!fbAuth)return;if(fbUser){const name=fbUser.displayName||fbUser.email||'Signed in';const av=document.createElement('span');av.className='auth-avatar';av.textContent=name.trim().charAt(0).toUpperCase();const nm=document.createElement('span');nm.className='auth-name';nm.textContent=name;const out=document.createElement('button');out.className='auth-link';out.textContent='Sign out';out.onclick=signOut;el.append(av,nm,out);}else{const b=document.createElement('button');b.className='auth-btn';b.title='Sign in with Google';const ex=document.createElement('span');ex.className='auth-extra';ex.textContent=' with Google';b.append('Sign in',ex);b.onclick=signIn;el.append(b);}}
 function signIn(){if(!fbAuth)return;const p=new firebase.auth.GoogleAuthProvider();fbAuth.signInWithPopup(p).catch(e=>{const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-environment')return fbAuth.signInWithRedirect(p);if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')showToast('Sign-in failed: '+((e&&e.message)||e));});}
 function signOut(){if(fbAuth)fbAuth.signOut();}
-if(fbAuth){fbAuth.onAuthStateChanged(async u=>{fbUser=u;renderAuth();if(u){await loadCloudProgress(u.uid);storeDisplayName(u);}else{parentEmails=[];loadProgress();}findStudents(u);if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();});}
+if(fbAuth){fbAuth.onAuthStateChanged(async u=>{fbUser=u;synced={uid:null,ids:new Set(),daily:false};renderAuth();if(u){if(await loadCloudProgress(u.uid))storeDisplayName(u);}else{parentEmails=[];loadProgress();}findStudents(u);if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();});}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 // The practice set: per level, in the course's order (Year 9: 5 A, 5 B, 3 C, 2 D).
 function pickQuestions(pool){const P=ACTIVE.pick,s={};Object.keys(P).forEach(k=>s[k]=[]);pool.forEach(q=>{if(s[q.s])s[q.s].push(q);});return Object.keys(P).flatMap(k=>shuffle(s[k]).slice(0,Math.min(P[k],s[k].length)));}
@@ -520,9 +537,14 @@ let courseBusy=false;
 async function switchCourse(id){const c=courseById(id);if(!c||!c.ready||c===ACTIVE||courseBusy)return false;if(abGuard(()=>switchCourse(id)))return false;
   const say=t=>{const m=document.getElementById('courseMsg');if(m)m.textContent=t;};courseBusy=true;say('Loading…');
   try{await loadCourseContent(c);}catch(e){courseBusy=false;say('Could not load '+c.short+'. Check the connection and try again.');return false;}
-  if(fbUser)courseData[ACTIVE.id]=pickF(snapshot(),COURSE_FIELDS);
-  useCourse(c);try{localStorage.setItem('courseCurrent',c.id);}catch(e){}
-  if(fbUser&&fbDb){applyCourse(courseData[c.id]||{});await syncCloud(fbUser.uid,[c.id],false);}else applyData(readLocal());
+  const prev=ACTIVE,before=pickF(snapshot(),COURSE_FIELDS);if(fbUser)courseData[ACTIVE.id]=before;
+  useCourse(c);
+  // signed in: the course opens only when its sync read succeeds (the daily fields and Year 9 too if they never synced);
+  // otherwise the current course stays open, as when its content file fails to load
+  if(fbUser&&fbDb){const daily=synced.uid===fbUser.uid&&synced.daily;applyCourse(courseData[c.id]||{});
+    if(!await syncCloud(fbUser.uid,daily?[c.id]:[...new Set(['y9',c.id])],!daily)){useCourse(prev);applyCourse(before);courseBusy=false;say('Could not load '+c.short+'. Check the connection and try again.');return false;}}
+  else applyData(readLocal());
+  try{localStorage.setItem('courseCurrent',c.id);}catch(e){}
   courseBusy=false;setCourseChrome();goHome();return true;}
 
 // ---- Parent link (student side) and Parent view (read only) ----
@@ -575,6 +597,7 @@ function storeDisplayName(u){if(fbDb&&u)userDoc(u.uid).set({displayName:String(u
 function parentMsg(t){const el=document.getElementById('parentMsg');if(el)el.textContent=t;}
 async function linkParent(){const inp=document.getElementById('parentEmailInput'),e=normEmail(inp&&inp.value);
   if(!fbUser||!fbDb)return parentMsg('Sign in with Google first.');
+  if(!isSynced())return parentMsg('Not synced yet. Try again when you are back online.');  // parentEmails is not loaded yet
   if(!EMAIL_RE.test(e))return parentMsg('Type a full email address.');
   if(e===normEmail(fbUser.email))return parentMsg('That is your own email. Type a parent’s email.');
   if(parentEmails.includes(e))return parentMsg('That email is already linked.');
@@ -582,7 +605,7 @@ async function linkParent(){const inp=document.getElementById('parentEmailInput'
   const next=[...parentEmails,e];
   try{await userDoc(fbUser.uid).set({parentEmails:next},{merge:true});}catch(err){return parentMsg('Could not link: '+((err&&err.message)||err));}
   parentEmails=next;renderMe('Linked '+e+'. That parent can now see your progress (read only) when signed in with that Google account.');}
-async function unlinkParent(i){const e=parentEmails[i];if(!fbUser||!fbDb||e==null)return;const next=parentEmails.filter((_,k)=>k!==i);
+async function unlinkParent(i){const e=parentEmails[i];if(!fbUser||!fbDb||e==null||!isSynced())return;const next=parentEmails.filter((_,k)=>k!==i);
   try{await userDoc(fbUser.uid).set({parentEmails:next},{merge:true});}catch(err){return parentMsg('Could not remove: '+((err&&err.message)||err));}
   parentEmails=next;renderMe('Removed '+e+'. That parent can no longer see your progress.');}
 function parentLinkHtml(){let h='<section class="me-box" id="parentLinkBox"><h3>Link a parent</h3><p class="me-sub">A linked parent can see your progress, daily history, scores, mistakes book and disputed answers. They can only look; they cannot change anything. They sign in with the Google account of that email. Up to '+MAX_PARENTS+' parents.</p>';
@@ -875,7 +898,7 @@ let reviewMode=false,reviewChapter=null;
 function showView(name){if(abRun&&name!=='testView')abQuit();['homeView','lessonView','meView','parentView','testView'].forEach(v=>{const el=document.getElementById(v);if(el)el.style.display=v===name?(v==='homeView'?'':'block'):'none';});document.getElementById('navBack').style.display=name==='homeView'?'none':'inline-block';document.querySelector('.nav').classList.toggle('nav-sub',name!=='homeView');window.scrollTo(0,0);}
 function openMe(){if(abGuard(openMe))return;reviewMode=false;galleryMode=false;showView('meView');document.getElementById('navTitle').textContent='';renderMe();}
 function renderMe(note){if(galleryMode)return renderGallery();const el=document.getElementById('meView');if(!el)return;
-  let html='<div class="me-wrap">'+(note?'<div class="me-note" role="status">'+esc(note)+'</div>':'');
+  let html='<div class="me-wrap">'+(note?'<div class="me-note" role="status">'+esc(note)+'</div>':'')+(fbUser&&fbDb&&!isSynced()?'<p class="me-sub" id="syncStatus" role="status">'+SYNC_WAIT+'</p>':'');
   html+='<section class="me-box"><div class="me-head"><h3>Disputed answers ('+disputes.length+')</h3>'+(disputes.length?'<button type="button" class="me-btn" onclick="copyDisputes()">📋 Copy all</button>':'')+'</div><div class="me-sub" id="copyMsg"></div><pre class="copy-text" id="copyText"></pre>';
   if(!disputes.length)html+='<p class="me-empty">No disputed answers. After a wrong answer you can tap “I think my answer is right”.</p>';
   disputes.forEach((d,i)=>{const ch=CHBYID.get(d.ch);html+='<div class="dispute-item"><div class="dispute-meta">'+esc(ch?ch.num+' · '+ch.title:'Chapter '+d.ch)+' · '+esc(sydneyStamp(d.at))+'</div><div class="dispute-q">'+esc(d.q)+'</div><div class="dispute-row"><span>Answer given:</span> <b>'+esc(d.given)+'</b></div><div class="dispute-row"><span>Stored answer:</span> <b>'+esc(d.stored)+'</b></div><button type="button" class="me-btn small" onclick="removeDispute('+i+')">Remove</button></div>';});

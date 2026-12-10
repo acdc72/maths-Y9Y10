@@ -130,6 +130,9 @@ and escaped before it is shown. It is read only and shows:
     when the repo owner says so (`tests/README.md`, "Deploying rules and indexes").
   - At every sign-in, data saved on the device (if it changed since its last merge) and the legacy fields are merged
     into the course document, in one batch. The merge rules are in `docs/decisions-review-streak.md`.
+  - Nothing is written to the cloud until that sign-in read has worked. If it fails (offline), answers are saved on
+    the device as when signed out, the Me panel says "Not synced yet", and the app tries again when it is back online,
+    when the page is shown again, or on a save 30 s after the last try (`docs/courses-design.md` 2.12).
 - Only courses that have content are offered. Today that is Year 9 only, so there is no course picker.
 
 ## Run locally

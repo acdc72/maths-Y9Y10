@@ -476,6 +476,26 @@ device changed since its last merge), writes one batch and sets the merged marke
 daily fields, or `<course>mergedAt`) only after the batch succeeds. Signed out, a course other than Year 9 saves to
 `<course><field>` keys (`fxprogress`, ...) and `<course>localUpdatedAt`; the daily fields stay in the `y9...` keys.
 
+**Synced state: no cloud write before a successful sync (PR #21 follow-up; a data-loss bug that `main` also has).** If
+the sign-in read failed (offline, a flaky network), the app kept its signed-out local state and the next save replaced
+the cloud course document and the legacy fields with it: one answer could wipe a student's cloud progress (the same in
+`switchCourse` when the new course's read failed). Now the app keeps a per-user, per-course synced state (`synced`:
+the uid, the course ids, the daily fields), set only when `syncCloud`'s read succeeded: Year 9, the current course and
+the daily fields at sign-in, a course when it is switched to. While signed in but not synced:
+- `saveProgress` saves to localStorage exactly as when signed out (same keys, and `y9localUpdatedAt` /
+  `<course>localUpdatedAt`), so the next successful sync merges it (the local copy counts as changed); it never calls
+  `cloudSave`. The display name is written only after a successful read, and linking a parent is refused ("Not synced
+  yet. Try again when you are back online.") because the linked parents are not loaded.
+- `syncCloud` is retried on the window `online` event, when the page becomes visible, and on a save at least 30 s after
+  the last try. On success it continues as at sign-in (one batch, the merged markers after the batch succeeds).
+- The Me panel shows one quiet line: "Not synced yet. Your answers are saved on this device and will be synced when you
+  are back online." Nothing else changes on screen; synced, the page is as before (screenshots pixel-identical to `main`).
+- `switchCourse`, signed in: the new course opens only when its read succeeds (with Year 9 and the daily fields too, if
+  they never synced). Otherwise the current course stays open with "Could not load <course>. Check the connection and
+  try again." and nothing is written.
+Tests: `tests/sync-guard.test.js` (faults 11, 12), the migration suite's offline scenario with the real rules (fault 11)
+and `tests/sync_status_ui.py`.
+
 **Rules and indexes (2.1, decision 10).** `firestore.rules`: the parent rule of 2.1 added after the existing rules,
 which are unchanged. `firestore.indexes.json`: single-field exemptions (`"indexes": []`) for `users`: progress, scores,
 disputes, mistakes, mastered, disputesRemoved, history, goalByDay, abilityTests; for `courses`: the same course fields
@@ -483,7 +503,9 @@ disputes, mistakes, mastered, disputesRemoved, history, goalByDay, abilityTests;
 is, as on `users`). `parentEmails` keeps its index. Firebase's documentation (index overview, "index exemptions") says
 an exemption on a map field is inherited by its subfields, so one entry covers every key of `progress` etc.; a
 `fieldOverrides` entry is `{collectionGroup, fieldPath, indexes}` and `courses` as a collection group covers every
-`users/{uid}/courses`. Not deployed; how to deploy is in `tests/README.md`.
+`users/{uid}/courses`. Deployed with the rules on 2026-12-10 at 15:48 (Sydney), on the owner's say-so (decision 14);
+`firebase firestore:indexes` then listed the 16 exemptions and no exemption for `parentEmails`. How to deploy is in
+`tests/README.md`.
 
 **Parent view (2.8).** As designed: course documents read after the student query and on Refresh; Year 9 from
 `courses/y9`, or from the legacy fields when it does not exist; each course cleaned against its own units and

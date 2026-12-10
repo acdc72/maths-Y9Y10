@@ -19,7 +19,18 @@ before the branch workflow in `CLAUDE.md` was adopted.
   pending returned only the display name, which emptied the merged progress. `main` has the old order.
 - **Rules:** one added rule: a linked parent may `get` and `list` `users/{uid}/courses/{courseId}`. Existing rules
   unchanged. **Index exemptions:** new `firestore.indexes.json` (9 `users` and 7 `courses` map/array fields; `parentEmails`
-  still indexed). Neither is deployed (decision 14: deploy before merging, only on the owner's say-so).
+  still indexed). **Deployed 2026-12-10 15:48 (Sydney)** on the owner's say-so (decision 14), from this branch:
+  `firebase deploy --only firestore:rules,firestore:indexes --project maths-y9y10` with a local `firebase.json` that
+  names both files; no index deletion was offered (none were deployed before). `firebase firestore:indexes` then listed
+  the 16 field overrides of the file, no exemption for `parentEmails` and no composite index.
+- **Fix: no cloud write before a successful sync (a data-loss bug that `main` also has).** If the sign-in read failed
+  (offline, a flaky network), the app kept its signed-out state and the next save replaced the cloud course document
+  and the legacy fields with it: one answer could wipe a student's cloud progress; the same in `switchCourse`. Now a
+  per-user, per-course synced state is set only when the read succeeded. Until then saves go to localStorage as when
+  signed out (merged at the next sync), `cloudSave` is never called, the display name is not written and linking a
+  parent is refused; the sync is retried on `online`, when the page becomes visible, and on a save 30 s after the last
+  try. The Me panel shows one quiet line, "Not synced yet. …"; synced, nothing on screen changes. `switchCourse`: if
+  the new course's read fails, the current course stays open with "Could not load …" (`docs/courses-design.md` 2.12).
 - **Parent view:** reads the course documents (falls back to the legacy fields when `courses/y9` does not exist),
   Refresh re-reads them, each course cleaned against its own questions; course chips only for two or more courses.
 - **CLAUDE.md:** the single-file rule updated (decision 1); new "Course rules" section. README, `tests/README.md`
@@ -32,6 +43,12 @@ before the branch workflow in `CLAUDE.md` was adopted.
   24 new), migration 35/35, course layer 39/39, ID snapshot 10/10, marking diff 3/3 (0 differences), course picker
   72/72; every earlier suite unchanged in count. Screenshots of home, a practice set, the Me panel and the Parent view at
   320 px, light and dark: pixel-identical to `main`. `--live` (still `main`): 51 of 51 suites passed (the course suites report "no course layer yet" on `main`).
+- **Test results after the sync fix:** local 52 of 52 suites passed (5,740 checks): new `sync-guard.test.js` 32/32
+  (fault 11, the guard removed: the cloud progress of chapters 1 and 2 is overwritten, caught; fault 12, `switchCourse`
+  opening a course whose sync failed, caught), new `sync_status_ui.py` 24/24 (iPhone, iPad, laptop, light and dark),
+  migration 41/41 (35 + 5 offline checks with the real rules + fault 11); every other suite unchanged in count.
+  Screenshots of home, a practice set, the Me panel signed out and signed in (synced) and the Parent view at 320 px,
+  light and dark: pixel-identical to `main`. `--live` (still `main`): 53 of 53 suites passed.
 
 ## 2026-12-09 — Phase 0a: course layer design — PR #20, branch `feature/course-layer-design`
 - **Design only, no app change** (`docs/courses-design.md`): how the app will hold more than one course (`y9` now;
