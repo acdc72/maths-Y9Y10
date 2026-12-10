@@ -31,7 +31,8 @@ before the branch workflow in `CLAUDE.md` was adopted.
   `users/{uid}/courses/s4`, the daily goal counting answers from both courses). `course-layer.test.js` and
   `course_ui.py`: the Phase 0b "one ready course" checks now switch s4 off in their test copy only; new checks for
   the real registry (both ready, the picker, `courseCurrent` s4 opening the course). `feature_ui.py`: the Review
-  mistakes chip count no longer counts the course picker's chips (they share the `rv-chip` style). Year 9 ID snapshot and marking
+  mistakes chip count no longer counts the course picker's chips (they share the `rv-chip` style).
+  `course-layer.test.js` with `--live` reads the content files from `origin/main` (the live page's), not the branch. Year 9 ID snapshot and marking
   diff = 0 unchanged.
 
 ## 2026-12-10 — Phase 0b: course layer (no visible change for Year 9) — PR #21, branch `feature/course-layer`

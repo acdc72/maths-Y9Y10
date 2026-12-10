@@ -8,6 +8,10 @@ const ROOT = path.join(__dirname, "..");
 const HTML = fs.readFileSync(process.argv[2] || path.join(ROOT, "index.html"), "utf8");
 const codeOf = h => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
 const CODE = codeOf(HTML);
+// A course file as the page under test has it: the working tree for ../index.html; origin/main's for another page
+// (--live tests the live page, which run-all checks is origin/main's index.html).
+const LOCAL = !process.argv[2] || path.resolve(process.argv[2]) === path.join(ROOT, "index.html");
+const courseFile = f => LOCAL ? fs.readFileSync(path.join(ROOT, f)) : execSync(`git show origin/main:${f}`, { cwd: ROOT, maxBuffer: 64 << 20 });
 const FIXTURE = fs.readFileSync(path.join(__dirname, "fixtures", "fx-course.js"), "utf8");
 const FX = { id: "fx", title: "Fixture Course", navTitle: "Fixture", short: "Fixture", ready: true, file: "tests/fixtures/fx-course.js", version: "test", unitWord: "units" };
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -28,7 +32,7 @@ function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0, real =
   els.navParent = Object.assign(mk("navParent"), { hidden: true });
   const qsel = {};
   let A;
-  const head = { appendChild(s) { setTimeout(() => { const src = String(s.src).split("?")[0]; if (src === FX.file || src === "content/s4.js") { new Function("registerCourseContent", src === FX.file ? FIXTURE : fs.readFileSync(path.join(ROOT, src), "utf8"))(A.registerCourseContent); s.onload && s.onload(); } else s.onerror && s.onerror(); }, delay); } };
+  const head = { appendChild(s) { setTimeout(() => { const src = String(s.src).split("?")[0]; if (src === FX.file || src === "content/s4.js") { new Function("registerCourseContent", src === FX.file ? FIXTURE : courseFile(src).toString("utf8"))(A.registerCourseContent); s.onload && s.onload(); } else s.onerror && s.onerror(); }, delay); } };
   const document = { title: "Year 9 Maths Review", getElementById: el, querySelector: s => qsel[s] || (qsel[s] = mk(s)), querySelectorAll: () => [], createElement: t => mk(t), body: mk("body"), head, execCommand: () => true };
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   const writes = []; let authCb;
@@ -54,10 +58,10 @@ function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0, real =
   const fileCourses = boot(CODE).A.COURSES.filter(c => c.file);
   const verOf = buf => crypto.createHash("sha256").update(buf).digest("hex").slice(0, 10);
   const versionOk = (c, buf) => c.version === verOf(buf);
-  ok(fileCourses.length >= 1 && fileCourses.every(c => fs.existsSync(path.join(ROOT, c.file)) && versionOk(c, fs.readFileSync(path.join(ROOT, c.file)))),
+  ok(fileCourses.length >= 1 && fileCourses.every(c => versionOk(c, courseFile(c.file))),
     "content version: every course file's version in index.html = sha256 of the file (" + fileCourses.map(c => c.id + " " + c.version).join(", ") + ")");
   const s4 = fileCourses.find(c => c.id === "s4");
-  ok(s4 && !versionOk(s4, Buffer.concat([fs.readFileSync(path.join(ROOT, s4.file)), Buffer.from("// changed\n")])),
+  ok(s4 && !versionOk(s4, Buffer.concat([courseFile(s4.file), Buffer.from("// changed\n")])),
     "deliberate fault (10) a stale content version: the content-version check fails when content/s4.js changes and index.html does not");
   ok(!/fixtures/.test(HTML), "the test-only fixture course is never referenced by index.html");
   // index exemptions (firestore.indexes.json): the never-queried map/array fields of users and courses; parentEmails indexed
