@@ -512,6 +512,22 @@ an exemption on a map field is inherited by its subfields, so one entry covers e
 questions. Course chips appear only when the student has two or more courses this app offers, so with Year 9 only the
 Parent view is the same as on `main` (tested string for string).
 
+**Phase 1a (branch `feature/s4-year7`): Stage 4, the Year 7 units.** `s4` is ready: title "Years 7–8 Review", short
+"Years 7–8", nav title "Years 7–8" (the long title overflowed the nav bar at 390 px). `content/s4.js` holds the 10 Year 7
+units (`year: 7`, an `outcome` each), 220 questions (8 L1 + 8 L2 + 6 L3 a unit) with hints and, on L2 and L3, a
+`strategy` tag (data only; not shown yet), and 3–4 Summary cards a unit. It is written only by
+`tests/sympy_s4_bank.py --write`, which also sets the s4 `version` and the generated part of
+`docs/s4-questions-review.md`. Notes:
+- With two ready courses the picker is shown (decision 8). Home puts a heading ("Year 7") before the first unit of each
+  year when units have a `year`; Year 9's chapters have none, so its home is unchanged. The gallery's level label is
+  `levelLabel(q.s)` ("Section A" for Year 9, as before; "Level 1" for s4).
+- Answers use only the forms `isCorrect` accepts today (inventory in `docs/s4-questions-review.md`). Units follow Year 9:
+  the answer is the bare number, alts add the unit, `$`, `%` or `°`. ha and °C are not in the marker's unit list, so
+  their alts are written with the unit ("2.5 ha"). Short word answers do work by exact match (Year 9 has "SAS", "yes"),
+  but with no synonyms; as asked, the Year 7 units avoid them.
+- The Phase 0b tests for "one ready course" (`course-layer.test.js`, `course_ui.py`) switch s4 off in their own copy of
+  the page; new checks cover the real registry.
+
 **Differences from the design.**
 
 1. **Picker (2.6):** built as one chip per ready course under the home title, shown only when two or more courses are

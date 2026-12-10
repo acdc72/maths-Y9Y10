@@ -43,7 +43,7 @@ with sync_playwright() as p:
             if scheme == 'light': pg.screenshot(path=f'{shots}/{dev}-{scheme}-home-review.png')
             # review view
             pg.click('#reviewCardSlot .review-card'); pg.wait_for_timeout(200)
-            ok(pg.locator('.q-card').count() == 1 and pg.locator('.rv-chip').count() == 2, f'{tag}: review view shows the question + chapter chips')
+            ok(pg.locator('.q-card').count() == 1 and pg.evaluate("[...document.querySelectorAll('.rv-chip')].filter(c=>!c.closest('#coursePick')).length") == 2, f'{tag}: review view shows the question + chapter chips (not counting the course picker)')
             ok(pg.locator('.q-card .sym-btn').count() == 11 and pg.locator('.q-card .hint-btn').count() == 1, f'{tag}: review card has toolbar + hint')
             ok(not pg.evaluate("document.querySelector('.tab-bar').offsetParent"), f'{tag}: tabs hidden in review')
             if scheme == 'light': pg.screenshot(path=f'{shots}/{dev}-{scheme}-review.png')

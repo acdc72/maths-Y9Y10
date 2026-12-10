@@ -69,6 +69,8 @@ SUITES = [
     ('Course layer (registry, switching, localStorage, Parent view, indexes, fault 10)', [NODE, 'course-layer.test.js', html]),
     ('Course migration (emulator, deliberate faults 4-9 and 11)', [PY, 'rules_emulator.py', 'migration.test.js', html]),
     ('No cloud write before a successful sync (faults 11-12)', [NODE, 'sync-guard.test.js', html]),
+    ('Stage 4 bank in the app (IDs, marking, cross-check, practice set, figures, faults)', [NODE, 's4-bank.test.js', html]),
+    ('sympy: every Stage 4 answer and alt (generated files, version, faults)', [PY, 'sympy_s4_bank.py', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -92,6 +94,7 @@ if not args.no_browser:
         ('Browser: ability test and study plan', [PY, 'ability_test_ui.py', url, shots]),
         ('Browser: course picker and switching (fixture course)', [PY, 'course_ui.py', url, shots]),
         ('Browser: not synced yet (status line, retry when online)', [PY, 'sync_status_ui.py', url, shots]),
+        ('Browser: Stage 4 course (picker, practice, Summary, gallery, signed in)', [PY, 's4_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites

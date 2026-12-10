@@ -1,5 +1,5 @@
 """Browser checks for the course layer (docs/courses-design.md 2.6, Phase 0b) on 320 px, iPhone, iPad and laptop, light
-and dark: with one ready course (Year 9) there is no picker and the title is unchanged; with the TEST-ONLY fixture course
+and dark: with one ready course (Year 9; s4 is switched off on the test page) there is no picker and the title is unchanged; with the TEST-ONLY fixture course
 (tests/fixtures/fx-course.js, added to COURSES by this test, never by index.html) the picker shows both courses,
 switching loads the course (its title, units, level names, no ability test card), switching back restores Year 9,
 and a missing course file shows an error and keeps the current course.
@@ -34,6 +34,8 @@ with sync_playwright() as p:
                 has = pg.evaluate("typeof COURSES!=='undefined'")
                 if not has:  # --live tests main, which has no course layer yet
                     ok(True, 'this page has no course layer yet (main before Phase 0b): nothing to check'); break
+            # Phase 0b checks on a Year 9 only app: s4 is switched off on this page only (tests/s4_ui.py tests it)
+            pg.evaluate("(COURSES.find(c=>c.id==='s4')||{}).ready=false;renderHome()")
             s = pg.evaluate(STATE)
             ok(not s['chips'] and s['h1'] == 'Year 9 Maths Review' and s['title'] == 'Year 9 Maths Review' and s['logo'] == '📐 Year 9 Review',
                f'{tag}: one ready course: no picker, same title, heading and logo')

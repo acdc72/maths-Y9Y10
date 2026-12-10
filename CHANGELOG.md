@@ -3,6 +3,51 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-10 — Phase 1a: Stage 4 course, Year 7 units — PR #22, branch `feature/s4-year7`
+- **New course offered: "Years 7–8 Review" (`s4`, short "Years 7–8").** Home shows a picker (Year 9, Years 7–8). The
+  s4 home has a "Year 7" heading over its 10 unit cards (Year 8 comes in Phase 1b); Year 9's home has no heading and is
+  unchanged. Units, in order: Integers, Fractions and decimals, Percentages, Algebraic expressions, Equations, Primes,
+  roots and indices, Perimeter, Area, Angle relationships, Data and graphs (outcomes MA4-INT-C-01 … MA4-DAT-C-01; every
+  unit `year: 7`). Each unit has 8 L1, 8 L2 and 6 L3 questions (220 in all), each with a hint, a strategy tag on every
+  L2 and L3 question (from the 16 tags), and 3 or 4 Summary cards (the idea, a worked example, a common mistake). A
+  practice set is 6 L1 + 5 L2 + 4 L3, labelled "Level 1/2/3". Own wording and numbers throughout; no syllabus or
+  textbook text.
+- **Single source:** `tests/sympy_s4_bank.py`. Every answer and alt is made from a value sympy computes from the
+  question's numbers and parsed back to that value; 614 typical wrong answers are checked as rejected by the app's
+  marking. `--write` writes `content/s4.js`, the s4 `version` in `COURSES` and the generated part of
+  `docs/s4-questions-review.md` (every question in a table, and the list deferred to Phase 2).
+- **Answer forms and figures:** only forms the marking accepts today and only existing figure types (`quad`, `tri`,
+  `angles`, `stemleaf`, `freqtable`; 23 figures). Inventory in `docs/s4-questions-review.md`. Not supported, so left
+  out and listed for Phase 2: mixed numbers, recurring-decimal dot notation, word answers (data types are asked as
+  "how many of these are …"), kite, L-shape, parallel-lines, angles-at-a-point, dot plot, column and sector graph figures.
+- **App changes (small):** the s4 registry entry (ready, titles, version); a year heading on home only when units have a
+  `year`; the gallery labels a figure with the course's level label (Year 9 still "Section A"). The nav title is
+  "Years 7–8": "Years 7–8 Review" pushed the sign-in button off screen at 390 px.
+- **Tests:** new `s4-bank.test.js` (24 checks: counts, IDs unique / "s4-" / not Year 9 / equal to the review list,
+  marking, cross-check collisions per unit and level = 0, hints, strategy tags, cards, practice set, every figure as
+  drawn; faults: a wrong answer, a missing hint, a wrong level count), `sympy_s4_bank.py` (17 checks with the faults
+  a wrong answer, a missing hint, a wrong level count and a stale version) and `s4_ui.py` (136 browser checks at
+  320 px, iPhone, iPad and laptop, light and dark, signed out and signed in with a fake Firebase: s4 progress only in
+  `users/{uid}/courses/s4`, the daily goal counting answers from both courses). `course-layer.test.js` and
+  `course_ui.py`: the Phase 0b "one ready course" checks now switch s4 off in their test copy only; new checks for
+  the real registry (both ready, the picker, `courseCurrent` s4 opening the course). `feature_ui.py`: the Review
+  mistakes chip count no longer counts the course picker's chips (they share the `rv-chip` style).
+  `course-layer.test.js` with `--live` reads the content files from `origin/main` (the live page's), not the branch.
+- **More correct forms accepted (Stage 4 only; `isCorrect` unchanged, Year 9 marking diff = 0).** `sympy_s4_bank.py`
+  now adds alts automatically, each parsed back by sympy: prime factors in every order with ×, * or · (and ² or ^2);
+  every letter order in a monomial, number first (15yx, 6ba(2a+3b)); and for "Write an expression" questions that do
+  not say "simplified", the equal bracketed forms (100−(2x+3y) for the change question). 46 alts on 5 questions.
+- **Wording (IDs change; nothing is saved for s4 yet):** "Work out 2/3 ÷ 4/9. Give your answer as a fraction." now
+  says "… as an improper fraction or a decimal." (`s4-1qlclbt` → `s4-14brblm`); the perimeter-24 rectangles question
+  adds "A square counts as a rectangle." (`s4-14ut086` → `s4-0h5a2w0`). A check fails if a question with an answer
+  greater than 1 asks for "a fraction".
+- **Home greeting** uses the course word: "Tap a unit to review and practise." in s4; Year 9 unchanged.
+- **Tests:** `sympy_s4_bank.py` 20 checks (was 17): 30 typed student forms marked as expected by the app's
+  `isCorrect` (other factor and letter orders and the bracketed form accepted; "1 1/2", a non-index product and an
+  expanded form where factorising was not asked rejected), the wording rule, and a fifth deliberate fault (the added
+  alts removed: the student-form check fails). `s4_ui.py` 144 checks (was 136): the greeting in both courses. Year 9 ID snapshot and marking
+  diff = 0 unchanged.
+
 ## 2026-12-10 — Phase 0b: course layer (no visible change for Year 9) — PR #21, branch `feature/course-layer`
 - **Course registry** (`COURSES` in `index.html`, `docs/courses-design.md` 2.12): `y9` inline and ready; `s4` in the
   new `content/s4.js` (a stub with no units), `ready: false`. Only ready courses are offered; with one there is no
