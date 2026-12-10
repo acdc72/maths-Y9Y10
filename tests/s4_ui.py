@@ -21,7 +21,7 @@ V = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(src).body if 
 FAKE = V['FAKE'] + ';' + open(os.path.join(HERE, 'fs-compat.js'), encoding='utf-8').read() + ';window.firebase.firestore=fsCompat(window.firebase.firestore);'
 INIT = V['INIT'] % "{uid:'s2',displayName:'Test Student B',email:'student.b@example.com'}"
 
-STATE = """()=>({h1:document.getElementById('homeTitle')?.textContent,title:document.title,
+STATE = """()=>({h1:document.getElementById('homeTitle')?.textContent,title:document.title,greet:document.querySelector('#homeView .home-header p:not(.progress-label)')?.textContent,
   chips:[...document.querySelectorAll('#coursePick [data-course]')].map(b=>({id:b.dataset.course,on:b.getAttribute('aria-pressed'),t:b.textContent.trim(),r:b.getBoundingClientRect().right})),
   groups:[...document.querySelectorAll('#chapterGrid .unit-group')].map(g=>g.textContent),cards:document.querySelectorAll('#chapterGrid .chapter-card').length,
   ability:document.getElementById('abilitySlot').innerHTML.trim().length,label:document.getElementById('progressLabel').textContent,
@@ -53,13 +53,14 @@ with sync_playwright() as p:
             s = pg.evaluate(STATE)
             ok([(c['id'], c['t'], c['on']) for c in s['chips']] == [('y9', 'Year 9', 'true'), ('s4', 'Years 7–8', 'false')] and all(c['r'] <= w for c in s['chips']) and not s['scroll'],
                f'{tag}: the picker shows Year 9 (pressed) and Years 7–8, on screen, no sideways scroll')
-            ok(s['h1'] == 'Year 9 Maths Review' and not s['groups'] and s['ability'] > 0, f'{tag}: Year 9 home as before (no year heading, ability test card)')
+            ok(s['h1'] == 'Year 9 Maths Review' and not s['groups'] and s['ability'] > 0 and s['greet'] == 'Hi there! Tap a chapter to review and practise.', f'{tag}: Year 9 home as before (no year heading, ability test card, "Tap a chapter …")')
             y9cards = s['cards']
             if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-picker.png'))
             pg.click('#coursePick [data-course="s4"]'); pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_timeout(200); s = pg.evaluate(STATE)
             ok(s['h1'] == 'Years 7–8 Review' and s['title'] == 'Years 7–8 Review' and s['groups'] == ['Year 7'] and s['cards'] == 10 and s['ability'] == 0
                and s['label'] == '0 / 10 units complete' and [c['on'] for c in s['chips']] == ['false', 'true'] and not s['scroll'],
                f'{tag}: switched to s4: its title, the Year 7 group, 10 unit cards, no ability test card')
+            ok(s['greet'] == 'Hi there! Tap a unit to review and practise.', f'{tag}: s4 greeting: "Tap a unit to review and practise."')
             first = pg.evaluate("[...document.querySelectorAll('#chapterGrid > *')].slice(0,2).map(e=>e.className)")
             ok(first[0] == 'unit-group' and first[1].startswith('chapter-card'), f'{tag}: the "Year 7" heading comes before the unit cards')
             # practice
@@ -91,7 +92,7 @@ with sync_playwright() as p:
                f'{tag}: the gallery shows every s4 figure ({g["n"]}/{len(figs)}), each drawn, labelled "Level n"')
             # back to Year 9
             pg.evaluate('goHome()'); pg.wait_for_timeout(100); pg.click('#coursePick [data-course="y9"]'); pg.wait_for_function("ACTIVE.id==='y9'", timeout=5000); pg.wait_for_timeout(150); s = pg.evaluate(STATE)
-            ok(s['h1'] == 'Year 9 Maths Review' and s['cards'] == y9cards and not s['groups'] and s['ability'] > 0 and s['label'].endswith('chapters complete'),
+            ok(s['h1'] == 'Year 9 Maths Review' and s['cards'] == y9cards and not s['groups'] and s['ability'] > 0 and s['label'].endswith('chapters complete') and s['greet'] == 'Hi there! Tap a chapter to review and practise.',
                f'{tag}: switched back: Year 9 as before')
             ok(pg.evaluate("localStorage.getItem('s4mistakes')!==null") and pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('y9mistakes')||'{}')).every(k=>!k.startsWith('s4-'))"),
                f'{tag}: the s4 wrong answer is in s4\'s own mistakes book, not Year 9\'s')

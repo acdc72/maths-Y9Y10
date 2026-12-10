@@ -12,7 +12,7 @@ Usage (from the repo root or tests/):
   python tests/sympy_s4_bank.py --write    write content/s4.js, the s4 version in index.html and the review doc
 Deliberate faults (always run in check mode): a wrong answer, a missing hint, a wrong level count, a stale version.
 """
-import hashlib, json, os, re, subprocess, sys
+import hashlib, itertools, json, os, re, subprocess, sys
 from sympy import Rational, Integer, Poly, expand, symbols, factorint, sqrt, root, solve, Symbol, Eq, nsimplify, asin, pi, N as Nf
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
 
@@ -122,7 +122,48 @@ def Q(s, q, val, kind='num', h='', strat=None, fig=None, unit_=None, var=None, c
     pf (prime factors in index form) | power (one power, base^e). val is the sympy value the answer is made from."""
     e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, unit_=unit_, var=var, const_first=const_first)
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
+    e['extra'] = [z for z in dict.fromkeys(extra_alts(e)) if z != e['a'] and z not in e['alts']]
+    e['alts'] = e['alts'] + e['extra']
     BANK.append(e); CUR['questionPool'].append(e)
+
+# ---- more correct forms a student may type (PR #22 follow-up). The app's isCorrect is not changed (Year 9 marking
+# stays identical): these are alts, made here from the answer and checked by sympy like every other alt.
+LETTERS_RE = re.compile(r'(?<![a-z])((?:[a-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\^\d+)?){2,})')
+def letter_orders(form):
+    """Every order of the letters in each monomial (number first): 15xy -> 15yx; 6ab(2a+3b) -> 6ba(2a+3b)."""
+    toks = LETTERS_RE.findall(form)
+    if not toks: return []
+    units = [re.findall(r'[a-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\^\d+)?', t_) for t_ in toks]
+    out = []
+    for combo in itertools.product(*[[''.join(p_) for p_ in itertools.permutations(u_)] for u_ in units]):
+        it = iter(combo); out.append(LETTERS_RE.sub(lambda m_: next(it), form))
+    return [z for z in out if z != form]
+
+def bracket_forms(v):
+    """Equal forms with brackets: the common factor taken out, and c − (…) when every other term is negative."""
+    v = expand(v); out = []
+    f_, pre, inner = pretty_factor(v)
+    if pre != 1: out.append(f_)
+    c = v.as_coeff_Add()[0]; rest = expand(v - c)
+    if c > 0 and rest != 0 and all(R(t_.as_coeff_Mul()[0]) < 0 for t_ in rest.as_ordered_terms()):
+        out.append(f'{numstr(c)}{MINUS}({pretty(-rest)})')
+    return out
+
+def extra_alts(e):
+    kd, v, out = e['kind'], e['val'], []
+    if kd == 'pf':  # every order of the prime factors, with ×, * or · between them, powers as ² or ^2
+        fs = sorted(factorint(int(v)).items())
+        for perm in itertools.permutations(fs):
+            for sep in ('×', '*', '·'):
+                for pw in (lambda b_, z: f'{b_}{sup(z) if z > 1 else ""}', lambda b_, z: f'{b_}^{z}' if z > 1 else f'{b_}'):
+                    out.append(sep.join(pw(b_, z) for b_, z in perm))
+    if kd in ('expr', 'exprw', 'factor'):
+        forms = [e['a']] + e['alts']
+        if kd in ('expr', 'exprw') and 'Write an expression' in e['q'] and 'simplif' not in e['q'].lower():
+            for f_ in bracket_forms(v): forms += [f_, ascii_(f_)]
+        out += forms
+        for f_ in forms: out += letter_orders(f_)
+    return out
 
 def answer_forms(e):
     v, kd, alts = e['val'], e['kind'], []
@@ -294,7 +335,7 @@ card('🔁', 'Terminating and recurring decimals', 'Simplest form with only 2s a
 Q('L1', 'Work out 2/5 + 1/3. Give your answer as a fraction.', R(2, 5) + R(1, 3), 'frac', h=f'6/15 + 5/15 = {N(R(11, 15), frac=True)}')
 Q('L1', 'Work out 5/6 − 1/4. Give your answer as a fraction.', R(5, 6) - R(1, 4), 'frac', h=f'10/12 − 3/12 = {N(R(7, 12), frac=True)}')
 Q('L1', 'Work out 3/4 × 8/9. Give your answer in simplest form.', R(3, 4) * R(8, 9), 'frac', h=f'24/36 = {N(R(2, 3), frac=True)}')
-Q('L1', 'Work out 2/3 ÷ 4/9. Give your answer as a fraction.', R(2, 3) / R(4, 9), 'frac', h=f'2/3 × 9/4 = 18/12 = {N(R(3, 2), frac=True)}')
+Q('L1', 'Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal.', R(2, 3) / R(4, 9), 'frac', h=f'2/3 × 9/4 = 18/12 = {N(R(3, 2), frac=True)}')
 Q('L1', 'Work out 3.27 + 14.8.', R('3.27') + R('14.8'), h=f'Line up the points: 3.27 + 14.80 = {N(R("3.27") + R("14.8"))}')
 Q('L1', 'Work out 0.3 × 0.9.', R('0.3') * R('0.9'), h=f'3 × 9 = 27 with two decimal places: {N(R("0.3") * R("0.9"))}')
 Q('L1', 'Write 7/20 as a decimal.', R(7, 20), h=f'7/20 = 35/100 = {N(R(7, 20))}')
@@ -597,7 +638,7 @@ Q('L3', 'A garden bed is a 6 m by 4 m rectangle. A path 1 m wide goes all the wa
 Q('L3', 'A 12 cm by 8 cm rectangle has a 3 cm by 3 cm square notch cut into the middle of one of its long sides. Find the perimeter of the new shape, in centimetres.', R(2 * (12 + 8) + 2 * 3), unit_='cm', strat='Spot the structure',
   h='The rectangle has perimeter 40 cm. The notch removes 3 cm of edge but adds 3 + 3 + 3 cm: 40 − 3 + 9 = 46 cm')
 cnt = len([(i, 12 - i) for i in range(1, 7)])
-Q('L3', 'A rectangle has whole-number side lengths, in centimetres, and a perimeter of 24 cm. How many different rectangles are possible? (A 5 by 7 rectangle is the same as a 7 by 5 one.)', R(cnt), strat='List systematically',
+Q('L3', 'A rectangle has whole-number side lengths, in centimetres, and a perimeter of 24 cm. How many different rectangles are possible? (A 5 by 7 rectangle is the same as a 7 by 5 one. A square counts as a rectangle.)', R(cnt), strat='List systematically',
   h='Length + width = 12: 1 by 11, 2 by 10, 3 by 9, 4 by 8, 5 by 7, 6 by 6. That is 6 rectangles.')
 wr = solve(Eq(2 * (w + w + 14), 100), w)[0]
 Q('L3', 'A piece of wire 1 m long is bent into a rectangle whose length is 14 cm more than its width. Find the width, in centimetres.', wr, unit_='cm', strat='Write an equation',
@@ -804,7 +845,7 @@ def num_back(s):
 
 TR = standard_transformations + (implicit_multiplication_application, convert_xor)
 def expr_back(s, evaluate=True):
-    t = s.replace(MINUS, '-').replace('×', '*').replace('÷', '/')
+    t = s.replace(MINUS, '-').replace('×', '*').replace('·', '*').replace('÷', '/')
     t = re.sub(r'[⁰¹²³⁴⁵⁶⁷⁸⁹]+', lambda m_: '**' + m_.group(0).translate(UNSUP), t)
     return parse_expr(t, local_dict=dict(SYMS), transformations=TR, evaluate=evaluate)
 
@@ -825,13 +866,13 @@ def same_value(e, s):
                 else: got.add(R(part))
             return got == {R(v), -R(v)}
         if kd == 'pf':
-            parts = re.split(r'[×*]', s); prod = 1; bases = []
+            parts = re.split(r'[×*·]', s); prod = 1; bases = []
             for pt in parts:
                 mm = re.match(r'^(\d+)(?:\^(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?$', pt)
                 b_ = int(mm.group(1)); z = int(mm.group(2) or (mm.group(3) or '1').translate(UNSUP))
                 if len(factorint(b_)) != 1 or factorint(b_).get(b_) != 1: return False
                 bases.append(b_); prod *= b_ ** z
-            return prod == int(v) and bases == sorted(set(bases))
+            return prod == int(v) and len(bases) == len(set(bases))
         if kd == 'power':
             mm = re.match(r'^(\d+)(?:\^(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))$', s)
             return int(mm.group(1)) == v[0] and int(mm.group(2) or mm.group(3).translate(UNSUP)) == v[1]
@@ -903,6 +944,28 @@ def review_part():
     md += [f'| {w_} | {esc_md(t_)} | {esc_md(r_)} |' for w_, t_, r_ in DEFERRED]
     return '\n'.join(md) + '\n'
 
+# What students type, per question type: (start of the question, form, accepted?). The forms of the PR #22 follow-up,
+# and a mixed number for an improper-fraction question, which must still be rejected.
+STUDENT_FORMS = [
+    ('Write 72 as a product', '3²×2³', True), ('Write 72 as a product', '3^2*2^3', True), ('Write 72 as a product', '2³·3²', True),
+    ('Write 72 as a product', '3^2·2^3', True), ('Write 72 as a product', '2×2×2×3×3', False),
+    ('Write 600 as a product', '5²×3×2³', True), ('Write 600 as a product', '3*2^3*5^2', True), ('Write 600 as a product', '2³·3·5²', True),
+    ('Simplify 3x × 5y.', '15yx', True), ('Simplify 3x × 5y.', '15xy', True), ('Simplify 3x × 5y.', '15x', False),
+    ('Simplify 20ab ÷ 4b.', '5a', True),
+    ('Factorise 8ab + 12a.', '4a(2b+3)', True), ('Factorise 8ab + 12a.', '4a(3+2b)', True),
+    ('Factorise fully 12a²b + 18ab².', '6ba(2a+3b)', True), ('Factorise fully 12a²b + 18ab².', '6ab(3b+2a)', True),
+    ('Factorise fully 12a²b + 18ab².', '6ba(3b+2a)', True), ('Factorise fully 12a²b + 18ab².', '6a(2ab+3b^2)', False),
+    ('Adult tickets cost', '100−(2x+3y)', True), ('Adult tickets cost', '100-(2x+3y)', True), ('Adult tickets cost', '-(2x+3y)+100', True),
+    ('Adult tickets cost', '100-2x-3y', True), ('Adult tickets cost', '100-(2x-3y)', False),
+    ('A pen costs p dollars', '3(p+6)', True), ('A pen costs p dollars', '3(6+p)', True), ('A pen costs p dollars', '3p+18', True),
+    ('Work out 2/3 ÷ 4/9.', '3/2', True), ('Work out 2/3 ÷ 4/9.', '1.5', True), ('Work out 2/3 ÷ 4/9.', '1 1/2', False),
+    ('Expand 4(x + 6).', '4(x+6)', False),
+]
+NODE_FORMS = r"""
+const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/,'');
+const A=new Function('document','localStorage','firebase','console',code+';return{isCorrect};')({getElementById:()=>null},{getItem:()=>null,setItem(){}},undefined,{warn(){},error(){},log(){}});
+process.stdout.write(JSON.stringify(JSON.parse(fs.readFileSync(0,'utf8')).map(x=>A.isCorrect(x.f,x.q))));"""
+
 NODE_MARK = r"""
 const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/,'');
 const A=new Function('document','localStorage','firebase','console',code+';return{isCorrect,normalise,singleNumber};')({getElementById:()=>null},{getItem:()=>null,setItem(){}},undefined,{warn(){},error(){},log(){}});
@@ -953,6 +1016,20 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False):
         chk('marking: every answer and alt accepted, every typical wrong answer rejected', not acc and not rej,
             f"{sum(len(e['w']) for e in bank)} wrong forms; not accepted: {acc[:4]}; not rejected: {rej[:4]}")
         chk("cross-check: within each unit and level no question accepts another question's answer", not mk['col'], f"{len(mk['col'])} collisions: {mk['col'][:4]}")
+    big = [e['q'][:50] for e in bank if 'Give your answer as a fraction' in e['q'] and R(e['val']) > 1]
+    chk('wording: no question with an answer greater than 1 asks for "a fraction" (it asks for "an improper fraction or a decimal")', not big, '; '.join(big))
+    rows, miss = [], []
+    for start, form, want in STUDENT_FORMS:
+        hit = [e for e in bank if e['q'].startswith(start)]
+        if len(hit) != 1: miss.append(start); continue
+        rows.append((hit[0], form, want))
+    pf_ = subprocess.run(['node', '-e', NODE_FORMS, MARK_HTML[0]], input=json.dumps([{'f': f_, 'q': {'q': e['q'], 'a': e['a'], 'alts': e['alts']}} for e, f_, _ in rows], ensure_ascii=False),
+                         capture_output=True, text=True, encoding='utf-8')
+    try: got = json.loads(pf_.stdout)
+    except Exception: got = None
+    bad = [f"{e['q'][:30]}: {f_} -> {g_}" for (e, f_, want), g_ in zip(rows, got or [])] if got is None else [f"{e['q'][:30]}: {f_} {'rejected' if want else 'accepted'}" for (e, f_, want), g_ in zip(rows, got) if g_ != want]
+    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets accepted; "1 1/2" rejected)',
+        got is not None and not bad and not miss, f"{bad[:4]} {('not found: ' + ', '.join(miss)) if miss else ''} {(pf_.stderr or '')[-200:] if got is None else ''}")
     chk('content/s4.js equals the --write output', content_text == content_js(units, bank))
     mm = S4_RE.search(html_text)
     chk('index.html: the s4 version in COURSES = sha256(content/s4.js)[:10]', bool(mm) and mm.group(2) == version_of(content_text), mm.group(2) if mm else 'no s4 entry')
@@ -997,10 +1074,14 @@ if __name__ == '__main__':
     def missing_hint(B, U): B[5]['h'] = ''; return None, None
     def level_count(B, U): e = next(z for z in B if z['s'] == 'L1'); B.remove(e); [u['questionPool'].remove(e) for u in U if e in u['questionPool']]; return None, None
     def stale_version(B, U): return content_text + '// changed\n', None
+    def no_extra(B, U):
+        for e in B: e['alts'] = [z for z in e['alts'] if z not in e['extra']]; e['extra'] = []
+        return None, None
     FAULTS = [('a wrong answer', wrong_answer, 'sympy: every answer and alt parses back to the computed value'),
               ('a missing hint', missing_hint, 'every question has a hint'),
               ('a wrong level count', level_count, 'counts: 10 units × (8 L1 + 8 L2 + 6 L3) = 220 questions'),
-              ('a stale version', stale_version, 'index.html: the s4 version in COURSES = sha256(content/s4.js)[:10]')]
+              ('a stale version', stale_version, 'index.html: the s4 version in COURSES = sha256(content/s4.js)[:10]'),
+              ('the added alts removed', no_extra, next(r_[0] for r_ in results if r_[0].startswith('student forms')))]
     fres = []
     for name, mut, expect in FAULTS:
         got = faulty(mut); okv = got.get(expect) is False

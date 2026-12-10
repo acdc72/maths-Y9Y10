@@ -32,7 +32,20 @@ before the branch workflow in `CLAUDE.md` was adopted.
   `course_ui.py`: the Phase 0b "one ready course" checks now switch s4 off in their test copy only; new checks for
   the real registry (both ready, the picker, `courseCurrent` s4 opening the course). `feature_ui.py`: the Review
   mistakes chip count no longer counts the course picker's chips (they share the `rv-chip` style).
-  `course-layer.test.js` with `--live` reads the content files from `origin/main` (the live page's), not the branch. Year 9 ID snapshot and marking
+  `course-layer.test.js` with `--live` reads the content files from `origin/main` (the live page's), not the branch.
+- **More correct forms accepted (Stage 4 only; `isCorrect` unchanged, Year 9 marking diff = 0).** `sympy_s4_bank.py`
+  now adds alts automatically, each parsed back by sympy: prime factors in every order with ×, * or · (and ² or ^2);
+  every letter order in a monomial, number first (15yx, 6ba(2a+3b)); and for "Write an expression" questions that do
+  not say "simplified", the equal bracketed forms (100−(2x+3y) for the change question). 46 alts on 5 questions.
+- **Wording (IDs change; nothing is saved for s4 yet):** "Work out 2/3 ÷ 4/9. Give your answer as a fraction." now
+  says "… as an improper fraction or a decimal." (`s4-1qlclbt` → `s4-14brblm`); the perimeter-24 rectangles question
+  adds "A square counts as a rectangle." (`s4-14ut086` → `s4-0h5a2w0`). A check fails if a question with an answer
+  greater than 1 asks for "a fraction".
+- **Home greeting** uses the course word: "Tap a unit to review and practise." in s4; Year 9 unchanged.
+- **Tests:** `sympy_s4_bank.py` 20 checks (was 17): 30 typed student forms marked as expected by the app's
+  `isCorrect` (other factor and letter orders and the bracketed form accepted; "1 1/2", a non-index product and an
+  expanded form where factorising was not asked rejected), the wording rule, and a fifth deliberate fault (the added
+  alts removed: the student-form check fails). `s4_ui.py` 144 checks (was 136): the greeting in both courses. Year 9 ID snapshot and marking
   diff = 0 unchanged.
 
 ## 2026-12-10 — Phase 0b: course layer (no visible change for Year 9) — PR #21, branch `feature/course-layer`
