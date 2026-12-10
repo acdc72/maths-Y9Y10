@@ -1,10 +1,11 @@
-# Stage 4 questions — review list (Phase 1a: Year 7 units)
+# Stage 4 questions — review list (Phase 1a: Year 7 units; Phase 1b: Year 8 units)
 
 The s4 course ("Years 7–8 Review") is written only in `tests/sympy_s4_bank.py`. Its `--write` option writes
 `content/s4.js`, the s4 `version` in `COURSES` (`index.html`) and the generated part of this file (below the marker).
 Every answer and every alternative form is made from a value that sympy computes from the question's own numbers; none
-is typed by hand. The inventory below was taken from `index.html` on `main` (`cb1af0b`) before Phase 1a, and it decides
-which answer forms and figures the s4 questions may use (docs/courses-design.md 2.12).
+is typed by hand. The inventory below was taken from `index.html` on `main` (`cb1af0b`) before Phase 1a, and extended
+from `main` (`499eb98`) before Phase 1b with the forms and figures the Year 8 units need. It decides which answer forms
+and figures the s4 questions may use (docs/courses-design.md 2.12). `isCorrect` and `renderFig` were not changed.
 
 ## Inventory: answer forms that `isCorrect` accepts today
 
@@ -39,6 +40,19 @@ an alt for ha and °C), degrees, expressions (expanded or factorised, as the que
 prime factors or a single power in index form ("2³×3²", "3⁵"; alts with ^). No word answers, no ratios, no coordinates,
 no π, no surds and no proofs in the Year 7 units.
 
+### Phase 1b: the forms the Year 8 units need
+
+Checked on `main` (`499eb98`) by reading `isCorrect` and by the student-form test in `tests/sympy_s4_bank.py` (the
+typed forms below go through the app's own `isCorrect`).
+
+| Form | How it is marked | Year 9 example (ID: question → answer; alts) | Used in s4 |
+|---|---|---|---|
+| In terms of π: a multiple ("10π", "36π") | as text after `normalise`: "pi" = "π", spaces removed ("10 π cm" = "10πcm", so the alt "10π cm" covers a unit). A decimal ("31.42") is wrong, as it should be when π is asked for | `16-0tl66w6`: Find the area of a circle with radius 5 cm (in terms of π). → 25π; 25π cm² | yes: answer "10π", alts "10pi", "10π cm" |
+| In terms of π: a number and a multiple ("100−25π") | as text; the terms of a sum in any order, so "−25π+100" and "100-25pi" are accepted. "75π" is wrong | none in Year 9 (checked by the student-form test) | yes: Unit 12 |
+| Rounded to a stated number of decimal places | the question must say so (`ROUND_RE`: "decimal place", "nearest", …). A reply with more places than `maxPlaces` allows is wrong ("31.42" where 1 decimal place is asked); otherwise a reply within half a unit of the last place of the stored answer is right. The stored answer has exactly the places asked ("44.0", not "44") | `13-13ie7ga`: … How far east of its starting point is it? Answer correct to 1 decimal place. → 229.8; 229.8 km | yes: "correct to 1 decimal place", "to the nearest metre / millilitre" |
+| Ratios ("3:4", "3 : 4") | as text: spaces are removed, so "3 : 4" = "3:4"; ":" stops the reordering of terms. "4:3", "6:8" and "3/4" are wrong | `9-0jx1unt`: Two similar solids have side scale factor 2. What is the ratio of their volumes (large : small)? → 8:1; 8, 8 : 1 | yes: the answer itself is the ratio in simplest form |
+| Probability as a fraction or a decimal | by value, as for fractions: "1/4" = "0.25" = "2/8"; a non-terminating fraction also accepts a decimal to at least 2 places ("0.33" for 1/3). "25%" is wrong (the `%` is removed and 25 ≠ 0.25) | `12-07v2g03`: A card is drawn from a standard pack of 52, returned, and a second card is drawn. Find the probability that both cards a… → 1/4; 0.25 | yes: Unit 18 (fractions; a decimal answer when the question gives decimals) |
+
 ## Inventory: figure types `renderFig` draws today
 
 | `t` | Variants | Notes |
@@ -55,17 +69,36 @@ no π, no surds and no proofs in the Year 7 units.
 | `stemleaf` | stem-and-leaf plot (an HTML table with a key) | |
 | `freqtable` | frequency table (an HTML table) | |
 
-**What the s4 questions use:** `quad` (rect, square, para, rhombus, trap), `tri`, `angles`, `stemleaf` and `freqtable`,
+**What the s4 Year 7 units use:** `quad` (rect, square, para, rhombus, trap), `tri`, `angles`, `stemleaf` and `freqtable`,
 following every Year 9 diagram rule: labels copied from the question, the answer never on the figure, alt text, `need`
 R (the tables, which hold the data) or H (every SVG figure: the question reads fully without it), drawn to scale. Shapes
 the engine cannot draw (kite, L-shapes with labelled sides, parallel lines, dot plots, column and sector graphs) are
 written so they can be solved from the words or a table, and are listed under "Deferred to Phase 2" below.
 
+**Phase 1b, the figure types the Year 8 units use** (each already drawn for Year 9, with its rules in
+docs/diagram-audit.md):
+
+| Shape | `t` (variant) | Year 9 rule | Year 8 units |
+|---|---|---|---|
+| Right triangle | `rtri`: horizontal leg `b`, vertical leg `h`, hypotenuse `c` ("?" for the side to find) | 5.4 (step 1); drawn to scale while the legs are between 0.3 and 2.6 times each other | 11 |
+| Triangle with angles, isosceles triangle with a height | `tri` (`angs`, `ticks`, `height`) | 5.5 (step 2) | 11, 15 |
+| Rectangle with a diagonal | `quad` (`rect`, `segs: ["AC"]`) | 5.5 | 11 |
+| Circle or semicircle in a composite shape | `comp` (`semi`: a rectangle with a semicircle on one end; `hole`: a circle cut out of a rectangle) | 5.12 (step 4) | 12 |
+| Cylinder and prisms | `solid` (`cyl`, `box`, `cube`, `triprism`) | 5.12: one projection, hidden edges dashed, a radius from the centre of the top | 11, 13 |
+| Coordinate grid | `grid`: numbered for a length, area or perimeter; `style: "sketch"` when the answer is a coordinate (5.9); point labels by their own point (5.11) | 5.8, 5.9, 5.11 | 17 |
+| Data tables | `stemleaf`, `freqtable` (REQUIRED: they hold the data) | step 0 | 14 (distance–time tables), 16, 17 |
+
+Every SVG figure is HELPFUL (`need: "H"`): the question gives every number in words. `tests/figure_labels_ui.py`
+now measures every s4 figure (Year 7 and Year 8) with the Year 9 label rules; that found one Year 7 figure from
+Phase 1a (`s4-00uey64`, the rhombus with diagonals 16 cm and 10 cm), whose "10 cm" sat nearer the other diagonal than
+its own. Its diagonal labels are now on dimension lines outside the shape, as in Year 9 (data only; the question and
+its ID are unchanged).
+
 <!-- generated by tests/sympy_s4_bank.py --write: everything below this line -->
 
 ## Questions
 
-220 questions in 10 units (8 L1, 8 L2, 6 L3 each). Every answer and alt below was computed with sympy from the
+396 questions in 18 units (8 L1, 8 L2, 6 L3 each): units 1–10 Year 7, units 11–18 Year 8. Every answer and alt below was computed with sympy from the
 question's numbers and parsed back to the same value; "must be rejected" forms are checked against the app's marking.
 
 ### Unit 1 Integers (MA4-INT-C-01, Year 7)
@@ -358,6 +391,265 @@ Summary cards: Types of data; Dot plots and stem-and-leaf plots; Column graphs; 
 | L3 | `s4-1aj3ltq` | A column graph shows how many books 25 students read in a month: 3 read 0 books, 7 read 1 book, x read 2 books, 6 read 3 books and 4 read 4 books. Find x. | 5 | x=5 | 3 + 7 + x + 6 + 4 = 25, so x = 25 − 20 = 5 | Use the complement |  |
 | L3 | `s4-1uet7xq` | In a sector graph, the sector for cricket is 40° larger than the sector for soccer. Together the two sectors make up half of the graph. Find the angle of the soccer sector, in degrees. | 70 | 70° | Half the graph is 180°: s + (s + 40) = 180; 2s = 140; s = 70° | Write an equation |  |
 
+### Unit 11 Pythagoras' theorem (MA4-PYT-C-01, Year 8)
+
+Summary cards: Pythagoras' theorem; Finding a shorter side; Is it right-angled?; Pythagorean triads.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-1xwsdj8` | A right-angled triangle has shorter sides of 6 cm and 8 cm. Find the length of the hypotenuse, in centimetres. | 10 | 10 cm | c² = 36 + 64 = 100, so c = √100 = 10 cm |  | rtri H |
+| L1 | `s4-0lz7pkl` | A right-angled triangle has shorter sides of 5 m and 12 m. Find the length of the hypotenuse, in metres. | 13 | 13 m | c² = 25 + 144 = 169, so c = 13 m |  | rtri H |
+| L1 | `s4-0ckmulp` | A right-angled triangle has a hypotenuse of 17 cm and one shorter side of 8 cm. Find the other shorter side, in centimetres. | 15 | 15 cm | a² = 289 − 64 = 225, so a = 15 cm |  | rtri H |
+| L1 | `s4-0jl4gr5` | A right-angled triangle has shorter sides of 20 mm and 21 mm. Find the length of the hypotenuse, in millimetres. | 29 | 29 mm | c² = 400 + 441 = 841, so c = 29 mm |  | rtri H |
+| L1 | `s4-1v6ihs3` | A right-angled triangle has a hypotenuse of 10 m and one shorter side of 6 m. Find the other shorter side, in metres. | 8 | 8 m | a² = 100 − 36 = 64, so a = 8 m |  | rtri H |
+| L1 | `s4-1ovqryw` | A right-angled triangle has shorter sides of 3 cm and 7 cm. Find the length of the hypotenuse, in centimetres, correct to 1 decimal place. | 7.6 | 7.6 cm | c² = 9 + 49 = 58, so c = √58 = 7.6158… ≈ 7.6 cm |  | rtri H |
+| L1 | `s4-1iqu7z2` | A triangle has sides of 9 cm, 40 cm and 41 cm. Work out 41² − (9² + 40²). | 0 |  | 41² = 1681 and 9² + 40² = 81 + 1600 = 1681, so the difference is 0: the triangle is right-angled. |  |  |
+| L1 | `s4-1topj9w` | Find c if c² = 7² + 24² and c is positive. | 25 | c=25 | c² = 49 + 576 = 625, so c = 25 |  |  |
+| L2 | `s4-1ie8fv0` | A 5 m ladder leans against a vertical wall. Its foot is 1.4 m from the wall on level ground. How high up the wall does it reach, in metres? | 4.8 | 24/5, 4.8 m | The ladder is the hypotenuse: h² = 25 − 1.96 = 23.04, so h = 4.8 m | Draw a diagram |  |
+| L2 | `s4-0vx1xq0` | A rectangle is 12 cm long and 5 cm wide. Find the length of its diagonal, in centimetres. | 13 | 13 cm | The diagonal is the hypotenuse of a right-angled triangle with sides 12 and 5: √(144 + 25) = 13 cm | Draw a diagram | quad/rect H |
+| L2 | `s4-16srf43` | How many of these triangles are right-angled? Sides 6, 8, 10; sides 5, 6, 8; sides 7, 24, 25; sides 4, 5, 6. | 2 |  | 6² + 8² = 100, 10² = 100; 5² + 6² = 61, 8² = 64; 7² + 24² = 625, 25² = 625; 4² + 5² = 41, 6² = 36. Equal twice: 2 | List systematically |  |
+| L2 | `s4-023ibvc` | A square has sides of 7 cm. Find the length of its diagonal, in centimetres, correct to 1 decimal place. | 9.9 | 9.9 cm | d² = 49 + 49 = 98, so d = √98 = 9.899… ≈ 9.9 cm | Use a formula |  |
+| L2 | `s4-0dy4ph5` | An isosceles triangle has two equal sides of 13 cm and a base of 10 cm. Find its perpendicular height, in centimetres. | 12 | 12 cm | The height cuts the base in half: a right-angled triangle with hypotenuse 13 and side 5. h = √(169 − 25) = 12 cm | Split into parts | tri H |
+| L2 | `s4-1h9f18d` | A hiker walks 9 km north and then 12 km east. How far is the hiker from the starting point, in a straight line, in kilometres? | 15 | 15 km | North and east are at right angles: √(81 + 144) = 15 km | Draw a diagram |  |
+| L2 | `s4-09vl7xu` | A TV screen is 48 cm wide and 36 cm high. Find the length of its diagonal, in centimetres. | 60 | 60 cm | 48 = 4 × 12 and 36 = 3 × 12: a 3, 4, 5 triangle times 12, so the diagonal is 5 × 12 = 60 cm | Spot the structure |  |
+| L2 | `s4-14c6e84` | A right-angled triangle has a hypotenuse of 2.5 m and one shorter side of 0.7 m. Find the other shorter side, in metres. | 2.4 | 12/5, 2.4 m | a² = 6.25 − 0.49 = 5.76, so a = 2.4 m | Use a formula |  |
+| L3 | `s4-1k8ykeo` | A closed box is a rectangular prism 12 cm long, 4 cm wide and 3 cm high. Find the length of the longest straight rod that fits inside it, from one corner to the opposite corner, in centimetres. | 13 | 13 cm | The base diagonal is √(144 + 16) = √160. Then √(160 + 9) = √169 = 13 cm | Work step by step | solid/box H |
+| L3 | `s4-13rud6i` | The sides of a right-angled triangle are x cm, (x + 7) cm and 13 cm, where 13 cm is the hypotenuse. Find x. | 5 | x=5 | x² + (x + 7)² = 169; 2x² + 14x − 120 = 0; x² + 7x − 60 = 0; (x + 12)(x − 5) = 0, so x = 5 | Write an equation |  |
+| L3 | `s4-121wfa2` | A right-angled triangle has a hypotenuse of 26 cm. Its two shorter sides are in the ratio 5 : 12. Find the shortest side, in centimetres. | 10 | 10 cm | 5, 12, 13 is a triad and 26 = 2 × 13, so the sides are 2 × 5 and 2 × 12: the shortest is 10 cm | Use a rate or ratio |  |
+| L3 | `s4-0ntw349` | A boat sails 5 km east, then 10 km north, then 19 km east. How far is it from its starting point, in a straight line, in kilometres? | 26 | 26 km | Altogether it went 24 km east and 10 km north: √(576 + 100) = √676 = 26 km | Draw a diagram |  |
+| L3 | `s4-0iwgwsf` | How many different right-angled triangles have whole-number side lengths, in centimetres, and a hypotenuse of 25 cm? (A 7 by 24 triangle is the same as a 24 by 7 one.) | 2 |  | Try each shorter side a = 1, 2, 3, … and check whether 625 − a² is a square: 7, 24 and 15, 20. That is 2. | List systematically |  |
+| L3 | `s4-092d813` | A 6.5 m ladder reaches 6 m up a vertical wall. Its foot is then moved 0.8 m closer to the wall. How high up the wall does it reach now, in metres, correct to 1 decimal place? | 6.3 | 6.3 m | At first the foot is √(42.25 − 36) = 2.5 m out. Then it is 1.7 m out, so the height is √(42.25 − 2.89) = 6.274… ≈ 6.3 m | Work step by step |  |
+
+### Unit 12 Circles (MA4-LEN-C-01, MA4-ARE-C-01, Year 8)
+
+Summary cards: Parts of a circle; Circumference; Area of a circle; Sectors and semicircles.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-15wi7s9` | A circle has a radius of 5 cm. Find its circumference, in centimetres, in terms of π. | 10π | 10pi, 10π cm | C = 2πr = 2 × π × 5 = 10π cm |  |  |
+| L1 | `s4-1ilaakl` | A circle has a radius of 6 m. Find its area, in square metres, in terms of π. | 36π | 36pi, 36π m² | A = πr² = π × 36 = 36π m² |  |  |
+| L1 | `s4-14mha90` | A circular garden bed has a diameter of 10 m. Find its circumference, in metres, correct to 1 decimal place. | 31.4 | 31.4 m | C = πd = 10π = 31.416… ≈ 31.4 m |  |  |
+| L1 | `s4-1x1m9bh` | A circle has a radius of 3 cm. Find its area, in square centimetres, correct to 1 decimal place. | 28.3 | 28.3 cm² | A = π × 3² = 9π = 28.274… ≈ 28.3 cm² |  |  |
+| L1 | `s4-0icttkb` | A circle has a radius of 7.5 cm. Find its diameter, in centimetres. | 15 | 15 cm | d = 2r = 2 × 7.5 = 15 cm |  |  |
+| L1 | `s4-1jxm533` | Find the area of a semicircle with a radius of 4 cm, in square centimetres, in terms of π. | 8π | 8pi, 8π cm² | Half of π × 4² = half of 16π = 8π cm² |  |  |
+| L1 | `s4-1o2l8ci` | A circle has a circumference of 20π cm. Find its diameter, in centimetres. | 20 | 20 cm | C = πd, so 20π = π × d and d = 20 cm |  |  |
+| L1 | `s4-1cpqyyo` | A quarter circle (a sector with an angle of 90°) has a radius of 10 cm. Find its area, in square centimetres, in terms of π. | 25π | 25pi, 25π cm² | ¼ × π × 10² = ¼ × 100π = 25π cm² |  |  |
+| L2 | `s4-10p12d6` | A circle has an area of 49π cm². Find its radius, in centimetres. | 7 | 7 cm | πr² = 49π, so r² = 49 and r = 7 cm | Working backwards |  |
+| L2 | `s4-1opd3hw` | A wheel has a diameter of 60 cm. How far does it roll in 10 full turns? Give your answer in metres, correct to 1 decimal place. | 18.8 | 18.8 m | One turn is π × 60 = 60π cm; 10 turns are 600π cm = 6π m = 18.850… ≈ 18.8 m | Convert units first |  |
+| L2 | `s4-0dql21n` | Find the perimeter of a semicircle with a radius of 5 cm (the curved edge and the diameter), in centimetres, correct to 1 decimal place. | 25.7 | 25.7 cm | Curved edge: ½ × 2π × 5 = 5π; diameter 10. Total 5π + 10 = 25.708… ≈ 25.7 cm | Split into parts |  |
+| L2 | `s4-0owhtb6` | A sector has a radius of 6 cm and an angle of 120°. Find its area, in square centimetres, in terms of π. | 12π | 12pi, 12π cm² | 120/360 = 1/3 of the circle: ⅓ × π × 36 = 12π cm² | Use a formula |  |
+| L2 | `s4-0pap10i` | A shape is a rectangle 10 cm long and 6 cm wide with a semicircle on one of its 6 cm ends. Find the area of the shape, in square centimetres, in terms of π. | 60+4.5π | 60+4.5pi, 60+4.5π cm² | Rectangle 10 × 6 = 60. The semicircle has radius 3: ½ × π × 9 = 4.5π. Total 60+4.5π cm² | Split into parts | comp/semi H |
+| L2 | `s4-0pvxzoq` | A circle with a radius of 5 cm is cut out of a square with sides of 10 cm. Find the area that is left, in square centimetres, in terms of π. | 100−25π | 100−25pi, 100−25π cm² | Square 10 × 10 = 100; circle π × 5² = 25π; left: 100−25π cm² | Split into parts | comp/hole H |
+| L2 | `s4-0e8sq2y` | A circular pond has a circumference of 31.4 m. Using π = 3.14, find its radius, in metres. | 5 | 5 m | 2 × 3.14 × r = 31.4, so 6.28r = 31.4 and r = 5 m | Working backwards |  |
+| L2 | `s4-1j96ti2` | The minute hand of a clock is 12 cm long. How far does its tip travel in 15 minutes? Give your answer in centimetres, in terms of π. | 6π | 6pi, 6π cm | 15 minutes is ¼ of a turn: ¼ × 2π × 12 = 6π cm | Use a rate or ratio |  |
+| L3 | `s4-0imudow` | For one circle, the number for its circumference in centimetres equals the number for its area in square centimetres. Find its radius, in centimetres. | 2 | 2 cm | 2πr = πr². Divide both sides by πr: 2 = r, so r = 2 cm | Write an equation |  |
+| L3 | `s4-0gjf8gy` | A running track has two straight sections, each 100 m long, joined by two semicircular ends. Each end has a diameter of 60 m. Find the length of one lap, to the nearest metre. | 388 | 388 m | The two ends make one full circle: π × 60 = 60π. Lap = 200 + 60π = 388.50… ≈ 388 m | Split into parts |  |
+| L3 | `s4-1vtoqbs` | One pizza with a diameter of 30 cm costs the same as two pizzas with diameters of 20 cm. How many more square centimetres of pizza does the one large pizza give? Give your answer in terms of π. | 25π | 25pi, 25π cm² | Large: π × 15² = 225π. Two small: 2 × π × 10² = 200π. Difference: 25π cm² | Spot the structure |  |
+| L3 | `s4-0p691na` | A sector has a radius of 9 cm and an angle of 80°. Find its perimeter, in centimetres, correct to 1 decimal place. | 30.6 | 30.6 cm | Arc: 80/360 × 2π × 9 = 4π. Perimeter = 9 + 9 + 4π = 30.566… ≈ 30.6 cm | Split into parts |  |
+| L3 | `s4-09vcryo` | The radius of a circle is doubled. How many times as large is its new area? | 4 |  | π(2r)² = 4πr²: the area is 4 times as large | Spot the structure |  |
+| L3 | `s4-0emvp0i` | A circular garden has a radius of 7 m. A path 1 m wide goes around the outside of it. Find the area of the path, in square metres, in terms of π. | 15π | 15pi, 15π m² | The outer circle has radius 8: π × 64 − π × 49 = 15π m² | Draw a diagram |  |
+
+### Unit 13 Volume (MA4-VOL-C-01, Year 8)
+
+Summary cards: Volume of a prism; Rectangular prisms and cubes; Cylinders; Capacity.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-14gtgfl` | A rectangular prism is 8 cm long, 5 cm wide and 3 cm high. Find its volume, in cubic centimetres. | 120 | 120 cm³ | V = 8 × 5 × 3 = 120 cm³ |  | solid/box H |
+| L1 | `s4-0b9e6wq` | A cube has edges of 6 cm. Find its volume, in cubic centimetres. | 216 | 216 cm³ | V = 6³ = 6 × 6 × 6 = 216 cm³ |  | solid/cube H |
+| L1 | `s4-0huhhyx` | A prism has a cross-section with an area of 24 cm² and a length of 7 cm. Find its volume, in cubic centimetres. | 168 | 168 cm³ | V = Ah = 24 × 7 = 168 cm³ |  |  |
+| L1 | `s4-0l7bwev` | A triangular prism has a right-angled triangle as its cross-section, with a base of 6 cm and a height of 4 cm. The prism is 9 cm long. Find its volume, in cubic centimetres. | 108 | 108 cm³ | Cross-section ½ × 6 × 4 = 12 cm²; V = 12 × 9 = 108 cm³ |  | solid/triprism H |
+| L1 | `s4-19nv0iu` | A cylinder has a radius of 2 cm and a height of 5 cm. Find its volume, in cubic centimetres, in terms of π. | 20π | 20pi, 20π cm³ | V = πr²h = π × 4 × 5 = 20π cm³ |  | solid/cyl H |
+| L1 | `s4-1ked00s` | Convert 3500 mL to litres. | 3.5 | 7/2, 3.5 L | 1000 mL = 1 L: 3500 ÷ 1000 = 3.5 L |  |  |
+| L1 | `s4-1cf2zz8` | A bottle holds 2.5 L. How many cubic centimetres is that? | 2500 | 2500 cm³ | 1 L = 1000 cm³: 2.5 × 1000 = 2500 cm³ |  |  |
+| L1 | `s4-0g6n7x7` | A cylinder has a radius of 4 cm and a height of 10 cm. Using the π key on a calculator, find its volume, in cubic centimetres, correct to 1 decimal place. | 502.7 | 502.7 cm³ | V = π × 16 × 10 = 160π = 502.655… ≈ 502.7 cm³ |  | solid/cyl H |
+| L2 | `s4-07wc6t7` | A fish tank is 60 cm long, 30 cm wide and 40 cm high. How many litres of water does it hold when full? | 72 | 72 L | V = 60 × 30 × 40 = 72 000 cm³ = 72 000 mL = 72 L | Convert units first | solid/box H |
+| L2 | `s4-05zapsp` | A rectangular prism has a volume of 360 cm³. Its base is 10 cm by 6 cm. Find its height, in centimetres. | 6 | 6 cm | Base area 10 × 6 = 60 cm²; height = 360 ÷ 60 = 6 cm | Working backwards |  |
+| L2 | `s4-1lk2z2e` | A cylindrical can has a diameter of 8 cm and a height of 12 cm. Find its capacity, in millilitres, correct to the nearest millilitre. | 603 | 603 mL | Radius 4: V = π × 16 × 12 = 192π = 603.19… cm³, which is about 603 mL | Convert units first |  |
+| L2 | `s4-074xui5` | A cube has a volume of 125 cm³. Find the length of one edge, in centimetres. | 5 | 5 cm | s³ = 125 and 5 × 5 × 5 = 125, so s = 5 cm | Working backwards |  |
+| L2 | `s4-1ppfxma` | A triangular prism has a right-angled triangle as its cross-section, with shorter sides of 12 cm and 5 cm. The prism is 20 cm long. Find its volume, in cubic centimetres. | 600 | 600 cm³ | Cross-section ½ × 12 × 5 = 30 cm²; V = 30 × 20 = 600 cm³ | Use a formula | solid/triprism H |
+| L2 | `s4-04ulbf2` | How many cubes with edges of 2 cm fit exactly inside a box that is 10 cm by 6 cm by 4 cm? | 30 |  | 5 cubes along, 3 across and 2 layers: 5 × 3 × 2 = 30 | Count in layers / Visualise |  |
+| L2 | `s4-03tco2m` | A swimming pool is 25 m long and 10 m wide, and the water is 1.5 m deep all over. How many litres of water are in it? (1 m³ = 1000 L) | 375000 | 375000 L | V = 25 × 10 × 1.5 = 375 m³; 375 × 1000 = 375000 L | Convert units first |  |
+| L2 | `s4-03yblxb` | A cylinder has a volume of 72π cm³ and a radius of 3 cm. Find its height, in centimetres. | 8 | 8 cm | π × 9 × h = 72π, so 9h = 72 and h = 8 cm | Working backwards |  |
+| L3 | `s4-1ljxfcs` | A cylindrical glass with a radius of 4 cm holds water 10 cm deep. All of the water is poured into a dish whose base is a rectangle 16 cm by 10 cm. How deep is the water in the dish, in centimetres, correct to 1 decimal place? | 3.1 | 3.1 cm | Water: π × 16 × 10 = 160π cm³. Depth = 160π ÷ (16 × 10) = π = 3.142… ≈ 3.1 cm | Work step by step |  |
+| L3 | `s4-0x865pu` | The edges of a rectangular prism are in the ratio 1 : 2 : 3. Its volume is 750 cm³. Find the length of its longest edge, in centimetres. | 15 | 15 cm | Edges k, 2k, 3k: 6k³ = 750, k³ = 125, k = 5; the longest is 3k = 15 cm | Write an equation |  |
+| L3 | `s4-0powd04` | A concrete path is 20 m long and 1.2 m wide, and the concrete is 10 cm thick. How many cubic metres of concrete are needed? | 2.4 | 12/5, 2.4 m³ | 10 cm = 0.1 m; V = 20 × 1.2 × 0.1 = 2.4 m³ | Convert units first |  |
+| L3 | `s4-18xczwj` | A pipe 100 cm long is a cylinder with an outer radius of 5 cm and a hollow centre with a radius of 4 cm. Find the volume of the material in the pipe, in cubic centimetres, in terms of π. | 900π | 900pi, 900π cm³ | Outer cylinder π × 25 × 100 = 2500π; hollow π × 16 × 100 = 1600π; material 900π cm³ | Split into parts |  |
+| L3 | `s4-1o2gain` | An open box is made from a sheet of card 20 cm by 14 cm by cutting a 3 cm square from each corner and folding up the sides. Find the volume of the box, in cubic centimetres. | 336 | 336 cm³ | The base is (20 − 6) by (14 − 6) = 14 by 8 and the height is 3: V = 14 × 8 × 3 = 336 cm³ | Draw a diagram |  |
+| L3 | `s4-1mrgagc` | Every edge of a cube is made 3 times as long. How many times as large is its volume? | 27 |  | (3s)³ = 27s³: 27 times as large | Spot the structure |  |
+
+### Unit 14 Ratios and rates (MA4-RAT-C-01, Year 8)
+
+Summary cards: Simplifying ratios; Dividing in a given ratio; Rates and best buys; Average speed.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-1vyw4yo` | Simplify the ratio 18 : 24. | 3:4 |  | The HCF of 18 and 24 is 6: 18 : 24 = 3 : 4 |  |  |
+| L1 | `s4-0gndes9` | Simplify the ratio 50 cm : 2 m. | 1:4 |  | 2 m = 200 cm; 50 : 200 = 1 : 4 |  |  |
+| L1 | `s4-1vm9log` | Share $72 in the ratio 5 : 3. How much is the larger share? | 45 | $45 | 8 parts = $72, so 1 part = $9; the larger share is 5 × 9 = $45 |  |  |
+| L1 | `s4-124a4ri` | A car travels 240 km in 3 hours. Find its average speed, in km/h. | 80 | 80 km/h | 240 ÷ 3 = 80 km/h |  |  |
+| L1 | `s4-03ngtas` | Apples cost $6.30 for 1.5 kg. Find the price per kilogram. | 4.20 | $4.20, 4.2 | 6.30 ÷ 1.5 = $4.20 per kg |  |  |
+| L1 | `s4-1frw5z4` | A tap fills a tank at 12 L per minute. How many litres does it put in the tank in 7.5 minutes? | 90 | 90 L | 12 × 7.5 = 90 L |  |  |
+| L1 | `s4-032zfes` | The ratio of boys to girls in a class is 4 : 5. There are 12 boys. How many girls are there? | 15 |  | 12 boys is 4 parts, so 1 part is 3 students; girls: 5 × 3 = 15 |  |  |
+| L1 | `s4-1uey6nr` | Write the ratio 2.5 : 4 in simplest form, using whole numbers. | 5:8 |  | Multiply both by 10: 25 : 40; divide by 5: 5 : 8 |  |  |
+| L2 | `s4-0umwing` | Which is the better buy: 500 g of rice for $3.40 or 750 g for $4.95? Give the price per 100 g of the better buy, in dollars. | 0.66 | $0.66 | 500 g: 3.40 ÷ 5 = $0.68 per 100 g; 750 g: 4.95 ÷ 7.5 = $0.66 per 100 g. The better buy costs $0.66 | Use a rate or ratio |  |
+| L2 | `s4-057z16z` | Share 84 lollies among three friends in the ratio 2 : 3 : 7. How many lollies does the friend with the largest share get? | 49 |  | 12 parts = 84, so 1 part = 7; the largest share is 7 × 7 = 49 | Bar model |  |
+| L2 | `s4-0ufwvi5` | A cyclist rides 18 km in 45 minutes. Find the average speed, in km/h. | 24 | 24 km/h | 45 minutes = 0.75 h; 18 ÷ 0.75 = 24 km/h | Convert units first |  |
+| L2 | `s4-0xoi8w5` | A runner keeps up a speed of 5 m/s. How far, in kilometres, does the runner go in 1 hour? | 18 | 18 km | 1 hour = 3600 s; 5 × 3600 = 18 000 m = 18 km | Convert units first |  |
+| L2 | `s4-1x00zw2` | The table shows how far a car had travelled from home at three times on one trip. Find its average speed between 9:00 am and 11:00 am, in km/h. | 82.5 | 165/2, 82.5 km/h | From 9:00 am to 11:00 am is 2 hours and the car went 165 km: 165 ÷ 2 = 82.5 km/h | Use a formula | freqtable R |
+| L2 | `s4-1h8jtrs` | Concrete is made by mixing cement, sand and gravel in the ratio 1 : 2 : 4 by mass. How many kilograms of sand are needed for 350 kg of concrete? | 100 | 100 kg | 7 parts = 350 kg, so 1 part = 50 kg; sand is 2 parts = 100 kg | Bar model |  |
+| L2 | `s4-1te9wjt` | The ratio of red to blue counters in a bag is 3 : 8. There are 40 more blue counters than red ones. How many counters are in the bag? | 88 |  | The difference is 8 − 3 = 5 parts = 40, so 1 part = 8; the bag has 11 parts = 88 counters | Bar model |  |
+| L2 | `s4-1y9ioy2` | A printer prints 18 pages in 45 seconds. How many pages does it print in 4 minutes? | 96 |  | 4 minutes = 240 s; 18 ÷ 45 = 0.4 pages per second; 0.4 × 240 = 96 pages | Use a rate or ratio |  |
+| L3 | `s4-04ah0wx` | A car travels 150 km at 100 km/h and then another 150 km at 60 km/h. Find its average speed for the whole trip, in km/h. | 75 | 75 km/h | Times: 150 ÷ 100 = 1.5 h and 150 ÷ 60 = 2.5 h. 300 km ÷ 4 h = 75 km/h | Work step by step |  |
+| L3 | `s4-0qfjnky` | The ratio a : b is 2 : 3 and the ratio b : c is 4 : 5. Find the ratio a : c in simplest form. | 8:15 |  | Make b the same: a : b = 8 : 12 and b : c = 12 : 15, so a : c = 8 : 15 | Spot the structure |  |
+| L3 | `s4-1qlbrou` | Two numbers are in the ratio 5 : 7. When 6 is added to each of them, the ratio becomes 3 : 4. Find the smaller number. | 30 |  | Call them 5k and 7k: (5k + 6) : (7k + 6) = 3 : 4, so 4(5k + 6) = 3(7k + 6); 20k + 24 = 21k + 18; k = 6; the smaller is 30 | Write an equation |  |
+| L3 | `s4-1etezdu` | A tap drips once every second, and 20 drops make 1 mL. How many litres drip in one week? | 30.24 | 756/25, 30.24 L | 1 week = 7 × 24 × 3600 = 604 800 s, so 604 800 drops = 604 800 ÷ 20 = 30 240 mL = 30.24 L | Convert units first |  |
+| L3 | `s4-0vdc33d` | Train A leaves a station at 9:00 am at 80 km/h. Train B leaves the same station at 10:00 am along the same track in the same direction at 120 km/h. How far from the station does train B catch up with train A, in kilometres? | 240 | 240 km | After t hours from 9:00 am: 80t = 120(t − 1), so 40t = 120 and t = 3; distance 80 × 3 = 240 km | Write an equation |  |
+| L3 | `s4-0rtvpq9` | The table shows how far a cyclist was from home at four times. Find the cyclist's fastest average speed over one of the three time intervals, in km/h. | 24 | 24 km/h | 0 to 20 min: 6 km in ⅓ h = 18 km/h; 20 to 50 min: no distance (resting); 50 to 80 min: 12 km in ½ h = 24 km/h. Fastest: 24 km/h | Use a rate or ratio | freqtable R |
+
+### Unit 15 Properties of geometrical figures (MA4-GEO-C-01, Year 8)
+
+Summary cards: Angle sum of a triangle; Angle sum of a quadrilateral; Angles of polygons; Special triangles and quadrilaterals.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-02g6ryt` | Two angles of a triangle are 48° and 77°. Find the third angle, in degrees. | 55 | 55° | 180 − 48 − 77 = 55° |  | tri H |
+| L1 | `s4-1t6o1x4` | Three angles of a quadrilateral are 95°, 110° and 70°. Find the fourth angle, in degrees. | 85 | 85° | 360 − 95 − 110 − 70 = 85° |  |  |
+| L1 | `s4-06wm3i7` | Find the sum of the interior angles of an octagon (8 sides), in degrees. | 1080 | 1080° | (8 − 2) × 180 = 1080° |  |  |
+| L1 | `s4-01y7evq` | Find the size of each interior angle of a regular hexagon, in degrees. | 120 | 120° | (6 − 2) × 180 = 720°; 720 ÷ 6 = 120° |  |  |
+| L1 | `s4-0btfvc6` | An isosceles triangle has two equal angles of 52°. Find its third angle, in degrees. | 76 | 76° | 180 − 52 − 52 = 76° |  |  |
+| L1 | `s4-0yxxopl` | Find the size of each angle of an equilateral triangle, in degrees. | 60 | 60° | Three equal angles: 180 ÷ 3 = 60° |  |  |
+| L1 | `s4-01nkxxq` | A parallelogram has one angle of 65°. Find the size of an angle next to it, in degrees. | 115 | 115° | Angles next to each other in a parallelogram add to 180°: 180 − 65 = 115° |  |  |
+| L1 | `s4-04hmfga` | A kite has angles of 110° and 60°, and its other two angles are equal. Find one of the equal angles, in degrees. | 95 | 95° | 360 − 110 − 60 = 190; 190 ÷ 2 = 95° |  |  |
+| L2 | `s4-064nv5e` | The angles of a triangle are x°, 2x° and 3x°. Find x. | 30 | x=30 | 6x = 180, so x = 30 | Write an equation |  |
+| L2 | `s4-0go1s2f` | An isosceles triangle has an angle of 36° between its two equal sides. Find one of its other angles, in degrees. | 72 | 72° | The other two angles are equal: (180 − 36) ÷ 2 = 72° | Work step by step |  |
+| L2 | `s4-1917z65` | Each interior angle of a regular polygon is 140°. How many sides does it have? | 9 |  | (n − 2) × 180 = 140n; 180n − 360 = 140n; 40n = 360; n = 9 | Write an equation |  |
+| L2 | `s4-1y3lps3` | Four of the angles of a pentagon are 100°, 120°, 95° and 110°. Find the fifth angle, in degrees. | 115 | 115° | A pentagon's angles add to (5 − 2) × 180 = 540°; 540 − 425 = 115° | Use a formula |  |
+| L2 | `s4-1lfngjp` | A rhombus has one angle of 70°. Find the size of one of its obtuse angles, in degrees. | 110 | 110° | A rhombus is a parallelogram: angles next to each other add to 180°, so the obtuse angles are 180 − 70 = 110° | Spot the structure |  |
+| L2 | `s4-00vbbai` | An isosceles triangle has two equal sides. One of the angles opposite them is 64°. Find the angle between the two equal sides, in degrees. | 52 | 52° | The other base angle is also 64°: 180 − 64 − 64 = 52° | Spot the structure | tri H |
+| L2 | `s4-09b2o33` | The exterior angles of any polygon add to 360°. Each exterior angle of a regular polygon is 24°. How many sides does it have? | 15 |  | 360 ÷ 24 = 15 sides | Use a formula |  |
+| L2 | `s4-0izcm12` | The angles of a quadrilateral are in the ratio 2 : 3 : 3 : 4. Find the largest angle, in degrees. | 120 | 120° | 12 parts = 360°, so 1 part = 30°; the largest is 4 × 30 = 120° | Use a rate or ratio |  |
+| L3 | `s4-131ti70` | The interior angles of a polygon add to 1620°. How many sides does it have? | 11 |  | (n − 2) × 180 = 1620; n − 2 = 9; n = 11 | Working backwards |  |
+| L3 | `s4-1rm9ruu` | A square and a regular hexagon are placed side by side so that they share one side. At one end of the shared side, find the angle in the gap between the square and the hexagon, in degrees. | 150 | 150° | The angles at a point add to 360°: 360 − 90 (square) − 120 (hexagon) = 150° | Draw a diagram |  |
+| L3 | `s4-1i73nxx` | In a triangle, the first angle is twice the second angle, and the third angle is 30° more than the second. Find the first angle, in degrees. | 75 | 75° | Second angle b: 2b + b + (b + 30) = 180; 4b = 150; b = 37.5; the first is 2b = 75° | Write an equation |  |
+| L3 | `s4-0gmnykg` | A diagonal joins two corners of a polygon that are not next to each other. How many diagonals does a hexagon have? | 9 |  | From each of the 6 corners, 3 diagonals go to the corners that are not next to it: 6 × 3 = 18, but that counts each diagonal twice: 9 | List systematically |  |
+| L3 | `s4-0yo4y27` | Each interior angle of a regular polygon is 4 times its exterior angle. How many sides does the polygon have? | 10 |  | Interior + exterior = 180°: 4e + e = 180, so e = 36°. The exterior angles add to 360°: 360 ÷ 36 = 10 sides | Write an equation |  |
+| L3 | `s4-01687nf` | In a parallelogram, one angle is 3 times the size of the angle next to it. Find the larger angle, in degrees. | 135 | 135° | Angles next to each other add to 180°: 1 part + 3 parts = 180°, so 1 part = 45° and the larger is 135° | Bar model |  |
+
+### Unit 16 Data analysis (MA4-DAT-C-02, Year 8)
+
+Summary cards: The mean; The median; Mode and range; Outliers.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-1x5n7fd` | Find the mean of 6, 9, 4, 11 and 10. | 8 |  | Sum = 40; 40 ÷ 5 = 8 |  |  |
+| L1 | `s4-0ocl687` | Find the median of 13, 7, 9, 21 and 15. | 13 |  | In order: 7, 9, 13, 15, 21. The middle value is 13 |  |  |
+| L1 | `s4-19xqi7k` | Find the mode of 3, 5, 5, 7, 8, 5, 3. | 5 |  | 5 appears three times, more than any other value: mode 5 |  |  |
+| L1 | `s4-0fc18e0` | Find the range of 23, 41, 17, 35 and 29. | 24 |  | Largest 41, smallest 17: 41 − 17 = 24 |  |  |
+| L1 | `s4-0r4tyfs` | Find the median of 2, 9, 4, 7, 12 and 5. | 6 |  | In order: 2, 4, 5, 7, 9, 12. Halfway between 5 and 7 is 6 |  |  |
+| L1 | `s4-0fugawa` | The table shows how many pets each student in a class has. How many students are in the class? | 20 |  | Add the numbers of students: 4 + 8 + 5 + 3 = 20 |  | freqtable R |
+| L1 | `s4-096dgre` | Five test scores are 72, 85, 64, 90 and 79. Find the mean score. | 78 |  | Sum = 390; 390 ÷ 5 = 78 |  |  |
+| L1 | `s4-1b733m2` | Find the mean of the values in the stem-and-leaf plot. | 22 |  | Values 12, 15, 20, 23, 28, 34: sum 132 ÷ 6 = 22 |  | stemleaf R |
+| L2 | `s4-1f890bh` | The mean of four numbers is 15. Three of them are 12, 18 and 9. Find the fourth number. | 21 |  | The four numbers add to 4 × 15 = 60; 60 − 39 = 21 | Working backwards |  |
+| L2 | `s4-0r4llep` | The heights of seven students, in centimetres, are 152, 160, 148, 155, 163, 150 and 157. A student 191 cm tall joins them. By how many centimetres does the mean height increase? | 4.5 | 9/2, 4.5 cm | Mean of 7: 1085 ÷ 7 = 155. Mean of 8: 1276 ÷ 8 = 159.5. Increase 4.5 cm | Work step by step |  |
+| L2 | `s4-1l6rybi` | The values 4, 6, 6, 7, 8, 9 and 37 include an outlier. How much larger is the mean than the median? | 4 |  | Mean = 77 ÷ 7 = 11; median = 7; difference 4 | Spot the structure |  |
+| L2 | `s4-0am3qtt` | The table shows how many pets each student in a class has. Find the mean number of pets per student. | 1.35 | 27/20 | Total pets = 0 × 4 + 1 × 8 + 2 × 5 + 3 × 3 = 27; students = 20; mean = 1.35 | Work step by step | freqtable R |
+| L2 | `s4-16h7ye1` | Four numbers in order from smallest to largest are 3, 8, x and 15. Their median is 10. Find x. | 12 | x=12 | The median is halfway between 8 and x: (8 + x) ÷ 2 = 10, so x = 12 | Write an equation |  |
+| L2 | `s4-1wwn4g4` | One class of 20 students has a mean mark of 70. Another class of 30 students has a mean mark of 80. Find the mean mark of all 50 students. | 76 |  | Total marks: 20 × 70 + 30 × 80 = 1400 + 2400 = 3800; 3800 ÷ 50 = 76 | Split into parts |  |
+| L2 | `s4-0j7s5bh` | Five numbers have a range of 18. The smallest is 27. Find the largest. | 45 |  | Largest − 27 = 18, so the largest is 45 | Working backwards |  |
+| L2 | `s4-186gd50` | The stem-and-leaf plot shows the ages of nine people at a party. Find the median age. | 40 |  | 9 values, already in order; the 5th is the median: 40 | List systematically | stemleaf R |
+| L3 | `s4-19la4lz` | Five whole numbers have a mean of 10, a median of 9, a mode of 6 and a range of 12. Find the largest of them. | 18 |  | The median is the 3rd value, 9. The mode 6 must appear at least twice, so the 1st and 2nd values are 6. The range is 12, so the largest is 6 + 12 = 18 (and the 4th is 50 − 6 − 6 − 9 − 18 = 11). | Guess and check |  |
+| L3 | `s4-1vtfjbu` | The mean of six numbers is 14. When one of the numbers is removed, the mean of the other five is 15. Which number was removed? | 9 |  | Six numbers add to 84; five add to 75; the removed number is 84 − 75 = 9 | Working backwards |  |
+| L3 | `s4-1w5ho1p` | A student's mean score over 4 tests is 72. What must the student score on a 5th test to make the mean 75? | 87 |  | The 4 tests total 288; 5 tests must total 375; 375 − 288 = 87 | Working backwards |  |
+| L3 | `s4-1lgc1b5` | A list of 9 numbers has a median of 20. The number 35, which is larger than all of them, is added to the list. The new median is 21. What was the 6th number in the original list, in order from smallest? | 22 |  | The old median was the 5th number, 20. With 10 numbers the median is halfway between the 5th and 6th: (20 + sixth) ÷ 2 = 21, so the 6th is 22. | Spot the structure |  |
+| L3 | `s4-0xx998z` | The table shows the scores of a group of students on a short quiz. Find the mean score. | 6.55 | 131/20 | Total = 5 × 3 + 6 × 7 + 7 × 6 + 8 × 4 = 131; students = 20; mean = 6.55 | Work step by step | freqtable R |
+| L3 | `s4-1s0dblk` | The mean of a, b and c is 12. The mean of a, b, c, d and e is 15. Find the mean of d and e. | 19.5 | 39/2 | a + b + c = 36 and a + b + c + d + e = 75, so d + e = 39 and their mean is 19.5 | Split into parts |  |
+
+### Unit 17 Linear relationships (MA4-LIN-C-01, Year 8)
+
+Summary cards: The Cartesian plane; Tables of values; Rules from patterns; Is the point on the line?.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-1uoa5c2` | Find y when x = 4 for the rule y = 3x − 2. | 10 |  | y = 3 × 4 − 2 = 12 − 2 = 10 |  |  |
+| L1 | `s4-0w001eg` | The points A(2, 3) and B(8, 3) are plotted on a grid. Find the length of the interval AB, in units. | 6 | 6 units | Both points have y = 3, so count across: 8 − 2 = 6 units |  | grid H |
+| L1 | `s4-0pkxlzn` | Find y when x = 7 for the rule y = 5 − x. | −2 |  | y = 5 − 7 = −2 |  |  |
+| L1 | `s4-1nz9g5j` | A pattern of matchstick triangles in a row uses 3, 5, 7, 9, … matchsticks. How many matchsticks are in the 10th pattern? | 21 |  | Up by 2 each time, starting at 3: rule m = 2n + 1, so m = 2 × 10 + 1 = 21 |  |  |
+| L1 | `s4-0uas0dj` | How many of these points lie on the line y = x + 2: (1, 3), (2, 5), (0, 2), (−1, 1)? | 3 |  | Check y = x + 2 for each: 1 + 2 = 3 yes; 2 + 2 = 4 not 5; 0 + 2 = 2 yes; −1 + 2 = 1 yes. That is 3. |  |  |
+| L1 | `s4-1x3172i` | A rectangle has corners A(1, 1), B(5, 1), C(5, 4) and D(1, 4). Find its area, in square units. | 12 | 12 units² | Length 5 − 1 = 4 and width 4 − 1 = 3: area 4 × 3 = 12 square units |  | grid H |
+| L1 | `s4-1nocv3e` | For the rule y = 4x + 1, find x when y = 29. | 7 | x=7 | 4x + 1 = 29, so 4x = 28 and x = 7 |  |  |
+| L1 | `s4-1t16qe8` | How many of these points are in the second quadrant (x negative and y positive): (−2, 5), (3, −1), (−4, −4), (−1, 2), (6, 3)? | 2 |  | x negative and y positive: (−2, 5) and (−1, 2). That is 2. |  |  |
+| L2 | `s4-0y6eb1m` | The table of values shows a linear relationship between x and y. Find y when x = 10. | 32 |  | y goes up by 3 when x goes up by 1, and 3 × 1 + 2 = 5, so the rule is y = 3x + 2. When x = 10, y = 32. | Spot the structure | freqtable R |
+| L2 | `s4-16q59p9` | A rectangle has corners A(−3, −1), B(4, −1), C(4, 3) and D(−3, 3). Find its perimeter, in units. | 22 | 22 units | Length 4 − (−3) = 7 and width 3 − (−1) = 4: perimeter 2 × (7 + 4) = 22 units | Draw a diagram | grid H |
+| L2 | `s4-071jwqw` | A triangle has corners P(0, 0), Q(6, 0) and R(2, 5). Find its area, in square units. | 15 | 15 units² | Base PQ = 6 along the x-axis; height = 5 (the y-coordinate of R): ½ × 6 × 5 = 15 square units | Use a formula | grid H |
+| L2 | `s4-108nk7u` | The line y = 2x + k passes through the point (3, 11). Find k. | 5 | k=5 | 11 = 2 × 3 + k, so k = 11 − 6 = 5 | Write an equation |  |
+| L2 | `s4-1mbul2n` | A taxi fare is C = 2.5d + 4, where C is the cost in dollars and d is the distance in kilometres. A trip costs $34. How long was the trip, in kilometres? | 12 | 12 km | Undo the steps: 34 − 4 = 30, then 30 ÷ 2.5 = 12 km | Working backwards |  |
+| L2 | `s4-0qufc7k` | A(−2, 3), B(4, 3) and C(4, −1) are three corners of rectangle ABCD. Find the y-coordinate of D. | −1 |  | D is below A, level with C: same x as A and same y as C, so its y-coordinate is −1 | Draw a diagram | grid H |
+| L2 | `s4-055nth2` | A tile pattern uses 6 tiles in the 1st step, 10 in the 2nd and 14 in the 3rd, going up by the same number each time. Which step uses 54 tiles? | 13 |  | Up by 4 each step: t = 4n + 2. 4n + 2 = 54, so n = 13 | Spot the structure |  |
+| L2 | `s4-0x04l5r` | The points (1, 4), (3, 10) and (5, 16) lie on a straight line. Find y when x = 9. | 28 |  | Each time x goes up by 2, y goes up by 6, so y goes up by 3 for each 1 in x: y = 3x + 1. When x = 9, y = 28. | Spot the structure |  |
+| L3 | `s4-0ciy408` | A square has corners A(4, 1), B(7, 2), C(6, 5) and D(3, 4). Find its area, in square units. | 10 | 10 units² | Draw the square around it from x = 3 to 7 and y = 1 to 5: area 16. Take away the 4 corner triangles, each ½ × 3 × 1 = 1.5: 16 − 6 = 10 | Split into parts | grid H |
+| L3 | `s4-1gu3004` | For which value of x do the rules y = 2x + 3 and y = 5x − 9 give the same value of y? | 4 | x=4 | 2x + 3 = 5x − 9; 12 = 3x; x = 4 | Write an equation |  |
+| L3 | `s4-0gj08l2` | A candle is 30 cm tall and burns down 2.5 cm every hour. After how many hours is it 12.5 cm tall? | 7 | 7 h | 30 − 2.5t = 12.5; 2.5t = 17.5; t = 7 hours | Write an equation |  |
+| L3 | `s4-1w4pfwf` | The points (2, 7), (5, k) and (8, 19) lie on a straight line. Find k. | 13 | k=13 | x = 5 is halfway between 2 and 8, so k is halfway between 7 and 19: (7 + 19) ÷ 2 = 13 | Spot the structure |  |
+| L3 | `s4-1c9r2pm` | A rule y = ax + b gives y = 5 when x = 1, and y = 17 when x = 4. Find y when x = 10. | 41 |  | From x = 1 to x = 4, y goes up 12, so a = 12 ÷ 3 = 4; then 5 = 4 + b, so b = 1. y = 4 × 10 + 1 = 41 | Work step by step |  |
+| L3 | `s4-0qs4as0` | In the pattern 7, 11, 15, 19, …, what is the first term greater than 200? | 203 |  | The rule is 4n + 3. 4n + 3 > 200 gives n > 49.25, so n = 50 and the term is 4 × 50 + 3 = 203 | Write an equation |  |
+
+### Unit 18 Probability (MA4-PRO-C-01, Year 8)
+
+Summary cards: Probability of an event; Complementary events; Listing outcomes; Experimental probability.
+
+| Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
+|---|---|---|---|---|---|---|---|
+| L1 | `s4-1ok9x41` | A fair six-sided die is rolled. Find the probability of rolling a number greater than 4. | 1/3 |  | 5 and 6: 2 of the 6 outcomes, P = 2/6 = 1/3 |  |  |
+| L1 | `s4-1lrek15` | A bag holds 3 red, 5 blue and 2 green marbles. One marble is taken at random. Find the probability that it is blue. | 1/2 | 0.5 | 5 blue of 10 marbles: 5/10 = 1/2 |  |  |
+| L1 | `s4-1qs02ce` | The probability that it rains tomorrow is 0.35. Find the probability that it does not rain tomorrow. | 0.65 | 13/20 | 1 − 0.35 = 0.65 |  |  |
+| L1 | `s4-06f990j` | A letter is chosen at random from the word MATHEMATICS. Find the probability that it is the letter M. | 2/11 |  | 2 of the 11 letters are M: 2/11 |  |  |
+| L1 | `s4-07z58fa` | A spinner has 8 equal sectors numbered 1 to 8. Find the probability of spinning a multiple of 3. | 1/4 | 0.25 | 3 and 6: 2 of 8, P = 2/8 = 1/4 |  |  |
+| L1 | `s4-1xp3zhq` | Two coins are tossed. How many different outcomes are there? | 4 |  | HH, HT, TH, TT: 4 outcomes |  |  |
+| L1 | `s4-08ygok8` | A card is chosen at random from cards numbered 1 to 20. Find the probability that its number is a multiple of 5. | 1/5 | 0.2 | 5, 10, 15, 20: 4 of 20, P = 4/20 = 1/5 |  |  |
+| L1 | `s4-0osptiv` | A coin was tossed 50 times and landed heads 22 times. What is the experimental probability of heads? | 11/25 | 0.44 | 22/50 = 11/25 = 0.44 |  |  |
+| L2 | `s4-0kvmzno` | Two coins are tossed. Find the probability of getting exactly one head. | 1/2 | 0.5 | HH, HT, TH, TT: exactly one head in HT and TH, so P = 2/4 = 1/2 | List systematically |  |
+| L2 | `s4-0ejt8wp` | Two fair dice are rolled and the two numbers are added. Find the probability that the total is 7. | 1/6 |  | (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1): 6 of 36, P = 1/6 | List systematically |  |
+| L2 | `s4-0r7ip17` | A bag holds only red and blue counters. The probability of taking a red counter is 3/8. There are 15 blue counters. How many counters are in the bag? | 24 |  | P(blue) = 1 − 3/8 = 5/8, so 5/8 of the counters are 15 and the bag holds 15 ÷ 5/8 = 24 | Use the complement |  |
+| L2 | `s4-1erkvie` | A fair die is rolled. Find the probability of not rolling a 6. | 5/6 |  | P(6) = 1/6, so P(not 6) = 1 − 1/6 = 5/6 | Use the complement |  |
+| L2 | `s4-1gx8p9s` | A letter is chosen at random from the word SEPTEMBER. Find the probability that it is the letter E. | 1/3 |  | S, E, P, T, E, M, B, E, R: 3 of the 9 letters are E, P = 3/9 = 1/3 | List systematically |  |
+| L2 | `s4-17hst8m` | A spinner landed on red 18 times in 60 spins. Using this result, how many times would you expect it to land on red in 200 spins? | 60 |  | 18/60 = 0.3 of the spins; 0.3 × 200 = 60 | Use a rate or ratio |  |
+| L2 | `s4-0bji90i` | A coin is tossed and a die is rolled. Find the probability of getting a head and an even number. | 1/4 | 0.25 | 12 outcomes (H1 … H6, T1 … T6); H2, H4, H6 are wanted: 3/12 = 1/4 | List systematically |  |
+| L2 | `s4-09bxsq9` | A game can be won, drawn or lost. The probability of a win is 0.45 and of a draw is 0.2. Find the probability of a loss. | 0.35 | 7/20 | The three probabilities add to 1: 1 − 0.45 − 0.2 = 0.35 | Use the complement |  |
+| L3 | `s4-1uo8xtq` | Three coins are tossed. Find the probability of getting at least one head. | 7/8 | 0.875 | There are 8 outcomes; only TTT has no head. P = 1 − 1/8 = 7/8 | Count the opposite |  |
+| L3 | `s4-1pskcvn` | Two fair dice are rolled. Find the probability that the two numbers are different. | 5/6 |  | 6 of the 36 outcomes are doubles, so P(different) = 1 − 6/36 = 30/36 = 5/6 | Use the complement |  |
+| L3 | `s4-07caovp` | A bag holds 4 red marbles and some green ones. After 6 more green marbles are added, the probability of taking a red marble is 1/5. How many green marbles were in the bag at first? | 10 |  | 4 red must be 1/5 of the marbles, so there are 20 marbles: 4 + g + 6 = 20, g = 10 | Write an equation |  |
+| L3 | `s4-0h7je8v` | Two fair dice are rolled and the two numbers are multiplied. Find the probability that the product is odd. | 1/4 | 0.25 | The product is odd only when both numbers are odd: 3 × 3 = 9 of 36 outcomes, P = 1/4 | Spot the structure |  |
+| L3 | `s4-1el09n2` | A 2-digit number is made using two different digits from 1, 2, 3 and 4. How many different numbers can be made? | 12 |  | 12, 13, 14, 21, 23, 24, 31, 32, 34, 41, 42, 43: 4 choices for the first digit and 3 for the second, 4 × 3 = 12 | List systematically |  |
+| L3 | `s4-0084kk2` | A whole number from 1 to 50 is chosen at random. Find the probability that it is a perfect square. | 7/50 | 0.14 | 1, 4, 9, 16, 25, 36, 49: 7 of the 50 numbers, P = 7/50 | List systematically |  |
+
+## Year 9 chapter → s4 units (the study plan link, decision 7)
+
+For a chapter rated Weak or Developing in the latest ability test, the study plan shows one "Practise in Years 7–8"
+button per unit below. The same data is `S4_LINK` in `index.html` (written by `--write`). Chapters 10 and 20 are
+review chapters and have no ability test rating.
+
+| Year 9 chapter | s4 units |
+|---|---|
+| 1 | Unit 4 Algebraic expressions |
+| 2 | Unit 11 Pythagoras' theorem; Unit 6 Primes, roots and indices |
+| 3 | Unit 3 Percentages |
+| 4 | Unit 4 Algebraic expressions |
+| 5 | Unit 5 Equations |
+| 6 | Unit 5 Equations; Unit 4 Algebraic expressions |
+| 7 | Unit 15 Properties of geometrical figures; Unit 9 Angle relationships |
+| 8 | Unit 6 Primes, roots and indices |
+| 9 | Unit 14 Ratios and rates |
+| 11 | Unit 17 Linear relationships |
+| 12 | Unit 18 Probability |
+| 13 | Unit 11 Pythagoras' theorem; Unit 14 Ratios and rates |
+| 14 | Unit 5 Equations; Unit 17 Linear relationships |
+| 15 | Unit 4 Algebraic expressions |
+| 16 | Unit 8 Area; Unit 12 Circles; Unit 13 Volume; Unit 7 Perimeter |
+| 17 | Unit 5 Equations; Unit 4 Algebraic expressions |
+| 18 | Unit 14 Ratios and rates |
+| 19 | Unit 10 Data and graphs; Unit 16 Data analysis |
+
 ## Deferred to Phase 2
 
 | Where | What | Why, and what the questions do now |
@@ -371,4 +663,14 @@ Summary cards: Types of data; Dot plots and stem-and-leaf plots; Column graphs; 
 | Unit 9 | Angles at a point, vertically opposite angles, clock faces | The angles figure only draws two angles on a straight line. These questions have no figure. |
 | Unit 10 | Dot plot, column graph and sector graph figures | No graph figure types. The data are given in a table (freqtable) or in words. |
 | Unit 10 | Word answers ("categorical", "continuous", "discrete") | Short word answers are marked only by exact match (no synonyms). The questions ask "how many of these are …" instead. |
+| Unit 11 | Surd answers (√58) | Year 9 marks surds as text, but Year 8 gives lengths as numbers: a length that is not whole is asked "correct to 1 decimal place". |
+| Unit 12 | Circle and sector figures | The comp figures draw a rectangle with a semicircle or with a circle cut out, not a circle or a sector on its own. Those questions are in words. |
+| Unit 12, 13 | π = 3.14 answers | Rounded answers use the π key. Every rounded answer with π is checked to round the same with 3.14; the one that does not (160π) says "Using the π key". |
+| Unit 13 | Composite solids and prisms with other cross-sections | The solid figures draw a cube, a rectangular prism, a right-angled triangular prism and a cylinder (and others not used here). Other prisms are given by their cross-section area in words. |
+| Unit 14 | Distance–time graph figure | No line-graph figure for travel. Distance–time questions give a table (freqtable) or words. |
+| Unit 14 | Ratio answers in other forms (3/4 for 3 : 4, unsimplified 6 : 8) | A ratio is marked as text: "3:4" and "3 : 4" are accepted, "6:8" and "3/4" are not. Questions say "in simplest form" where it matters. |
+| Unit 15 | Word answers for triangle and quadrilateral types ("isosceles", "rhombus") | Exact-match marking, no synonyms. Unit 15 asks only for angles, angle sums and numbers of sides. |
+| Unit 15 | Polygon, kite and parallelogram angle figures | Only triangles (tri) have angle figures here; the other shapes are described in words. |
+| Unit 17 | Plotting points by tapping; coordinate-pair answers; "Use the graph" line graphs | No plotting input. Coordinates are marked as text in Year 9, but these questions ask for one coordinate or a number. Grids are numbered only for a length, area or perimeter, otherwise sketches (5.9). |
+| Unit 18 | Probability as a percentage ("25%"); tree diagrams and two-way tables | A probability is a fraction or a decimal: "25%" is marked wrong (checked). No tree or two-way table figure; outcomes are listed in words or the hint. |
 | All | Strategy tags on screen | L2 and L3 questions carry a strategy tag in the data and in this review list; the app does not show it yet. |

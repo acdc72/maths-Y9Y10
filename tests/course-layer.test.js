@@ -79,7 +79,9 @@ function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0, real =
     const pk = b.els.coursePick.innerHTML;
     ok((pk.match(/data-course=/g) || []).length === 2 && /aria-pressed="true"[^>]*data-course="y9"/.test(pk) && />Years 7–8</.test(pk), "picker: Year 9 (pressed) and Years 7–8");
     b = boot(CODE, { real: true, store: { courseCurrent: "s4" } }); await tick(40);
-    ok(b.A.ACTIVE.id === "s4" && b.A.CHAPTERS.length === 10 && b.A.CHAPTERS.every(u => u.year === 7) && b.A.QBYID.size === 220, "start-up: courseCurrent s4 opens the s4 course (10 Year 7 units, 220 questions)");
+    // (Phase 1b adds the Year 8 units; with --live before a merge the page and its content file are main's, Year 7 only)
+    ok(b.A.ACTIVE.id === "s4" && b.A.CHAPTERS.length >= 10 && b.A.CHAPTERS.slice(0, 10).every(u => u.year === 7) && b.A.CHAPTERS.slice(10).every(u => u.year === 8) && b.A.QBYID.size === 22 * b.A.CHAPTERS.length,
+      `start-up: courseCurrent s4 opens the s4 course (${b.A.CHAPTERS.length} units, Year 7 then Year 8, ${b.A.QBYID.size} questions)`);
   } else ok(true, "registry: s4 is not ready in this index.html (main before Phase 1a)");
   b = boot(CODE); b.A.renderHome();
   ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === "y9" && s4, "registry with s4 switched off (test copy): only y9 ready");

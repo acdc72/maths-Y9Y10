@@ -1,6 +1,6 @@
 """Stage 4 (Years 7-8) course bank: the only source of the s4 content (docs/courses-design.md 2.5, 2.11, 2.12).
 
-Phase 1a: the 10 Year 7 units, each 8 L1 (one step), 8 L2 (two steps or a twist) and 6 L3 (several steps, working
+Phase 1a: the 10 Year 7 units; Phase 1b: the 8 Year 8 units (11-18). Each unit has 8 L1 (one step), 8 L2 (two steps or a twist) and 6 L3 (several steps, working
 backwards or spotting structure) questions, and 3 or 4 Summary cards. Every question is written here with its numbers
 as Python values; its answer is computed from those numbers with sympy (`val`) and the answer and every alternative
 form are made from that value by the formatters below, never typed by hand. Each answer and alt is then parsed back
@@ -29,18 +29,31 @@ STRATEGIES = ['Working backwards', 'Bar model', 'List systematically', 'Spot the
               'Convert units first', 'Count in layers / Visualise', 'Count the opposite', 'Write an equation', 'Use a formula',
               'Use the complement', 'Number line', 'Work step by step', 'Use a rate or ratio', 'Split into parts']
 LEVELS = {'L1': 8, 'L2': 8, 'L3': 6}
-UNITS_SPEC = [  # (title, outcome, strand) in this order, all Year 7
-    ('Integers', 'MA4-INT-C-01', 'Number and algebra'),
-    ('Fractions and decimals', 'MA4-FRC-C-01', 'Number and algebra'),
-    ('Percentages', 'MA4-FRC-C-01', 'Number and algebra'),
-    ('Algebraic expressions', 'MA4-ALG-C-01', 'Number and algebra'),
-    ('Equations', 'MA4-EQU-C-01', 'Number and algebra'),
-    ('Primes, roots and indices', 'MA4-IND-C-01', 'Number and algebra'),
-    ('Perimeter', 'MA4-LEN-C-01', 'Measurement and space'),
-    ('Area', 'MA4-ARE-C-01', 'Measurement and space'),
-    ('Angle relationships', 'MA4-ANG-C-01', 'Measurement and space'),
-    ('Data and graphs', 'MA4-DAT-C-01', 'Statistics and probability'),
+UNITS_SPEC = [  # (title, outcome, strand, year) in this order: units 1-10 Year 7, units 11-18 Year 8
+    ('Integers', 'MA4-INT-C-01', 'Number and algebra', 7),
+    ('Fractions and decimals', 'MA4-FRC-C-01', 'Number and algebra', 7),
+    ('Percentages', 'MA4-FRC-C-01', 'Number and algebra', 7),
+    ('Algebraic expressions', 'MA4-ALG-C-01', 'Number and algebra', 7),
+    ('Equations', 'MA4-EQU-C-01', 'Number and algebra', 7),
+    ('Primes, roots and indices', 'MA4-IND-C-01', 'Number and algebra', 7),
+    ('Perimeter', 'MA4-LEN-C-01', 'Measurement and space', 7),
+    ('Area', 'MA4-ARE-C-01', 'Measurement and space', 7),
+    ('Angle relationships', 'MA4-ANG-C-01', 'Measurement and space', 7),
+    ('Data and graphs', 'MA4-DAT-C-01', 'Statistics and probability', 7),
+    ("Pythagoras' theorem", 'MA4-PYT-C-01', 'Measurement and space', 8),
+    ('Circles', 'MA4-LEN-C-01, MA4-ARE-C-01', 'Measurement and space', 8),
+    ('Volume', 'MA4-VOL-C-01', 'Measurement and space', 8),
+    ('Ratios and rates', 'MA4-RAT-C-01', 'Number and algebra', 8),
+    ('Properties of geometrical figures', 'MA4-GEO-C-01', 'Measurement and space', 8),
+    ('Data analysis', 'MA4-DAT-C-02', 'Statistics and probability', 8),
+    ('Linear relationships', 'MA4-LIN-C-01', 'Number and algebra', 8),
+    ('Probability', 'MA4-PRO-C-01', 'Statistics and probability', 8),
 ]
+N_UNITS = len(UNITS_SPEC); N_Q = N_UNITS * sum(LEVELS.values())
+# Year 9 chapter -> s4 units (decision 7): the study plan's "Practise in Years 7–8" buttons. Every chapter but the
+# review chapters 10 and 20. --write puts it, with the unit titles, into index.html (S4_LINK) and the review doc.
+Y9_TO_S4 = {1: [4], 2: [11, 6], 3: [3], 4: [4], 5: [5], 6: [5, 4], 7: [15, 9], 8: [6], 9: [14], 11: [17], 12: [18], 13: [11, 14],
+            14: [5, 17], 15: [4], 16: [8, 12, 13, 7], 17: [5, 4], 18: [14], 19: [10, 16]}
 
 # ============================================================================ formatters (value -> answer text)
 SUP = str.maketrans('0123456789-', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻')
@@ -86,6 +99,21 @@ def pretty(e, const_first=False):
         out += (MINUS if c < 0 else ('+' if i else '')) + body
     return out
 
+def pistr(v):
+    """An exact value in terms of π as the app writes it: 36π, 4.5π, 60+4.5π, 100−25π (the number first)."""
+    v = expand(v); k = R(v.coeff(pi)); c = R(expand(v - k * pi))
+    assert terminating(k) and terminating(c) and k != 0, v
+    kp = ('' if abs(k) == 1 else numstr(abs(k))) + 'π'
+    if c == 0: return (MINUS if k < 0 else '') + kp
+    return numstr(c) + (MINUS if k < 0 else '+') + kp
+
+from decimal import Decimal, ROUND_HALF_UP
+def rnd(v, dp):
+    """v rounded half up to dp decimal places, written with exactly dp places ("44.0", "603"). Never on a tie."""
+    x = Decimal(str(Nf(v, 50))); step = Decimal(1).scaleb(-dp)
+    frac = (x / step) % 1; assert abs(frac - Decimal('0.5')) > Decimal('1e-6'), (v, dp)
+    return str(x.quantize(step, rounding=ROUND_HALF_UP))
+
 def ascii_(s): return re.sub(r'[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+', lambda m_: '^' + m_.group(0).translate(UNSUP), s).replace(MINUS, '-')
 
 def pretty_factor(e):
@@ -107,8 +135,8 @@ CUR = None
 
 def unit(i):
     global CUR
-    title, outcome, strand = UNITS_SPEC[i - 1]
-    CUR = dict(id=i, num=f'Unit {i}', title=title, strand=strand, year=7, outcome=outcome, concepts=[], questionPool=[])
+    title, outcome, strand, year = UNITS_SPEC[i - 1]
+    CUR = dict(id=i, num=f'Unit {i}', title=title, strand=strand, year=year, outcome=outcome, concepts=[], questionPool=[])
     UNITS.append(CUR)
 
 def card(icon, title, summary, idea, worked, mistake):
@@ -117,10 +145,12 @@ def card(icon, title, summary, idea, worked, mistake):
     CUR['concepts'].append(dict(icon=icon, title=title, summary=summary,
         detail=f'<p>{idea}</p><div class="worked">{worked}</div><div class="tip">{mistake[0].upper() + mistake[1:]}</div>'))
 
-def Q(s, q, val, kind='num', h='', strat=None, fig=None, unit_=None, var=None, const_first=False):
+def Q(s, q, val, kind='num', h='', strat=None, fig=None, unit_=None, var=None, const_first=False, dp=None):
     """One question. kind: num | money | pct | deg | frac | expr | exprw (also the factored form) | factor | list | pm |
-    pf (prime factors in index form) | power (one power, base^e). val is the sympy value the answer is made from."""
-    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, unit_=unit_, var=var, const_first=const_first)
+    pf (prime factors in index form) | power (one power, base^e) | pi (exact, in terms of π) | round (rounded to dp
+    decimal places, as the question states) | ratio (a tuple of whole numbers). val is the sympy value the answer is
+    made from."""
+    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, unit_=unit_, var=var, const_first=const_first, dp=dp)
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
     e['extra'] = [z for z in dict.fromkeys(extra_alts(e)) if z != e['a'] and z not in e['alts']]
     e['alts'] = e['alts'] + e['extra']
@@ -203,6 +233,16 @@ def answer_forms(e):
         return a_, [ascii_(a_), ascii_(a_).replace('×', '*')]
     if kd == 'power':
         b_, z = v; return f'{b_}{sup(z)}', [f'{b_}^{z}']
+    if kd == 'pi':
+        a_ = pistr(v); alts = [a_.replace('π', 'pi')]
+        if e['unit_']: alts.append(a_ + ' ' + e['unit_'])
+        return a_, alts
+    if kd == 'round':
+        a_ = rnd(v, e['dp'])
+        if e['unit_'] == '$': return a_, ['$' + a_]
+        return a_, [a_ + ' ' + e['unit_']] if e['unit_'] else []
+    if kd == 'ratio':
+        return ':'.join(str(int(z)) for z in v), []
     raise ValueError(kd)
 
 def wrong_forms(e):
@@ -219,6 +259,18 @@ def wrong_forms(e):
     if kd == 'pm': return [f'{e["var"] or "x"}={numstr(v)}', numstr(v)]
     if kd == 'pf': return [str(int(v)), str(int(v) + 1)]
     if kd == 'power': return [f'{v[0]}{sup(v[1] + 1)}', f'{v[1]}{sup(v[0])}'] if v[0] != v[1] else [f'{v[0]}{sup(v[1] + 1)}']
+    if kd == 'pi':  # double, the coefficient alone (π left out), and π replaced by 3.14 in a question that wants π
+        k = R(expand(v).coeff(pi)); ws = [pistr(2 * v), numstr(k) if expand(v - k * pi) == 0 else numstr(R(expand(v - k * pi)))]
+        return ws + [rnd(v, 2)]
+    if kd == 'round':  # one unit out in the last place, and one more decimal place than asked
+        dp = e['dp']; a_ = R(rnd(v, dp)); u_ = R(1, 10 ** dp)
+        more = rnd(v, dp + 1); ws = [rnd(a_ + u_, dp)]
+        if more.rstrip('0') != rnd(v, dp).rstrip('0') or dp == 0: ws.append(more)
+        return ws
+    if kd == 'ratio':
+        ws = [':'.join(str(int(2 * z)) for z in v)]
+        if list(v) != list(reversed(v)): ws.append(':'.join(str(int(z)) for z in reversed(v)))
+        return ws
     return []
 
 # ---- figures (only the existing types: docs/diagram-audit.md; labels copied from the question text)
@@ -234,7 +286,8 @@ def f_para_h(bl, bv, hl, hv, side=None):
         f['sides']['BC'] = L(side[0], side[1]); f['angs'] = {'DAB': {'v': round(float(asin(R(hv) / R(side[1])) * 180 / pi), 3)}}
     return f
 def f_trap(bl, bv, tl, tv, hl, hv): return {'t': 'quad', 'kind': 'trap', 'need': 'H', 'names': False, 'par': {'AB': 1, 'DC': 1}, 'sides': {'AB': L(bl, bv), 'DC': L(tl, tv)}, 'height': {'from': 'D', 'on': ['A', 'B'], 'foot': 'F', 'l': hl, 'v': hv}}
-def f_rhombus(pl, pv, ql, qv): return {'t': 'quad', 'kind': 'rhombus', 'need': 'H', 'names': False, 'segs': ['AC', 'BD'], 'sides': {'AC': L(pl, pv), 'BD': L(ql, qv)}}
+def f_rhombus(pl, pv, ql, qv):  # diagonal labels on dimension lines outside the shape, as in Year 9 (a label on a diagonal sat by the other one)
+    return {'t': 'quad', 'kind': 'rhombus', 'need': 'H', 'names': False, 'segs': ['AC', 'BD'], 'sides': {'AC': dict(L(pl, pv), dim='out'), 'BD': dict(L(ql, qv), dim='out')}}
 def f_rhombus_side(sl, sv): return {'t': 'quad', 'kind': 'rhombus', 'need': 'H', 'names': False, 'ticks': {'AB': 1, 'BC': 1, 'CD': 1, 'DA': 1}, 'sides': {'AB': L(sl, sv)}}
 def f_tri3(c_, b_, a_): return {'t': 'tri', 'need': 'H', 'names': False, 'sides': {'AB': L(*c_), 'AC': L(*b_), 'BC': L(*a_)}}
 def f_tri_h(bl, bv, hl, hv): return {'t': 'tri', 'need': 'H', 'names': False, 'sides': {'BC': L(bl, bv)}, 'height': {'from': 'A', 'on': ['B', 'C'], 'foot': 'F', 'l': hl, 'v': hv}}
@@ -245,6 +298,29 @@ def f_stem(rows, key): return {'t': 'stemleaf', 'need': 'R', 'rows': rows, 'key'
 def f_table(head, rows): return {'t': 'freqtable', 'need': 'R', 'head': head, 'rows': rows}
 def stem_values(rows):
     return [int(st) * 10 + int(lf) for st, lv in rows for lf in lv.split()]
+
+# ---- Year 8 figures (only existing types: rtri, tri, quad, solid, comp, grid; docs/diagram-audit.md 5.4-5.12)
+def f_rt(b=None, h=None, c=None):  # right triangle: b horizontal leg, h vertical leg, c hypotenuse; each (label, value) or '?'
+    f = {'t': 'rtri', 'need': 'H'}
+    for k_, v_ in (('b', b), ('h', h), ('c', c)):
+        if v_ == '?': f[k_] = L('?')
+        elif v_: f[k_] = L(*v_)
+    return f
+def f_box(w_, d_, h_): return {'t': 'solid', 'kind': 'box', 'need': 'H', 'w': L(*w_), 'd': L(*d_), 'h': L(*h_)}
+def f_cube(a_): return {'t': 'solid', 'kind': 'cube', 'need': 'H', 'a': L(*a_)}
+def f_cyl(r_, h_): return {'t': 'solid', 'kind': 'cyl', 'need': 'H', 'r': L(*r_), 'h': L(*h_)}
+def f_triprism(b_, h_, len_): return {'t': 'solid', 'kind': 'triprism', 'need': 'H', 'b': L(*b_), 'h': L(*h_), 'len': L(*len_)}
+def f_semi(w_, h_): return {'t': 'comp', 'kind': 'semi', 'need': 'H', 'w': L(*w_), 'h': L(*h_)}  # semicircle on the right end (diameter h)
+def f_hole(w_, h_, r_): return {'t': 'comp', 'kind': 'hole', 'need': 'H', 'w': L(*w_), 'h': L(*h_), 'r': L(*r_)}
+def gpt(name, x_, y_, lab): return {'n': name, 'at': [x_, y_], 'l': lab}
+def f_grid(pts, segs=(), polys=(), sketch=False):
+    f = {'t': 'grid', 'need': 'H', 'pts': list(pts)}
+    if segs: f['segs'] = [list(s_) for s_ in segs]
+    if polys: f['polys'] = [list(p_) for p_ in polys]
+    if sketch: f['style'] = 'sketch'
+    return f
+def cpt(lab, xy):  # a point label as the question writes it: "A(−3, 4)"
+    return f'{lab}({N(xy[0])}, {N(xy[1])})'
 
 # ============================================================================ Unit 1 Integers
 unit(1)
@@ -822,6 +898,549 @@ sc = solve(Eq(x + x + 40, 180), x)[0]
 Q('L3', 'In a sector graph, the sector for cricket is 40° larger than the sector for soccer. Together the two sectors make up half of the graph. Find the angle of the soccer sector, in degrees.', sc, 'deg', strat='Write an equation',
   h=f'Half the graph is 180°: s + (s + 40) = 180; 2s = 140; s = {N(sc)}°')
 
+# ============================================================================ Unit 11 Pythagoras' theorem
+unit(11)
+hy = lambda p_, q_: sqrt(R(p_) ** 2 + R(q_) ** 2)
+lg = lambda c_, p_: sqrt(R(c_) ** 2 - R(p_) ** 2)
+card('📐', "Pythagoras' theorem", 'In a right-angled triangle, c² = a² + b², where c is the hypotenuse.',
+     'The hypotenuse is the longest side, opposite the right angle. The square on the hypotenuse equals the sum of the squares on the other two sides.',
+     f'Shorter sides 9 cm and 12 cm:\nc² = 81 + 144 = 225\nc = √225 = {N(hy(9, 12))} cm',
+     f'adding the sides instead of their squares: 9 + 12 = 21 is not the hypotenuse.')
+card('➖', 'Finding a shorter side', 'Subtract: a² = c² − b².',
+     'When the hypotenuse is known, square it, subtract the square of the other known side, then take the square root.',
+     f'Hypotenuse 13 m, one side 5 m:\na² = 169 − 25 = 144\na = {N(lg(13, 5))} m',
+     'adding the squares when the hypotenuse is one of the known sides. The answer must be shorter than the hypotenuse.')
+card('✅', 'Is it right-angled?', 'Check whether longest² = sum of the squares of the other two.',
+     'Square the longest side and compare it with the sum of the squares of the other two sides. If they are equal, the triangle has a right angle opposite the longest side.',
+     f'8, 15, 17: 17² = {17 ** 2} and 8² + 15² = {8 ** 2 + 15 ** 2}, so it is right-angled.\n7, 9, 12: 12² = {12 ** 2} but 7² + 9² = {7 ** 2 + 9 ** 2}, so it is not.',
+     'testing with a side that is not the longest one.')
+card('🔢', 'Pythagorean triads', 'Whole numbers that fit c² = a² + b²: 3, 4, 5; 5, 12, 13; 8, 15, 17.',
+     'A Pythagorean triad is three whole numbers that make a right-angled triangle. Any multiple of a triad is a triad too.',
+     f'3, 4, 5 times 2 is 6, 8, 10: 6² + 8² = {6 ** 2 + 8 ** 2} = 10²',
+     'thinking any three numbers in a row work: 2² + 3² = 13, not 4² = 16.')
+Q('L1', 'A right-angled triangle has shorter sides of 6 cm and 8 cm. Find the length of the hypotenuse, in centimetres.', hy(6, 8), unit_='cm',
+  fig=f_rt(('8 cm', 8), ('6 cm', 6), '?'), h=f'c² = 36 + 64 = 100, so c = √100 = {N(hy(6, 8))} cm')
+Q('L1', 'A right-angled triangle has shorter sides of 5 m and 12 m. Find the length of the hypotenuse, in metres.', hy(5, 12), unit_='m',
+  fig=f_rt(('12 m', 12), ('5 m', 5), '?'), h=f'c² = 25 + 144 = 169, so c = {N(hy(5, 12))} m')
+Q('L1', 'A right-angled triangle has a hypotenuse of 17 cm and one shorter side of 8 cm. Find the other shorter side, in centimetres.', lg(17, 8), unit_='cm',
+  fig=f_rt('?', ('8 cm', 8), ('17 cm', 17)), h=f'a² = 289 − 64 = 225, so a = {N(lg(17, 8))} cm')
+Q('L1', 'A right-angled triangle has shorter sides of 20 mm and 21 mm. Find the length of the hypotenuse, in millimetres.', hy(20, 21), unit_='mm',
+  fig=f_rt(('21 mm', 21), ('20 mm', 20), '?'), h=f'c² = 400 + 441 = 841, so c = {N(hy(20, 21))} mm')
+Q('L1', 'A right-angled triangle has a hypotenuse of 10 m and one shorter side of 6 m. Find the other shorter side, in metres.', lg(10, 6), unit_='m',
+  fig=f_rt(('6 m', 6), '?', ('10 m', 10)), h=f'a² = 100 − 36 = 64, so a = {N(lg(10, 6))} m')
+Q('L1', 'A right-angled triangle has shorter sides of 3 cm and 7 cm. Find the length of the hypotenuse, in centimetres, correct to 1 decimal place.', hy(3, 7), 'round', dp=1, unit_='cm',
+  fig=f_rt(('7 cm', 7), ('3 cm', 3), '?'), h=f'c² = 9 + 49 = 58, so c = √58 = {rnd(hy(3, 7), 4)}… ≈ {rnd(hy(3, 7), 1)} cm')
+Q('L1', 'A triangle has sides of 9 cm, 40 cm and 41 cm. Work out 41² − (9² + 40²).', R(41 ** 2 - (9 ** 2 + 40 ** 2)),
+  h=f'41² = 1681 and 9² + 40² = 81 + 1600 = 1681, so the difference is {41 ** 2 - 81 - 1600}: the triangle is right-angled.')
+Q('L1', 'Find c if c² = 7² + 24² and c is positive.', hy(7, 24), var='c', h=f'c² = 49 + 576 = 625, so c = {N(hy(7, 24))}')
+ld = lg(5, R('1.4'))
+Q('L2', 'A 5 m ladder leans against a vertical wall. Its foot is 1.4 m from the wall on level ground. How high up the wall does it reach, in metres?', ld, unit_='m',
+  strat='Draw a diagram', h=f'The ladder is the hypotenuse: h² = 25 − 1.96 = 23.04, so h = {N(ld)} m')
+f_ = f_rect('12 cm', 12, '5 cm', 5); f_['segs'] = ['AC']; f_['sides']['AC'] = L('?')
+Q('L2', 'A rectangle is 12 cm long and 5 cm wide. Find the length of its diagonal, in centimetres.', hy(12, 5), unit_='cm', strat='Draw a diagram', fig=f_,
+  h=f'The diagonal is the hypotenuse of a right-angled triangle with sides 12 and 5: √(144 + 25) = {N(hy(12, 5))} cm')
+TRI = [(6, 8, 10), (5, 6, 8), (7, 24, 25), (4, 5, 6)]; nr = sum(1 for p_, q_, r_ in TRI if p_ ** 2 + q_ ** 2 == r_ ** 2)
+Q('L2', 'How many of these triangles are right-angled? Sides 6, 8, 10; sides 5, 6, 8; sides 7, 24, 25; sides 4, 5, 6.', R(nr), strat='List systematically',
+  h='; '.join(f'{p_}² + {q_}² = {p_ ** 2 + q_ ** 2}, {r_}² = {r_ ** 2}' for p_, q_, r_ in TRI) + f'. Equal twice: {nr}')
+Q('L2', 'A square has sides of 7 cm. Find the length of its diagonal, in centimetres, correct to 1 decimal place.', hy(7, 7), 'round', dp=1, unit_='cm', strat='Use a formula',
+  h=f'd² = 49 + 49 = 98, so d = √98 = {rnd(hy(7, 7), 3)}… ≈ {rnd(hy(7, 7), 1)} cm')
+f_ = f_tri3(('13 cm', 13), ('13 cm', 13), ('10 cm', 10)); f_['iso'] = True; f_['height'] = {'from': 'A', 'on': ['B', 'C'], 'foot': 'F', 'l': '?'}
+Q('L2', 'An isosceles triangle has two equal sides of 13 cm and a base of 10 cm. Find its perpendicular height, in centimetres.', lg(13, 5), unit_='cm', strat='Split into parts', fig=f_,
+  h=f'The height cuts the base in half: a right-angled triangle with hypotenuse 13 and side 5. h = √(169 − 25) = {N(lg(13, 5))} cm')
+Q('L2', 'A hiker walks 9 km north and then 12 km east. How far is the hiker from the starting point, in a straight line, in kilometres?', hy(9, 12), unit_='km', strat='Draw a diagram',
+  h=f'North and east are at right angles: √(81 + 144) = {N(hy(9, 12))} km')
+Q('L2', 'A TV screen is 48 cm wide and 36 cm high. Find the length of its diagonal, in centimetres.', hy(48, 36), unit_='cm', strat='Spot the structure',
+  h=f'48 = 4 × 12 and 36 = 3 × 12: a 3, 4, 5 triangle times 12, so the diagonal is 5 × 12 = {N(hy(48, 36))} cm')
+Q('L2', 'A right-angled triangle has a hypotenuse of 2.5 m and one shorter side of 0.7 m. Find the other shorter side, in metres.', lg(R('2.5'), R('0.7')), unit_='m', strat='Use a formula',
+  h=f'a² = 6.25 − 0.49 = 5.76, so a = {N(lg(R("2.5"), R("0.7")))} m')
+bd = sqrt(R(12) ** 2 + 4 ** 2 + 3 ** 2)
+Q('L3', 'A closed box is a rectangular prism 12 cm long, 4 cm wide and 3 cm high. Find the length of the longest straight rod that fits inside it, from one corner to the opposite corner, in centimetres.', bd, unit_='cm',
+  strat='Work step by step', fig=f_box(('12 cm', 12), ('4 cm', 4), ('3 cm', 3)), h=f'The base diagonal is √(144 + 16) = √160. Then √(160 + 9) = √169 = {N(bd)} cm')
+xs = [z for z in solve(Eq(x ** 2 + (x + 7) ** 2, 13 ** 2), x) if z > 0][0]
+Q('L3', 'The sides of a right-angled triangle are x cm, (x + 7) cm and 13 cm, where 13 cm is the hypotenuse. Find x.', xs, var='x', strat='Write an equation',
+  h=f'x² + (x + 7)² = 169; 2x² + 14x − 120 = 0; x² + 7x − 60 = 0; (x + 12)(x − 5) = 0, so x = {N(xs)}')
+kk = [z for z in solve(Eq((5 * k) ** 2 + (12 * k) ** 2, 26 ** 2), k) if z > 0][0]
+Q('L3', 'A right-angled triangle has a hypotenuse of 26 cm. Its two shorter sides are in the ratio 5 : 12. Find the shortest side, in centimetres.', 5 * kk, unit_='cm', strat='Use a rate or ratio',
+  h=f'5, 12, 13 is a triad and 26 = 2 × 13, so the sides are 2 × 5 and 2 × 12: the shortest is {N(5 * kk)} cm')
+Q('L3', 'A boat sails 5 km east, then 10 km north, then 19 km east. How far is it from its starting point, in a straight line, in kilometres?', hy(5 + 19, 10), unit_='km', strat='Draw a diagram',
+  h=f'Altogether it went 24 km east and 10 km north: √(576 + 100) = √676 = {N(hy(24, 10))} km')
+legs = [(p_, q_) for p_ in range(1, 25) for q_ in range(p_, 25) if p_ ** 2 + q_ ** 2 == 625]
+Q('L3', 'How many different right-angled triangles have whole-number side lengths, in centimetres, and a hypotenuse of 25 cm? (A 7 by 24 triangle is the same as a 24 by 7 one.)', R(len(legs)), strat='List systematically',
+  h=f'Try each shorter side a = 1, 2, 3, … and check whether 625 − a² is a square: ' + ' and '.join(f'{p_}, {q_}' for p_, q_ in legs) + f'. That is {len(legs)}.')
+b0 = lg(R('6.5'), 6); b1 = b0 - R('0.8'); h1 = lg(R('6.5'), b1)
+Q('L3', 'A 6.5 m ladder reaches 6 m up a vertical wall. Its foot is then moved 0.8 m closer to the wall. How high up the wall does it reach now, in metres, correct to 1 decimal place?', h1, 'round', dp=1, unit_='m',
+  strat='Work step by step', h=f'At first the foot is √(42.25 − 36) = {N(b0)} m out. Then it is {N(b1)} m out, so the height is √(42.25 − {N(b1 ** 2)}) = {rnd(h1, 3)}… ≈ {rnd(h1, 1)} m')
+
+# ============================================================================ Unit 12 Circles
+unit(12)
+card('⭕', 'Parts of a circle', 'Diameter = 2 × radius.',
+     'The radius goes from the centre to the circle; the diameter goes right across through the centre; the circumference is the distance around.',
+     'A circle with radius 4 cm has diameter 2 × 4 = 8 cm.',
+     'using the diameter in a formula that needs the radius.')
+card('🔄', 'Circumference', 'C = πd = 2πr.',
+     'The circumference of every circle is π times its diameter. Give it exactly "in terms of π", or use the π key and round as the question says.',
+     f'Diameter 10 cm:\nC = π × 10 = 10π cm\n= {rnd(10 * pi, 4)}… ≈ {rnd(10 * pi, 1)} cm (1 decimal place)',
+     'using πr² (the area) for the distance around.')
+card('🟠', 'Area of a circle', 'A = πr².',
+     'Square the radius, then multiply by π.',
+     f'Radius 6 cm:\nA = π × 6² = 36π cm²\n= {rnd(36 * pi, 3)}… ≈ {rnd(36 * pi, 1)} cm² (1 decimal place)',
+     'squaring the diameter, or working out (π × 6)² instead of π × 6².')
+card('🍕', 'Sectors and semicircles', 'A sector is the fraction θ/360 of the whole circle.',
+     'For a sector with angle θ, multiply the circle\'s area (or circumference) by θ/360. Its perimeter is the curved arc plus the two straight radii.',
+     f'A quarter circle with radius 4 cm:\nArea = ¼ × π × 16 = 4π cm²\nPerimeter = ¼ × 8π + 4 + 4 = 2π + 8 cm',
+     'leaving out the two radii (or the diameter of a semicircle) when finding the perimeter.')
+Q('L1', 'A circle has a radius of 5 cm. Find its circumference, in centimetres, in terms of π.', 2 * 5 * pi, 'pi', unit_='cm', h='C = 2πr = 2 × π × 5 = 10π cm')
+Q('L1', 'A circle has a radius of 6 m. Find its area, in square metres, in terms of π.', pi * 6 ** 2, 'pi', unit_='m²', h='A = πr² = π × 36 = 36π m²')
+Q('L1', 'A circular garden bed has a diameter of 10 m. Find its circumference, in metres, correct to 1 decimal place.', 10 * pi, 'round', dp=1, unit_='m',
+  h=f'C = πd = 10π = {rnd(10 * pi, 3)}… ≈ {rnd(10 * pi, 1)} m')
+Q('L1', 'A circle has a radius of 3 cm. Find its area, in square centimetres, correct to 1 decimal place.', pi * 9, 'round', dp=1, unit_='cm²',
+  h=f'A = π × 3² = 9π = {rnd(9 * pi, 3)}… ≈ {rnd(9 * pi, 1)} cm²')
+Q('L1', 'A circle has a radius of 7.5 cm. Find its diameter, in centimetres.', 2 * R('7.5'), unit_='cm', h='d = 2r = 2 × 7.5 = 15 cm')
+Q('L1', 'Find the area of a semicircle with a radius of 4 cm, in square centimetres, in terms of π.', pi * 16 / 2, 'pi', unit_='cm²', h='Half of π × 4² = half of 16π = 8π cm²')
+Q('L1', 'A circle has a circumference of 20π cm. Find its diameter, in centimetres.', R(20), unit_='cm', h='C = πd, so 20π = π × d and d = 20 cm')
+Q('L1', 'A quarter circle (a sector with an angle of 90°) has a radius of 10 cm. Find its area, in square centimetres, in terms of π.', pi * 100 / 4, 'pi', unit_='cm²',
+  h='¼ × π × 10² = ¼ × 100π = 25π cm²')
+Q('L2', 'A circle has an area of 49π cm². Find its radius, in centimetres.', sqrt(49), unit_='cm', strat='Working backwards', h='πr² = 49π, so r² = 49 and r = 7 cm')
+wh = 10 * 60 * pi / 100
+Q('L2', 'A wheel has a diameter of 60 cm. How far does it roll in 10 full turns? Give your answer in metres, correct to 1 decimal place.', wh, 'round', dp=1, unit_='m', strat='Convert units first',
+  h=f'One turn is π × 60 = 60π cm; 10 turns are 600π cm = 6π m = {rnd(wh, 3)}… ≈ {rnd(wh, 1)} m')
+sp = 5 * pi + 10
+Q('L2', 'Find the perimeter of a semicircle with a radius of 5 cm (the curved edge and the diameter), in centimetres, correct to 1 decimal place.', sp, 'round', dp=1, unit_='cm', strat='Split into parts',
+  h=f'Curved edge: ½ × 2π × 5 = 5π; diameter 10. Total 5π + 10 = {rnd(sp, 3)}… ≈ {rnd(sp, 1)} cm')
+Q('L2', 'A sector has a radius of 6 cm and an angle of 120°. Find its area, in square centimetres, in terms of π.', R(120, 360) * pi * 36, 'pi', unit_='cm²', strat='Use a formula',
+  h='120/360 = 1/3 of the circle: ⅓ × π × 36 = 12π cm²')
+ra = 10 * 6 + pi * 3 ** 2 / 2
+Q('L2', 'A shape is a rectangle 10 cm long and 6 cm wide with a semicircle on one of its 6 cm ends. Find the area of the shape, in square centimetres, in terms of π.', ra, 'pi', unit_='cm²',
+  strat='Split into parts', fig=f_semi(('10 cm', 10), ('6 cm', 6)), h=f'Rectangle 10 × 6 = 60. The semicircle has radius 3: ½ × π × 9 = 4.5π. Total {pistr(ra)} cm²')
+sq = 10 * 10 - pi * 5 ** 2
+Q('L2', 'A circle with a radius of 5 cm is cut out of a square with sides of 10 cm. Find the area that is left, in square centimetres, in terms of π.', sq, 'pi', unit_='cm²',
+  strat='Split into parts', fig=f_hole(('10 cm', 10), ('10 cm', 10), ('5 cm', 5)), h=f'Square 10 × 10 = 100; circle π × 5² = 25π; left: {pistr(sq)} cm²')
+rp = solve(Eq(2 * R('3.14') * x, R('31.4')), x)[0]
+Q('L2', 'A circular pond has a circumference of 31.4 m. Using π = 3.14, find its radius, in metres.', rp, unit_='m', strat='Working backwards',
+  h=f'2 × 3.14 × r = 31.4, so 6.28r = 31.4 and r = {N(rp)} m')
+Q('L2', 'The minute hand of a clock is 12 cm long. How far does its tip travel in 15 minutes? Give your answer in centimetres, in terms of π.', R(15, 60) * 2 * pi * 12, 'pi', unit_='cm',
+  strat='Use a rate or ratio', h='15 minutes is ¼ of a turn: ¼ × 2π × 12 = 6π cm')
+rr = [z for z in solve(Eq(2 * pi * x, pi * x ** 2), x) if z > 0][0]
+Q('L3', 'For one circle, the number for its circumference in centimetres equals the number for its area in square centimetres. Find its radius, in centimetres.', rr, unit_='cm', strat='Write an equation',
+  h=f'2πr = πr². Divide both sides by πr: 2 = r, so r = {N(rr)} cm')
+lap = 2 * 100 + 60 * pi
+Q('L3', 'A running track has two straight sections, each 100 m long, joined by two semicircular ends. Each end has a diameter of 60 m. Find the length of one lap, to the nearest metre.', lap, 'round', dp=0, unit_='m',
+  strat='Split into parts', h=f'The two ends make one full circle: π × 60 = 60π. Lap = 200 + 60π = {rnd(lap, 2)}… ≈ {rnd(lap, 0)} m')
+pz = pi * 15 ** 2 - 2 * pi * 10 ** 2
+Q('L3', 'One pizza with a diameter of 30 cm costs the same as two pizzas with diameters of 20 cm. How many more square centimetres of pizza does the one large pizza give? Give your answer in terms of π.', pz, 'pi', unit_='cm²',
+  strat='Spot the structure', h=f'Large: π × 15² = 225π. Two small: 2 × π × 10² = 200π. Difference: {pistr(pz)} cm²')
+sct = 2 * 9 + R(80, 360) * 2 * pi * 9
+Q('L3', 'A sector has a radius of 9 cm and an angle of 80°. Find its perimeter, in centimetres, correct to 1 decimal place.', sct, 'round', dp=1, unit_='cm', strat='Split into parts',
+  h=f'Arc: 80/360 × 2π × 9 = 4π. Perimeter = 9 + 9 + 4π = {rnd(sct, 3)}… ≈ {rnd(sct, 1)} cm')
+Q('L3', 'The radius of a circle is doubled. How many times as large is its new area?', R(pi * 2 ** 2 / pi), strat='Spot the structure',
+  h='π(2r)² = 4πr²: the area is 4 times as large')
+pa = pi * 8 ** 2 - pi * 7 ** 2
+Q('L3', 'A circular garden has a radius of 7 m. A path 1 m wide goes around the outside of it. Find the area of the path, in square metres, in terms of π.', pa, 'pi', unit_='m²', strat='Draw a diagram',
+  h=f'The outer circle has radius 8: π × 64 − π × 49 = {pistr(pa)} m²')
+
+# ============================================================================ Unit 13 Volume
+unit(13)
+card('🧱', 'Volume of a prism', 'V = Ah: the cross-section area times the length (height).',
+     'A prism has the same cross-section all the way along. Its volume is the area of that cross-section times the length.',
+     'A prism whose cross-section has area 6 cm² and whose length is 10 cm:\nV = 6 × 10 = 60 cm³',
+     'multiplying the length by a side of the cross-section instead of by its area.')
+card('📦', 'Rectangular prisms and cubes', 'V = lwh; a cube V = s³.',
+     'A rectangular prism\'s cross-section is a rectangle, so its volume is length × width × height.',
+     f'5 cm by 4 cm by 3 cm: V = 5 × 4 × 3 = {5 * 4 * 3} cm³\nA cube with 3 cm edges: V = 3³ = {3 ** 3} cm³',
+     'adding the three lengths (5 + 4 + 3), which gives a length, not a volume.')
+card('🥫', 'Cylinders', 'V = πr²h.',
+     'A cylinder is like a prism with a circle as its cross-section: the area of the circle times the height.',
+     f'Radius 3 cm, height 10 cm:\nV = π × 9 × 10 = 90π cm³\n= {rnd(90 * pi, 3)}… ≈ {rnd(90 * pi, 1)} cm³',
+     'using the diameter instead of the radius.')
+card('🧪', 'Capacity', '1 cm³ = 1 mL, 1000 cm³ = 1 L, 1 m³ = 1000 L.',
+     'Capacity is how much a container holds. A cube with 1 cm edges holds 1 mL; a cube with 10 cm edges holds 1000 mL = 1 L.',
+     f'A box holding 2400 cm³ holds 2400 mL = {N(R(2400, 1000))} L.',
+     'dividing by 100 instead of 1000 to change mL to L.')
+Q('L1', 'A rectangular prism is 8 cm long, 5 cm wide and 3 cm high. Find its volume, in cubic centimetres.', R(8 * 5 * 3), unit_='cm³', fig=f_box(('8 cm', 8), ('5 cm', 5), ('3 cm', 3)), h='V = 8 × 5 × 3 = 120 cm³')
+Q('L1', 'A cube has edges of 6 cm. Find its volume, in cubic centimetres.', R(6 ** 3), unit_='cm³', fig=f_cube(('6 cm', 6)), h='V = 6³ = 6 × 6 × 6 = 216 cm³')
+Q('L1', 'A prism has a cross-section with an area of 24 cm² and a length of 7 cm. Find its volume, in cubic centimetres.', R(24 * 7), unit_='cm³', h='V = Ah = 24 × 7 = 168 cm³')
+Q('L1', 'A triangular prism has a right-angled triangle as its cross-section, with a base of 6 cm and a height of 4 cm. The prism is 9 cm long. Find its volume, in cubic centimetres.', R(1, 2) * 6 * 4 * 9, unit_='cm³',
+  fig=f_triprism(('6 cm', 6), ('4 cm', 4), ('9 cm', 9)), h='Cross-section ½ × 6 × 4 = 12 cm²; V = 12 × 9 = 108 cm³')
+Q('L1', 'A cylinder has a radius of 2 cm and a height of 5 cm. Find its volume, in cubic centimetres, in terms of π.', pi * 4 * 5, 'pi', unit_='cm³', fig=f_cyl(('2 cm', 2), ('5 cm', 5)),
+  h='V = πr²h = π × 4 × 5 = 20π cm³')
+Q('L1', 'Convert 3500 mL to litres.', R(3500, 1000), unit_='L', h='1000 mL = 1 L: 3500 ÷ 1000 = 3.5 L')
+Q('L1', 'A bottle holds 2.5 L. How many cubic centimetres is that?', R('2.5') * 1000, unit_='cm³', h='1 L = 1000 cm³: 2.5 × 1000 = 2500 cm³')
+Q('L1', 'A cylinder has a radius of 4 cm and a height of 10 cm. Using the π key on a calculator, find its volume, in cubic centimetres, correct to 1 decimal place.', pi * 16 * 10, 'round', dp=1, unit_='cm³', fig=f_cyl(('4 cm', 4), ('10 cm', 10)),
+  h=f'V = π × 16 × 10 = 160π = {rnd(160 * pi, 3)}… ≈ {rnd(160 * pi, 1)} cm³')
+Q('L2', 'A fish tank is 60 cm long, 30 cm wide and 40 cm high. How many litres of water does it hold when full?', R(60 * 30 * 40, 1000), unit_='L', strat='Convert units first',
+  fig=f_box(('60 cm', 60), ('30 cm', 30), ('40 cm', 40)), h='V = 60 × 30 × 40 = 72 000 cm³ = 72 000 mL = 72 L')
+Q('L2', 'A rectangular prism has a volume of 360 cm³. Its base is 10 cm by 6 cm. Find its height, in centimetres.', R(360, 60), unit_='cm', strat='Working backwards', h='Base area 10 × 6 = 60 cm²; height = 360 ÷ 60 = 6 cm')
+cn = pi * 4 ** 2 * 12
+Q('L2', 'A cylindrical can has a diameter of 8 cm and a height of 12 cm. Find its capacity, in millilitres, correct to the nearest millilitre.', cn, 'round', dp=0, unit_='mL', strat='Convert units first',
+  h=f'Radius 4: V = π × 16 × 12 = 192π = {rnd(cn, 2)}… cm³, which is about {rnd(cn, 0)} mL')
+Q('L2', 'A cube has a volume of 125 cm³. Find the length of one edge, in centimetres.', root(125, 3), unit_='cm', strat='Working backwards', h='s³ = 125 and 5 × 5 × 5 = 125, so s = 5 cm')
+Q('L2', 'A triangular prism has a right-angled triangle as its cross-section, with shorter sides of 12 cm and 5 cm. The prism is 20 cm long. Find its volume, in cubic centimetres.', R(1, 2) * 12 * 5 * 20, unit_='cm³',
+  strat='Use a formula', fig=f_triprism(('12 cm', 12), ('5 cm', 5), ('20 cm', 20)), h='Cross-section ½ × 12 × 5 = 30 cm²; V = 30 × 20 = 600 cm³')
+Q('L2', 'How many cubes with edges of 2 cm fit exactly inside a box that is 10 cm by 6 cm by 4 cm?', R(10 // 2) * R(6 // 2) * R(4 // 2), strat='Count in layers / Visualise',
+  h='5 cubes along, 3 across and 2 layers: 5 × 3 × 2 = 30')
+pl = 25 * 10 * R('1.5') * 1000
+Q('L2', 'A swimming pool is 25 m long and 10 m wide, and the water is 1.5 m deep all over. How many litres of water are in it? (1 m³ = 1000 L)', pl, unit_='L', strat='Convert units first',
+  h=f'V = 25 × 10 × 1.5 = 375 m³; 375 × 1000 = {N(pl)} L')
+Q('L2', 'A cylinder has a volume of 72π cm³ and a radius of 3 cm. Find its height, in centimetres.', solve(Eq(pi * 9 * x, 72 * pi), x)[0], unit_='cm', strat='Working backwards',
+  h='π × 9 × h = 72π, so 9h = 72 and h = 8 cm')
+dep = pi * 16 * 10 / (16 * 10)
+Q('L3', 'A cylindrical glass with a radius of 4 cm holds water 10 cm deep. All of the water is poured into a dish whose base is a rectangle 16 cm by 10 cm. How deep is the water in the dish, in centimetres, correct to 1 decimal place?', dep, 'round', dp=1, unit_='cm',
+  strat='Work step by step', h=f'Water: π × 16 × 10 = 160π cm³. Depth = 160π ÷ (16 × 10) = π = {rnd(dep, 3)}… ≈ {rnd(dep, 1)} cm')
+ek = [z for z in solve(Eq(x * 2 * x * 3 * x, 750), x) if z.is_real][0]
+Q('L3', 'The edges of a rectangular prism are in the ratio 1 : 2 : 3. Its volume is 750 cm³. Find the length of its longest edge, in centimetres.', 3 * ek, unit_='cm', strat='Write an equation',
+  h=f'Edges k, 2k, 3k: 6k³ = 750, k³ = 125, k = {N(ek)}; the longest is 3k = {N(3 * ek)} cm')
+Q('L3', 'A concrete path is 20 m long and 1.2 m wide, and the concrete is 10 cm thick. How many cubic metres of concrete are needed?', 20 * R('1.2') * R('0.1'), unit_='m³', strat='Convert units first',
+  h='10 cm = 0.1 m; V = 20 × 1.2 × 0.1 = 2.4 m³')
+Q('L3', 'A pipe 100 cm long is a cylinder with an outer radius of 5 cm and a hollow centre with a radius of 4 cm. Find the volume of the material in the pipe, in cubic centimetres, in terms of π.', pi * (25 - 16) * 100, 'pi', unit_='cm³',
+  strat='Split into parts', h='Outer cylinder π × 25 × 100 = 2500π; hollow π × 16 × 100 = 1600π; material 900π cm³')
+Q('L3', 'An open box is made from a sheet of card 20 cm by 14 cm by cutting a 3 cm square from each corner and folding up the sides. Find the volume of the box, in cubic centimetres.', R((20 - 6) * (14 - 6) * 3), unit_='cm³',
+  strat='Draw a diagram', h='The base is (20 − 6) by (14 − 6) = 14 by 8 and the height is 3: V = 14 × 8 × 3 = 336 cm³')
+Q('L3', 'Every edge of a cube is made 3 times as long. How many times as large is its volume?', R(3 ** 3), strat='Spot the structure', h='(3s)³ = 27s³: 27 times as large')
+
+# ============================================================================ Unit 14 Ratios and rates
+unit(14)
+def simp(*zs):
+    from math import gcd
+    g = 0
+    for z in zs: g = gcd(g, int(z))
+    return tuple(R(int(z) // g) for z in zs)
+card('⚖️', 'Simplifying ratios', 'Divide every part by the highest common factor; use the same units.',
+     'A ratio compares quantities in the same units. Divide each part by the HCF. To clear decimals, multiply every part by 10 or 100 first.',
+     f'12 : 18 = {":".join(N(z) for z in simp(12, 18))} (÷ 6)\n50 cm : 2 m = 50 : 200 = {":".join(N(z) for z in simp(50, 200))}',
+     'mixing units: 50 cm : 2 m is not 25 : 1.')
+card('🍫', 'Dividing in a given ratio', 'Add the parts, find one part, then multiply.',
+     'To share an amount in a ratio, add the numbers in the ratio to get the total number of parts. Divide the amount by that to find one part.',
+     f'Share $60 in the ratio 2 : 3:\n5 parts = $60, 1 part = ${money(R(60, 5))}\nShares ${money(R(60, 5) * 2)} and ${money(R(60, 5) * 3)}',
+     'dividing $60 by 2 and by 3 separately.')
+card('⏱️', 'Rates and best buys', 'A rate compares different units: km/h, $/kg, L/min.',
+     'A rate tells you how much of one quantity for one unit of another. To compare prices, find the unit price (the price for the same amount of each).',
+     f'180 km in 2.5 h: 180 ÷ 2.5 = {N(R(180) / R("2.5"))} km/h\n$4.50 for 3 kg: 4.50 ÷ 3 = ${money(R("4.5") / 3)} per kg',
+     'dividing the wrong way: 2.5 ÷ 180 gives hours per kilometre, not km/h.')
+card('🚗', 'Average speed', 'Average speed = total distance ÷ total time.',
+     'For a trip in parts, add the distances and add the times, then divide. Do not average the speeds.',
+     f'60 km in 1 h, then 60 km in 2 h:\n120 km ÷ 3 h = {N(R(120, 3))} km/h (not the average of 60 and 30, which is 45)',
+     'averaging the speeds of the two parts when they took different times.')
+Q('L1', 'Simplify the ratio 18 : 24.', simp(18, 24), 'ratio', h='The HCF of 18 and 24 is 6: 18 : 24 = 3 : 4')
+Q('L1', 'Simplify the ratio 50 cm : 2 m.', simp(50, 200), 'ratio', h='2 m = 200 cm; 50 : 200 = 1 : 4')
+Q('L1', 'Share $72 in the ratio 5 : 3. How much is the larger share?', R(72, 8) * 5, 'money', h=f'8 parts = $72, so 1 part = $9; the larger share is 5 × 9 = ${money(45)}')
+Q('L1', 'A car travels 240 km in 3 hours. Find its average speed, in km/h.', R(240, 3), unit_='km/h', h='240 ÷ 3 = 80 km/h')
+Q('L1', 'Apples cost $6.30 for 1.5 kg. Find the price per kilogram.', R('6.3') / R('1.5'), 'money', h=f'6.30 ÷ 1.5 = ${money(R("6.3") / R("1.5"))} per kg')
+Q('L1', 'A tap fills a tank at 12 L per minute. How many litres does it put in the tank in 7.5 minutes?', 12 * R('7.5'), unit_='L', h='12 × 7.5 = 90 L')
+Q('L1', 'The ratio of boys to girls in a class is 4 : 5. There are 12 boys. How many girls are there?', R(12, 4) * 5, h='12 boys is 4 parts, so 1 part is 3 students; girls: 5 × 3 = 15')
+Q('L1', 'Write the ratio 2.5 : 4 in simplest form, using whole numbers.', simp(25, 40), 'ratio', h='Multiply both by 10: 25 : 40; divide by 5: 5 : 8')
+up = [R('3.4') / 5, R('4.95') / R('7.5')]
+Q('L2', 'Which is the better buy: 500 g of rice for $3.40 or 750 g for $4.95? Give the price per 100 g of the better buy, in dollars.', min(up), 'money', strat='Use a rate or ratio',
+  h=f'500 g: 3.40 ÷ 5 = ${money(up[0])} per 100 g; 750 g: 4.95 ÷ 7.5 = ${money(up[1])} per 100 g. The better buy costs ${money(min(up))}')
+Q('L2', 'Share 84 lollies among three friends in the ratio 2 : 3 : 7. How many lollies does the friend with the largest share get?', R(84, 12) * 7, strat='Bar model',
+  h='12 parts = 84, so 1 part = 7; the largest share is 7 × 7 = 49')
+Q('L2', 'A cyclist rides 18 km in 45 minutes. Find the average speed, in km/h.', R(18) / R(45, 60), unit_='km/h', strat='Convert units first', h='45 minutes = 0.75 h; 18 ÷ 0.75 = 24 km/h')
+Q('L2', 'A runner keeps up a speed of 5 m/s. How far, in kilometres, does the runner go in 1 hour?', R(5 * 3600, 1000), unit_='km', strat='Convert units first',
+  h='1 hour = 3600 s; 5 × 3600 = 18 000 m = 18 km')
+TT = [['9:00 am', 0], ['10:30 am', 135], ['11:00 am', 165]]
+Q('L2', 'The table shows how far a car had travelled from home at three times on one trip. Find its average speed between 9:00 am and 11:00 am, in km/h.', R(165, 2), unit_='km/h', strat='Use a formula',
+  fig=f_table(['Time', 'Distance from home (km)'], TT), h='From 9:00 am to 11:00 am is 2 hours and the car went 165 km: 165 ÷ 2 = 82.5 km/h')
+Q('L2', 'Concrete is made by mixing cement, sand and gravel in the ratio 1 : 2 : 4 by mass. How many kilograms of sand are needed for 350 kg of concrete?', R(350, 7) * 2, unit_='kg', strat='Bar model',
+  h='7 parts = 350 kg, so 1 part = 50 kg; sand is 2 parts = 100 kg')
+rb = solve(Eq(8 * k - 3 * k, 40), k)[0]
+Q('L2', 'The ratio of red to blue counters in a bag is 3 : 8. There are 40 more blue counters than red ones. How many counters are in the bag?', 11 * rb, strat='Bar model',
+  h=f'The difference is 8 − 3 = 5 parts = 40, so 1 part = {N(rb)}; the bag has 11 parts = {N(11 * rb)} counters')
+Q('L2', 'A printer prints 18 pages in 45 seconds. How many pages does it print in 4 minutes?', R(18, 45) * 240, strat='Use a rate or ratio',
+  h='4 minutes = 240 s; 18 ÷ 45 = 0.4 pages per second; 0.4 × 240 = 96 pages')
+av = R(300) / (R(150, 100) + R(150, 60))
+Q('L3', 'A car travels 150 km at 100 km/h and then another 150 km at 60 km/h. Find its average speed for the whole trip, in km/h.', av, unit_='km/h', strat='Work step by step',
+  h=f'Times: 150 ÷ 100 = 1.5 h and 150 ÷ 60 = 2.5 h. 300 km ÷ 4 h = {N(av)} km/h')
+Q('L3', 'The ratio a : b is 2 : 3 and the ratio b : c is 4 : 5. Find the ratio a : c in simplest form.', simp(2 * 4, 3 * 5), 'ratio', strat='Spot the structure',
+  h='Make b the same: a : b = 8 : 12 and b : c = 12 : 15, so a : c = 8 : 15')
+kr = solve(Eq(4 * (5 * k + 6), 3 * (7 * k + 6)), k)[0]
+Q('L3', 'Two numbers are in the ratio 5 : 7. When 6 is added to each of them, the ratio becomes 3 : 4. Find the smaller number.', 5 * kr, strat='Write an equation',
+  h=f'Call them 5k and 7k: (5k + 6) : (7k + 6) = 3 : 4, so 4(5k + 6) = 3(7k + 6); 20k + 24 = 21k + 18; k = {N(kr)}; the smaller is {N(5 * kr)}')
+dr = R(7 * 24 * 3600, 20 * 1000)
+Q('L3', 'A tap drips once every second, and 20 drops make 1 mL. How many litres drip in one week?', dr, unit_='L', strat='Convert units first',
+  h=f'1 week = 7 × 24 × 3600 = 604 800 s, so 604 800 drops = 604 800 ÷ 20 = 30 240 mL = {N(dr)} L')
+tc = solve(Eq(80 * t, 120 * (t - 1)), t)[0]
+Q('L3', 'Train A leaves a station at 9:00 am at 80 km/h. Train B leaves the same station at 10:00 am along the same track in the same direction at 120 km/h. How far from the station does train B catch up with train A, in kilometres?', 80 * tc, unit_='km',
+  strat='Write an equation', h=f'After t hours from 9:00 am: 80t = 120(t − 1), so 40t = 120 and t = {N(tc)}; distance 80 × {N(tc)} = {N(80 * tc)} km')
+CT = [['0', 0], ['20', 6], ['50', 6], ['80', 18]]
+sps = [R(CT[i + 1][1] - CT[i][1]) / (R(int(CT[i + 1][0]) - int(CT[i][0]), 60)) for i in range(3)]
+Q('L3', 'The table shows how far a cyclist was from home at four times. Find the cyclist\'s fastest average speed over one of the three time intervals, in km/h.', max(sps), unit_='km/h',
+  strat='Use a rate or ratio', fig=f_table(['Time (minutes after leaving)', 'Distance from home (km)'], CT),
+  h=f'0 to 20 min: 6 km in ⅓ h = {N(sps[0])} km/h; 20 to 50 min: no distance (resting); 50 to 80 min: 12 km in ½ h = {N(sps[2])} km/h. Fastest: {N(max(sps))} km/h')
+
+# ============================================================================ Unit 15 Properties of geometrical figures
+unit(15)
+card('🔺', 'Angle sum of a triangle', 'The angles of a triangle add to 180°.',
+     'Whatever its shape, the three angles inside a triangle add to 180°. An exterior angle equals the sum of the two opposite interior angles.',
+     f'Angles of 52° and 71°:\nthird angle = 180 − 52 − 71 = {180 - 52 - 71}°',
+     'using 360° for a triangle.')
+card('⬜', 'Angle sum of a quadrilateral', 'The angles of a quadrilateral add to 360°.',
+     'A diagonal splits a quadrilateral into two triangles, so its angles add to 2 × 180° = 360°.',
+     f'Angles of 90°, 85° and 110°:\nfourth angle = 360 − 90 − 85 − 110 = {360 - 90 - 85 - 110}°',
+     'using 180° for a quadrilateral.')
+card('⬡', 'Angles of polygons', 'Angle sum = (n − 2) × 180°.',
+     'A polygon with n sides splits into n − 2 triangles from one corner. In a regular polygon all angles are equal, and the exterior angles add to 360°.',
+     f'Hexagon: (6 − 2) × 180 = {4 * 180}°\nRegular hexagon: each angle {4 * 180} ÷ 6 = {4 * 180 // 6}°',
+     'using n × 180° instead of (n − 2) × 180°.')
+card('📏', 'Special triangles and quadrilaterals', 'Isosceles: two equal angles. Equilateral: 60° each. Parallelogram: opposite angles equal.',
+     'An isosceles triangle has two equal sides and the angles opposite them are equal. In a parallelogram (and a rhombus) opposite angles are equal and angles next to each other add to 180°.',
+     f'Isosceles triangle with a 40° angle between its equal sides:\neach base angle = (180 − 40) ÷ 2 = {(180 - 40) // 2}°',
+     'treating the angle between the equal sides as one of the equal pair.')
+ftri = {'t': 'tri', 'need': 'H', 'names': False, 'angs': {'ABC': L('48°', 48), 'ACB': L('77°', 77), 'BAC': L('?')}}
+Q('L1', 'Two angles of a triangle are 48° and 77°. Find the third angle, in degrees.', R(180 - 48 - 77), 'deg', fig=ftri, h='180 − 48 − 77 = 55°')
+Q('L1', 'Three angles of a quadrilateral are 95°, 110° and 70°. Find the fourth angle, in degrees.', R(360 - 95 - 110 - 70), 'deg', h='360 − 95 − 110 − 70 = 85°')
+Q('L1', 'Find the sum of the interior angles of an octagon (8 sides), in degrees.', R((8 - 2) * 180), 'deg', h='(8 − 2) × 180 = 1080°')
+Q('L1', 'Find the size of each interior angle of a regular hexagon, in degrees.', R((6 - 2) * 180, 6), 'deg', h='(6 − 2) × 180 = 720°; 720 ÷ 6 = 120°')
+Q('L1', 'An isosceles triangle has two equal angles of 52°. Find its third angle, in degrees.', R(180 - 2 * 52), 'deg', h='180 − 52 − 52 = 76°')
+Q('L1', 'Find the size of each angle of an equilateral triangle, in degrees.', R(180, 3), 'deg', h='Three equal angles: 180 ÷ 3 = 60°')
+Q('L1', 'A parallelogram has one angle of 65°. Find the size of an angle next to it, in degrees.', R(180 - 65), 'deg', h='Angles next to each other in a parallelogram add to 180°: 180 − 65 = 115°')
+Q('L1', 'A kite has angles of 110° and 60°, and its other two angles are equal. Find one of the equal angles, in degrees.', R(360 - 110 - 60, 2), 'deg', h='360 − 110 − 60 = 190; 190 ÷ 2 = 95°')
+xa = solve(Eq(x + 2 * x + 3 * x, 180), x)[0]
+Q('L2', 'The angles of a triangle are x°, 2x° and 3x°. Find x.', xa, var='x', strat='Write an equation', h=f'6x = 180, so x = {N(xa)}')
+Q('L2', 'An isosceles triangle has an angle of 36° between its two equal sides. Find one of its other angles, in degrees.', R(180 - 36, 2), 'deg', strat='Work step by step',
+  h='The other two angles are equal: (180 − 36) ÷ 2 = 72°')
+ns = solve(Eq((n - 2) * 180, 140 * n), n)[0]
+Q('L2', 'Each interior angle of a regular polygon is 140°. How many sides does it have?', ns, strat='Write an equation', h=f'(n − 2) × 180 = 140n; 180n − 360 = 140n; 40n = 360; n = {N(ns)}')
+Q('L2', 'Four of the angles of a pentagon are 100°, 120°, 95° and 110°. Find the fifth angle, in degrees.', R(540 - 100 - 120 - 95 - 110), 'deg', strat='Use a formula',
+  h='A pentagon\'s angles add to (5 − 2) × 180 = 540°; 540 − 425 = 115°')
+Q('L2', 'A rhombus has one angle of 70°. Find the size of one of its obtuse angles, in degrees.', R(180 - 70), 'deg', strat='Spot the structure',
+  h='A rhombus is a parallelogram: angles next to each other add to 180°, so the obtuse angles are 180 − 70 = 110°')
+fiso = {'t': 'tri', 'need': 'H', 'names': False, 'ticks': {'AB': 1, 'AC': 1}, 'angs': {'ABC': L('64°', 64), 'ACB': {'v': 64}, 'BAC': L('?')}}
+Q('L2', 'An isosceles triangle has two equal sides. One of the angles opposite them is 64°. Find the angle between the two equal sides, in degrees.', R(180 - 2 * 64), 'deg', strat='Spot the structure',
+  fig=fiso, h='The other base angle is also 64°: 180 − 64 − 64 = 52°')
+Q('L2', 'The exterior angles of any polygon add to 360°. Each exterior angle of a regular polygon is 24°. How many sides does it have?', R(360, 24), strat='Use a formula', h='360 ÷ 24 = 15 sides')
+Q('L2', 'The angles of a quadrilateral are in the ratio 2 : 3 : 3 : 4. Find the largest angle, in degrees.', R(360, 12) * 4, 'deg', strat='Use a rate or ratio',
+  h='12 parts = 360°, so 1 part = 30°; the largest is 4 × 30 = 120°')
+Q('L3', 'The interior angles of a polygon add to 1620°. How many sides does it have?', solve(Eq((n - 2) * 180, 1620), n)[0], strat='Working backwards',
+  h='(n − 2) × 180 = 1620; n − 2 = 9; n = 11')
+Q('L3', 'A square and a regular hexagon are placed side by side so that they share one side. At one end of the shared side, find the angle in the gap between the square and the hexagon, in degrees.', R(360 - 90 - 120), 'deg',
+  strat='Draw a diagram', h='The angles at a point add to 360°: 360 − 90 (square) − 120 (hexagon) = 150°')
+bb = solve(Eq(2 * x + x + (x + 30), 180), x)[0]
+Q('L3', 'In a triangle, the first angle is twice the second angle, and the third angle is 30° more than the second. Find the first angle, in degrees.', 2 * bb, 'deg', strat='Write an equation',
+  h=f'Second angle b: 2b + b + (b + 30) = 180; 4b = 150; b = {N(bb)}; the first is 2b = {N(2 * bb)}°')
+nd = len([(i, j) for i in range(6) for j in range(i + 1, 6) if (j - i) % 6 not in (1, 5)])
+Q('L3', 'A diagonal joins two corners of a polygon that are not next to each other. How many diagonals does a hexagon have?', R(nd), strat='List systematically',
+  h=f'From each of the 6 corners, 3 diagonals go to the corners that are not next to it: 6 × 3 = 18, but that counts each diagonal twice: {nd}')
+ex = solve(Eq(4 * x + x, 180), x)[0]
+Q('L3', 'Each interior angle of a regular polygon is 4 times its exterior angle. How many sides does the polygon have?', R(360) / ex, strat='Write an equation',
+  h=f'Interior + exterior = 180°: 4e + e = 180, so e = {N(ex)}°. The exterior angles add to 360°: 360 ÷ {N(ex)} = {N(R(360) / ex)} sides')
+pg = solve(Eq(x + 3 * x, 180), x)[0]
+Q('L3', 'In a parallelogram, one angle is 3 times the size of the angle next to it. Find the larger angle, in degrees.', 3 * pg, 'deg', strat='Bar model',
+  h=f'Angles next to each other add to 180°: 1 part + 3 parts = 180°, so 1 part = {N(pg)}° and the larger is {N(3 * pg)}°')
+
+# ============================================================================ Unit 16 Data analysis
+unit(16)
+from statistics import median as med_
+mean_ = lambda zs: R(sum(zs), len(zs))
+card('➗', 'The mean', 'Mean = sum of the values ÷ number of values.',
+     'Add all the values, then divide by how many there are.',
+     f'4, 7, 9, 12: (4 + 7 + 9 + 12) ÷ 4 = {N(mean_([4, 7, 9, 12]))}',
+     'dividing by the wrong count, or forgetting to divide at all.')
+card('🎯', 'The median', 'The middle value once the data are in order.',
+     'Put the values in order. With an odd number of values the median is the middle one; with an even number it is halfway between the two middle values.',
+     f'3, 8, 5, 10 → 3, 5, 8, 10:\nmedian = (5 + 8) ÷ 2 = {N(R(5 + 8, 2))}',
+     'taking the middle value without putting the data in order first.')
+card('📊', 'Mode and range', 'Mode: the most common value. Range: largest − smallest.',
+     'The mode is the value that occurs most often (there may be more than one, or none). The range measures the spread: the largest value minus the smallest.',
+     '2, 5, 5, 6, 9: mode 5, range 9 − 2 = 7',
+     'writing the range as "2 to 9" instead of the difference 7.')
+card('🚩', 'Outliers', 'An outlier changes the mean much more than the median.',
+     'An outlier is a value far from the rest. It pulls the mean towards it, but the median hardly moves, so the median can describe such data better.',
+     f'4, 5, 5, 6, 30: mean = {N(mean_([4, 5, 5, 6, 30]))}, median = 5',
+     'always using the mean, even when one value is far from the others.')
+D1 = [6, 9, 4, 11, 10]
+Q('L1', 'Find the mean of 6, 9, 4, 11 and 10.', mean_(D1), h=f'Sum = {sum(D1)}; {sum(D1)} ÷ 5 = {N(mean_(D1))}')
+D2 = [13, 7, 9, 21, 15]
+Q('L1', 'Find the median of 13, 7, 9, 21 and 15.', R(med_(D2)), h=f'In order: {", ".join(map(str, sorted(D2)))}. The middle value is {med_(D2)}')
+D3 = [3, 5, 5, 7, 8, 5, 3]
+Q('L1', 'Find the mode of 3, 5, 5, 7, 8, 5, 3.', R(max(set(D3), key=D3.count)), h='5 appears three times, more than any other value: mode 5')
+D4 = [23, 41, 17, 35, 29]
+Q('L1', 'Find the range of 23, 41, 17, 35 and 29.', R(max(D4) - min(D4)), h=f'Largest 41, smallest 17: 41 − 17 = {max(D4) - min(D4)}')
+D5 = [2, 9, 4, 7, 12, 5]
+Q('L1', 'Find the median of 2, 9, 4, 7, 12 and 5.', R(sum(sorted(D5)[2:4]), 2), h=f'In order: {", ".join(map(str, sorted(D5)))}. Halfway between {sorted(D5)[2]} and {sorted(D5)[3]} is {N(R(sum(sorted(D5)[2:4]), 2))}')
+PETS = [['0', 4], ['1', 8], ['2', 5], ['3', 3]]
+PETF = f_table(['Number of pets', 'Number of students'], PETS)
+Q('L1', 'The table shows how many pets each student in a class has. How many students are in the class?', R(sum(c_ for _, c_ in PETS)), fig=PETF,
+  h=f'Add the numbers of students: {" + ".join(str(c_) for _, c_ in PETS)} = {sum(c_ for _, c_ in PETS)}')
+D7 = [72, 85, 64, 90, 79]
+Q('L1', 'Five test scores are 72, 85, 64, 90 and 79. Find the mean score.', mean_(D7), h=f'Sum = {sum(D7)}; {sum(D7)} ÷ 5 = {N(mean_(D7))}')
+SL4 = [['1', '2 5'], ['2', '0 3 8'], ['3', '4']]
+Q('L1', 'Find the mean of the values in the stem-and-leaf plot.', mean_(stem_values(SL4)), fig=f_stem(SL4, '1 | 2 = 12'),
+  h=f'Values {", ".join(map(str, stem_values(SL4)))}: sum {sum(stem_values(SL4))} ÷ {len(stem_values(SL4))} = {N(mean_(stem_values(SL4)))}')
+Q('L2', 'The mean of four numbers is 15. Three of them are 12, 18 and 9. Find the fourth number.', R(4 * 15 - (12 + 18 + 9)), strat='Working backwards',
+  h='The four numbers add to 4 × 15 = 60; 60 − 39 = 21')
+HT = [152, 160, 148, 155, 163, 150, 157]; inc = mean_(HT + [191]) - mean_(HT)
+Q('L2', 'The heights of seven students, in centimetres, are 152, 160, 148, 155, 163, 150 and 157. A student 191 cm tall joins them. By how many centimetres does the mean height increase?', inc, unit_='cm', strat='Work step by step',
+  h=f'Mean of 7: {sum(HT)} ÷ 7 = {N(mean_(HT))}. Mean of 8: {sum(HT) + 191} ÷ 8 = {N(mean_(HT + [191]))}. Increase {N(inc)} cm')
+OD = [4, 6, 6, 7, 8, 9, 37]
+Q('L2', 'The values 4, 6, 6, 7, 8, 9 and 37 include an outlier. How much larger is the mean than the median?', mean_(OD) - R(med_(OD)), strat='Spot the structure',
+  h=f'Mean = {sum(OD)} ÷ 7 = {N(mean_(OD))}; median = {med_(OD)}; difference {N(mean_(OD) - R(med_(OD)))}')
+pm = R(sum(int(a_) * c_ for a_, c_ in PETS), sum(c_ for _, c_ in PETS))
+Q('L2', 'The table shows how many pets each student in a class has. Find the mean number of pets per student.', pm, fig=PETF, strat='Work step by step',
+  h=f'Total pets = 0 × 4 + 1 × 8 + 2 × 5 + 3 × 3 = {sum(int(a_) * c_ for a_, c_ in PETS)}; students = {sum(c_ for _, c_ in PETS)}; mean = {N(pm)}')
+xm = solve(Eq((8 + x) / 2, 10), x)[0]
+Q('L2', 'Four numbers in order from smallest to largest are 3, 8, x and 15. Their median is 10. Find x.', xm, var='x', strat='Write an equation', h=f'The median is halfway between 8 and x: (8 + x) ÷ 2 = 10, so x = {N(xm)}')
+Q('L2', 'One class of 20 students has a mean mark of 70. Another class of 30 students has a mean mark of 80. Find the mean mark of all 50 students.', R(20 * 70 + 30 * 80, 50), strat='Split into parts',
+  h='Total marks: 20 × 70 + 30 × 80 = 1400 + 2400 = 3800; 3800 ÷ 50 = 76')
+Q('L2', 'Five numbers have a range of 18. The smallest is 27. Find the largest.', R(27 + 18), strat='Working backwards', h='Largest − 27 = 18, so the largest is 45')
+SL5 = [['3', '1 4 4 9'], ['4', '0 2 6'], ['5', '3 5']]
+Q('L2', 'The stem-and-leaf plot shows the ages of nine people at a party. Find the median age.', R(sorted(stem_values(SL5))[4]), fig=f_stem(SL5, '3 | 1 = 31'), strat='List systematically',
+  h=f'9 values, already in order; the 5th is the median: {sorted(stem_values(SL5))[4]}')
+Q('L3', 'Five whole numbers have a mean of 10, a median of 9, a mode of 6 and a range of 12. Find the largest of them.', R(6 + 12), strat='Guess and check',
+  h='The median is the 3rd value, 9. The mode 6 must appear at least twice, so the 1st and 2nd values are 6. The range is 12, so the largest is 6 + 12 = 18 (and the 4th is 50 − 6 − 6 − 9 − 18 = 11).')
+Q('L3', 'The mean of six numbers is 14. When one of the numbers is removed, the mean of the other five is 15. Which number was removed?', R(6 * 14 - 5 * 15), strat='Working backwards',
+  h='Six numbers add to 84; five add to 75; the removed number is 84 − 75 = 9')
+Q('L3', 'A student\'s mean score over 4 tests is 72. What must the student score on a 5th test to make the mean 75?', R(5 * 75 - 4 * 72), strat='Working backwards',
+  h='The 4 tests total 288; 5 tests must total 375; 375 − 288 = 87')
+Q('L3', 'A list of 9 numbers has a median of 20. The number 35, which is larger than all of them, is added to the list. The new median is 21. What was the 6th number in the original list, in order from smallest?', R(2 * 21 - 20), strat='Spot the structure',
+  h='The old median was the 5th number, 20. With 10 numbers the median is halfway between the 5th and 6th: (20 + sixth) ÷ 2 = 21, so the 6th is 22.')
+SC = [['5', 3], ['6', 7], ['7', 6], ['8', 4]]
+sm_ = R(sum(int(a_) * c_ for a_, c_ in SC), sum(c_ for _, c_ in SC))
+Q('L3', 'The table shows the scores of a group of students on a short quiz. Find the mean score.', sm_, fig=f_table(['Score', 'Number of students'], SC), strat='Work step by step',
+  h=f'Total = 5 × 3 + 6 × 7 + 7 × 6 + 8 × 4 = {sum(int(a_) * c_ for a_, c_ in SC)}; students = {sum(c_ for _, c_ in SC)}; mean = {N(sm_)}')
+Q('L3', 'The mean of a, b and c is 12. The mean of a, b, c, d and e is 15. Find the mean of d and e.', R(5 * 15 - 3 * 12, 2), strat='Split into parts',
+  h='a + b + c = 36 and a + b + c + d + e = 75, so d + e = 39 and their mean is 19.5')
+
+# ============================================================================ Unit 17 Linear relationships
+unit(17)
+card('📍', 'The Cartesian plane', 'A point is (x, y): across first, then up or down.',
+     'The x-axis goes across and the y-axis goes up. The axes cross at the origin O(0, 0) and split the plane into four quadrants.',
+     '(−3, 2) is 3 units left of O and 2 units up: it is in the second quadrant (top left).',
+     'plotting (y, x) instead of (x, y).')
+card('🧾', 'Tables of values', 'Substitute each x into the rule to get y.',
+     'A rule such as y = 2x + 1 gives one y for each x. A table of values lists them; plotted, the points of a linear rule lie on a straight line.',
+     f'y = 2x + 1:\nx = 0, 1, 2, 3 gives y = {", ".join(str(2 * i + 1) for i in range(4))}',
+     'multiplying after adding: for x = 3, 2 × 3 + 1 = 7, not 2 × 4 = 8.')
+card('🔁', 'Rules from patterns', 'Goes up by the same amount each time → rule y = (step) × n + (start).',
+     'If a pattern increases by the same amount each step, that amount multiplies n. Then adjust with a number so the first term is right.',
+     'Matchsticks 4, 7, 10, 13 …: up by 3 each time, so m = 3n + 1 (check: n = 1 gives 4)',
+     'using the first term as the multiplier: m = 4n gives 8 for n = 2, not 7.')
+card('✔️', 'Is the point on the line?', 'Substitute x and check that the rule gives the point\'s y.',
+     'A point lies on the graph of a rule only if its coordinates make the rule true.',
+     f'Is (4, 9) on y = 2x + 1? 2 × 4 + 1 = {2 * 4 + 1}, so yes.\nIs (3, 6)? 2 × 3 + 1 = 7, not 6, so no.',
+     'substituting the y-coordinate in place of x.')
+Q('L1', 'Find y when x = 4 for the rule y = 3x − 2.', R(3 * 4 - 2), h='y = 3 × 4 − 2 = 12 − 2 = 10')
+pA, pB = (2, 3), (8, 3)
+Q('L1', f'The points {cpt("A", pA)} and {cpt("B", pB)} are plotted on a grid. Find the length of the interval AB, in units.', R(pB[0] - pA[0]), unit_='units',
+  fig=f_grid([gpt('A', *pA, cpt('A', pA)), gpt('B', *pB, cpt('B', pB))], segs=[('A', 'B')]), h='Both points have y = 3, so count across: 8 − 2 = 6 units')
+Q('L1', 'Find y when x = 7 for the rule y = 5 − x.', R(5 - 7), h=f'y = 5 − 7 = {N(5 - 7)}')
+Q('L1', 'A pattern of matchstick triangles in a row uses 3, 5, 7, 9, … matchsticks. How many matchsticks are in the 10th pattern?', R(2 * 10 + 1), h='Up by 2 each time, starting at 3: rule m = 2n + 1, so m = 2 × 10 + 1 = 21')
+PL = [(1, 3), (2, 5), (0, 2), (-1, 1)]
+Q('L1', 'How many of these points lie on the line y = x + 2: (1, 3), (2, 5), (0, 2), (−1, 1)?', R(sum(1 for p_, q_ in PL if q_ == p_ + 2)),
+  h='Check y = x + 2 for each: 1 + 2 = 3 yes; 2 + 2 = 4 not 5; 0 + 2 = 2 yes; −1 + 2 = 1 yes. That is 3.')
+RA = {'A': (1, 1), 'B': (5, 1), 'C': (5, 4), 'D': (1, 4)}
+Q('L1', f'A rectangle has corners {cpt("A", RA["A"])}, {cpt("B", RA["B"])}, {cpt("C", RA["C"])} and {cpt("D", RA["D"])}. Find its area, in square units.', R((5 - 1) * (4 - 1)), unit_='units²',
+  fig=f_grid([gpt(k_, *v_, cpt(k_, v_)) for k_, v_ in RA.items()], segs=[('A', 'B'), ('B', 'C'), ('C', 'D'), ('D', 'A')]), h='Length 5 − 1 = 4 and width 4 − 1 = 3: area 4 × 3 = 12 square units')
+Q('L1', 'For the rule y = 4x + 1, find x when y = 29.', solve(Eq(4 * x + 1, 29), x)[0], var='x', h='4x + 1 = 29, so 4x = 28 and x = 7')
+QP = [(-2, 5), (3, -1), (-4, -4), (-1, 2), (6, 3)]
+Q('L1', 'How many of these points are in the second quadrant (x negative and y positive): (−2, 5), (3, −1), (−4, −4), (−1, 2), (6, 3)?', R(sum(1 for p_, q_ in QP if p_ < 0 < q_)),
+  h='x negative and y positive: (−2, 5) and (−1, 2). That is 2.')
+TV = [(1, 5), (2, 8), (3, 11), (4, 14)]
+Q('L2', 'The table of values shows a linear relationship between x and y. Find y when x = 10.', R(3 * 10 + 2), fig=f_table(['x'] + [str(p_) for p_, _ in TV], [['y'] + [str(q_) for _, q_ in TV]]),
+  strat='Spot the structure', h='y goes up by 3 when x goes up by 1, and 3 × 1 + 2 = 5, so the rule is y = 3x + 2. When x = 10, y = 32.')
+RB = {'A': (-3, -1), 'B': (4, -1), 'C': (4, 3), 'D': (-3, 3)}
+Q('L2', f'A rectangle has corners {cpt("A", RB["A"])}, {cpt("B", RB["B"])}, {cpt("C", RB["C"])} and {cpt("D", RB["D"])}. Find its perimeter, in units.', R(2 * (7 + 4)), unit_='units',
+  strat='Draw a diagram', fig=f_grid([gpt(k_, *v_, cpt(k_, v_)) for k_, v_ in RB.items()], segs=[('A', 'B'), ('B', 'C'), ('C', 'D'), ('D', 'A')]),
+  h='Length 4 − (−3) = 7 and width 3 − (−1) = 4: perimeter 2 × (7 + 4) = 22 units')
+TP = {'P': (0, 0), 'Q': (6, 0), 'R': (2, 5)}
+Q('L2', f'A triangle has corners {cpt("P", TP["P"])}, {cpt("Q", TP["Q"])} and {cpt("R", TP["R"])}. Find its area, in square units.', R(1, 2) * 6 * 5, unit_='units²', strat='Use a formula',
+  fig=f_grid([gpt(k_, *v_, cpt(k_, v_)) for k_, v_ in TP.items()], polys=[('P', 'Q', 'R')]), h='Base PQ = 6 along the x-axis; height = 5 (the y-coordinate of R): ½ × 6 × 5 = 15 square units')
+kl = solve(Eq(2 * 3 + k, 11), k)[0]
+Q('L2', 'The line y = 2x + k passes through the point (3, 11). Find k.', kl, var='k', strat='Write an equation', h=f'11 = 2 × 3 + k, so k = 11 − 6 = {N(kl)}')
+dk = solve(Eq(R('2.5') * x + 4, 34), x)[0]
+Q('L2', 'A taxi fare is C = 2.5d + 4, where C is the cost in dollars and d is the distance in kilometres. A trip costs $34. How long was the trip, in kilometres?', dk, unit_='km', strat='Working backwards',
+  h=f'Undo the steps: 34 − 4 = 30, then 30 ÷ 2.5 = {N(dk)} km')
+RC = {'A': (-2, 3), 'B': (4, 3), 'C': (4, -1)}
+Q('L2', f'{cpt("A", RC["A"])}, {cpt("B", RC["B"])} and {cpt("C", RC["C"])} are three corners of rectangle ABCD. Find the y-coordinate of D.', R(RC['C'][1]), strat='Draw a diagram',
+  fig=f_grid([gpt(k_, *v_, cpt(k_, v_)) for k_, v_ in RC.items()], segs=[('A', 'B'), ('B', 'C')], sketch=True),
+  h=f'D is below A, level with C: same x as A and same y as C, so its y-coordinate is {N(RC["C"][1])}')
+pn = solve(Eq(4 * n + 2, 54), n)[0]
+Q('L2', 'A tile pattern uses 6 tiles in the 1st step, 10 in the 2nd and 14 in the 3rd, going up by the same number each time. Which step uses 54 tiles?', pn, strat='Spot the structure',
+  h=f'Up by 4 each step: t = 4n + 2. 4n + 2 = 54, so n = {N(pn)}')
+Q('L2', 'The points (1, 4), (3, 10) and (5, 16) lie on a straight line. Find y when x = 9.', R(3 * 9 + 1), strat='Spot the structure',
+  h='Each time x goes up by 2, y goes up by 6, so y goes up by 3 for each 1 in x: y = 3x + 1. When x = 9, y = 28.')
+SQ = {'A': (4, 1), 'B': (7, 2), 'C': (6, 5), 'D': (3, 4)}
+sx_ = [v_[0] for v_ in SQ.values()]; sy_ = [v_[1] for v_ in SQ.values()]
+side2 = (SQ['B'][0] - SQ['A'][0]) ** 2 + (SQ['B'][1] - SQ['A'][1]) ** 2
+Q('L3', f'A square has corners {cpt("A", SQ["A"])}, {cpt("B", SQ["B"])}, {cpt("C", SQ["C"])} and {cpt("D", SQ["D"])}. Find its area, in square units.', R(side2), unit_='units²', strat='Split into parts',
+  fig=f_grid([gpt(k_, *v_, cpt(k_, v_)) for k_, v_ in SQ.items()], segs=[('A', 'B'), ('B', 'C'), ('C', 'D'), ('D', 'A')]),
+  h=f'Draw the square around it from x = {min(sx_)} to {max(sx_)} and y = {min(sy_)} to {max(sy_)}: area {(max(sx_) - min(sx_)) ** 2}. Take away the 4 corner triangles, each ½ × 3 × 1 = 1.5: {(max(sx_) - min(sx_)) ** 2} − 6 = {side2}')
+xe = solve(Eq(2 * x + 3, 5 * x - 9), x)[0]
+Q('L3', 'For which value of x do the rules y = 2x + 3 and y = 5x − 9 give the same value of y?', xe, var='x', strat='Write an equation', h=f'2x + 3 = 5x − 9; 12 = 3x; x = {N(xe)}')
+hc = solve(Eq(30 - R('2.5') * t, R('12.5')), t)[0]
+Q('L3', 'A candle is 30 cm tall and burns down 2.5 cm every hour. After how many hours is it 12.5 cm tall?', hc, unit_='h', strat='Write an equation', h=f'30 − 2.5t = 12.5; 2.5t = 17.5; t = {N(hc)} hours')
+Q('L3', 'The points (2, 7), (5, k) and (8, 19) lie on a straight line. Find k.', R(7 + 19, 2), var='k', strat='Spot the structure',
+  h='x = 5 is halfway between 2 and 8, so k is halfway between 7 and 19: (7 + 19) ÷ 2 = 13')
+sab = solve([Eq(a + b, 5), Eq(4 * a + b, 17)], [a, b])
+Q('L3', 'A rule y = ax + b gives y = 5 when x = 1, and y = 17 when x = 4. Find y when x = 10.', sab[a] * 10 + sab[b], strat='Work step by step',
+  h=f'From x = 1 to x = 4, y goes up 12, so a = 12 ÷ 3 = {N(sab[a])}; then 5 = {N(sab[a])} + b, so b = {N(sab[b])}. y = {N(sab[a])} × 10 + {N(sab[b])} = {N(sab[a] * 10 + sab[b])}')
+fn = next(i for i in range(1, 100) if 4 * i + 3 > 200)
+Q('L3', 'In the pattern 7, 11, 15, 19, …, what is the first term greater than 200?', R(4 * fn + 3), strat='Write an equation',
+  h=f'The rule is 4n + 3. 4n + 3 > 200 gives n > 49.25, so n = {fn} and the term is 4 × {fn} + 3 = {4 * fn + 3}')
+
+# ============================================================================ Unit 18 Probability
+unit(18)
+from itertools import product as iprod
+card('🎲', 'Probability of an event', 'P(event) = favourable outcomes ÷ total outcomes (equally likely).',
+     'Probability is a number from 0 (impossible) to 1 (certain). When all outcomes are equally likely, count the outcomes you want and divide by the number of outcomes.',
+     f'Rolling an even number on a die: 3 of 6 outcomes, P = 3/6 = {N(R(3, 6), frac=True)}',
+     'giving a probability greater than 1, or counting an outcome twice.')
+card('🔄', 'Complementary events', 'P(not A) = 1 − P(A).',
+     'An event and its complement (the event not happening) cover every outcome, so their probabilities add to 1.',
+     f'P(rain) = 0.3, so P(no rain) = 1 − 0.3 = {N(1 - R("0.3"))}',
+     'subtracting from 100 when the probability is a fraction or a decimal.')
+card('📝', 'Listing outcomes', 'List every outcome in order, or use a table.',
+     'For two steps (two coins, two dice) list the outcomes systematically or draw a table, so none is missed or counted twice.',
+     f'Two coins: HH, HT, TH, TT. P(one head and one tail) = 2/4 = {N(R(2, 4), frac=True)}',
+     'counting HT and TH as one outcome.')
+card('🧪', 'Experimental probability', 'Relative frequency = number of times ÷ number of trials.',
+     'From an experiment, the relative frequency estimates the probability. More trials give a better estimate.',
+     f'18 heads in 50 tosses: 18/50 = {N(R(18, 50))}',
+     'expecting exactly half heads in every experiment.')
+die = range(1, 7)
+Q('L1', 'A fair six-sided die is rolled. Find the probability of rolling a number greater than 4.', R(sum(1 for d_ in die if d_ > 4), 6), 'frac', h='5 and 6: 2 of the 6 outcomes, P = 2/6 = 1/3')
+Q('L1', 'A bag holds 3 red, 5 blue and 2 green marbles. One marble is taken at random. Find the probability that it is blue.', R(5, 3 + 5 + 2), 'frac', h='5 blue of 10 marbles: 5/10 = 1/2')
+Q('L1', 'The probability that it rains tomorrow is 0.35. Find the probability that it does not rain tomorrow.', 1 - R('0.35'), h='1 − 0.35 = 0.65')
+WD = 'MATHEMATICS'
+Q('L1', 'A letter is chosen at random from the word MATHEMATICS. Find the probability that it is the letter M.', R(WD.count('M'), len(WD)), 'frac', h='2 of the 11 letters are M: 2/11')
+Q('L1', 'A spinner has 8 equal sectors numbered 1 to 8. Find the probability of spinning a multiple of 3.', R(sum(1 for i in range(1, 9) if i % 3 == 0), 8), 'frac', h='3 and 6: 2 of 8, P = 2/8 = 1/4')
+Q('L1', 'Two coins are tossed. How many different outcomes are there?', R(len(list(iprod('HT', repeat=2)))), h='HH, HT, TH, TT: 4 outcomes')
+Q('L1', 'A card is chosen at random from cards numbered 1 to 20. Find the probability that its number is a multiple of 5.', R(sum(1 for i in range(1, 21) if i % 5 == 0), 20), 'frac', h='5, 10, 15, 20: 4 of 20, P = 4/20 = 1/5')
+Q('L1', 'A coin was tossed 50 times and landed heads 22 times. What is the experimental probability of heads?', R(22, 50), 'frac', h='22/50 = 11/25 = 0.44')
+C2 = list(iprod('HT', repeat=2))
+Q('L2', 'Two coins are tossed. Find the probability of getting exactly one head.', R(sum(1 for c_ in C2 if c_.count('H') == 1), len(C2)), 'frac', strat='List systematically',
+  h='HH, HT, TH, TT: exactly one head in HT and TH, so P = 2/4 = 1/2')
+D2_ = list(iprod(die, repeat=2))
+Q('L2', 'Two fair dice are rolled and the two numbers are added. Find the probability that the total is 7.', R(sum(1 for p_, q_ in D2_ if p_ + q_ == 7), 36), 'frac', strat='List systematically',
+  h='(1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1): 6 of 36, P = 1/6')
+tb = solve(Eq((1 - R(3, 8)) * x, 15), x)[0]
+Q('L2', 'A bag holds only red and blue counters. The probability of taking a red counter is 3/8. There are 15 blue counters. How many counters are in the bag?', tb, strat='Use the complement',
+  h=f'P(blue) = 1 − 3/8 = 5/8, so 5/8 of the counters are 15 and the bag holds 15 ÷ 5/8 = {N(tb)}')
+Q('L2', 'A fair die is rolled. Find the probability of not rolling a 6.', 1 - R(1, 6), 'frac', strat='Use the complement', h='P(6) = 1/6, so P(not 6) = 1 − 1/6 = 5/6')
+WS = 'SEPTEMBER'
+Q('L2', 'A letter is chosen at random from the word SEPTEMBER. Find the probability that it is the letter E.', R(WS.count('E'), len(WS)), 'frac', strat='List systematically',
+  h='S, E, P, T, E, M, B, E, R: 3 of the 9 letters are E, P = 3/9 = 1/3')
+Q('L2', 'A spinner landed on red 18 times in 60 spins. Using this result, how many times would you expect it to land on red in 200 spins?', R(18, 60) * 200, strat='Use a rate or ratio',
+  h='18/60 = 0.3 of the spins; 0.3 × 200 = 60')
+CD = list(iprod('HT', die))
+Q('L2', 'A coin is tossed and a die is rolled. Find the probability of getting a head and an even number.', R(sum(1 for c_, d_ in CD if c_ == 'H' and d_ % 2 == 0), len(CD)), 'frac', strat='List systematically',
+  h='12 outcomes (H1 … H6, T1 … T6); H2, H4, H6 are wanted: 3/12 = 1/4')
+Q('L2', 'A game can be won, drawn or lost. The probability of a win is 0.45 and of a draw is 0.2. Find the probability of a loss.', 1 - R('0.45') - R('0.2'), strat='Use the complement',
+  h='The three probabilities add to 1: 1 − 0.45 − 0.2 = 0.35')
+C3 = list(iprod('HT', repeat=3))
+Q('L3', 'Three coins are tossed. Find the probability of getting at least one head.', R(sum(1 for c_ in C3 if 'H' in c_), len(C3)), 'frac', strat='Count the opposite',
+  h='There are 8 outcomes; only TTT has no head. P = 1 − 1/8 = 7/8')
+Q('L3', 'Two fair dice are rolled. Find the probability that the two numbers are different.', R(sum(1 for p_, q_ in D2_ if p_ != q_), 36), 'frac', strat='Use the complement',
+  h='6 of the 36 outcomes are doubles, so P(different) = 1 − 6/36 = 30/36 = 5/6')
+gm = solve(Eq(R(4) / (4 + x + 6), R(1, 5)), x)[0]
+Q('L3', 'A bag holds 4 red marbles and some green ones. After 6 more green marbles are added, the probability of taking a red marble is 1/5. How many green marbles were in the bag at first?', gm, strat='Write an equation',
+  h=f'4 red must be 1/5 of the marbles, so there are 20 marbles: 4 + g + 6 = 20, g = {N(gm)}')
+Q('L3', 'Two fair dice are rolled and the two numbers are multiplied. Find the probability that the product is odd.', R(sum(1 for p_, q_ in D2_ if (p_ * q_) % 2), 36), 'frac', strat='Spot the structure',
+  h='The product is odd only when both numbers are odd: 3 × 3 = 9 of 36 outcomes, P = 1/4')
+tw = len([(p_, q_) for p_ in range(1, 5) for q_ in range(1, 5) if p_ != q_])
+Q('L3', 'A 2-digit number is made using two different digits from 1, 2, 3 and 4. How many different numbers can be made?', R(tw), strat='List systematically',
+  h='12, 13, 14, 21, 23, 24, 31, 32, 34, 41, 42, 43: 4 choices for the first digit and 3 for the second, 4 × 3 = 12')
+Q('L3', 'A whole number from 1 to 50 is chosen at random. Find the probability that it is a perfect square.', R(sum(1 for i in range(1, 51) if int(i ** 0.5) ** 2 == i), 50), 'frac', strat='List systematically',
+  h='1, 4, 9, 16, 25, 36, 49: 7 of the 50 numbers, P = 7/50')
+
 # ============================================================================ deferred to Phase 2
 DEFERRED = [
     ('Unit 2', 'Mixed-number answers ("2 1/2")', 'Not supported: the marker removes spaces, so "2 1/2" reads as 21/2. Questions ask for an improper fraction or a decimal instead.'),
@@ -833,6 +1452,16 @@ DEFERRED = [
     ('Unit 9', 'Angles at a point, vertically opposite angles, clock faces', 'The angles figure only draws two angles on a straight line. These questions have no figure.'),
     ('Unit 10', 'Dot plot, column graph and sector graph figures', 'No graph figure types. The data are given in a table (freqtable) or in words.'),
     ('Unit 10', 'Word answers ("categorical", "continuous", "discrete")', 'Short word answers are marked only by exact match (no synonyms). The questions ask "how many of these are …" instead.'),
+    ('Unit 11', 'Surd answers (√58)', 'Year 9 marks surds as text, but Year 8 gives lengths as numbers: a length that is not whole is asked "correct to 1 decimal place".'),
+    ('Unit 12', 'Circle and sector figures', 'The comp figures draw a rectangle with a semicircle or with a circle cut out, not a circle or a sector on its own. Those questions are in words.'),
+    ('Unit 12, 13', 'π = 3.14 answers', 'Rounded answers use the π key. Every rounded answer with π is checked to round the same with 3.14; the one that does not (160π) says "Using the π key".'),
+    ('Unit 13', 'Composite solids and prisms with other cross-sections', 'The solid figures draw a cube, a rectangular prism, a right-angled triangular prism and a cylinder (and others not used here). Other prisms are given by their cross-section area in words.'),
+    ('Unit 14', 'Distance–time graph figure', 'No line-graph figure for travel. Distance–time questions give a table (freqtable) or words.'),
+    ('Unit 14', 'Ratio answers in other forms (3/4 for 3 : 4, unsimplified 6 : 8)', 'A ratio is marked as text: "3:4" and "3 : 4" are accepted, "6:8" and "3/4" are not. Questions say "in simplest form" where it matters.'),
+    ('Unit 15', 'Word answers for triangle and quadrilateral types ("isosceles", "rhombus")', 'Exact-match marking, no synonyms. Unit 15 asks only for angles, angle sums and numbers of sides.'),
+    ('Unit 15', 'Polygon, kite and parallelogram angle figures', 'Only triangles (tri) have angle figures here; the other shapes are described in words.'),
+    ('Unit 17', 'Plotting points by tapping; coordinate-pair answers; "Use the graph" line graphs', 'No plotting input. Coordinates are marked as text in Year 9, but these questions ask for one coordinate or a number. Grids are numbered only for a length, area or perimeter, otherwise sketches (5.9).'),
+    ('Unit 18', 'Probability as a percentage ("25%"); tree diagrams and two-way tables', 'A probability is a fraction or a decimal: "25%" is marked wrong (checked). No tree or two-way table figure; outcomes are listed in words or the hint.'),
     ('All', 'Strategy tags on screen', 'L2 and L3 questions carry a strategy tag in the data and in this review list; the app does not show it yet.'),
 ]
 
@@ -840,7 +1469,7 @@ DEFERRED = [
 def num_back(s):
     t = s.replace(MINUS, '-').replace(' ', '')
     t = re.sub(r'^[a-z]=', '', t).replace('$', '')
-    t = re.sub(r'(cm²|m²|mm²|km²|cm³|cm|mm|km|kg|ha|°C|m|g|L|h)$', '', t)
+    t = re.sub(r'(units²|units|km/h|m/s|cm²|m²|mm²|km²|cm³|m³|mL|cm|mm|km|kg|ha|°C|m|g|L|h)$', '', t)
     return R(t.rstrip('%°'))
 
 TR = standard_transformations + (implicit_multiplication_application, convert_xor)
@@ -873,6 +1502,18 @@ def same_value(e, s):
                 if len(factorint(b_)) != 1 or factorint(b_).get(b_) != 1: return False
                 bases.append(b_); prod *= b_ ** z
             return prod == int(v) and len(bases) == len(set(bases))
+        if kd == 'pi':
+            t = re.sub(r'\s*(cm²|m²|cm³|m³|cm|m)$', '', s).replace(MINUS, '-').replace('pi', 'π')
+            t = re.sub(r'(^|[-+])π', r'\g<1>1π', t).replace('π', '*pi')
+            return expand(parse_expr(t, local_dict={'pi': pi}) - v) == 0
+        if kd == 'round':
+            return num_back(s) == R(rnd(v, e['dp'])) and (s != e['a'] or len((s.split('.') + [''])[1]) == e['dp'])
+        if kd == 'ratio':
+            parts = [int(z) for z in s.replace(' ', '').split(':')]
+            from math import gcd
+            g = 0
+            for z in parts: g = gcd(g, z)
+            return parts == [int(z) for z in v] and g == 1
         if kd == 'power':
             mm = re.match(r'^(\d+)(?:\^(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))$', s)
             return int(mm.group(1)) == v[0] and int(mm.group(2) or mm.group(3).translate(UNSUP)) == v[1]
@@ -888,9 +1529,12 @@ def hash_id(s):
     return (out or '0').rjust(7, '0')
 def qid(e): return 's4-' + hash_id('s4|' + (e.get('idq') or e['q']))
 
+SOLID_KEYS = ('a', 'w', 'd', 'h', 'r', 'b', 'c', 'len', 's')
 def fig_labels(f):
     if not f: return []
     if f['t'] in ('stemleaf', 'freqtable'): return []
+    if f['t'] in ('rtri', 'solid', 'comp'): return [f[k_]['l'] for k_ in SOLID_KEYS + ('A', 'T') if isinstance(f.get(k_), dict) and f[k_].get('l')]
+    if f['t'] == 'grid': return [p_['l'] for p_ in f.get('pts', []) if p_.get('l')]
     ls = [o['l'] for grp in ('sides', 'angs') for o in (f.get(grp) or {}).values() if o.get('l')]
     ls += [pp['l'] for pp in f.get('parts', [])]
     if f.get('height', {}).get('l'): ls.append(f['height']['l'])
@@ -925,11 +1569,19 @@ def content_js(units=None, bank=None):
 version_of = lambda text: hashlib.sha256(text.encode('utf-8')).hexdigest()[:10]
 S4_RE = re.compile(r"(\{id:'s4',[^\n]*?version:')([0-9a-f]{10})(')")
 
+S4LINK_RE = re.compile(r'const S4_LINK=\{[^\n]*\};')
+def s4link_js(units=None, link_map=None):
+    """The line --write puts in index.html: Year 9 chapter -> s4 units, and the title of every unit it names."""
+    units = units or UNITS; link_map = Y9_TO_S4 if link_map is None else link_map
+    used = sorted({u_ for us in link_map.values() for u_ in us}); t_ = {u['id']: u['title'] for u in units}
+    return ('const S4_LINK={map:' + json.dumps({str(c_): us for c_, us in sorted(link_map.items())}, separators=(',', ':'))
+            + ',titles:' + json.dumps({str(u_): t_.get(u_, '') for u_ in used}, ensure_ascii=False, separators=(',', ':')) + '};')
+
 MARKER = '<!-- generated by tests/sympy_s4_bank.py --write: everything below this line -->'
 def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 def review_part():
     md = [MARKER, '', '## Questions', '',
-          f'{len(BANK)} questions in {len(UNITS)} units (8 L1, 8 L2, 6 L3 each). Every answer and alt below was computed with sympy from the',
+          f'{len(BANK)} questions in {len(UNITS)} units (8 L1, 8 L2, 6 L3 each): units 1–10 Year 7, units 11–18 Year 8. Every answer and alt below was computed with sympy from the',
           'question\'s numbers and parsed back to the same value; "must be rejected" forms are checked against the app\'s marking.', '']
     for u in UNITS:
         md += [f"### {u['num']} {u['title']} ({u['outcome']}, Year {u['year']})", '',
@@ -940,7 +1592,13 @@ def review_part():
             if e['fig']: fg = e['fig']['t'] + ('/' + e['fig']['kind'] if e['fig'].get('kind') else '') + ' ' + e['fig']['need']
             md.append(f"| {e['s']} | `{qid(e)}` | {esc_md(e['q'])} | {esc_md(e['a'])} | {esc_md(', '.join(e['alts']))} | {esc_md(e['h'])} | {e['strategy'] or ''} | {fg} |")
         md.append('')
-    md += ['## Deferred to Phase 2', '', '| Where | What | Why, and what the questions do now |', '|---|---|---|']
+    tt = {u['id']: u['title'] for u in UNITS}
+    md += ['## Year 9 chapter → s4 units (the study plan link, decision 7)', '',
+           'For a chapter rated Weak or Developing in the latest ability test, the study plan shows one "Practise in Years 7–8"',
+           'button per unit below. The same data is `S4_LINK` in `index.html` (written by `--write`). Chapters 10 and 20 are',
+           'review chapters and have no ability test rating.', '', '| Year 9 chapter | s4 units |', '|---|---|']
+    md += [f'| {c_} | ' + '; '.join(f'Unit {u_} {tt[u_]}' for u_ in us) + ' |' for c_, us in sorted(Y9_TO_S4.items())]
+    md += ['', '## Deferred to Phase 2', '', '| Where | What | Why, and what the questions do now |', '|---|---|---|']
     md += [f'| {w_} | {esc_md(t_)} | {esc_md(r_)} |' for w_, t_, r_ in DEFERRED]
     return '\n'.join(md) + '\n'
 
@@ -960,6 +1618,19 @@ STUDENT_FORMS = [
     ('A pen costs p dollars', '3(p+6)', True), ('A pen costs p dollars', '3(6+p)', True), ('A pen costs p dollars', '3p+18', True),
     ('Work out 2/3 ÷ 4/9.', '3/2', True), ('Work out 2/3 ÷ 4/9.', '1.5', True), ('Work out 2/3 ÷ 4/9.', '1 1/2', False),
     ('Expand 4(x + 6).', '4(x+6)', False),
+    # Phase 1b: π, rounding, ratios and probability (docs/s4-questions-review.md, inventory)
+    ('A circle has a radius of 5 cm. Find its circumference', '10π', True), ('A circle has a radius of 5 cm. Find its circumference', '10pi', True),
+    ('A circle has a radius of 5 cm. Find its circumference', '10 π cm', True), ('A circle has a radius of 5 cm. Find its circumference', '31.4', False),
+    ('A circle with a radius of 5 cm is cut out', '100−25π', True), ('A circle with a radius of 5 cm is cut out', '100-25pi', True),
+    ('A circle with a radius of 5 cm is cut out', '-25π+100', True), ('A circle with a radius of 5 cm is cut out', '75π', False),
+    ('A circular garden bed', '31.4', True), ('A circular garden bed', '31.4 m', True), ('A circular garden bed', '31.42', False),
+    ('A circular garden bed', '31.40', False), ('A circular garden bed', '31.3', False), ('A circular garden bed', '10π', False),
+    ('A running track', '388', True), ('A running track', '388.5', False),
+    ('Simplify the ratio 18 : 24.', '3:4', True), ('Simplify the ratio 18 : 24.', '3 : 4', True), ('Simplify the ratio 18 : 24.', '4:3', False),
+    ('Simplify the ratio 18 : 24.', '6:8', False), ('Simplify the ratio 18 : 24.', '3/4', False),
+    ('A spinner has 8 equal sectors', '0.25', True), ('A spinner has 8 equal sectors', '1/4', True), ('A spinner has 8 equal sectors', '2/8', True),
+    ('A spinner has 8 equal sectors', '25%', False), ('A fair six-sided die is rolled. Find the probability of rolling a number greater', '0.33', True),
+    ('A fair six-sided die is rolled. Find the probability of rolling a number greater', '0.3', False),
 ]
 NODE_FORMS = r"""
 const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/,'');
@@ -976,15 +1647,17 @@ for(const g of Object.values(groups))for(const i of g)for(const j of g){if(i===j
 process.stdout.write(JSON.stringify({out,col}));"""
 
 MARK_HTML = [HTML]  # the page whose isCorrect marks the answers (the page under test)
-def run_checks(bank, units, content_text, html_text, doc_text, quiet=False):
+def run_checks(bank, units, content_text, html_text, doc_text, quiet=False, link_map=None):
     """Every named check -> list of (name, ok, detail)."""
-    res = []
+    res = []; link_map = Y9_TO_S4 if link_map is None else link_map
     def chk(name, okv, detail=''): res.append((name, bool(okv), detail))
     by = {}
     for e in bank: by.setdefault(e['unit'], {}).setdefault(e['s'], []).append(e)
-    chk('counts: 10 units × (8 L1 + 8 L2 + 6 L3) = 220 questions', len(bank) == 220 and len(units) == 10 and all(len(by.get(u['id'], {}).get(l_, [])) == c_ for u in units for l_, c_ in LEVELS.items()),
+    chk(f'counts: {N_UNITS} units × (8 L1 + 8 L2 + 6 L3) = {N_Q} questions', len(bank) == N_Q and len(units) == N_UNITS and all(len(by.get(u['id'], {}).get(l_, [])) == c_ for u in units for l_, c_ in LEVELS.items()),
         json.dumps({u['id']: {l_: len(by.get(u['id'], {}).get(l_, [])) for l_ in LEVELS} for u in units}))
-    chk('units: the 10 Year 7 units in order, with their outcomes, all year 7', [(u['title'], u['outcome']) for u in units] == [(t_, o_) for t_, o_, _ in UNITS_SPEC] and all(u['year'] == 7 for u in units))
+    chk('units: the 10 Year 7 units then the 8 Year 8 units, in order, with their outcomes and years',
+        [(u['id'], u['title'], u['outcome'], u['year']) for u in units] == [(i_ + 1, t_, o_, y_) for i_, (t_, o_, _, y_) in enumerate(UNITS_SPEC)]
+        and [u['year'] for u in units] == [7] * 10 + [8] * 8)
     bad = [f"{e['unit']} {e['s']} {e['q'][:50]}: {z}" for e in bank for z in [e['a']] + e['alts'] if not same_value(e, z)]
     chk('sympy: every answer and alt parses back to the computed value', not bad, '; '.join(bad[:5]))
     chk('every question has a hint', all(str(e['h']).strip() for e in bank), '; '.join(e['q'][:40] for e in bank if not str(e['h']).strip()))
@@ -1016,8 +1689,22 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False):
         chk('marking: every answer and alt accepted, every typical wrong answer rejected', not acc and not rej,
             f"{sum(len(e['w']) for e in bank)} wrong forms; not accepted: {acc[:4]}; not rejected: {rej[:4]}")
         chk("cross-check: within each unit and level no question accepts another question's answer", not mk['col'], f"{len(mk['col'])} collisions: {mk['col'][:4]}")
-    big = [e['q'][:50] for e in bank if 'Give your answer as a fraction' in e['q'] and R(e['val']) > 1]
+    big = [e['q'][:50] for e in bank if 'Give your answer as a fraction' in e['q'] and e['kind'] not in ('pi', 'ratio') and R(e['val']) > 1]
     chk('wording: no question with an answer greater than 1 asks for "a fraction" (it asks for "an improper fraction or a decimal")', not big, '; '.join(big))
+    PREC = {0: r'to the nearest (whole number|metre|millilitre|centimetre|degree)', 1: r'correct to 1 decimal place', 2: r'correct to 2 decimal places'}
+    rb = [e['q'][:50] for e in bank if e['kind'] == 'round' and not (re.search(PREC[e['dp']], e['q']) and len(re.findall(r'decimal place|nearest', e['q'])) == 1)]
+    rb += [e['q'][:50] for e in bank if e['kind'] != 'round' and re.search(r'd\.p|decimal place|nearest|correct to|\bround|approx|s\.f|significant', e['q'], re.I)]
+    chk('wording: every rounded answer\'s question states its precision once (and only those questions ask for rounding)', not rb, '; '.join(rb))
+    d314 = [e['q'][:50] for e in bank if e['kind'] == 'round' and e['val'].has(pi) and 'π key' not in e['q'] and rnd(e['val'].subs(pi, R('3.14')), e['dp']) != rnd(e['val'], e['dp'])]
+    chk('wording: a rounded answer with π is the same with π = 3.14, or the question says to use the π key', not d314, '; '.join(d314))
+    pb = [e['q'][:50] for e in bank if (e['kind'] == 'pi') != ('in terms of π' in e['q'])]
+    chk('wording: every answer exact in π says "in terms of π" (and no other question does)', not pb, '; '.join(pb))
+    ids_u = {u['id'] for u in units}
+    mbad = [f'Ch {c_} → {u_}' for c_, us in link_map.items() for u_ in us if u_ not in ids_u]
+    chk('map: every Year 9 chapter but 10 and 20 maps to s4 units, and only to units that exist',
+        sorted(link_map) == [c_ for c_ in range(1, 20) if c_ != 10] and all(link_map[c_] for c_ in link_map) and not mbad, '; '.join(mbad))
+    lm = S4LINK_RE.search(html_text)
+    chk('index.html: S4_LINK (the map and the unit titles) equals the --write output', bool(lm) and lm.group(0) == s4link_js(units, link_map), 'no S4_LINK line' if not lm else '')
     rows, miss = [], []
     for start, form, want in STUDENT_FORMS:
         hit = [e for e in bank if e['q'].startswith(start)]
@@ -1028,7 +1715,7 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False):
     try: got = json.loads(pf_.stdout)
     except Exception: got = None
     bad = [f"{e['q'][:30]}: {f_} -> {g_}" for (e, f_, want), g_ in zip(rows, got or [])] if got is None else [f"{e['q'][:30]}: {f_} {'rejected' if want else 'accepted'}" for (e, f_, want), g_ in zip(rows, got) if g_ != want]
-    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets accepted; "1 1/2" rejected)',
+    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets, 10π, 31.4, 3 : 4, 0.25 and 1/4 accepted; "1 1/2", 31.42, 4:3 rejected)',
         got is not None and not bad and not miss, f"{bad[:4]} {('not found: ' + ', '.join(miss)) if miss else ''} {(pf_.stderr or '')[-200:] if got is None else ''}")
     chk('content/s4.js equals the --write output', content_text == content_js(units, bank))
     mm = S4_RE.search(html_text)
@@ -1040,13 +1727,15 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     if '--write' in sys.argv:
         pre = run_checks(BANK, UNITS, content_js(), open(HTML, encoding='utf-8').read(), '', quiet=True)
-        bad = [r_ for r_ in pre[:10] if not r_[1]]
+        bad = [r_ for r_ in pre[:10] if not r_[1]] + [r_ for r_ in pre if r_[0].startswith(('wording', 'map:', 'marking', 'cross-check', 'figures')) and not r_[1]]
         for r_ in bad: print('FAIL', r_[0], r_[2])
         if bad: sys.exit('not written: fix the problems first')
         text = content_js(); os.makedirs(os.path.dirname(CONTENT), exist_ok=True)
         open(CONTENT, 'w', encoding='utf-8', newline='\n').write(text)
         h_ = open(HTML, encoding='utf-8', newline='').read(); new, k_ = S4_RE.subn(lambda m_: m_.group(1) + version_of(text) + m_.group(3), h_, count=1)
         if k_ != 1: sys.exit('index.html has no s4 COURSES entry with a version')
+        new, k_ = S4LINK_RE.subn(lambda m_: s4link_js(), new, count=1)
+        if k_ != 1: sys.exit('index.html has no S4_LINK line')
         open(HTML, 'w', encoding='utf-8', newline='').write(new)
         old = open(DOC, encoding='utf-8').read() if os.path.exists(DOC) else '# Stage 4 questions — review list\n\n'
         head = old.split(MARKER, 1)[0]
@@ -1068,8 +1757,8 @@ if __name__ == '__main__':
         B = copy.deepcopy(BANK); U = copy.deepcopy(UNITS)
         # questionPool entries in U are copies too: rebuild them from B
         for u in U: u['questionPool'] = [e for e in B if e['unit'] == u['id']]
-        ct, ht = mut(B, U)
-        return {r_[0]: r_[1] for r_ in run_checks(B, U, ct if ct is not None else content_text, ht if ht is not None else html_text, doc_text)}
+        out = mut(B, U); ct, ht = out[:2]; lmap = out[2] if len(out) > 2 else None
+        return {r_[0]: r_[1] for r_ in run_checks(B, U, ct if ct is not None else content_text, ht if ht is not None else html_text, doc_text, link_map=lmap)}
     def wrong_answer(B, U): e = B[0]; e['a'] = numstr(R(e['val']) + 1); return None, None
     def missing_hint(B, U): B[5]['h'] = ''; return None, None
     def level_count(B, U): e = next(z for z in B if z['s'] == 'L1'); B.remove(e); [u['questionPool'].remove(e) for u in U if e in u['questionPool']]; return None, None
@@ -1077,9 +1766,12 @@ if __name__ == '__main__':
     def no_extra(B, U):
         for e in B: e['alts'] = [z for z in e['alts'] if z not in e['extra']]; e['extra'] = []
         return None, None
+    def map_missing(B, U): m_ = {c_: list(us) for c_, us in Y9_TO_S4.items()}; m_[9] = [14, 19]; return None, None, m_
+    MAPNAME = next(r_[0] for r_ in results if r_[0].startswith('map:'))
     FAULTS = [('a wrong answer', wrong_answer, 'sympy: every answer and alt parses back to the computed value'),
               ('a missing hint', missing_hint, 'every question has a hint'),
-              ('a wrong level count', level_count, 'counts: 10 units × (8 L1 + 8 L2 + 6 L3) = 220 questions'),
+              ('a wrong level count', level_count, f'counts: {N_UNITS} units × (8 L1 + 8 L2 + 6 L3) = {N_Q} questions'),
+              ('a map entry pointing at a missing unit (Ch 9 → Unit 19)', map_missing, MAPNAME),
               ('a stale version', stale_version, 'index.html: the s4 version in COURSES = sha256(content/s4.js)[:10]'),
               ('the added alts removed', no_extra, next(r_[0] for r_ in results if r_[0].startswith('student forms')))]
     fres = []

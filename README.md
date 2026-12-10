@@ -133,7 +133,10 @@ and escaped before it is shown. It is read only and shows:
   - Nothing is written to the cloud until that sign-in read has worked. If it fails (offline), answers are saved on
     the device as when signed out, the Me panel says "Not synced yet", and the app tries again when it is back online,
     when the page is shown again, or on a save 30 s after the last try (`docs/courses-design.md` 2.12).
-- Only courses that have content are offered: Year 9 and "Years 7–8 Review" (Stage 4; the 10 Year 7 units so far).
+- Only courses that have content are offered: Year 9 and "Years 7–8 Review" (Stage 4: 10 Year 7 units and 8 Year 8
+  units, 396 questions).
+- In Year 9, "Your study plan" gives each chapter rated Weak or Developing one "Practise in Years 7–8: Unit N Title"
+  button per matching Stage 4 unit (`S4_LINK`); it switches to Years 7–8 and opens that unit.
   The home page has a picker; the app remembers the course last used on this device.
 - Stage 4 content (`content/s4.js`) is written only by `python tests/sympy_s4_bank.py --write`, which computes every
   answer with sympy; the review list is `docs/s4-questions-review.md`.

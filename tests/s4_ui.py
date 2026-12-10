@@ -1,9 +1,14 @@
-"""Browser checks for the Stage 4 course, Phase 1a (docs/courses-design.md 2.12), on 320 px, iPhone, iPad and laptop, light
-and dark. Signed out: the picker shows Year 9 and Years 7–8; switching loads s4 (the Year 7 group, 10 unit cards); a
-practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3"; the Summary cards; every s4 figure in the gallery; a right
-and a wrong answer; switching back to Year 9 changes nothing. Signed in (fake Firebase, made-up student): s4 progress
-goes to users/{uid}/courses/s4 only, and the daily goal counts first-try answers from both courses.
-Screenshots (tests/output, not committed): the picker, an s4 practice set and an s4 Summary card at 320 px, light and dark.
+"""Browser checks for the Stage 4 course, Phases 1a and 1b (docs/courses-design.md 2.12), on 320 px, iPhone, iPad and
+laptop, light and dark. Signed out: the picker shows Year 9 and Years 7–8; switching loads s4 (the "Year 7" and "Year 8"
+headings, 18 unit cards); a practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3", in a Year 7 and a Year 8 unit; a
+Year 8 figure; the Summary cards; every s4 figure in the gallery; a right and a wrong answer; switching back to Year 9
+changes nothing. The study plan (decision 7): a made-up ability test result with Weak and Developing chapters shows one
+"Practise in Years 7–8: Unit N Title" button per mapped unit (and keeps the Year 8 pointer); tapping one switches to s4
+and opens that unit; switching back shows Year 9 and the same study plan; a content file that fails to load shows the
+error and Year 9 stays open. Signed in (fake Firebase, made-up student): s4 progress goes to users/{uid}/courses/s4
+only, and the daily goal counts first-try answers from both courses.
+Screenshots (tests/output, not committed): the picker, an s4 practice set, a Year 8 practice set and figure, an s4
+Summary card and the study plan buttons at 320 px, light and dark.
 Usage: python s4_ui.py [url] [screenshots_dir]"""
 import ast, os, sys
 from playwright.sync_api import sync_playwright
@@ -32,6 +37,14 @@ def answer(pg, i, text):
     pg.fill(f'#qi_{i}', text); pg.press(f'#qi_{i}', 'Enter'); pg.wait_for_timeout(60)
     return pg.evaluate(f"document.getElementById('qc_{i}').className")
 
+# a made-up complete ability test: Ch 2 Weak, Ch 16 Developing, Ch 7 Not finished, every other chapter Strong
+MADE_UP = """(()=>{const pick=(c,s)=>ASSESSMENT.find(q=>q.ch===c&&q.s===s).id,at=new Date(Date.now()-86400000).toISOString(),parts={};
+  for(const[p,chs]of Object.entries(AB_PARTS)){const res={};chs.forEach(c=>{const r=c===2?'Weak':c===16?'Developing':c===7?'Not finished':'Strong',[bOk,nOk]=AB_RATINGS[r];
+    res[c]={b:pick(c,'B'),bOk,nOk,r};if(r!=='Not finished')res[c].n=pick(c,'A');});parts[p]={at,un:0,res};}
+  abilityTests=[{id:at,parts,seen:[]}];saveProgress();goHome();return studyPlan(abLatest()).map(p=>[p.ch,p.rating,p.year8]);})()"""
+PLAN = """(()=>{const sp=document.getElementById('studyPlan');return sp?{html:sp.innerHTML,btns:[...sp.querySelectorAll('.ab-s4-btn')].map(b=>[+b.closest('li').querySelector('.ab-item').dataset.ch,b.textContent,b.getBoundingClientRect().height]),
+  y8:[...sp.querySelectorAll('.ab-y8')].map(e=>e.textContent),items:sp.querySelectorAll('.ab-item').length}:null})()"""
+
 def s4_figs(pg):
     return pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).map(q=>q.id)")
 
@@ -57,9 +70,11 @@ with sync_playwright() as p:
             y9cards = s['cards']
             if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-picker.png'))
             pg.click('#coursePick [data-course="s4"]'); pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_timeout(200); s = pg.evaluate(STATE)
-            ok(s['h1'] == 'Years 7–8 Review' and s['title'] == 'Years 7–8 Review' and s['groups'] == ['Year 7'] and s['cards'] == 10 and s['ability'] == 0
-               and s['label'] == '0 / 10 units complete' and [c['on'] for c in s['chips']] == ['false', 'true'] and not s['scroll'],
-               f'{tag}: switched to s4: its title, the Year 7 group, 10 unit cards, no ability test card')
+            ok(s['h1'] == 'Years 7–8 Review' and s['title'] == 'Years 7–8 Review' and s['groups'] == ['Year 7', 'Year 8'] and s['cards'] == 18 and s['ability'] == 0
+               and s['label'] == '0 / 18 units complete' and [c['on'] for c in s['chips']] == ['false', 'true'] and not s['scroll'],
+               f'{tag}: switched to s4: its title, the "Year 7" and "Year 8" headings, 18 unit cards, no ability test card')
+            seq = pg.evaluate("[...document.querySelectorAll('#chapterGrid > *')].map(e=>e.className==='unit-group'?e.textContent:'card')")
+            ok(seq == ['Year 7'] + ['card'] * 10 + ['Year 8'] + ['card'] * 8, f'{tag}: "Year 7" before units 1–10 and "Year 8" before units 11–18')
             ok(s['greet'] == 'Hi there! Tap a unit to review and practise.', f'{tag}: s4 greeting: "Tap a unit to review and practise."')
             first = pg.evaluate("[...document.querySelectorAll('#chapterGrid > *')].slice(0,2).map(e=>e.className)")
             ok(first[0] == 'unit-group' and first[1].startswith('chapter-card'), f'{tag}: the "Year 7" heading comes before the unit cards')
@@ -74,6 +89,19 @@ with sync_playwright() as p:
             ok('correct' in answer(pg, 0, qa[0]), f'{tag}: a right answer is marked right ({qa[0]})')
             wrong = '12345'
             ok('wrong' in answer(pg, 1, wrong), f'{tag}: a wrong answer is marked wrong')
+            # a Year 8 unit: its practice set, and a Year 8 figure (a right triangle, a solid, a composite shape, a grid)
+            pg.evaluate("openChapter(CHBYID.get(12));switchTab('practice')"); pg.wait_for_timeout(200)
+            lv8 = pg.evaluate("currentQuestions.map(q=>q.s).join()"); t8 = pg.inner_text('#tabPractice')
+            ok(lv8 == ','.join(['L1'] * 6 + ['L2'] * 5 + ['L3'] * 4) and pg.inner_text('#lessonTitle') == 'Circles' and 'Q1 · Level 1' in t8 and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
+               f'{tag}: a Year 8 practice set (Unit 12 Circles): 6 L1 + 5 L2 + 4 L3, "Level n", no sideways scroll')
+            if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-y8-practice.png'))
+            fq = pg.evaluate("(()=>{const ts=['rtri','solid','comp','grid'];currentQuestions=ts.map(t=>CHAPTERS.filter(u=>u.year===8).flatMap(u=>u.questionPool).find(q=>q.fig&&q.fig.t===t));buildQuestions();return currentQuestions.map(q=>q.fig.t)})()")
+            pg.wait_for_timeout(150)
+            fg = pg.evaluate("""[...document.querySelectorAll('#tabPractice .q-card')].map(c=>{const s=c.querySelector('figure svg');const r=s&&s.getBoundingClientRect();return s?{w:r.width,right:r.right,alt:s.getAttribute('aria-label')||''}:null})""")
+            ok(fq == ['rtri', 'solid', 'comp', 'grid'] and all(f_ and f_['w'] > 100 and f_['right'] <= w + 0.5 and f_['alt'] for f_ in fg) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
+               f'{tag}: Year 8 figures (right triangle, solid, composite shape, grid) drawn on screen with alt text, inside the screen')
+            if dev == 'phone320': pg.locator('#qc_0').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-y8-figure.png')); pg.locator('#qc_3').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-y8-grid.png'))
+            pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(100)
             # Summary
             pg.evaluate("switchTab('summary')"); pg.wait_for_timeout(150)
             nc = pg.evaluate("document.querySelectorAll('#tabSummary .concept-card').length"); want = pg.evaluate('CHAPTERS[0].concepts.length')
@@ -96,6 +124,30 @@ with sync_playwright() as p:
                f'{tag}: switched back: Year 9 as before')
             ok(pg.evaluate("localStorage.getItem('s4mistakes')!==null") and pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('y9mistakes')||'{}')).every(k=>!k.startsWith('s4-'))"),
                f'{tag}: the s4 wrong answer is in s4\'s own mistakes book, not Year 9\'s')
+            # ---- the study plan's "Practise in Years 7–8" buttons (decision 7)
+            plan = pg.evaluate(MADE_UP); pg.wait_for_timeout(150); st = pg.evaluate(PLAN)
+            link = pg.evaluate('S4_LINK'); titles = link['titles']
+            want = [(c_, f'Practise in Years 7–8: Unit {u_} {titles[str(u_)]}') for c_, r_, _ in plan if r_ in ('Weak', 'Developing') for u_ in link['map'].get(str(c_), [])]
+            ok(st and [(b_[0], b_[1]) for b_ in st['btns']] == want and len(want) == 6 and all(b_[2] >= 44 for b_ in st['btns']),
+               f'{tag}: Weak Ch 2 and Developing Ch 16 show {len(want)} "Practise in Years 7–8" buttons (Units 11, 6; 8, 12, 13, 7), each at least 44 px tall; no other chapter has one')
+            ok(st['y8'] == [y_ for _, _, y_ in plan if y_] and st['items'] == 18, f'{tag}: the Year 8 pointer text is kept ({len(st["y8"])}) and the plan still lists 18 chapters')
+            if dev == 'phone320': pg.locator('#studyPlan').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-plan-buttons.png'))
+            html0 = st['html']; y9state = pg.evaluate(STATE)
+            # a content file that fails to load: the error message, Year 9 stays open
+            pg.route('**/content/s4.js*', lambda r: r.abort())
+            pg.evaluate("delete courseLoads.s4;COURSES.find(c=>c.id==='s4').loaded=false")  # loaded earlier in this page: make it load again
+            pg.locator('#studyPlan .ab-s4-btn').first.click(); pg.wait_for_timeout(600)
+            ok(pg.evaluate("ACTIVE.id") == 'y9' and pg.inner_text('#courseMsg') == 'Could not load Years 7–8. Check the connection and try again.' and pg.locator('#homeView').is_visible(),
+               f'{tag}: a failed load shows "Could not load Years 7–8 …" and Year 9 stays open')
+            pg.unroute('**/content/s4.js*')
+            btn = pg.locator('#studyPlan .ab-s4-btn').first; first_unit = int(btn.get_attribute('data-unit')); btn.click()
+            pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_selector('#lessonView', state='visible'); pg.wait_for_timeout(150)
+            ok(pg.inner_text('#lessonTitle') == titles[str(first_unit)] and pg.evaluate('currentChapter.id') == first_unit and pg.evaluate("document.querySelectorAll('#coursePick [data-course]').length") == 2,
+               f'{tag}: tapping "Unit {first_unit}" switches to Years 7–8 and opens Unit {first_unit} {titles[str(first_unit)]}')
+            pg.evaluate('goHome()'); pg.wait_for_timeout(100); pg.click('#coursePick [data-course="y9"]'); pg.wait_for_function("ACTIVE.id==='y9'", timeout=5000); pg.wait_for_timeout(150)
+            s = pg.evaluate(STATE); st2 = pg.evaluate(PLAN)
+            ok(s['h1'] == 'Year 9 Maths Review' and s['cards'] == y9state['cards'] and s['label'] == y9state['label'] and st2 and st2['html'] == html0 and pg.evaluate('abilityTests.length') == 1,
+               f'{tag}: switching back shows Year 9 and the same study plan (unchanged HTML), the ability test result unchanged')
             ok(not errs, f'{tag}: no page errors (signed out)' + (f' ({errs[:2]})' if errs else ''))
             ctx.close()
             # ---------------- signed in (fake Firebase)

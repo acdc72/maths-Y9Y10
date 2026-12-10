@@ -8,7 +8,7 @@ ink box of every text label (the glyphs, from the browser's font metrics, not th
 Every failing figure is listed with the labels involved. The assessment bank's figures (not shown in the app yet) are
 added to the test's copy of the gallery page and checked the same way. The SVG is drawn in its own units (viewBox), so this part does
 not depend on the screen size; it runs once, in light mode at 390 px. It also checks that "13 cm" in 7-078n7h1 sits
-beside a side's midpoint, far from the dimension lines.
+beside a side's midpoint, far from the dimension lines. Every Stage 4 figure (the s4 gallery) is checked the same way.
 Part 2, at 320 and 390 px in the real Summary and Practice cards: ticks and arcs big enough to read (see MARKS).
 Step 4 (5.12), solids and composite shapes: every dimension label (or its pointer's start) is nearer its own edge, radius line
 or dimension line than any other stroke of the figure, measured along the real strokes (ellipse arcs, rims, dashed hidden
@@ -215,6 +215,20 @@ with sync_playwright() as p:
       const dl=Math.min(...[...svg.querySelectorAll('line.fdim')].map(l=>{const n=l.getTotalLength();let d=1e9;for(let s=0;s<=n;s+=1){const p=l.getPointAtLength(s);d=Math.min(d,Math.hypot(p.x-c[0],p.y-c[1]));}return d;}));
       return [dm,dl];})()""")
     ok(r[0] < 26 and r[1] > 2 * r[0], f'7-078n7h1: "13 cm" is beside a side\'s midpoint ({r[0]:.0f} units) and far from the dimension lines ({r[1]:.0f} units)')
+    # Stage 4 (Phases 1a and 1b): every s4 SVG figure, Year 7 and Year 8 units, under the same label rules (overlaps,
+    # lines through labels, labels nearest their own part, grid point labels by their own point, solids and composite
+    # shapes 5.12). The s4 gallery is the gallery with s4 as the current course.
+    if pg.evaluate("!!(courseById('s4')||{}).ready"):
+        pg.evaluate("switchCourse('s4')"); pg.wait_for_function("ACTIVE.id==='s4'", timeout=15000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_s4 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&!['stemleaf','freqtable'].includes(q.fig.t)).length")
+        s4m = [f for f in pg.evaluate(MEASURE) if f['id'].startswith('s4-')]; s4o = [f for f in pg.evaluate(OWN) if f['id'].startswith('s4-')]
+        s4bad = [(f['id'], m) for f in s4m + s4o for m in f['bad']]
+        for i, m in s4bad: print(f'  {i}: {m}')
+        ok(n_s4 >= 22 and len(s4m) == n_s4 and len(s4o) == n_s4 and not s4bad,
+           f'Stage 4: every s4 SVG figure ({len(s4m)} of {n_s4}, {sum(f["n"] for f in s4m)} labels) passes the overlap, line, ownership, grid point-label and solid rules' + (f' — {len(s4bad)} problems' if s4bad else ''))
+        n4p = sum(f['pto14'] for f in s4o); n4s = sum(f['sol'] for f in s4o)
+        ok(n4p >= 10 and n4s >= 12 or n_s4 < 40, f'Stage 4: grid point labels ({n4p}) and solid or composite dimension labels ({n4s}) are among them')
+        pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
 
     for W in (320, 390):
         pg = b.new_page(viewport={'width': W, 'height': 700}, color_scheme='light')
