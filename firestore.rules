@@ -23,6 +23,20 @@ service cloud.firestore {
       allow get, list: if isLinkedParent();
     }
 
+    // A linked parent of student userId, checked against the student's document (for documents below it).
+    function isLinkedParentOf(userId) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in get(/databases/$(database)/documents/users/$(userId)).data.parentEmails;
+    }
+
+    // Linked parent: read only the student's course documents users/{uid}/courses/{courseId} (docs/courses-design.md 2.1).
+    // Added rule: the rules above are unchanged. Parents can never write; nothing else below users/{uid} is readable.
+    match /users/{userId}/courses/{courseId} {
+      allow get, list: if isLinkedParentOf(userId);
+    }
+
     // Everything else is denied (no other rule allows it).
   }
 }

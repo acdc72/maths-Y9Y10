@@ -1,4 +1,6 @@
-"""Firestore security rules tests: starts the Firebase emulator and runs tests/rules/rules.test.js.
+"""Firestore emulator tests: starts the Firebase emulator and runs tests/rules/rules.test.js (the security rules), or
+the script named first, with any further arguments: python rules_emulator.py migration.test.js ../index.html
+(the course layer migration, docs/courses-design.md 2.2).
 
 Needs: Node.js and Java 21 or later. The packages in tests/rules (the Firebase CLI firebase-tools,
 @firebase/rules-unit-testing) are installed there on the first run (npm install); no global install is needed. The emulator uses a demo- project ID,
@@ -47,9 +49,11 @@ cfg = os.path.join(WORK, 'firebase.json')
 json.dump({'firestore': {'rules': os.path.join(os.path.dirname(HERE), 'firestore.rules').replace('\\', '/')},
            'emulators': {'firestore': {'host': '127.0.0.1', 'port': PORT}, 'ui': {'enabled': False}, 'singleProjectMode': True}},
           open(cfg, 'w'))
-test = os.path.join(RULES_DIR, 'rules.test.js').replace('\\', '/')
+script = sys.argv[1] if len(sys.argv) > 1 else 'rules.test.js'
+test = os.path.join(RULES_DIR, script).replace('\\', '/')
+extra = ''.join(' "' + os.path.abspath(a).replace('\\', '/') + '"' for a in sys.argv[2:])
 p = subprocess.run([firebase, 'emulators:exec', '--only', 'firestore', '--project', 'demo-maths-rules', '--config', cfg,
-                    f'node "{test}"'], cwd=WORK, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
+                    f'node "{test}"{extra}'], cwd=WORK, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
 out = p.stdout + p.stderr
 lines = [l for l in out.splitlines() if l.startswith(('PASS ', 'FAIL ', 'RESULT '))]
 if not any(l.startswith('RESULT ') for l in lines):

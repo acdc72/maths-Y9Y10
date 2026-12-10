@@ -2,13 +2,15 @@
 email. The parent's prompt, Parent view (with its table), Refresh and Me panel must add 0 elements and run no script.
 A fake Firebase is served in place of the Google scripts; nothing reaches the real project.
 Usage: python parent_xss_ui.py [url]"""
-import sys
+import os, sys
 from playwright.sync_api import sync_playwright
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
 res = []
 def ok(c, m):
     res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + m)
 
+# the course layer reads users/{uid}/courses/{id} and writes with batch(): tests/fs-compat.js adds both to the fake
+COMPAT = ';' + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fs-compat.js'), encoding='utf-8').read() + ';window.firebase.firestore=fsCompat(window.firebase.firestore);'
 FAKE = r"""(function(){const F=window.__FB,clone=x=>x==null?x:JSON.parse(JSON.stringify(x));window.__WRITES=[];let cb=null;
   const docs=()=>F.docs||(F.docs=F.build());
   const ref=id=>({get:async()=>({exists:!!docs()[id],data:()=>clone(docs()[id])}),
@@ -41,7 +43,7 @@ with sync_playwright() as p:
         for scheme in ['light', 'dark']:
             tag = f'{dev}/{scheme}'
             ctx = b.new_context(viewport=vp, color_scheme=scheme, is_mobile=mobile, has_touch=mobile)
-            ctx.route('**/firebase-app-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=FAKE))
+            ctx.route('**/firebase-app-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=FAKE + COMPAT))
             ctx.route('**/firebase-auth-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
             ctx.route('**/firebase-firestore-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
             ctx.add_init_script(INIT)
@@ -71,7 +73,7 @@ with sync_playwright() as p:
                              ('after Refresh', 'refreshStudent()'), ("parent's Me panel", 'openMe()'), ('back on Home', 'goHome()')]:
                 try: pg.evaluate(js); pg.wait_for_timeout(250); clean(step)
                 except Exception as e: ok(False, f'{tag}: {step}: {str(e)[:120]}')
-            w = pg.evaluate("__WRITES.filter(x=>x.id!=='p1').map(x=>x.id)")
+            w = pg.evaluate("__WRITES.filter(x=>x.id!=='p1'&&!x.id.startsWith('p1/')).map(x=>x.id)")
             ok(not w, f'{tag}: no write to the student document ({w})')
             ok(not errs, f'{tag}: no page errors' + (f' — {errs[:2]}' if errs else ''))
             ctx.close()

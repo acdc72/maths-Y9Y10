@@ -40,7 +40,12 @@
 - Never use the student's name anywhere: app, code, comments, .md
   files, commit messages, PR text.
 - Never commit PDFs, screenshots, images or helper/secret files.
-- Keep the single-file HTML design for the app.
+- The app is one HTML file, index.html, with Year 9 inline. A new course's
+  content may be in `content/<course>.js` (owner decision, 2026-12-09):
+  written only by its sympy script with `--write`, loaded only when the
+  course is chosen. Its `version` in `COURSES` is the first 10 hex of the
+  file's sha256 (checked by tests/course-layer.test.js); the script
+  updates both.
 - Textbook content (the ICE-EM chapters, including the Ch 10 and Ch 20 review chapters) is a
   source of skills only: write new questions with new numbers and contexts. Never copy
   textbook text into the repo.
@@ -102,6 +107,29 @@
   Practice questions. The ability test never shows a question's answer or
   hint, and its answers never reach the mistakes book or Today
   (docs/ability-test.md).
+
+## Course rules (docs/courses-design.md)
+- Year 9 question IDs never change: tests/ids-y9.json is the snapshot
+  (tests/ids-snapshot.test.js). A new course's IDs are
+  `<course>-hashId("<course>|" + (idq or q))`; never feed a course ID into
+  the Year 9 hash.
+- A course document `users/{uid}/courses/{courseId}` holds only the eight
+  course fields (progress, scores, disputes, mistakes, mastered,
+  disputesRemoved, resetAt, abilityTests) plus schema and updatedAt. The
+  daily goal fields (history, goalByDay, dailyGoal, goalSetAt, goalFrom)
+  are account-wide: only on `users/{uid}`, never in a course document.
+  No course field goes to `users/{uid}` except Year 9's legacy copy.
+- Dual write: Year 9 is also written to the legacy fields of `users/{uid}`
+  until the repo owner says to stop. Never delete a legacy field without
+  the owner's approval. Every write is one batch; the migration's merged
+  markers are set only after the batch succeeds.
+- Only courses with content are `ready` (offered). With one ready course
+  there is no picker and nothing changes on screen.
+- tests/fixtures/ is test-only: index.html never refers to it.
+- firestore.indexes.json is tracked, like firestore.rules: every change
+  is in a PR with its full diff and tests, and is never deployed unless
+  the repo owner says so in this session. Rules and index exemptions a PR
+  needs are deployed before that PR is merged.
 
 ## Testing rules
 - Before starting any new feature or fix: on an up-to-date main, run

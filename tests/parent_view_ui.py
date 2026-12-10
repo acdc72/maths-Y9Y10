@@ -12,6 +12,8 @@ def ok(c, m):
     res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + m)
 
 # The fake Firebase (compat API subset the app uses). window.__FB is set by an init script before the page loads.
+# the course layer reads users/{uid}/courses/{id} and writes with batch(): tests/fs-compat.js adds both to the fake
+COMPAT = ';' + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fs-compat.js'), encoding='utf-8').read() + ';window.firebase.firestore=fsCompat(window.firebase.firestore);'
 FAKE = r"""(function(){const F=window.__FB,clone=x=>x==null?x:JSON.parse(JSON.stringify(x));window.__WRITES=[];let cb=null;
   const docs=()=>F.docs||(F.docs=F.build());
   const ref=id=>({get:async()=>({exists:!!docs()[id],data:()=>clone(docs()[id])}),
@@ -41,7 +43,7 @@ NAV_ONE_LINE = "(()=>{const n=document.querySelector('.nav'),k=[...n.children].f
 def page(b, vp, scheme, user, mobile):
     ctx = b.new_context(viewport=vp, color_scheme=scheme, is_mobile=mobile, has_touch=mobile)
     ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=url.split('/maths')[0] if 'github.io' in url else url.rstrip('/'))
-    ctx.route('**/firebase-app-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=FAKE))
+    ctx.route('**/firebase-app-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=FAKE + COMPAT))
     ctx.route('**/firebase-auth-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
     ctx.route('**/firebase-firestore-compat.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
     ctx.add_init_script(INIT % user)
@@ -125,7 +127,7 @@ with sync_playwright() as p:
             pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-parent-view.png'), full_page=True)
             chips.nth(1).click(); pg.wait_for_timeout(200)
             ok(pg.locator('#parentView h3').first.inner_text().startswith('Parent view: Test Student C') and S('phDone') == '1 / 18', f'{tag}: choosing the other student shows their data')
-            w = pg.evaluate("__WRITES.filter(x=>x.id!=='p2').map(x=>x.id)")
+            w = pg.evaluate("__WRITES.filter(x=>x.id!=='p2'&&!x.id.startsWith('p2/')).map(x=>x.id)")
             ok(not w, f'{tag}: no write to any student document (writes to: {w})')
             pg.click('#navBack'); pg.wait_for_timeout(100)
             ok(pg.locator('#homeView').is_visible() and pg.locator('.chapter-card').count() == 18, f'{tag}: Home works again after the parent view')

@@ -35,6 +35,7 @@ function makeApp(store = {}, cloud = null) {
     set: async (d, o) => { writes.push({ id, keys: Object.keys(d), o }); if (cloud) cloud[id] = o && o.mergeFields ? Object.assign({ ...(cloud[id] || {}) }, ...o.mergeFields.map(f => ({ [f]: clone(d[f]) }))) : { ...(cloud[id] || {}), ...clone(d) }; } });
   const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateChanged: cb => { authCb = cb }, signOut() {} }), { GoogleAuthProvider: function () {} }),
     firestore: () => ({ collection: () => ({ doc: docRef, where: () => ({ get: async () => ({ docs: [] }) }) }) }) };
+  firebase.firestore = require(require("path").join(__dirname, "fs-compat.js"))(firebase.firestore);  // course layer: sub-collections and batch()
   const app = new Function("document", "localStorage", "firebase", "alert", "navigator", code + `;return{
     get abilityTests(){return abilityTests},set abilityTests(v){abilityTests=v},get abRun(){return abRun},get history(){return history},get mistakes(){return mistakes},
     get progress(){return progress},set progress(v){progress=v},get chapterScores(){return chapterScores},get currentChapter(){return currentChapter},get goalByDay(){return goalByDay},

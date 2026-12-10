@@ -13,6 +13,10 @@
 !docs/**/
 !docs/**/*.md
 
+# --- Allowed: course content files (content/<course>.js, written by a sympy script; docs/courses-design.md 2.5)
+!content/
+!content/*.js
+
 # --- Allowed: the Firestore security rules (no secrets; every change is reviewed in a PR and tested in the emulator)
 !firestore.rules
 
@@ -43,6 +47,9 @@ firebase.json
 firebase-debug.log
 *.json
 !tests/rules/package.json
+# the Year 9 ID snapshot (docs/courses-design.md 2.3) and the Firestore index settings (no secrets)
+!tests/ids-y9.json
+!firestore.indexes.json
 .env*
 .claude/
 node_modules/

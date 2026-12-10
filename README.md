@@ -117,14 +117,23 @@ and escaped before it is shown. It is read only and shows:
 - Signed out, everything (progress, scores, mistakes book, disputes, daily history and goal) is saved in the browser
   (`localStorage`) on that device.
 - **Sign in with Google** (top right) to save it to Firebase, so it follows the student across devices.
-  - Data lives in one Firestore document per user: `users/{uid}`.
-  - It also holds `parentEmails` (linked parents, lower-case) and `displayName` (from Google, for the Parent view).
-    A parent's own document holds `parentAccepted` and `parentDeclined` (student uids the parent said Yes or No to).
-  - Security rules (`firestore.rules`): each signed-in user reads and writes only their own document; a linked parent
-    with a verified email may only read it. The rules are deployed by hand (Firebase console or
-    `firebase deploy --only firestore:rules`) after a PR that changes them is merged.
-  - On the first sign-in, data saved on the device is merged into the cloud copy. The merge rules are in
-    `docs/decisions-review-streak.md`.
+  - Data lives in Firestore (the course layer, `docs/courses-design.md`): each course's progress in
+    `users/{uid}/courses/{courseId}` (Year 9 is `y9`), and the account document `users/{uid}`, which holds the
+    daily goal and history (one goal across all courses), `courseIds`, `lastCourse`, and, for older app versions,
+    a copy of the Year 9 progress (the legacy fields, written with every Year 9 save).
+  - The account document also holds `parentEmails` (linked parents, lower-case) and `displayName` (from Google, for
+    the Parent view). A parent's own document holds `parentAccepted` and `parentDeclined` (student uids the parent
+    said Yes or No to).
+  - Security rules (`firestore.rules`): each signed-in user reads and writes only their own documents; a linked
+    parent with a verified email may only read the student's account document and course documents. Index
+    exemptions (`firestore.indexes.json`) turn off indexing of the progress maps. Both are deployed by hand, only
+    when the repo owner says so (`tests/README.md`, "Deploying rules and indexes").
+  - At every sign-in, data saved on the device (if it changed since its last merge) and the legacy fields are merged
+    into the course document, in one batch. The merge rules are in `docs/decisions-review-streak.md`.
+  - Nothing is written to the cloud until that sign-in read has worked. If it fails (offline), answers are saved on
+    the device as when signed out, the Me panel says "Not synced yet", and the app tries again when it is back online,
+    when the page is shown again, or on a save 30 s after the last try (`docs/courses-design.md` 2.12).
+- Only courses that have content are offered. Today that is Year 9 only, so there is no course picker.
 
 ## Run locally
 
@@ -151,11 +160,13 @@ Use `--no-browser` to skip the Playwright suites. `tests/README.md` lists what e
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole app: HTML, CSS, JavaScript and all chapter content in one file. |
+| `index.html` | The whole app: HTML, CSS, JavaScript, the course list (`COURSES`) and all Year 9 chapter content in one file. |
+| `content/` | Content of the other courses, one file each (`content/s4.js`: Stage 4, not offered yet), loaded only when the course is chosen. |
 | `CLAUDE.md` | Project rules: git workflow, documentation, content and testing rules. |
 | `CHANGELOG.md` | What changed in each release, with test summaries. |
-| `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the added questions), `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak), `docs/decisions-review-chapters.md` (how the Ch 10 / Ch 20 review chapters are covered) `docs/diagram-audit.md` (which questions and Summary cards need diagrams, and the plan for a diagram engine) `docs/requirements-assessment.md` (the on-hold ability test and exam) and `docs/courses-design.md` (the planned course layer: more than one course, design and inventory). |
+| `docs/` | Plans, review lists and decision records: `docs/new-questions-review.md` (the added questions), `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak), `docs/decisions-review-chapters.md` (how the Ch 10 / Ch 20 review chapters are covered) `docs/diagram-audit.md` (which questions and Summary cards need diagrams, and the plan for a diagram engine) `docs/requirements-assessment.md` (the on-hold ability test and exam) and `docs/courses-design.md` (the course layer: more than one course; design, decisions and as-built notes). |
 | `firestore.rules` | Firestore security rules (tracked so changes are reviewed in PRs; tested in the emulator by `tests/rules_emulator.py`). |
+| `firestore.indexes.json` | Firestore single-field index exemptions for the progress maps (deployed by hand, like the rules). |
 | `tests/` | Every test suite and `run-all.py`, the full test run (see `tests/README.md`). Output goes to the git-ignored `tests/output/`. |
 | `.gitignore` | Ignores everything except the files above (the local folder also holds textbook PDFs). |
 

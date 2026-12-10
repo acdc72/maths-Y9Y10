@@ -15,6 +15,7 @@ function boot(store, cloud) {
     firestore: () => ({ collection: () => ({ doc: id => ({ get: async () => ({ exists: !!cloud[id], data: () => JSON.parse(JSON.stringify(cloud[id])) }), set: async (d, o) => { writes.push({ o: o || null, keys: Object.keys(d) }); (cloud[id] = o && o.mergeFields ? Object.assign({ ...(cloud[id] || {}) }, ...o.mergeFields.map(f => ({ [f]: JSON.parse(JSON.stringify(d[f])) }))) : o && o.merge ? { ...(cloud[id] || {}), ...JSON.parse(JSON.stringify(d)) } : JSON.parse(JSON.stringify(d))); } }) }) }) };
   const api = "{CHAPTERS,QBYID,hashId,sydneyDate,mergeData,recordWrong,recordRight,bookEntries,disputeAnswer,disputesText,removeDispute,resetScores,markChapterDone,checkAnswer,selfMark,openReview,buildQuestions,reviewCardHtml," +
     "get s(){return snapshot()},set cq(v){currentQuestions=v},set ch(v){currentChapter=v},set sc(v){scores=v},get la(){return lastAnswers},get review(){return reviewMode},get cqs(){return currentQuestions}}";
+  firebase.firestore = require(require("path").join(__dirname, "fs-compat.js"))(firebase.firestore);  // course layer: sub-collections and batch()
   const app = new Function("document", "localStorage", "firebase", "Date", "window", "navigator", code + ";return " + api + ";")(document, localStorage, firebase, FakeDate, { scrollTo() {}, isSecureContext: false }, {});
   const els = new Proxy(raw, { get: (t, k) => el(k) }); app.auth = u => authCb(u);
   return { app, els, writes };
