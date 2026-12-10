@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 1a: Stage 4 course, Year 7 units — PR #22, branch `feature/s4-year7`
+## 2026-12-10 — Phase 1a: Stage 4 course, Year 7 units — PR #22, branch `feature/s4-year7`
 - **New course offered: "Years 7–8 Review" (`s4`, short "Years 7–8").** Home shows a picker (Year 9, Years 7–8). The
   s4 home has a "Year 7" heading over its 10 unit cards (Year 8 comes in Phase 1b); Year 9's home has no heading and is
   unchanged. Units, in order: Integers, Fractions and decimals, Percentages, Algebraic expressions, Equations, Primes,
