@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Stable Year 9 pixel check — branch `fix/y9-pixels-ready`
+## 2026-12-12 — Stable Year 9 pixel check — PR #26, branch `fix/y9-pixels-ready`
 - **`tests/y9_pixels_ui.py` waits for a ready state, not a fixed time.** It waited 700 ms after loading, so on the live
   site it sometimes took the screenshot before Firebase had drawn the sign-in area (PR #25's live run: one mismatch in
   the top strip, y 12–48, of the 320 px light practice page; 4 reruns passed). Now, on both pages being compared, each
