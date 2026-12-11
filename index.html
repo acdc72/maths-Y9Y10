@@ -1716,27 +1716,33 @@ function notSimplest(val,q){const u=ratioOf(val);if(!u)return false;
 const wordKey=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/\.+$/,'');
 function wordMatch(val,q){const u=wordKey(val);if(!u)return false;
   return [q.a,...(q.accept||[]),...(q.alts||[])].some(w=>{const k=wordKey(w),pl=k.match(/^(.+)\(s\)$/);return pl?u===pl[1]||u===pl[1]+'s':u===k;});}
-// kind: 'time'  "8:35 pm" = "8:35pm" = "8.35 pm" = "20:35"; "8:35" with no am or pm only when the question has none
+// kind: 'time'  "8:35 pm" = "8:35pm" = "8.35 pm" = "20:35" = "20.35" (h.mm is read as h:mm, for time questions only).
+// An answer with am/pm: a 12-hour time without am/pm that is right with the suffix ("8:35", "8.35") gets 'ampm' ("Add am
+// or pm."). An answer without am/pm: "8:35" alone is right only when the question has no am/pm.
 const AMPM_RE=/\d\s*[ap]\.?m\b/i;
 function timeOf(s){const t=String(s).toLowerCase().replace(/\s+/g,'').replace(/([ap])\.?m\.?$/,'$1m');
   const m=t.match(/^(\d{1,2})(?:([:.])(\d{2}))?(am|pm)?$/);if(!m)return null;const h=+m[1],mi=m[3]?+m[3]:0;if(mi>59)return null;
-  if(m[4]){if(h<1||h>12)return null;return{t:(h%12)*60+mi+(m[4]==='pm'?720:0)};}
-  if(m[2]!==':'||h>23)return null;
+  if(m[4]){if(h<1||h>12)return null;return{t:(h%12)*60+mi+(m[4]==='pm'?720:0),ap:true};}
+  if(!m[2]||h>23)return null;
   return h>12||h===0||m[1].length===2&&m[1][0]==='0'?{t:h*60+mi}:{t:(h%12)*60+mi,half:true};}  // "8:35": am or pm not said
-function timeMatch(val,q){const u=timeOf(val);if(!u)return false;
-  return [q.a,...(q.alts||[])].some(a=>{const c=timeOf(a);if(!c)return false;
-    if(u.half||c.half)return !AMPM_RE.test(plainText(q.q||''))&&u.t%720===c.t%720;return u.t===c.t;});}
-// Mark a typed answer: 'right', 'wrong', or 'simplest' (the right value, not in simplest form: not a mistake).
+function timeMark(val,q){const u=timeOf(val);if(!u)return 'wrong';let nudge=false;
+  for(const a of [q.a,...(q.alts||[])]){const c=timeOf(a);if(!c)continue;
+    if(u.half&&c.ap){if(u.t%720===c.t%720)nudge=true;continue;}
+    if(u.half||c.half){if(!AMPM_RE.test(plainText(q.q||''))&&u.t%720===c.t%720)return 'right';continue;}
+    if(u.t===c.t)return 'right';}
+  return nudge?'ampm':'wrong';}
+// Mark a typed answer: 'right', 'wrong', 'simplest' (the right value, not in simplest form) or 'ampm' (a time right
+// but for its am/pm). 'simplest' and 'ampm' are not mistakes; they use up the first try.
 // A multiple-choice question is answered only by tapping a choice (checkChoice), never by typed text.
 function markAnswer(val,q){
   if(!q||q.mc)return 'wrong';
   if(q.kind==='word')return wordMatch(val,q)?'right':'wrong';
-  if(q.kind==='time')return timeMatch(val,q)?'right':'wrong';
+  if(q.kind==='time')return timeMark(val,q);
   if(q.mixed){val=mixedToFrac(val);q=Object.assign({},q,{a:mixedToFrac(q.a),alts:(q.alts||[]).map(mixedToFrac)});}
   if(q.simplest&&notSimplest(val,q))return 'simplest';
   return markTyped(val,q)?'right':'wrong';}
 function isCorrect(val,q){return markAnswer(val,q)==='right';}
-function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(res==='simplest'){fb.className='q-feedback show near';fb.textContent='Correct value, but give it in simplest form.';card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — check your working, or tap the hint.<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
+function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(res==='simplest'||res==='ampm'){fb.className='q-feedback show near';fb.textContent=res==='ampm'?'Add am or pm.':'Correct value, but give it in simplest form.';card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — check your working, or tap the hint.<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
 // Multiple choice (mc: five options, a: "A"–"E"): five tap buttons. The first tap is the answer: the same goal and
 // mistakes-book rules as a typed answer (first try, no hint); no "I think my answer is right". Keys A–E pick a choice.
 const MC_L=['A','B','C','D','E'];

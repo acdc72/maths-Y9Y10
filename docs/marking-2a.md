@@ -26,12 +26,12 @@ A question without one of these fields is marked exactly as before.
 | `mixed: true` | `a: "3/2"` or `a: "1 1/2"` | "1 1/2", "1½", "1 ½", "1 and 1/2", "3/2", "1.5" are right; "21/2" typed with no space is 21/2. Without the field, "1 1/2" is read as 11/2, as before. |
 | `simplest: true` | `a: "3/4"`, `a: "2:3"` | A fraction or ratio of the right value that is not in simplest form ("6/8", "4 : 6", "1:1.5") gets **"Correct value, but give it in simplest form."**: not right, not a mistake (no mistakes book, no dispute link). A decimal of the right value ("0.75") is still right, as before. |
 | `kind: "word"`, `accept: [...]` | `a: "categorical"`, `accept: ["categorical", "category"]` | The answer or a listed word or phrase; case, spaces and a full stop at the end are ignored. A plural is accepted only when listed with "(s)": `"triangle(s)"` accepts "triangle" and "triangles". No maths marking. |
-| `kind: "time"` | `a: "8:35 pm"` | "8:35 pm" = "8:35pm" = "8.35 pm" = "8:35 p.m." = "20:35". "8:35" with no am/pm is right only when the question has no am/pm (a digit followed by am or pm). "08:35" is morning; "8.35" alone is a decimal, not a time. |
+| `kind: "time"` | `a: "8:35 pm"` | "h.mm" is read as "h:mm" (1–2 digit hour, exactly 2 digit minutes 00–59): "8:35 pm" = "8:35pm" = "8.35 pm" = "8:35 p.m." = "20:35" = "20.35"; "10.30" = "10:30". When the answer has am/pm, a 12-hour time without am/pm that is right with the suffix ("8:35", "8.35") gets **"Add am or pm."** (`'ampm'`: not right, not a mistake, the first try is used, as for simplest form); a wrong suffix ("8:35 am") is wrong. When the answer has no am/pm, "8:35" is right only when the question has no am/pm (a digit followed by am or pm). "08:35" is morning. Outside `kind: "time"`, "8.35" is still a decimal. |
 | `mc: [5 options]`, `a: "A"`–`"E"` | `mc: ["21", "27", "29", "33", "39"], a: "C"` | Five tap buttons (A–E in a circle, the option text beside it, at least 44 px high), no text box. The first tap is the answer: right or wrong feedback, all buttons locked. The goal and the mistakes book follow the typed-answer rules (first try, no hint). The hint can be opened before the tap. No "I think my answer is right". Keys A–E (when a choice has focus) pick a choice. Screen readers read each button as "A: 21" in a group named by the question. Typed text never marks an mc question. |
 
 ## 3. Decisions to confirm (differences from the prompt)
 
-1. **The simplest-form reply uses up the first try.** After "6/8" then "3/4", the answer is right but does not count
+1. **The simplest-form reply (and the am/pm nudge) uses up the first try.** After "6/8" then "3/4", the answer is right but does not count
    for today's goal ("Only first-try answers count"). It is not a mistake. Say if it should leave the first try open.
 2. **A wrong multiple-choice tap does not show the right letter**, as a wrong typed answer does not show the answer:
    "❌ Not quite — A is not right. Tap the hint to see why."
@@ -43,7 +43,10 @@ A question without one of these fields is marked exactly as before.
    has a three-letter monomial.
 5. **Two-letter words and units are never reordered** (or, by, cm, mm, km, kg, mL, ha): found by the Year 9 diff,
    where "3 ro 4" and "√15 mc" had become right.
-6. **The plural rule** is written "(s)" in the `accept` list.
+6. **Small rules.** The plural is written "(s)" in the `accept` list. Times (owner fix on PR #24): in `kind: "time"`
+   questions "h.mm" is read as "h:mm", as Australian schools write "10.30"; a time right but for its am/pm gets "Add am
+   or pm." (`'ampm'`, the same kind of nudge as simplest form: not a mistake, the first try is used). Outside
+   `kind: "time"`, "8.35" is a decimal as before.
 
 ## 4. Year 9 safety (`tests/marking-diff.test.js`)
 

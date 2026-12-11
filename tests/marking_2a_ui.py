@@ -2,7 +2,7 @@
 fixture course tests/fixtures/fx-marking.js (one question of each new answer type; added to COURSES by this test, never by
 index.html): the multiple-choice buttons (5 buttons A-E, at least 44 px, the option text beside each letter, screen-reader
 names, no text box, the hint before the tap, the first tap counts, no "I think my answer is right", keys A-E), the
-simplest-form message (not a mistake), and a word, a time and a mixed-number answer typed in.
+simplest-form message (not a mistake), the am/pm nudge at 320 px, and a word, a time and a mixed-number answer typed in.
 Usage: python marking_2a_ui.py [url] [screenshots_dir]"""
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -71,6 +71,12 @@ with sync_playwright() as p:
             if dev in ('phone320', 'iphone'): pg.locator(f'#qc_{j}').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-simplest.png'))
             pg.fill(f'#qi_{j}', '3/4'); pg.press(f'#qi_{j}', 'Enter'); pg.wait_for_timeout(50)
             ok(pg.evaluate(f'scores[{j}]===true'), f'{tag}: simplest: then "3/4" is right')
+            if dev == 'phone320':  # the am/pm nudge (320 px, light and dark)
+                t = pg.evaluate(f"({IDX})('time')"); pg.fill(f'#qi_{t}', '8.35'); pg.press(f'#qi_{t}', 'Enter'); pg.wait_for_timeout(50)
+                st = pg.evaluate(f"({{fb:document.getElementById('qf_{t}').textContent,vis:document.getElementById('qf_{t}').offsetHeight>0,m:!!mistakes[currentQuestions[{t}].id],s:scores[{t}],disp:document.querySelectorAll('#qc_{t} .dispute-link').length}})")
+                ok(st['fb'] == 'Add am or pm.' and st['vis'] and not st['m'] and st['s'] is None and st['disp'] == 0,
+                   f'{tag}: time: "8.35" for 8:35 pm shows "Add am or pm." (not a mistake, no dispute link)')
+                pg.locator(f'#qc_{t}').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-ampm.png'))
             typed = {}
             for k, v in [('word', 'Category.'), ('time', '20:35'), ('mixed', '1 1/2')]:
                 x = pg.evaluate(f"({IDX})('{k}')"); pg.fill(f'#qi_{x}', v); pg.press(f'#qi_{x}', 'Enter'); pg.wait_for_timeout(30); typed[k] = pg.evaluate(f'scores[{x}]')

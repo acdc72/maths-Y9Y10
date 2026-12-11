@@ -31,6 +31,7 @@ function checks(A) {
   const R = (u, q, why) => out.push([`right: "${u}" for "${q.a}"${why ? " (" + why + ")" : ""}`, () => A.markAnswer(u, q) === "right"]);
   const W = (u, q, why) => out.push([`wrong: "${u}" for "${q.a}"${why ? " (" + why + ")" : ""}`, () => A.markAnswer(u, q) === "wrong"]);
   const S = (u, q) => out.push([`simplest form asked: "${u}" for "${q.a}"`, () => A.markAnswer(u, q) === "simplest"]);
+  const AP = (u, q) => out.push([`am/pm asked: "${u}" for "${q.a}"`, () => A.markAnswer(u, q) === "ampm"]);
   const a = (x, extra) => Object.assign({ a: x, q: "" }, extra || {});
   // ---- 2: marking fixes for every question (no field needed)
   R("15yx", a("15xy"), "letters in any order"); R("15xy", a("15yx")); R("6ba(2a+3b)", a("6ab(2a+3b)")); R("6ba(3b+2a)", a("6ab(2a+3b)"));
@@ -73,10 +74,15 @@ function checks(A) {
   // ---- 6: time answers (kind 'time')
   const T1 = a("8:35 pm", { kind: "time", q: "A film starts at 6:50 pm and runs for 1 h 45 min. When does it end?" });
   for (const u of ["8:35 pm", "8:35pm", "8.35 pm", "8.35pm", "20:35", "8:35 p.m.", "8:35 PM"]) R(u, T1, "time");
-  W("8:35", T1, "no am/pm when the question has them"); W("8:35 am", T1); W("20:36", T1); W("8.35", T1); W("835", T1); W("20:35 pm", T1);
+  AP("8:35", T1); AP("8.35", T1); W("8:35 am", T1); W("8.35 am", T1); W("20:36", T1); W("9.35", T1); W("8.5", T1); W("8.355", T1); W("8.60", T1); W("835", T1); W("20:35 pm", T1);
   const T2 = a("20:35", { kind: "time", q: "A train leaves at 19:50 and the trip takes 45 minutes. When does it arrive?" });
   R("8:35", T2, "the question has no am/pm"); R("20:35", T2); R("8:35 pm", T2); W("8:35 am", T2); W("9:35", T2); W("08:35", T2, "08:35 is morning");
+  R("20.35", T1, "h.mm is h:mm"); R("8.35pm", T1); AP("8:35", a("8:35 pm", { kind: "time", q: "When does it end?" }));
+  const T3 = a("10:30", { kind: "time", q: "A lesson starts at 9:45 and lasts 45 minutes. When does it end?" });
+  R("10.30", T3, "h.mm is h:mm"); R("10:30", T3); W("10.3", T3); W("10.31", T3); W("1030", T3);
   R("12:05 am", a("00:05", { kind: "time", q: "" })); R("12:00 pm", a("12:00 pm", { kind: "time", q: "noon is 12:00 pm" })); W("12:00 am", a("12:00 pm", { kind: "time", q: "noon is 12:00 pm" }));
+  out.push(["outside kind time, \"8.35\" is still a decimal (8.35 right, 8:35 and 8.350 as before)", () =>
+    A.markAnswer("8.35", a("8.35")) === "right" && A.markAnswer("8.35", a("8:35")) === "wrong" && A.markAnswer("8.35", a("8.4")) === "wrong" && A.markAnswer("8.35", a("8:35 pm")) === "wrong"]);
   // ---- 7: multiple choice
   out.push(["MC: typed text never answers a multiple-choice question (not even the right letter)", () => ["C", "c", "29", "C: 29"].every(u => A.markAnswer(u, MCQ) === "wrong" && !A.isCorrect(u, MCQ))]);
   out.push(["MC: the card has 5 buttons A–E with the option text, no text box, no dispute link", () => {
@@ -101,6 +107,11 @@ function checks(A) {
     const inp = A.els.qi_0 || (A.els.qi_0 = {}); inp.value = "6/8"; A.checkAnswer(0); const s1 = JSON.parse(JSON.stringify(A.state())), msg = A.els.qf_0.textContent, cls1 = A.els.qf_0.className;
     inp.value = "3/4"; A.checkAnswer(0); const s2 = A.state();
     return msg === "Correct value, but give it in simplest form." && cls1.includes("near") && !s1.mistakes[q.id] && s1.scores[0] === undefined && s2.scores[0] === true && !s2.mistakes[q.id]; }]);
+  out.push(["am/pm nudge: \"Add am or pm.\"; not a mistake, not right, first try used; then \"8:35 pm\" is right but not first try", () => {
+    const q = { id: "fx-t1", ch: 1, s: "L1", q: "A film starts at 6:50 pm and runs for 1 h 45 min. When does it end?", kind: "time", a: "8:35 pm", h: "" }; A.start([q]);
+    const inp = A.els.qi_0 || (A.els.qi_0 = {}); inp.value = "8.35"; A.checkAnswer(0); const s1 = JSON.parse(JSON.stringify(A.state())), msg = A.els.qf_0.textContent, cls = A.els.qf_0.className;
+    inp.value = "8:35 pm"; A.checkAnswer(0); const s2 = A.state();
+    return msg === "Add am or pm." && cls.includes("near") && !s1.mistakes[q.id] && s1.scores[0] === undefined && s1.tried[0] === true && s2.scores[0] === true && !(s2.history[A.sydneyDate()] > 0); }]);
   return out;
 }
 function run(A) { const r = {}; for (const [n, f] of checks(A)) { let v = false; try { v = !!f(); } catch (e) { v = false; } r[n] = v; } return r; }

@@ -28,7 +28,7 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
   "Factorise", "Expand", a stated rounding and "x = …" vs "y = …" still decide (`docs/marking-2a.md`).
 - **Answer types set on a question** (`docs/marking-2a.md`): mixed numbers ("1 1/2", "1½", "1 and 1/2"), simplest form
   ("6/8" gets "Correct value, but give it in simplest form.", not a mistake), word answers with a list of accepted
-  words, times ("8:35 pm" = "20:35"), and **multiple choice**: five tap buttons A–E (or keys A–E); the first tap is the
+  words, times ("8:35 pm" = "20:35" = "20.35"; "8.35" alone gets "Add am or pm."), and **multiple choice**: five tap buttons A–E (or keys A–E); the first tap is the
   answer, with the same goal and mistakes-book rules as a typed answer and no "I think my answer is right".
 - A **symbol toolbar** (x², x³, ^, √, π, ±, °, ≤, ≥, −, ( )) sits under every answer box.
 - **Proof questions** show a model proof, then the student marks themselves with **I got it** / **Not yet**.

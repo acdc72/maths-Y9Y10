@@ -15,8 +15,10 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **New answer types, set by a field on the question** (a question without one is marked as before): `mixed: true`
   ("1 1/2", "1½", "1 and 1/2" = 3/2; "21/2" is still 21/2); `simplest: true` (an equal fraction or ratio not in
   simplest form gets "Correct value, but give it in simplest form.", not a mistake); `kind: "word"` with `accept`
-  (case, spaces and a final full stop ignored; a plural only when listed as "word(s)"); `kind: "time"` ("8:35 pm" =
-  "8:35pm" = "8.35 pm" = "20:35"; "8:35" alone only when the question has no am/pm); `mc` (5 options, `a` "A"–"E"):
+  (case, spaces and a final full stop ignored; a plural only when listed as "word(s)"); `kind: "time"` ("h.mm" read as
+  "h:mm": "8:35 pm" = "8:35pm" = "8.35 pm" = "20:35" = "20.35", "10.30" = "10:30"; when the answer has am/pm, "8:35" or
+  "8.35" gets "Add am or pm.", not a mistake, first try used, and "8:35 am" stays wrong; outside time questions "8.35"
+  is still a decimal); `mc` (5 options, `a` "A"–"E"):
   five tap buttons, at least 44 px, letter A–E with the option text beside it, no text box; the first tap is the
   answer, with the typed-answer rules for the goal and the mistakes book (first try, no hint); the hint is open
   before the tap; no "I think my answer is right"; keys A–E; screen readers read "A: 21" in a group named by the
@@ -31,16 +33,19 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Stage 4:** `sympy_s4_bank.py` no longer adds the letter-order and prime-factor-order alts (345 → 301 alts); the
   bracket forms stay. The student-form checks still pass, with 8 more (2^3 3^2, 3²2³, 10×π, π10, 60+9π/2 and 9π/2+60
   accepted; 2^33^2 and 60+9π rejected). Questions and IDs unchanged; `content/s4.js` and its version change.
-- **Tests:** `marking-2a.test.js` (new, 161 checks: every rule with right and wrong forms, the multiple-choice
+- **Tests:** `marking-2a.test.js` (new, 175 checks: every rule with right and wrong forms, the multiple-choice
   flow on a stub page, and 6 deliberate faults: mixed numbers off, simplest not enforced, word synonyms ignored, time
   am/pm ignored, a second MC tap counted, an MC answer accepted from the text box). `marking_2a_ui.py` (new,
-  104 browser checks with the TEST-ONLY fixture course `tests/fixtures/fx-marking.js` at 320 px, iPhone, iPad and
+  106 browser checks with the TEST-ONLY fixture course `tests/fixtures/fx-marking.js` at 320 px, iPhone, iPad and
   laptop, light and dark). `y9_pixels_ui.py` (new, 24 pixel comparisons). `.gitignore` allows
   `tests/marking-changes-2a.json`.
 - **Test results:** baseline on main before the branch: local 55/55 and `--live` 56/56 suites (the two emulator
   suites re-run on their own after a port clash from running both at once). On the branch: local `run-all.py` 58/58
   suites; `--live` (the live page is main, before this PR) 59/59: the new 2a suites report "nothing to check" on
   main, the marking diff is 0 there, and the Year 9 pixel check passes.
+- **Owner fix on PR #24 (time answers):** "h.mm" read as "h:mm" in `kind: "time"` questions, and the "Add am or pm."
+  nudge (`'ampm'`). After the fix: local `run-all.py` 58/58 suites; the marking diff is still the same 111 approved
+  Year 9 changes and no new one.
 
 ## 2026-12-11 — Phase 1b: Stage 4 Year 8 units and the ability-test link — PR #23, branch `feature/s4-year8`
 - **Eight Year 8 units in "Years 7–8 Review" (`s4`):** 11 Pythagoras' theorem (MA4-PYT-C-01), 12 Circles (MA4-LEN-C-01,
