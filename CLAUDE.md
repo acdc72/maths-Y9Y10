@@ -112,6 +112,11 @@
   crossing (column and picture axes from 0); sectors match their values; tables, trees and Venn
   diagrams add up (a "?" must be solvable); the answer is never printed in the figure (tick
   numbers aside). tests/figures-2b.test.js checks every such figure in every course.
+- Geometry and number figures (docs/figures-2b2.md): `numberline`, `clock`, `fraction`, `circle`,
+  `polygon`, `parallel`, `angpoint`, `rectilinear`, `cubes`, `net`. Drawn to scale; every numbered
+  angle within 0.5° of its label; ticks, points and clock hands exact; equal-side ticks and parallel
+  arrows only where true; a net must fold into its solid; an unknown angle carries only its letter; a
+  clock's alt text never gives the time. tests/figures-2b2.test.js checks every such figure in every course.
 - Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every
   course. Every question accepts letters of a monomial and prime powers in any
   order, π forms (10×π = π10 = 10π, 9π/2 = 4.5π) and the units the marker

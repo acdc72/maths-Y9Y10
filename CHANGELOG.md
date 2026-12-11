@@ -3,6 +3,42 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 2b-2: geometry and number figures (engine only) — branch `feature/figures-2b2`
+- **Ten new figure types for `renderFig`** (`index.html`; formats, drawing and accuracy rules and decisions in
+  `docs/figures-2b2.md`):
+  - `numberline`: whole numbers, negatives, fractions, mixed numbers or decimals; points, arrows, jumps and "?";
+  - `clock`: an analogue face with minute marks and both hands;
+  - `fraction`: bars, circles and grids (hundredths), one or more models;
+  - `circle`: centre, radius, diameter, chords, an arc, a sector with its angle, named points;
+  - `polygon`: any polygon or a regular one, with side labels, equal-side ticks, parallel arrows, angle arcs,
+    right-angle marks and an exterior angle;
+  - `parallel`: two parallel lines and a transversal, angles at any of the 8 positions;
+  - `angpoint`: angles at a point, vertically opposite angles, angles on a straight line;
+  - `rectilinear`: L-, U- and step shapes with side labels, "?" and a dashed split line;
+  - `cubes`: unit-cube stacks in isometric view from a height map;
+  - `net`: nets of a cube, rectangular prism, triangular prism and square pyramid, with dashed fold lines.
+
+  All are SVG, light and dark, inside the viewBox, at most 300 units wide, with an alt text. Labels are 16 units and
+  tick numbers 15, under the label rules 5.9, 5.11 and 5.12 and the 2b-1 rules. The answer is never in a figure or its
+  alt text. A clock's alt text names where the hands point, never the time. A number line's alt text places marks
+  against the ticks.
+- **No question changes.** The Year 9 ID snapshot, the s4 version (35fd044df8), `content/s4.js`, the Year 9 pixel check
+  and the marking diff are unchanged. The figures are used only by the TEST-ONLY fixture course
+  `tests/fixtures/fx-figures-2b2.js` (30 questions, 2 to 4 per type, the busiest allowed cases included). Its
+  answers can be checked by hand: see the table in `docs/figures-2b2.md`.
+- **The canvas is unchanged.** The new types use the 2b-1 helpers. There is new CSS only for clock hands, a highlighted
+  arc, fraction parts, net faces and three cube-face tints.
+- **Docs.**
+  - `docs/figures-2b2.md` (new), `README.md`, `CLAUDE.md` (a Geometry and number figures rule) and `tests/README.md`.
+  - In docs/s4-questions-review.md's hand-written "Deferred to Phase 2" table, the L-shape, kite, parallel lines,
+    angles at a point (and clock), circle and sector, and polygon angle rows say "Engine ready, used in 2c".
+- **Tests.** New: `tests/figures-2b2.test.js`, 227/227 with 27 deliberate faults, all caught. It folds every net in 3D
+  and works out every fixture answer again from the data. `tests/figures_2b2_ui.py` passes 68/68 on 4 devices in light
+  and dark, with screenshots in `tests/output/figures-2b2/` (not committed). `tests/figure_labels_ui.py` now also
+  measures every fixture figure and the Practice-card marks at 320 and 390 px (33/33). Both new suites are in
+  `run-all.py`. Full local run: **62 of 62 suites passed**. The Year 9 ID snapshot (10/10), Year 9 pixels identical to
+  main (25/25), the marking diff equal to the approved list (5/5), and `content/s4.js` and its version are unchanged.
+
 ## 2026-12-12 — Stable Year 9 pixel check — PR #26, branch `fix/y9-pixels-ready`
 - **`tests/y9_pixels_ui.py` waits for a ready state, not a fixed time.** It waited 700 ms after loading, so on the live
   site it sometimes took the screenshot before Firebase had drawn the sign-in area (PR #25's live run: one mismatch in

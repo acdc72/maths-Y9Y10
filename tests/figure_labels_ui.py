@@ -10,7 +10,9 @@ added to the test's copy of the gallery page and checked the same way. The SVG i
 not depend on the screen size; it runs once, in light mode at 390 px. It also checks that "13 cm" in 7-078n7h1 sits
 beside a side's midpoint, far from the dimension lines. Every Stage 4 figure (the s4 gallery) is checked the same way, and every figure of the Phase 2b-1 fixture course
 (tests/fixtures/fx-figures-2b.js: dot plots, column, picture, sector and line graphs, trees, two-way tables, Venn diagrams),
-with dots, symbols and bars counted as strokes.
+with dots, symbols and bars counted as strokes, and of the Phase 2b-2 fixture course (tests/fixtures/fx-figures-2b2.js: number
+lines, clocks, fraction models, circles, polygons, parallel lines, angles at a point, rectilinear shapes, cube stacks, nets),
+whose ticks and angle arcs are also measured at 320 and 390 px in their Practice cards.
 Part 2, at 320 and 390 px in the real Summary and Practice cards: ticks and arcs big enough to read (see MARKS).
 Step 4 (5.12), solids and composite shapes: every dimension label (or its pointer's start) is nearer its own edge, radius line
 or dimension line than any other stroke of the figure, measured along the real strokes (ellipse arcs, rims, dashed hidden
@@ -166,6 +168,7 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
 # Phase 2b-1: the same measure, with filled dots and picture symbols (no outline) counted as strokes too
 MEASURE_2B = MEASURE.replace("""const shapes=[...svg.querySelectorAll('line,polyline,polygon,path')].filter(e=>getComputedStyle(e).stroke!=='none')""", """const shapes=[...svg.querySelectorAll('line,polyline,polygon,path,circle')].filter(e=>getComputedStyle(e).stroke!=='none'||e.matches('.fpt,.fsym'))""")
 assert MEASURE_2B != MEASURE
+FXG = "{id:'fxg',title:'Fixture Figures 2',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b2.js',version:'test',unitWord:'units'}"
 FXF = "{id:'fxf',title:'Fixture Figures',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b.js',version:'test',unitWord:'units'}"
 
 with sync_playwright() as p:
@@ -258,6 +261,22 @@ with sync_playwright() as p:
         pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
     else:
         ok(True, 'Phase 2b-1: this page has no data and graph figures yet (main before Phase 2b-1): nothing to check')
+    # Phase 2b-2 (docs/figures-2b2.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b2.js under
+    # the same rules: no label on another label, a line, an arc, a tick mark, an arrow, a dot, a clock mark or a cube edge; every
+    # side label nearer its own side, every angle and vertex label nearer its own vertex. On --live before Phase 2b-2 there is
+    # nothing to check.
+    if pg.evaluate("typeof figNumline==='function'"):
+        pg.evaluate(f"COURSES.push({FXG});switchCourse('fxg')"); pg.wait_for_function("ACTIVE.id==='fxg'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b2 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m2 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxg-')]; o2 = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxg-')]
+        bad2 = [(f['id'], m) for f in m2 + o2 for m in f['bad']]
+        for i, m in bad2: print(f'  {i}: {m}')
+        ok(n_2b2 >= 20 and len(m2) == n_2b2 and len(o2) == n_2b2 and not bad2,
+           f'Phase 2b-2: every fixture geometry and number figure ({len(m2)} of {n_2b2}, {sum(f["n"] for f in m2)} labels) has no label on another label, a line, an arc, a mark or a dot, and every side, angle and vertex label nearer its own part' + (f' — {len(bad2)} problems' if bad2 else ''))
+        ok(sum(f['own'] for f in o2) >= 20 and sum(f['vtx'] for f in o2) >= 25, f'Phase 2b-2: labels tagged with what they label ({sum(f["own"] for f in o2)} side labels, {sum(f["vtx"] for f in o2)} angle and vertex labels)')
+        pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
+    else:
+        ok(True, 'Phase 2b-2: this page has no geometry and number figures yet (main before Phase 2b-2): nothing to check')
 
     for W in (320, 390):
         pg = b.new_page(viewport={'width': W, 'height': 700}, color_scheme='light')
@@ -276,6 +295,15 @@ with sync_playwright() as p:
         ok(marked and not bad, f'{W} px: ticks and arcs readable in {len(marked)} figures with marks (cards and Practice)'
            + (f' — {len(bad)} with problems' if bad else ''))
         ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{W} px: no sideways scroll')
+        # Phase 2b-2: the fixture course's ticks and angle arcs readable in its Practice cards on this phone
+        if pg.evaluate("typeof figNumline==='function'"):
+            pg.evaluate(f"COURSES.push({FXG});switchCourse('fxg')"); pg.wait_for_function("ACTIVE.id==='fxg'", timeout=10000)
+            pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(200)
+            mk = pg.evaluate(MARKS, '#tabPractice')
+            for f in mk:
+                for m in f['bad']: print(f'  {W} px fixture {f["id"]}: {m}')
+            ok(len(mk) >= 9 and not any(f['bad'] for f in mk), f'{W} px: Phase 2b-2 fixture: ticks and arcs readable in {len(mk)} figures with marks' + (f' — {sum(1 for f in mk if f["bad"])} with problems' if any(f['bad'] for f in mk) else ''))
+            ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{W} px: Phase 2b-2 fixture: no sideways scroll')
         ok(not errs, f'{W} px: no page errors' + (f' — {errs[:2]}' if errs else ''))
     b.close()
 print(f'RESULT {sum(res)}/{len(res)}')
