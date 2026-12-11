@@ -3,6 +3,26 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-12 — Stable Year 9 pixel check — PR #26, branch `fix/y9-pixels-ready`
+- **`tests/y9_pixels_ui.py` waits for a ready state, not a fixed time.** It waited 700 ms after loading, so on the live
+  site it sometimes took the screenshot before Firebase had drawn the sign-in area (PR #25's live run: one mismatch in
+  the top strip, y 12–48, of the 320 px light practice page; 4 reruns passed). Now, on both pages being compared, each
+  screenshot waits for `document.fonts.ready`, for Firebase to report the signed-out state with the "Sign in" button
+  drawn (or for Firebase to have failed to load), and then for two drawn frames. The fixed waits are kept only as upper
+  limits (10 s after loading, 3 s after each screen); a new 25th check fails if one is reached.
+- **A retake only for 1-level anti-aliasing noise.** The first of the 5 live runs below still failed once, after the
+  ready state: 40 pixels at the rounded corners of the top-bar buttons (rows 12 and 48 of the iPhone dark Me page),
+  each off by 1 colour level, the same strip as in PR #25. It is Chromium drawing the same page slightly differently
+  between loads, not a timing problem: 44 repeat screenshots of one page all matched, so it is rare (about 1 in 100
+  comparisons). Now, when every differing pixel is off by at most 1 level, both pages are screenshot again in fresh tabs
+  (up to 2 more times); a pair still passes only on an exact match, and the line says when a retake was needed. Any
+  larger difference fails at once. Checked by hand with two faults in main's copy (scratch, not committed): a 1-level
+  background change fails after 3 tries; a 10-level one fails with no retake.
+- **No app change.** `index.html` and every other suite are unchanged.
+- **Tests:** full local run before the change 60/60 (main e102cf6). After: local 60/60 (pixel suite 25/25);
+  `y9_pixels_ui.py` against the live site 5 times in a row (the URL `--live` uses): 25/25 every time, no retake needed.
+  The first try, with the ready state only, gave 24/25 (the corner noise above), which led to the retake rule.
+
 ## 2026-12-11 — Phase 2b-1: data and graph figures (engine only) — PR #25, branch `feature/figures-2b1`
 - **Eight new figure types for `renderFig`** (`index.html`; formats, drawing rules and decisions in `docs/figures-2b.md`):
   - `dotplot`, `column` and `picture`;
