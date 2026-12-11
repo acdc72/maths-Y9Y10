@@ -29,13 +29,26 @@ before the branch workflow in `CLAUDE.md` was adopted.
   - Dot plot, column and sector graphs (Unit 10), the distance–time graph (Unit 14), and tree diagrams and two-way
     tables (Unit 18) are marked "engine ready, used in 2c".
 - **Tests:**
-  - `figures-2b.test.js` checks every rule in docs/figures-2b.md section 3 on the data and on the drawn SVG, with 11
+  - `figures-2b.test.js` checks every rule in docs/figures-2b.md section 3 on the data and on the drawn SVG, with 14
     deliberate faults.
   - `figures_2b_ui.py` checks the fixture course on 4 devices, light and dark, and saves screenshots to
     `tests/output/figures-2b/`, which are not committed.
   - `figure_labels_ui.py` now also measures every fixture figure: overlaps, lines, bars, dots and symbols, and
     tree-label ownership.
   - Both new suites are in `run-all.py`.
+  - Owner's review of PR #25, on the same branch:
+    - **Tree labels.** Between two groups of ends from different points there is now 18 units more for each stage
+      back to where their paths split, so labels of neighbouring branches no longer stack ("1/2" over "1/2" was 3.8
+      units apart). The closest two branch labels are now 17.8 units apart by the canvas's estimate and 18.3 by the
+      browser's font metrics.
+    - **New rule.** Any two branch labels are at least 8 units apart. It is checked in `figures-2b.test.js` (with a
+      deliberate fault: the old spacing) and in `figure_labels_ui.py` (with the browser's font metrics).
+    - **Alt texts.**
+      - Sector: each value as given, and the % with `pct`; no computed angle.
+      - Venn shading: in words only ("Everything outside circle A is shaded."), never in set notation.
+      - Tree: every path from the start to an end.
+    - **New check.** The answer is never in the alt text, unless it is a value given in the figure's data. It has
+      deliberate faults for sector angles back in the alt text and for Venn shading in set notation.
   - Two existing tests changed after PR #24 merged:
     - `marking-diff.test.js` called an entry "stale" when it was no longer a difference from main. Now that the 111
       changes are on main, that flagged them all. An entry is now stale when this page no longer gives its approved

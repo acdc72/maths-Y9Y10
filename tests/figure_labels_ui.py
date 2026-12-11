@@ -249,6 +249,12 @@ with sync_playwright() as p:
         ok(n_2b >= 16 and len(m2b) == n_2b and len(o2b) == n_2b and not bad2b,
            f'Phase 2b-1: every fixture data and graph figure ({len(m2b)} of {n_2b}, {sum(f["n"] for f in m2b)} labels) has no label on another label, a line, a bar, a dot or a symbol, and every branch label nearer its own branch' + (f' — {len(bad2b)} problems' if bad2b else ''))
         ok(sum(f['own'] for f in o2b) >= 30, f'Phase 2b-1: tree branch labels checked for ownership ({sum(f["own"] for f in o2b)})')
+        # owner's review of PR #25: in every tree, the ink boxes of any two branch labels at least 8 units apart (browser font metrics)
+        tg = pg.evaluate(r"""()=>{const cv=document.createElement('canvas').getContext('2d');return [...document.querySelectorAll('.gal-item figure[data-fig="tree"] svg')].map(svg=>{
+          const bx=[...svg.querySelectorAll('text[data-own]')].map(t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
+            return [bb.x-m.actualBoundingBoxLeft,base-m.actualBoundingBoxAscent,bb.x+m.actualBoundingBoxRight,base+m.actualBoundingBoxDescent];});let g=1e9;
+          for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const a=bx[i],b=bx[j];g=Math.min(g,Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3])));}return g;});}""")
+        ok(len(tg) >= 3 and min(tg) >= 8, f'Phase 2b-1: in every tree, any two branch labels are at least 8 units apart (closest {min(tg):.1f}; per tree ' + ', '.join(f'{g:.1f}' for g in tg) + ')')
         pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
     else:
         ok(True, 'Phase 2b-1: this page has no data and graph figures yet (main before Phase 2b-1): nothing to check')

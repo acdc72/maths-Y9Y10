@@ -1608,7 +1608,7 @@ function figSector(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(
       if(pts.every(inSec))return C.text(q,str,o);}
     const u=gunit(P(m,1)),oo=Object.assign({},o,figDir(u)),st=P(m,R+2);for(const d of[16,20,24,30,36]){const q=P(m,R+d);if(C.clear(C.ink(q,str,oo))){C.line(st,P(m,R+d-5),'fa');return C.text(q,str,Object.assign(oo,{ptr:st}));}}
     C.line(st,P(m,R+11),'fa');C.text(P(m,R+16),str,Object.assign(oo,{ptr:st}));});
-  return f2wrap(f,C,`Sector graph (pie chart) with ${cats.length} sectors, clockwise from the top: ${cats.map((c,i)=>`${c} ${f1((secs[i][1]-secs[i][0]).toFixed(1)).replace(/\.0$/,'')}°${f.pct?' ('+pc(vals[i])+')':''}`).join(', ')}.`,'sector');}
+  return f2wrap(f,C,`Sector graph (pie chart) with ${cats.length} sectors, clockwise from the top, each sized by its value: ${cats.map((c,i)=>`${c} ${f2n(vals[i])}${f.pct?' ('+pc(vals[i])+')':''}`).join(', ')}.`,'sector');}
 
 // e. line graph (and distance-time graph): a grid line and a number at every step; points on grid crossings, joined by
 // straight segments; a second series dashed with hollow dots, and then a key
@@ -1630,9 +1630,13 @@ function figLine(f){const C=figCanvas(),xa=f.x,ya=f.y,nx=Math.round((xa.to-xa.fr
 
 // f. tree diagram: left to right; each branch from one outcome to the next, its label beside it (above the top branch,
 // below the bottom one, above a middle one); the whole outcome at each end
-function figTree(f){const C=figCanvas(),dep=n=>n.br&&n.br.length?1+Math.max(...n.br.map(dep)):0,D=dep(f),fan3=n=>(n.br||[]).length===3||(n.br||[]).some(fan3),LS=fan3(f)?46:D>=3?34:32,run=D>=3?52:fan3(f)?80:64,W=[0],nodes=[];let lv=0;
-  const walk=(n,s,path)=>{const me={n,s,path};nodes.push(me);if(s)W[s]=Math.max(W[s]||0,figTW(n.o||'',F2L));if(n.br&&n.br.length){me.kids=n.br.map(k=>walk(k,s+1,[...path,k.o||'']));me.y=(me.kids[0].y+me.kids[me.kids.length-1].y)/2;}else{me.y=lv*LS;lv++;}return me;};
-  const root=walk(f,0,[]),xs=[0];for(let s=1;s<=D;s++)xs[s]=(s===1?4:xs[s-1]+W[s-1]+6)+run;
+const F2_TREE_GAP=18;
+function figTree(f){const C=figCanvas(),dep=n=>n.br&&n.br.length?1+Math.max(...n.br.map(dep)):0,D=dep(f),fan3=n=>(n.br||[]).length===3||(n.br||[]).some(fan3),LS=fan3(f)?46:D>=3?34:32,run=D>=3?52:fan3(f)?80:64,GG=F2_TREE_GAP,W=[0],nodes=[];let Y=0,prev=null;
+  // ends of one point are LS apart; between two groups of ends, GG more for each stage back to the point where their paths split,
+  // so the labels of neighbouring branches from different points never stack
+  const walk=(n,s,path,ip)=>{const me={n,s,path};nodes.push(me);if(s)W[s]=Math.max(W[s]||0,figTW(n.o||'',F2L));if(n.br&&n.br.length){me.kids=n.br.map((k,i)=>walk(k,s+1,[...path,k.o||''],[...ip,i]));me.y=(me.kids[0].y+me.kids[me.kids.length-1].y)/2;}
+    else{if(prev){let c=0;while(c<ip.length-1&&ip[c]===prev[c])c++;Y+=(ip.length-1-c)*GG;}me.y=Y;Y+=LS;prev=ip;}return me;};
+  const root=walk(f,0,[],[]),xs=[0];for(let s=1;s<=D;s++)xs[s]=(s===1?4:xs[s-1]+W[s-1]+6)+run;
   C.circle(gp(0,root.y),3,'fpt');const br=[];
   nodes.forEach(m=>{if(m.s)C.text(gp(xs[m.s],m.y),m.n.o||'',{cls:'fl',anchor:'start',base:'central',fs:F2L,role:'o'+m.s});
     (m.kids||[]).forEach((k,j)=>{const a=m.s?gp(xs[m.s]+figTW(m.n.o||'',F2L)+5,m.y):gp(3,m.y),b=gp(xs[k.s]-5,k.y);C.line(a,b,'fs',` data-br="${k.path.join('|')}"`);br.push([a,b,k,j,m.kids.length]);});});
@@ -1641,8 +1645,10 @@ function figTree(f){const C=figCanvas(),dep=n=>n.br&&n.br.length?1+Math.max(...n
     // centred on the normal (its ink a few units clear of the branch, more than the canvas's estimate for "/"), nearer its own branch than any other line
     const reach=(Math.abs(nn.x)*figTW(lab,F2L)+Math.abs(nn.y)*0.8*F2L)/2;for(const strict of[true,false])for(const of of[7,9,11])for(const t of mid?[0.78,0.85,0.9,0.7]:[0.5,0.42,0.58,0.34,0.66]){const q=gadd(gadd(a,gmul(gsub(b,a),t)),gmul(nn,of+reach)),bx=C.ink(q,lab,o);if(C.clear(bx)&&C.ownNear(bx,[a,b],strict))return C.text(q,lab,o);}
     C.sideLabel(a,b,gp((a.x+b.x)/2,(a.y+b.y)/2+(up?40:-40)),{l:lab,fs:F2L},7,mid?0.78:0.5);});
-  const dl=(n,pre)=>(n.br||[]).map(k=>`${pre}${k.o||''}${k.l!=null&&k.l!==''?' ('+f2u(k.l)+')':''}`+(k.br&&k.br.length?`, then ${f2list(dl(k,'').map(x=>x))}`:''));
-  return f2wrap(f,C,`Tree diagram with ${D} stage${D===1?'':'s'}, branch labels in brackets: ${f2list(dl(f,''))}.`,'tree');}
+  // the alt text lists every path from the start to an end, each branch with its label in brackets
+  const paths=[],pw=(n,steps)=>{if(!n.br||!n.br.length){if(steps.length)paths.push(steps.join(' then ')+(f.ends?', ends '+(n.end!=null?n.end:steps.o.join(f.sep!=null?f.sep:'')):''));return;}
+    n.br.forEach(k=>{const st=[...steps,`${k.o||''}${k.l==null||k.l===''?'':String(k.l)==='?'?', label ? (to find)':' ('+k.l+')'}`];st.o=[...(steps.o||[]),k.o||''];pw(k,st);});};pw(f,[]);
+  return f2wrap(f,C,`Tree diagram with ${D} stage${D===1?'':'s'}, branch labels in brackets. Paths: ${paths.join('; ')}.`,'tree');}
 
 // g. two-way table: headings bold; the total row and column after a heavier line; "?" in the accent colour
 function figTwoway(f){const C=figCanvas(),R=f.rows||[],K=f.cols||[],cl=f.cells||[],RH=30,fs=F2L,f1=v=>(+v).toFixed(1);
@@ -1657,7 +1663,8 @@ function figTwoway(f){const C=figCanvas(),R=f.rows||[],K=f.cols||[],cl=f.cells||
 
 // h. Venn diagram: 2 or 3 circles in a rectangle (the universal set); each value in its own region, at the spot furthest
 // from every line; optional shading of a region (2 circles)
-const VENN_SH={'A∩B':'in both','A∪B':'in either or both','A only':'in the first only','B only':'in the second only','A′':'not in the first','B′':'not in the second','neither':'in neither'};
+// the shaded region in words (never in set notation: the notation is often the answer)
+const VENN_SH={'A∩B':'The overlap of circles A and B (the part inside both) is shaded.','A∪B':'Everything inside circle A or circle B, or both, is shaded.','A only':'The part of circle A outside circle B is shaded.','B only':'The part of circle B outside circle A is shaded.','A′':'Everything outside circle A is shaded.','B′':'Everything outside circle B is shaded.','neither':'Everything outside both circles is shaded.'};
 function figVenn(f){const C=figCanvas(),S=f.sets||[],three=S.length===3,r=three?52:58,cs=three?[gp(-31,-18),gp(31,-18),gp(0,36)]:[gp(-36,0),gp(36,0)],f1=v=>(+v).toFixed(1),n=f.n||{};
   const nm=three?[[gp(cs[0].x+12,cs[0].y-r-6),'end','auto'],[gp(cs[1].x-12,cs[1].y-r-6),'start','auto'],[gp(cs[2].x+r*0.74+3,cs[2].y+r*0.74+2),'start','hanging']]:[[gp(cs[0].x+14,-r-6),'end','auto'],[gp(cs[1].x-14,-r-6),'start','auto']];
   const nb=S.map((s,i)=>C.ink(nm[i][0],s,{fs:F2L,anchor:nm[i][1],base:nm[i][2],cls:'fp'}));
@@ -1678,7 +1685,7 @@ function figVenn(f){const C=figCanvas(),S=f.sets||[],three=S.length===3,r=three?
     if(cand[0])C.text(cand[0][1],s,Object.assign(o,{fb:1}));});
   const nmK={a:`${S[0]} only`,b:`${S[1]} only`,c:`${S[2]} only`,ab:three?`${S[0]} and ${S[1]} only`:`both ${S[0]} and ${S[1]}`,ac:`${S[0]} and ${S[2]} only`,bc:`${S[1]} and ${S[2]} only`,abc:`all three`,out:three?'outside all three circles':'outside both circles'};
   const vals=keys.filter(k=>n[k]!=null&&n[k]!=='').map(k=>`${nmK[k]}: ${f2u(n[k])}`);
-  return f2wrap(f,C,`Venn diagram: ${three?'three':'two'} overlapping circles, ${f2list(S)}, inside a rectangle labelled ${f.u||'ξ'}.${vals.length?' '+vals.join('; ')+'.':''}${f.shade&&!three&&VENN_SH[f.shade]?` The region ${f.shade} (${VENN_SH[f.shade].replace('the first',S[0]).replace('the second',S[1])}) is shaded.`:''}`,'venn');}
+  return f2wrap(f,C,`Venn diagram: ${three?'three':'two'} overlapping circles, ${f2list(S)}, inside a rectangle labelled ${f.u||'ξ'}.${vals.length?' '+vals.join('; ')+'.':''}${f.shade&&!three&&VENN_SH[f.shade]?' '+VENN_SH[f.shade].replace(/circle A/g,'circle '+S[0]).replace(/circle B/g,'circle '+S[1]):''}`,'venn');}
 // the fields each type needs (without them, nothing is drawn)
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
   line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3)}[f.t]();};

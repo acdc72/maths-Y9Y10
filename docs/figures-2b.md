@@ -29,8 +29,11 @@ shown only in the test-only fixture course `tests/fixtures/fx-figures-2b.js` (`f
   - grid lines are cut around a label that sits inside the plot area;
   - every label belongs to its own mark: a branch label is nearest its own branch, a sector name is inside its own
     sector or on a pointer from it, and a region value is inside its own Venn region.
-- **The answer is never printed in a figure.** Tick numbers on an axis are the exception, as now. Question writers
-  therefore leave out the value that is asked for: `show: false` on a column graph, "?" in a table, Venn or tree.
+- **The answer is never printed in a figure, and never in its alt text** (owner's review of PR #25: the alt text is
+  part of the figure). Tick numbers on an axis are the exception, as now. In the alt text, a value given in the
+  figure's data may appear, because it is what the question asks the student to read (a bar value, a count). A
+  computed value (a sector angle, a total) or set notation for a shaded region may not. Question writers therefore
+  leave out the value that is asked for: `show: false` on a column graph, "?" in a table, Venn or tree.
 - **Accuracy.** Each type's accuracy rule is below. Each one is checked in `tests/figures-2b.test.js` on the drawn
   SVG (its coordinates), not just on the data.
 
@@ -146,10 +149,14 @@ fig: { t: "tree", need: "R", br: [
   - `ends: true` writes the whole outcome at each end, e.g. "HT": the outcomes joined by `sep`, or the end's own
     `end` text.
 - **Drawing.**
-  - The tree grows left to right, and the ends are 32 to 46 units apart (decision 9).
+  - The tree grows left to right. The ends of one point are 32 to 46 units apart. Between two groups of ends from
+    different points there is 18 units more for each stage back to where their paths split (decision 9).
   - Each branch is a straight line from one outcome to the next.
   - Each branch label sits beside its own branch: above the top branch, below the bottom one, above a middle one. It
     is nearer its own branch than any other line (as in 5.7).
+  - **Any two branch labels are at least 8 units apart** (their ink boxes; owner's review of PR #25).
+  - The alt text lists every path from the start to an end, e.g. "Paths: H (1/2) then H (1/2), ends HH; H (1/2) then
+    T (1/2), ends HT; …". An unknown is written "T, label ? (to find)".
 - **Accuracy.** When every label from one point is a probability (a fraction, a decimal or "?"), the known ones add to
   1 exactly. If there is one "?", the known ones add to less than 1, so the "?" can be found.
 
@@ -216,10 +223,25 @@ fig: { t: "venn", need: "R", sets: ["A", "B", "C"],
    in every course and fixture, on its data and on its drawn SVG. The app draws what it is given.
 7. **Every fixture answer is computed again by the test from the figure's data** (CLAUDE.md: every answer
    recomputed by script).
-8. **A data graph's alt text gives its data**, e.g. "Bars: Mon 12, Tue 8, …". A screen-reader user needs the values to
-   answer a "read the graph" question. Values the figure does not show ("?") are read as "? (to find)". A geometry
-   figure's alt text never holds the answer; for a data graph, the data is what the question gives.
-9. **Tree spacing.** The ends are 32 units apart, or 34 in a 3-stage tree. When any point has 3 branches:
+8. **A data graph's alt text gives its data, as given, and nothing computed from it**, e.g. "Bars: Mon 12, Tue 8, …".
+   A screen-reader user needs the values to answer a "read the graph" question. Values the figure does not show
+   ("?") are read as "? (to find)". After the owner's review of PR #25:
+   - a sector graph's alt text gives each sector's value (and its % when `pct` is on), not its angle: "Car 10", not
+     "Car 100°";
+   - a shaded Venn region is described in words only, e.g. "Everything outside circle A is shaded.", never as "A′";
+   - a tree's alt text lists every path, with "? (to find)" for an unknown label;
+   - `figures-2b.test.js` fails when a question's answer is in its figure's alt text, unless it is a value given in
+     the figure's data.
+9. **Tree spacing.** The ends of one point are 32 units apart, or 34 in a 3-stage tree.
+
+   Between two groups of ends from different points there is 18 units more for each stage back to where their paths
+   split (owner's review of PR #25). For example, in the coin tree the H group and the T group are 18 apart, and in the
+   3-stage tree the RR and RB groups are 18 apart while the R and B halves are 36 apart. Before this, the labels of
+   neighbouring branches from different points stacked 3.8 units apart ("1/2" over "1/2"). The closest pair is now
+   17.8 units by the canvas's estimate and 18.3 by the browser's font metrics, against a minimum of 8. The extra
+   space adds height only, so the width at 320 px is unchanged.
+
+   When any point has 3 branches:
    - the ends are 46 units apart;
    - each 2-stage branch is 80 units long, not 64;
    - the middle branch's label sits near the branch's end (about 0.78 of the way along), where the gap to the top
@@ -267,9 +289,14 @@ fig: { t: "venn", need: "R", sets: ["A", "B", "C"],
   course:
   - the data rules and the drawn SVG;
   - the answer never printed;
+  - the answer never in the alt text, unless it is a value given in the data;
+  - any two branch labels in a tree at least 8 units apart;
   - each fixture answer, worked out again.
 
-  It also runs 11 deliberate faults, and each one must be caught.
+  It also runs 14 deliberate faults, and each one must be caught. Three of them come from the review of PR #25:
+  - the old tree spacing;
+  - sector angles back in the alt text;
+  - Venn shading in set notation in the alt text.
 - `tests/figures_2b_ui.py` checks the fixture course on 320 px, iPhone, iPad and laptop, light and dark. Screenshots
   go to `tests/output/figures-2b/` and are not committed.
 - `tests/figure_labels_ui.py` measures every fixture figure with the label rules: overlaps, and lines, bars, dots and

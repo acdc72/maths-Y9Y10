@@ -25,7 +25,7 @@ function load(code) {
     setAttribute() {}, getAttribute() {}, append() {}, appendChild() {}, querySelectorAll: () => [] });
   const document = { getElementById: mk, querySelector: () => mk("x"), querySelectorAll: () => [], createElement: () => mk("x"), body: mk("body"), head: mk("head") };
   return new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", "setTimeout",
-    code + ";return{renderFig,figAlt,CHAPTERS,ASSESSMENT:typeof ASSESSMENT!=='undefined'?ASSESSMENT:[]};")(
+    code + ";return{renderFig,figAlt,figTW,CHAPTERS,ASSESSMENT:typeof ASSESSMENT!=='undefined'?ASSESSMENT:[]};")(
     document, { getItem: () => null, setItem() {}, removeItem() {} }, undefined, { scrollTo() {}, addEventListener() {} }, { onLine: true },
     { log() {}, warn() {}, error() {} }, { hostname: "x", search: "" }, () => 0);
 }
@@ -136,6 +136,7 @@ function dataProblems(f) {
 }
 
 // ---- drawn rules (on the SVG the app draws)
+let TW = null; const TREE_GAPS = [];
 function drawnProblems(f, html) {
   const P = [], svg = (html.match(/<svg[\s\S]*<\/svg>/) || [""])[0];
   if (!svg) return ["no SVG drawn"];
@@ -209,6 +210,12 @@ function drawnProblems(f, html) {
     if (lines.filter(l => l["data-br"] != null).length !== n) P.push("tree: not one line per branch");
     const labs = []; const w2 = x => (x.br || []).forEach(b => { if (b.l != null && b.l !== "") labs.push(String(b.l)); w2(b); }); w2(f);
     const own = T.filter(t => t["data-own"]); if (own.length !== labs.length) P.push(`tree: ${own.length} branch labels beside their branches, not ${labs.length}`);
+    // any two branch labels at least 8 units apart (ink boxes, the canvas's estimate: glyph width, 0.8 of the font size tall)
+    const box = t => { const fs = +(((t.style || "").match(/font-size:([\d.]+)px/) || [])[1] || 18), w = TW(t.s, fs), x = +t.x, y = +t.y, an = t["text-anchor"], bl = t["dominant-baseline"];
+      const x0 = an === "start" ? x : an === "end" ? x - w : x - w / 2, y0 = bl === "hanging" ? y : bl === "auto" ? y - 0.76 * fs : y - 0.4 * fs; return [x0, y0, x0 + w, y0 + 0.8 * fs + (/[(),gjpqy]/.test(t.s) ? 0.22 * fs : 0)]; };
+    const gap = (a, b) => Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]));
+    let g = 1e9, pair = ""; for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) { const d = gap(box(own[i]), box(own[j])); if (d < g) { g = d; pair = `"${own[i].s}" and "${own[j].s}"`; } }
+    TREE_GAPS.push(g); if (own.length > 1 && g < 8) P.push(`tree: branch labels ${pair} are ${g.toFixed(1)} units apart (at least 8)`);
   }
   if (f.t === "twoway") f.cells.forEach((r, i) => r.forEach((v, j) => { if (!T.some(t => t["data-role"] === `c${i}-${j}` && t.s === String(v))) P.push(`twoway: cell ${f.rows[i]}, ${f.cols[j]} is not drawn as ${v}`); }));
   if (f.t === "venn") {
@@ -229,6 +236,14 @@ function answerPrinted(q, html) {
   const ans = [q.mc ? q.mc["ABCDE".indexOf(q.a)] : q.a, ...(q.alts || [])].map(s => String(s).replace(/−/g, "-").replace(/\s+/g, " ").trim());
   return texts(html).filter(t => !/\bftk\b/.test(t.class || "")).map(t => t.s.replace(/−/g, "-").trim())
     .filter(s => ans.some(a => s === a || s.split(/[\s=:(),]+/).includes(a))).map(s => `"${s}"`);
+}
+// the answer not in the alt text either, unless it is a value given in the figure's data (a value the question asks the
+// student to read, e.g. a bar value); a computed value (an angle, a total) or set notation never
+function dataNums(f) { const out = new Set(); const walk = (x, k) => { if (k === "shade" || k === "t" || k === "need") return; if (Array.isArray(x)) x.forEach(v => walk(v)); else if (x && typeof x === "object") Object.entries(x).forEach(([kk, v]) => { if (f.t === "dotplot" && kk === "counts") Object.keys(v).forEach(n => out.add(n)); walk(v, kk); }); else if (x != null && fparse(String(x))) out.add(fstr(fparse(String(x)))); }; walk(f); return out; }
+function answerInAlt(q, alt) {
+  const ans = [q.mc ? q.mc["ABCDE".indexOf(q.a)] : q.a, ...(q.alts || [])].map(s => String(s).replace(/−/g, "-").trim()), ok = dataNums(q.fig);
+  const toks = String(alt).replace(/−/g, "-").split(/[\s,;:()=]+/).map(t => t.replace(/[.°%]+$/, "")).filter(Boolean);
+  return [...new Set(toks.filter(t => ans.includes(t) && !(fparse(t) && ok.has(fstr(fparse(t))))))].map(t => `"${t}"`);
 }
 // the fixture answers, worked out from each figure's data (exact fractions)
 const prob = s => fparse(s);
@@ -265,7 +280,7 @@ function allFigures(A, fixture) {  // [where, question or null, fig]
   return out;
 }
 function run(A, fixture) {  // name -> pass
-  const r = {};
+  const r = {}; TW = A.figTW;
   for (const [where, q, f] of allFigures(A, fixture)) {
     let html = ""; try { html = A.renderFig(f); } catch (e) { html = ""; }
     const dp = dataProblems(f), dr = html ? drawnProblems(f, html) : ["nothing drawn"];
@@ -273,6 +288,7 @@ function run(A, fixture) {  // name -> pass
     r[`${where} (${f.t}): drawn rules`] = dr.length ? dr : true;
     if (q) { const pr = answerPrinted(q, html); r[`${where} (${f.t}): the answer is not printed in the figure`] = pr.length ? ["printed: " + pr.join(", ")] : true; }
     let alt = ""; try { alt = A.figAlt(f); } catch (e) {} r[`${where} (${f.t}): alt text in the gallery`] = alt && alt.length > 20 ? true : ["no alt text"];
+    if (q) { const pa = answerInAlt(q, alt); r[`${where} (${f.t}): the answer is not in the alt text`] = pa.length ? ["in the alt text: " + pa.join(", ")] : true; }
   }
   return r;
 }
@@ -290,6 +306,7 @@ const busy = [["a 3-circle Venn", q => q.fig.t === "venn" && q.fig.sets.length =
   ["a 2-series line graph with 12 x steps", q => q.fig.t === "line" && q.fig.series.length === 2 && (q.fig.x.to - q.fig.x.from) / q.fig.x.step === 12],
   ["a 3 × 3 two-way table", q => q.fig.t === "twoway" && q.fig.rows.length === 4 && q.fig.cols.length === 4], ["a shaded Venn", q => q.fig.t === "venn" && q.fig.shade]];
 busy.forEach(([n, t]) => ok(FIXTURE.some(t), `fixture: includes the busiest allowed case: ${n}`));
+ok(TREE_GAPS.length >= 3, `trees: the closest two branch labels are ${Math.min(...TREE_GAPS).toFixed(1)} units apart (at least 8; per tree ${TREE_GAPS.map(g => g.toFixed(1)).join(", ")})`);
 const n2b = allFigures(A0, []).length; ok(true, `Year 9, Stage 4 and the bank: ${n2b} figure(s) of the new types, all checked above (this PR adds none)`);
 
 // ---- deliberate faults: each must make a named check fail
@@ -305,6 +322,9 @@ const FAULTS = [  // [name, code change or null, fixture change or null, the che
   ["an answer printed on a figure (bar values shown)", null, fx(2, q => { q.a = "14"; q.fig.show = true; }), "fixture 3 (column): the answer is not printed in the figure"],
   ["a line-graph point off its grid line crossing", ["Y(p[1])),si?4:3.5", "Y(p[1])+2),si?4:3.5"], null, "fixture 9 (line): drawn rules"],
   ["a dot off its tick", ["C.circle(gp(X(+v),", "C.circle(gp(X(+v)+3,"], null, "fixture 1 (dotplot): drawn rules"],
+  ["tree ends at the old spacing (no extra gap between groups)", ["const F2_TREE_GAP=18;", "const F2_TREE_GAP=0;"], null, "fixture 11 (tree): drawn rules"],
+  ["sector angles back in the alt text", ["`${c} ${f2n(vals[i])}${f.pct?", "`${c} ${f2n(Math.round(360*vals[i]/tot*10)/10)}°${f.pct?"], null, "fixture 7 (sector): the answer is not in the alt text"],
+  ["Venn shading named in set notation in the alt text", ["' '+VENN_SH[f.shade].replace(", "' The region '+f.shade+' is shaded. '+VENN_SH[f.shade].replace("], null, "fixture 19 (venn): the answer is not in the alt text"],
   ["a Venn value drawn in the wrong region", ["if(!inK(p,k))continue;", "if(!inK(p,k==='a'?'b':k))continue;"], null, "fixture 16 (venn): drawn rules"],
 ];
 for (const [name, code, fixture, expect] of FAULTS) {
