@@ -107,6 +107,11 @@
   Practice questions. The ability test never shows a question's answer or
   hint, and its answers never reach the mistakes book or Today
   (docs/ability-test.md).
+- Data and graph figures (docs/figures-2b.md): `dotplot`, `column`, `picture`, `sector`, `line`,
+  `tree`, `twoway`, `venn`. Every value sits on a tick, a grid line, a half symbol or a grid
+  crossing (column and picture axes from 0); sectors match their values; tables, trees and Venn
+  diagrams add up (a "?" must be solvable); the answer is never printed in the figure (tick
+  numbers aside). tests/figures-2b.test.js checks every such figure in every course.
 - Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every
   course. Every question accepts letters of a monomial and prime powers in any
   order, π forms (10×π = π10 = 10π, 9π/2 = 4.5π) and the units the marker

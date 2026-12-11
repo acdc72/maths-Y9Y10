@@ -1,0 +1,276 @@
+# Phase 2b-1: data and graph figures (engine only)
+
+Branch `feature/figures-2b1`. Eight new figure types for `renderFig` in `index.html`, so later phases (2c, Stage 2,
+Stage 3, Year 9 Ch 12) can use them. **This PR changes no question.** The Year 9 ID snapshot, the s4 version,
+`content/s4.js` and the Year 9 pixel check are unchanged, and the marking diff shows no new change. The figures are
+shown only in the test-only fixture course `tests/fixtures/fx-figures-2b.js` (`fxf`). That course is added to
+`COURSES` by the tests, never by `index.html`.
+
+## 1. Rules shared by every type
+
+- **Drawing.** Every type is an inline SVG drawn by the existing figure canvas (`figCanvas`). Each figure has:
+  - `role="img"`, an `aria-label` and a `<title>`;
+  - the stroke and text classes of the other figures (`fs`, `fa`, `fd`, `fax`, `fgl`, `ftk`, `fl`, `fu`), so it
+    follows light and dark through the CSS variables;
+  - every mark inside the viewBox.
+
+  Sector and Venn fills use six new CSS variables, `--fig-c1` … `--fig-c6`. Each is one light tint and one dark
+  tint, and every fill also has a label, so colour never carries meaning alone.
+- **Common fields.**
+  - `need: "R"` or `"H"`, as for every figure. A data graph almost always holds the data, so it is `"R"`.
+  - `alt` overrides the generated alt text. `desc` is put in front of it.
+  - `cap` is a caption under the figure, e.g. a graph title.
+- **Text size.** Labels are 16 units and tick numbers 15 units; nothing is under 14 units. The existing minimum is
+  13 units, used for "Not to scale". Every figure is at most 300 units wide (`GRID_W`), like the numbered grid. On a
+  320 px screen, every text is checked to be at least as large as the smallest text in the Year 9 figures there.
+- **Label rules.** These are the label rules of docs/diagram-audit.md 5.9, 5.11 and 5.12, as they apply to charts:
+  - no label within 2 units of another label;
+  - no stroke, bar, dot or symbol closer to a label than the label's halo plus half the stroke width;
+  - grid lines are cut around a label that sits inside the plot area;
+  - every label belongs to its own mark: a branch label is nearest its own branch, a sector name is inside its own
+    sector or on a pointer from it, and a region value is inside its own Venn region.
+- **The answer is never printed in a figure.** Tick numbers on an axis are the exception, as now. Question writers
+  therefore leave out the value that is asked for: `show: false` on a column graph, "?" in a table, Venn or tree.
+- **Accuracy.** Each type's accuracy rule is below. Each one is checked in `tests/figures-2b.test.js` on the drawn
+  SVG (its coordinates), not just on the data.
+
+## 2. The types
+
+### a. `dotplot`: dot plot
+
+```js
+fig: { t: "dotplot", need: "R", from: 0, to: 6, step: 1, counts: { 1: 2, 2: 4, 3: 1, 5: 3 },
+       title: "Goals scored" }
+```
+
+- **Fields.**
+  - `from`, `to`, `step` give the number axis: 2 to 13 ticks, and every tick is numbered.
+  - `counts` maps a tick value to a count from 1 to 8. A value that is not on a tick is an error.
+  - `title` is the axis title, centred under the numbers.
+- **Drawing.**
+  - Dots of radius 6 are stacked straight up from the axis, 14 units apart, centred on their tick.
+  - The ticks are at least 22 units apart.
+
+### b. `column`: column graph
+
+```js
+fig: { t: "column", need: "R", cats: ["Mon", "Tue", "Wed"], vals: [12, 8, 14], step: 2, max: 16,
+       x: "Day", y: "Number of students", show: false }
+```
+
+- **Fields.**
+  - `cats` holds 2 to 6 short names. A name may wrap at its spaces onto two lines, and each line must fit under its
+    own bar.
+  - `vals` are whole multiples of `step`.
+  - `max` is the top of the y axis, a multiple of `step` and at least the largest value. It defaults to the largest
+    value rounded up to a step. There are at most 10 steps.
+  - `x` and `y` are the axis titles.
+  - `show: true` prints each value above its bar.
+- **Drawing.**
+  - The y axis starts at 0.
+  - There is a grid line and a number at every step, and the steps are at least 16 units apart.
+  - Each bar's top is on its own grid line.
+  - The y title is above the y axis, written across the page (rotated text is hard to read on a phone). The x title is
+    under the category names.
+
+### c. `picture`: picture graph
+
+```js
+fig: { t: "picture", need: "R", cats: ["Red", "Blue", "Green"], vals: [8, 14, 6], per: 4, unit: "cars" }
+```
+
+- **Fields.**
+  - `cats` holds 2 to 6 rows.
+  - `per` is the value of one symbol, a whole number from 2 up. Every value is a multiple of `per / 2`, so the
+    graph uses whole and half symbols only.
+  - A row has at most 9 symbols.
+  - `unit` is optional and is added to the key.
+- **Drawing.**
+  - The symbol is a plain filled circle, with no emoji or icon. A half symbol is the left half of a circle.
+  - Every row starts at the same 0 line, a thin vertical line. The symbols are 22 units apart.
+  - A key under the graph shows one symbol and "= 4 cars". The alt text says "Key: each circle stands for 4 cars".
+
+### d. `sector`: sector graph (pie chart)
+
+```js
+fig: { t: "sector", need: "R", cats: ["Walk", "Bus", "Car", "Bike"], vals: [9, 12, 10, 5], pct: false }
+```
+
+- **Fields.**
+  - `cats` holds 2 to 6 names, and `vals` holds positive numbers.
+  - Each sector's angle is `360 × value / total`, and every angle is at least 18°.
+  - `pct: true` adds the percentage to each name, e.g. "Bus 33.3%", to 1 decimal place and only when needed.
+- **Drawing.**
+  - The first sector starts at 12 o'clock and the sectors run clockwise, in order. The radius is 75 units.
+  - Every sector has a fill (`--fig-c1` …) and a name. The name goes inside the sector when it fits. Otherwise it
+    goes just outside, on a short pointer from the middle of the arc.
+- **Accuracy.** The sector angles, measured from the drawn arcs, add to 360° and each one matches its value to 0.5°.
+
+### e. `line`: line graph, and distance–time graph
+
+```js
+fig: { t: "line", need: "R",
+       x: { from: 0, to: 6, step: 1, title: "Time (h)" },
+       y: { from: 0, to: 300, step: 50, title: "Distance (km)" },
+       series: [ { pts: [[0,0],[2,150],[3,150],[5,300]], l: "Car" },
+                 { pts: [[0,0],[6,300]], l: "Truck" } ] }
+```
+
+- **Fields.**
+  - `x` and `y` are the axes: 2 to 12 steps in x and 2 to 10 in y. The title gives the units.
+  - `series` holds one or two lists of points, in order of x. Each point is on a whole step in x and in y.
+  - `l` names a series. It is shown in a key only when there are two series.
+- **Drawing.**
+  - There is a grid line and a number at every step: x steps are at least 20 units apart, y steps at least 16.
+  - The points are dots of radius 3.5, joined by straight segments. A flat segment (a stop) is allowed.
+  - The second series is dashed and has hollow dots.
+  - The y title is above the y axis and the x title under the x numbers. A key under the graph shows a short solid
+    and a short dashed line with the names.
+- **Accuracy.** Every point is on a grid line crossing.
+
+### f. `tree`: tree diagram
+
+```js
+fig: { t: "tree", need: "R", br: [
+         { o: "H", l: "1/2", br: [ { o: "H", l: "1/2" }, { o: "T", l: "?" } ] },
+         { o: "T", l: "1/2", br: [ { o: "H", l: "1/2" }, { o: "T", l: "1/2" } ] } ],
+       ends: true, sep: "" }
+```
+
+- **Fields.**
+  - Each branch has:
+    - `o`, the outcome at its end (e.g. "H");
+    - `l`, the label on the branch (a probability such as "1/2", "0.3" or "?", or any short text);
+    - `br`, the next stage.
+  - There are 1 to 3 stages, with 2 or 3 branches from each point, and at most 12 ends.
+  - `ends: true` writes the whole outcome at each end, e.g. "HT": the outcomes joined by `sep`, or the end's own
+    `end` text.
+- **Drawing.**
+  - The tree grows left to right, and the ends are 32 to 46 units apart (decision 9).
+  - Each branch is a straight line from one outcome to the next.
+  - Each branch label sits beside its own branch: above the top branch, below the bottom one, above a middle one. It
+    is nearer its own branch than any other line (as in 5.7).
+- **Accuracy.** When every label from one point is a probability (a fraction, a decimal or "?"), the known ones add to
+  1 exactly. If there is one "?", the known ones add to less than 1, so the "?" can be found.
+
+### g. `twoway`: two-way table
+
+```js
+fig: { t: "twoway", need: "R", corner: "", rows: ["Boys", "Girls", "Total"], cols: ["Yes", "No", "Total"],
+       cells: [[12, 8, 20], [9, "?", 25], [21, 24, 45]] }
+```
+
+- **Fields.**
+  - `rows` and `cols` each have 2 or 3 headings plus "Total" (the last row and the last column are the totals).
+  - `cells` holds a number or "?" in each cell, totals included.
+- **Drawing.**
+  - The table is drawn in SVG, with a line between rows and between columns. The total row and the total column
+    have a heavier line before them.
+  - The headings are bold.
+  - The alt text reads the table row by row.
+- **Accuracy.**
+  - When every cell is given, each row adds to its total and each column adds to its total.
+  - Each "?" must be solvable: it is the only unknown in its row or column, or it can be found after other "?"s have
+    been found that way. Solving all of them gives whole numbers, 0 or more, and every sum is then right.
+
+### h. `venn`: Venn diagram
+
+```js
+fig: { t: "venn", need: "R", sets: ["Soccer", "Tennis"], n: { a: 8, b: 5, ab: 4, out: 3 }, total: 20,
+       u: "ξ", shade: "" }
+fig: { t: "venn", need: "R", sets: ["A", "B", "C"],
+       n: { a: 5, b: 4, c: 6, ab: 2, ac: 3, bc: 1, abc: 2, out: "?" }, total: 25 }
+```
+
+- **Fields.**
+  - `sets` has 2 or 3 names, shown beside their circles.
+  - `n` gives a value for each region:
+    - 2 sets: `a` (A only), `b`, `ab` and `out` (outside every circle);
+    - 3 sets: `a`, `b`, `c`, `ab`, `ac`, `bc`, `abc` and `out`.
+
+    Each value is a count, a probability or "?". `n` may be left out to give a diagram for set notation with
+    shading only.
+  - `total` is the universal total: a count, or 1 for probabilities.
+  - `u` is the label in the rectangle's corner (default "ξ").
+  - `shade` works with 2 sets only. It is one of `"A∩B"`, `"A∪B"`, `"A only"`, `"B only"`, `"A′"`, `"B′"` or
+    `"neither"`, and fills that region.
+- **Drawing.**
+  - The circles are inside a rectangle for the universal set. Each value sits in its own region, clear of every arc.
+  - With shading, the region is filled and the alt text names it.
+- **Accuracy.** The region values add to `total` exactly. With one "?", the rest add to `total` or less, so the "?"
+  can be found. More than one "?" is an error.
+
+## 3. Decisions the brief did not settle
+
+1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated
+   text is hard to read on a phone, and the label test measures text boxes unrotated.
+2. **The two-way table is SVG, as the brief says, not an HTML table.** The existing `freqtable` is an HTML table. To
+   make up for that, the two-way table's alt text reads every cell, row by row.
+3. **Picture graphs are horizontal**: one row per category, all starting at the same 0 line. A half symbol is the
+   left half.
+4. **Pie chart sectors are at least 18°**, so every name fits inside its sector or on a short pointer without
+   overlapping. A sector graph with a smaller slice is rejected by the test.
+5. **The Venn universal label defaults to "ξ"**, the symbol in the NSW syllabus. Use `u` to change it, e.g.
+   "ξ (30 students)" when the total should show.
+6. **Data checks live in the test, not in the app.** `tests/figures-2b.test.js` checks every figure of the 8 types,
+   in every course and fixture, on its data and on its drawn SVG. The app draws what it is given.
+7. **Every fixture answer is computed again by the test from the figure's data** (CLAUDE.md: every answer
+   recomputed by script).
+8. **A data graph's alt text gives its data**, e.g. "Bars: Mon 12, Tue 8, …". A screen-reader user needs the values to
+   answer a "read the graph" question. Values the figure does not show ("?") are read as "? (to find)". A geometry
+   figure's alt text never holds the answer; for a data graph, the data is what the question gives.
+9. **Tree spacing.** The ends are 32 units apart, or 34 in a 3-stage tree. When any point has 3 branches:
+   - the ends are 46 units apart;
+   - each 2-stage branch is 80 units long, not 64;
+   - the middle branch's label sits near the branch's end (about 0.78 of the way along), where the gap to the top
+     branch is widest.
+
+   A label is centred on the normal to its branch, at least 7 units clear. That is more than the canvas's ink
+   estimate, which does not allow for the descent of "/". If no such spot is nearest its own branch, it falls back
+   to the canvas's `sideLabel`.
+10. **The figure canvas gained three small, backwards-compatible options:**
+    - `circle(...)` for dots and symbols;
+    - an attribute string on `poly(...)`, for the bar data the test reads;
+    - an optional `fs` on a `sideLabel` label.
+
+    Existing figures draw exactly as before: the Year 9 pixel check is unchanged.
+11. **The "Deferred to Phase 2" table in docs/s4-questions-review.md is now hand-written, above the generated part.**
+    `tests/sympy_s4_bank.py` no longer writes it. Running `--write` gives the same `content/s4.js` and s4 version.
+
+## 4. As built: the fixture questions (`tests/fixtures/fx-figures-2b.js`, course `fxf`)
+
+| # | Type | Figure | Question | Answer |
+|---|---|---|---|---|
+| 1 | dotplot | 0 to 5; counts 0:1, 1:3, 2:4, 3:2, 5:1 | How many students have 2 or more pets? | 7 |
+| 2 | dotplot (13 ticks) | 0 to 24 in 2s; 4:1, 6:2, 8:5, 10:8, 12:6, 14:4, 16:3, 20:2, 22:1, 24:1 | How many waited more than 15 minutes? | 7 |
+| 3 | column | Mon 12, Tue 8, Wed 14, Thu 6 (steps of 2) | Students over the four days? | 40 |
+| 4 | column (6 bars, values shown) | Red 6, Blue 9, Green 4, White 10, Black 7, Pink 8 (steps of 1) | How many students were surveyed? | 44 |
+| 5 | picture | Red 8, Blue 14, Green 6; each circle = 4 cars | How many cars are blue? | 14 |
+| 6 | picture (6 rows) | Mon 45, Tue 90, Wed 60, Thu 25, Fri 80, Sat 35; each = 10 books | Tuesday minus Thursday? | 65 |
+| 7 | sector | Walk 9, Bus 12, Car 10, Bike 5 | Angle of the Car sector? | 100 (°) |
+| 8 | sector (6, with %) | Rock 30, Pop 25, Jazz 15, Rap 12, Folk 10, Other 8 | Of 400 people, how many chose Pop? | 100 |
+| 9 | line (distance–time) | (0,0), (2,150), (3,150), (5,300) | Average speed for the trip (km/h)? | 60 |
+| 10 | line (2 series, 12 x steps) | Ali ends at 100 km, Ben at 90 km | Total distance walked together? | 190 |
+| 11 | tree (2 stages) | coin, 1/2 on every branch, one "?" | P(two heads)? | 1/4 |
+| 12 | tree (3 stages, 8 ends) | R 3/5, B 2/5 at each stage | P(exactly one R)? | 36/125 |
+| 13 | tree (3 branches) | R 1/2, G 1/3, B ? then R 1/2, G 1/3, B 1/6 | P(same colour twice)? | 7/18 |
+| 14 | twoway (2 × 2) | Boys 12, 8, 20; Girls 9, ?, 25; Total 21, ?, 45 | Girls who answered No? | 16 |
+| 15 | twoway (3 × 3) | Year 8 row 25, ?, 20, 80 | Fraction of Year 8 by bus (simplest)? | 7/16 |
+| 16 | venn (2 sets) | Soccer only 8, both 4, Tennis only 5, outside 3; total 20 | Exactly one sport? | 13 |
+| 17 | venn (3 sets) | 5, 4, 7, 2, 3, 1, 2, outside ?; total 30 | In none of the groups? | 6 |
+| 18 | venn (shaded A∪B) | 0.3, 0.2, 0.1, outside ?; total 1 | P(A ∪ B)? | 0.6 |
+| 19 | venn (shaded A′, no values) | A′ shaded | Which set is shaded? (multiple choice) | E (A′) |
+
+## 5. Tests
+
+- `tests/figures-2b.test.js` (node) checks every figure of the 8 types in Year 9, Stage 4, the bank and the fixture
+  course:
+  - the data rules and the drawn SVG;
+  - the answer never printed;
+  - each fixture answer, worked out again.
+
+  It also runs 11 deliberate faults, and each one must be caught.
+- `tests/figures_2b_ui.py` checks the fixture course on 320 px, iPhone, iPad and laptop, light and dark. Screenshots
+  go to `tests/output/figures-2b/` and are not committed.
+- `tests/figure_labels_ui.py` measures every fixture figure with the label rules: overlaps, and lines, bars, dots and
+  symbols. It also checks that every tree branch label is nearest its own branch.

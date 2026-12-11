@@ -65,6 +65,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 :root{--fig-u:#3049c9;}@media(prefers-color-scheme:dark){:root{--fig-u:#a9b8ff;}}.fig-svg svg{display:block;max-width:100%;height:auto;color:var(--text);overflow:visible;}.fig-svg .fs{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;}.fig-svg .fg{stroke:var(--muted);stroke-width:1.5;}.fig-svg .fd{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:5 4;}.fig-svg .fa{fill:none;stroke:currentColor;stroke-width:1.5;}.fig-svg text{font-size:18px;font-family:'Segoe UI',system-ui,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--fig-halo,var(--surface));stroke-width:4px;stroke-linejoin:round;}.fig-svg .fsh{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:none;}.fig-svg .fdim{stroke:var(--muted);stroke-width:1.2;}.fig-sm svg{max-width:min(100%,170px);margin:0 auto;}.fig-svg figcaption{text-align:center;font-weight:700;}.fig-grid.fig-grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(250px,calc(50% - 8px))),1fr));gap:4px 16px;}.fig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 12px;margin:8px 0;}.fig-grid .fig{margin:0;}.fig-svg .fu{fill:var(--fig-u);font-weight:700;}.fig-svg .fp{font-weight:700;}.fig-svg .fn{font-size:13px;fill:var(--muted);stroke:none;}
 .fig-svg .fgl{stroke:color-mix(in srgb,var(--muted) 38%,transparent);stroke-width:1;}
 .fig-svg .fax{stroke:currentColor;stroke-width:1.5;}
+:root{--fig-c1:#c8d7fa;--fig-c2:#fbd9ad;--fig-c3:#c3e9cf;--fig-c4:#e2d2f8;--fig-c5:#f8ccd4;--fig-c6:#c2e8ec;}@media(prefers-color-scheme:dark){:root{--fig-c1:#2d4678;--fig-c2:#6e4b1c;--fig-c3:#245a3b;--fig-c4:#4d3878;--fig-c5:#702d3b;--fig-c6:#1d5b62;}}.fig-svg .fc1{fill:var(--fig-c1);}.fig-svg .fc2{fill:var(--fig-c2);}.fig-svg .fc3{fill:var(--fig-c3);}.fig-svg .fc4{fill:var(--fig-c4);}.fig-svg .fc5{fill:var(--fig-c5);}.fig-svg .fc6{fill:var(--fig-c6);}.fig-svg :is(.fc1,.fc2,.fc3,.fc4,.fc5,.fc6,.fbar){stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fbar{fill:color-mix(in srgb,var(--accent) 35%,transparent);}.fig-svg .fsym{fill:var(--accent);stroke:none;}
 .fig-svg .ftk{fill:var(--muted);}.fig-svg .fth{stroke-width:7px;}.fig-svg .fvar{font-style:italic;}
 .fig-svg .fpt{fill:currentColor;stroke:none;}.fig-svg .fmid{fill:var(--surface);stroke:currentColor;stroke-width:1.5;}.concept-body .fig-svg{--fig-halo:var(--surface);margin:8px 0;}.concept-body .worked .fig-svg{--fig-halo:color-mix(in srgb,var(--accent) 6%,var(--surface2));margin:8px -10px 4px;max-width:calc(100% + 20px);}body.no-helpful .fig[data-need="H"]{display:none;}.gallery .fig[data-need="H"]{display:block!important;}.gal-ch{margin:18px 2px 8px;font-size:.95rem;}
 .formula-pill{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:.85rem;text-align:center;}
@@ -965,8 +966,10 @@ function figCanvas(){const items=[],boxes=[],segs=[],tbs=[],pls=[],ssegs=[],vts=
   return{items,segs,tbs,
     line(a,b,cls,ex){items.push(`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" class="${cls||'fs'}"${ex||''}/>`);box(a.x,a.y,b.x,b.y);segs.push([a,b]);
       if(cls!=='fa'&&glen(gsub(b,a))>12){ssegs.push([a,b]);if(!cls||cls==='fs'||cls==='fd')vts.push(a,b);}},
-    poly(ps,cls){items.push(`<polygon points="${ps.map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" class="${cls||'fs'}"/>`);ps.forEach(p=>box(p.x,p.y,p.x,p.y));if(cls!=='fsh'){chain(ps,true);pls.push(ps);ps.forEach((q,i)=>{ssegs.push([q,ps[(i+1)%ps.length]]);vts.push(q);});}},
+    poly(ps,cls,ex){items.push(`<polygon points="${ps.map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" class="${cls||'fs'}"${ex||''}/>`);ps.forEach(p=>box(p.x,p.y,p.x,p.y));if(cls!=='fsh'){chain(ps,true);pls.push(ps);ps.forEach((q,i)=>{ssegs.push([q,ps[(i+1)%ps.length]]);vts.push(q);});}},
     path(d,cls,pts){items.push(`<path d="${d}" class="${cls||'fa'}"/>`);if(pts)chain(pts);},
+    // a dot or a circle symbol (data figures): counts towards the size; its square outline keeps labels clear of it
+    circle(c,r,cls,ex){items.push(`<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="${f1(r)}" class="${cls||'fs'}"${ex||''}/>`);box(c.x-r,c.y-r,c.x+r,c.y+r);chain([gp(c.x-r,c.y-r),gp(c.x+r,c.y-r),gp(c.x+r,c.y+r),gp(c.x-r,c.y+r)],true);},
     // a path that also counts towards the drawing's size (solids: ellipses and arcs); ex = extra attributes
     pathB(d,cls,pts,ex){items.push(`<path d="${d}" class="${cls||'fa'}"${ex||''}/>`);if(pts){chain(pts);pts.forEach(p=>box(p.x,p.y,p.x,p.y));}},
     rightMark(v,u1,u2,k){k=k||12;const a=gadd(v,gmul(u1,k)),c=gadd(v,gmul(u2,k)),b=gadd(a,gmul(u2,k));items.push(`<polyline points="${[a,b,c].map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" class="fa"/>`);chain([a,b,c]);},
@@ -1009,7 +1012,7 @@ function figCanvas(){const items=[],boxes=[],segs=[],tbs=[],pls=[],ssegs=[],vts=
     // the other. The first spot that is clear and nearer its own segment than any other wins.
     sideLabel(a,b,inside,lab,off,t0){if(!lab||!lab.l)return;const d=gunit(gsub(b,a)),own=[a,b],at=t=>gadd(a,gmul(gsub(b,a),t)),tt=t0!=null?t0:0.5;let n0=gp(-d.y,d.x);
       {const m=at(tt);if((m.x-inside.x)*n0.x+(m.y-inside.y)*n0.y<0)n0=gmul(n0,-1);}
-      const o={cls:figU(lab)?'fu':'fl',own},w=figTW(lab.l,FIG_FS);let first=null;
+      const o=Object.assign({cls:figU(lab)?'fu':'fl',own},lab.fs?{fs:lab.fs}:{}),w=figTW(lab.l,lab.fs||FIG_FS);let first=null;
       for(const strict of[true,false])for(const of of[...new Set([off||10,Math.min(off||10,5)])])for(const t of[...new Set([tt,0.5,0.42,0.58,0.34,0.66,0.27,0.73])])for(const n of[n0,gmul(n0,-1)]){const m=at(t),oa=Object.assign({},o,figDir(n)),reach=(Math.abs(n.x)*w+Math.abs(n.y)*0.8*FIG_FS)/2;
         for(const[p,oo]of[[gadd(m,gmul(n,of+reach)),o],[gadd(m,gmul(n,of)),oa]]){const q=this.place(p,n,lab.l,oo,8),bx=this.ink(q,lab.l,oo);if(!this.clear(bx))continue;
           if(this.ownNear(bx,own,strict))return this.text(q,lab.l,oo);if(!first)first=[q,oo];}}
@@ -1543,8 +1546,145 @@ function compAlt(f,fit){const q=l=>l.l==='?'?'? (to find)':figU(l)?l.l+' (to fin
   if(K==='split')p.push(`An L-shape split by a dashed line into two rectangles${f.inA?', labelled '+q(f.inA)+' and '+q(f.inB):''}`);
   if(K==='hex')p.push(`A regular hexagon with all six sides marked equal; one side labelled ${q(f.s)}`);
   return (f.desc?f.desc+' ':'')+p.join('. ')+'.'+(fit?'':' Not to scale.');}
-function figAlt(f){return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
-function renderFig(f){if(!f)return '';if(f.t==='solid')return figSolid(f);if(f.t==='comp')return figComp(f);if(f.t==='grid')return figGrid(f);if(f.t==='rtri')return figRtri(f);if(GEO_T.includes(f.t))return figGeo(f);if(f.t==='stemleaf')return `<figure class="fig"><table class="fig-table fig-stemleaf"><caption>${esc(f.caption||'Stem-and-leaf plot')}</caption><thead><tr><th scope="col">Stem</th><th scope="col">Leaf</th></tr></thead><tbody>${f.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>${f.key?`<figcaption>Key: ${esc(f.key)}</figcaption>`:''}</figure>`;if(f.t==='freqtable')return `<figure class="fig"><table class="fig-table fig-freq"><caption>${esc(f.caption||'Frequency table')}</caption><thead><tr>${f.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map((c,k)=>k?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></figure>`;return '';}
+// ---- data and graph figures (Phase 2b-1, docs/figures-2b.md): dot plot, column graph, picture graph, sector graph, line
+// graph, tree diagram, two-way table and Venn diagram. Fixed layouts on the figure canvas; labels 16 units, tick numbers 15.
+// Every data value is drawn on a tick, a grid line or a half symbol; the data checks are in tests/figures-2b.test.js.
+const F2L=16,F2T=15,f2n=v=>{const x=+(+v).toFixed(6);return(x<0?'−':'')+Math.abs(x);},f2list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'',f2u=s=>String(s)==='?'?'? (to find)':String(s);
+const f2t=(C,p,s,o)=>C.text(p,String(s),Object.assign({cls:String(s)==='?'?'fu':'fl',fs:F2L},o||{}));
+// light grid lines, drawn first and cut around every label, so no line runs through a label (as on the coordinate grid)
+function f2grid(C,ls){const f1=v=>(+v).toFixed(1),gl=[];ls.forEach(([a,b,ex])=>{const vert=Math.abs(a.x-b.x)<0.01;let iv=[[vert?Math.min(a.y,b.y):Math.min(a.x,b.x),vert?Math.max(a.y,b.y):Math.max(a.x,b.x)]];
+  C.tbs.forEach(t=>{const q=[t[0]-5,t[1]-5,t[2]+5,t[3]+5],k=vert?a.x:a.y;if(vert?(k<q[0]||k>q[2]):(k<q[1]||k>q[3]))return;const lo=vert?q[1]:q[0],hi=vert?q[3]:q[2];
+    iv=iv.flatMap(([s,e])=>hi<=s||lo>=e?[[s,e]]:[[s,lo],[hi,e]].filter(([s2,e2])=>e2-s2>1));});
+  iv.forEach(([s,e])=>gl.push(vert?`<line x1="${f1(a.x)}" y1="${f1(s)}" x2="${f1(a.x)}" y2="${f1(e)}" class="fgl"${ex||''}/>`:`<line x1="${f1(s)}" y1="${f1(a.y)}" x2="${f1(e)}" y2="${f1(a.y)}" class="fgl"${ex||''}/>`));});
+  C.items.unshift(...gl);}
+let F2_ALT='';
+function f2wrap(f,C,alt,kind){F2_ALT=f.alt||((f.desc?f.desc+' ':'')+alt);return `<figure class="fig fig-svg fig-data"${f.need==='H'?' data-need="H"':''} data-fig="${kind}">${C.svg(F2_ALT,false)}${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:''}</figure>`;}
+// a name split at its spaces into at most two lines, each no wider than w (when it can be)
+function f2wrapText(s,w,fs){s=String(s);if(figTW(s,fs)<=w||!s.includes(' '))return[s];const ws=s.split(' ');let best=[s];
+  for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' ');if(best.length===1||Math.max(figTW(a,fs),figTW(b,fs))<Math.max(...best.map(x=>figTW(x,fs))))best=[a,b];}return best;}
+
+// a. dot plot: number axis from..to in steps, every tick numbered; dots stacked straight up from their tick
+function figDotplot(f){const C=figCanvas(),st=+f.step||1,n=Math.round((f.to-f.from)/st),sp=Math.max(22,Math.min(40,Math.floor(260/n))),X=v=>(v-f.from)/st*sp,cnt=f.counts||{};
+  C.line(gp(-8,0),gp(n*sp+8,0),'fax');
+  for(let k=0;k<=n;k++){const v=+(f.from+k*st).toFixed(6);C.line(gp(k*sp,0),gp(k*sp,5),'fax',` data-tv="${v}"`);C.text(gp(k*sp,10),f2n(v),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});}
+  Object.keys(cnt).forEach(v=>{for(let j=0;j<+cnt[v];j++)C.circle(gp(X(+v),-11-14*j),6,'fpt',` data-v="${+v}"`);});
+  if(f.title)C.text(gp(n*sp/2,10+F2T+9),f.title,{cls:'fl',anchor:'middle',base:'hanging',fs:F2L});
+  const vs=Object.keys(cnt).map(Number).sort((a,b)=>a-b);
+  return f2wrap(f,C,`Dot plot${f.title?' of '+f.title:''}: a number line from ${f2n(f.from)} to ${f2n(f.to)} in steps of ${f2n(st)}, with ${vs.map(v=>`${cnt[v]} dot${+cnt[v]===1?'':'s'} above ${f2n(v)}`).join(', ')||'no dots'}.`,'dotplot');}
+
+// b. column graph: y axis from 0 with a grid line and a number at every step; each bar's top on its own grid line
+function figColumn(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(Number),st=+f.step||1,mx=+f.max||Math.ceil(Math.max(st,...vals)/st)*st,ns=Math.round(mx/st);
+  const tw=Math.max(...Array.from({length:ns+1},(_,k)=>figTW(f2n(k*st),F2T))),gh=Math.max(16,Math.min(24,Math.floor(180/ns))),Y=v=>-v/st*gh;
+  const PW=Math.min(cats.length*56,GRID_W-tw-20),sl=PW/cats.length,bw=Math.min(34,sl*0.6),gl=[];
+  C.line(gp(0,0),gp(PW,0),'fax',' data-gv="0"');C.line(gp(0,0),gp(0,Y(mx)-6),'fax');
+  for(let k=0;k<=ns;k++){const v=+(k*st).toFixed(6);C.text(gp(-7,Y(v)),f2n(v),{cls:'ftk',anchor:'end',base:'central',fs:F2T});if(k)gl.push([gp(0,Y(v)),gp(PW,Y(v)),` data-gv="${v}"`]);}
+  let nl=1;
+  vals.forEach((v,i)=>{const xc=(i+0.5)*sl;if(v>0)C.poly([gp(xc-bw/2,0),gp(xc-bw/2,Y(v)),gp(xc+bw/2,Y(v)),gp(xc+bw/2,0)],'fbar',` data-bar="${i}" data-v="${v}"`);
+    const ls=f2wrapText(cats[i],sl-6,F2T);nl=Math.max(nl,ls.length);ls.forEach((s,j)=>C.text(gp(xc,8+j*(F2T+2)),s,{cls:'fl',anchor:'middle',base:'hanging',fs:F2T,role:'cat'+i}));
+    if(f.show)C.text(gp(xc,Y(v)-5),f2n(v),{cls:'fl',anchor:'middle',base:'auto',fs:F2T,role:'val'+i});});
+  if(f.x)C.text(gp(PW/2,8+nl*(F2T+2)+6),f.x,{cls:'fl',anchor:'middle',base:'hanging',fs:F2L});
+  if(f.y)C.text(gp(-tw-7,Y(mx)-14),f.y,{cls:'fl',anchor:'start',base:'auto',fs:F2L});
+  f2grid(C,gl);
+  return f2wrap(f,C,`Column graph${f.y?' of '+f.y:''}${f.x?' by '+f.x:''}. The vertical axis starts at 0 and goes to ${f2n(mx)} in steps of ${f2n(st)}. Bars: ${cats.map((c,i)=>`${c} ${f2n(vals[i])}`).join(', ')}.`,'column');}
+
+// c. picture graph: one row per category from the same 0 line; whole and half circles; a key under the rows
+function figPicture(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(Number),per=+f.per||1,RH=26,SP=22,R=8,f1=v=>(+v).toFixed(1);
+  cats.forEach((c,i)=>{const y=i*RH,n=vals[i]/per,w=Math.floor(n+1e-9);C.text(gp(-10,y),c,{cls:'fl',anchor:'end',base:'central',fs:F2L});
+    for(let j=0;j<w;j++)C.circle(gp(13+j*SP,y),R,'fsym',` data-row="${i}" data-s="1"`);
+    if(n-w>0.25){const x=13+w*SP;C.pathB(`M${f1(x)} ${f1(y-R)}A${R} ${R} 0 0 0 ${f1(x)} ${f1(y+R)}Z`,'fsym',[gp(x,y-R),gp(x-R,y-R),gp(x-R,y+R),gp(x,y+R)],` data-row="${i}" data-s="0.5"`);}});
+  C.line(gp(0,-RH/2),gp(0,(cats.length-1)*RH+RH/2),'fax');
+  const ky=cats.length*RH+12,key=`= ${f2n(per)}${f.unit?' '+f.unit:''}`;C.text(gp(-10,ky),'Key:',{cls:'fl',anchor:'end',base:'central',fs:F2L});C.circle(gp(13,ky),R,'fsym',' data-key="1"');C.text(gp(27,ky),key,{cls:'fl',anchor:'start',base:'central',fs:F2L});
+  const sy=v=>{const n=v/per,w=Math.floor(n+1e-9);return(w?`${w} circle${w===1?'':'s'}`:'')+(n-w>0.25?(w?' and ':'')+'a half circle':'')||'no circles';};
+  return f2wrap(f,C,`Picture graph. Key: each circle stands for ${f2n(per)}${f.unit?' '+f.unit:''}. ${cats.map((c,i)=>`${c}: ${sy(vals[i])}`).join('; ')}.`,'picture');}
+
+// d. sector graph: from 12 o'clock, clockwise; each sector filled and named, inside it when the name fits, else on a pointer
+function figSector(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(Number),tot=vals.reduce((s,v)=>s+v,0),R=75,f1=v=>(+v).toFixed(1),P=(a,r)=>gp(r*Math.sin(a*D2R),-r*Math.cos(a*D2R));
+  const segd=(p,a,b)=>{const d=gsub(b,a),t=Math.max(0,Math.min(1,((p.x-a.x)*d.x+(p.y-a.y)*d.y)/(d.x*d.x+d.y*d.y)));return glen(gsub(p,gadd(a,gmul(d,t))));},pc=v=>{const x=Math.round(1000*v/tot)/10;return(Number.isInteger(x)?x:x.toFixed(1))+'%';};let a0=0;const secs=[];
+  vals.forEach((v,i)=>{const da=360*v/tot,a1=a0+da,p0=P(a0,R),p1=P(a1,R),arc=Array.from({length:13},(_,k)=>P(a0+da*k/12,R));
+    C.pathB(`M0 0L${f1(p0.x)} ${f1(p0.y)}A${R} ${R} 0 ${da>180?1:0} 1 ${f1(p1.x)} ${f1(p1.y)}Z`,`fc${i%6+1}`,[gp(0,0),...arc,gp(0,0)],` data-sec="${i}"`);secs.push([a0,a1]);a0=a1;});
+  cats.forEach((c,i)=>{const[s0,s1]=secs[i],m=(s0+s1)/2,str=c+(f.pct?' '+pc(vals[i]):''),o={cls:'fl',fs:F2L,role:'sec'+i},p0=P(s0,R),p1=P(s1,R);
+    const inSec=q=>{const d=glen(q);if(d>R-4)return false;let a=Math.atan2(q.x,-q.y)/D2R;if(a<0)a+=360;return a>=s0&&a<=s1&&segd(q,gp(0,0),p0)>=4&&segd(q,gp(0,0),p1)>=4;};
+    for(const rr of[0.6,0.52,0.68,0.44,0.76]){const q=P(m,R*rr),b=C.ink(q,str,o),pts=[gp(b[0],b[1]),gp(b[2],b[1]),gp(b[0],b[3]),gp(b[2],b[3]),gp((b[0]+b[2])/2,b[1]),gp((b[0]+b[2])/2,b[3]),gp(b[0],(b[1]+b[3])/2),gp(b[2],(b[1]+b[3])/2)];
+      if(pts.every(inSec))return C.text(q,str,o);}
+    const u=gunit(P(m,1)),oo=Object.assign({},o,figDir(u)),st=P(m,R+2);for(const d of[16,20,24,30,36]){const q=P(m,R+d);if(C.clear(C.ink(q,str,oo))){C.line(st,P(m,R+d-5),'fa');return C.text(q,str,Object.assign(oo,{ptr:st}));}}
+    C.line(st,P(m,R+11),'fa');C.text(P(m,R+16),str,Object.assign(oo,{ptr:st}));});
+  return f2wrap(f,C,`Sector graph (pie chart) with ${cats.length} sectors, clockwise from the top: ${cats.map((c,i)=>`${c} ${f1((secs[i][1]-secs[i][0]).toFixed(1)).replace(/\.0$/,'')}°${f.pct?' ('+pc(vals[i])+')':''}`).join(', ')}.`,'sector');}
+
+// e. line graph (and distance-time graph): a grid line and a number at every step; points on grid crossings, joined by
+// straight segments; a second series dashed with hollow dots, and then a key
+function figLine(f){const C=figCanvas(),xa=f.x,ya=f.y,nx=Math.round((xa.to-xa.from)/xa.step),ny=Math.round((ya.to-ya.from)/ya.step),sx=Math.max(20,Math.min(36,Math.floor(240/nx))),sy=Math.max(16,Math.min(24,Math.floor(180/ny)));
+  const X=v=>(v-xa.from)/xa.step*sx,Y=v=>-(v-ya.from)/ya.step*sy,gl=[],ser=f.series||[],xv=k=>+(xa.from+k*xa.step).toFixed(6),yv=k=>+(ya.from+k*ya.step).toFixed(6);
+  const tw=Math.max(...Array.from({length:ny+1},(_,k)=>figTW(f2n(yv(k)),F2T)));
+  C.line(gp(0,0),gp(nx*sx,0),'fax',` data-gy="${yv(0)}"`);C.line(gp(0,0),gp(0,-ny*sy),'fax',` data-gx="${xv(0)}"`);
+  for(let k=0;k<=nx;k++){C.text(gp(k*sx,7),f2n(xv(k)),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});if(k)gl.push([gp(k*sx,0),gp(k*sx,-ny*sy),` data-gx="${xv(k)}"`]);}
+  for(let k=0;k<=ny;k++){C.text(gp(-7,-k*sy),f2n(yv(k)),{cls:'ftk',anchor:'end',base:'central',fs:F2T});if(k)gl.push([gp(0,-k*sy),gp(nx*sx,-k*sy),` data-gy="${yv(k)}"`]);}
+  ser.forEach((s,si)=>{const ps=s.pts.map(p=>gp(X(p[0]),Y(p[1])));for(let i=1;i<ps.length;i++)C.line(ps[i-1],ps[i],si?'fd':'fs',` data-ser="${si}"`);});
+  ser.forEach((s,si)=>s.pts.forEach(p=>C.circle(gp(X(p[0]),Y(p[1])),si?4:3.5,si?'fmid':'fpt',` data-ser="${si}" data-x="${p[0]}" data-y="${p[1]}"`)));
+  let yb=7+F2T+4;if(xa.title){C.text(gp(nx*sx/2,yb),xa.title,{cls:'fl',anchor:'middle',base:'hanging',fs:F2L});yb+=F2L+8;}
+  if(ya.title)C.text(gp(-tw-7,-ny*sy-14),ya.title,{cls:'fl',anchor:'start',base:'auto',fs:F2L});
+  if(ser.length>1){let x=0;const ky=yb+8;ser.forEach((s,si)=>{C.line(gp(x,ky),gp(x+26,ky),si?'fd':'fs');C.text(gp(x+32,ky),s.l||('Series '+(si+1)),{cls:'fl',anchor:'start',base:'central',fs:F2L});x+=32+figTW(s.l||'Series 1',F2L)+22;});}
+  f2grid(C,gl);
+  const pl=s=>s.pts.map(p=>`(${f2n(p[0])}, ${f2n(p[1])})`).join(', ');
+  return f2wrap(f,C,`Line graph. Horizontal axis${xa.title?' '+xa.title:''} from ${f2n(xa.from)} to ${f2n(xa.to)} in steps of ${f2n(xa.step)}; vertical axis${ya.title?' '+ya.title:''} from ${f2n(ya.from)} to ${f2n(ya.to)} in steps of ${f2n(ya.step)}; grid lines at every step. `+
+    (ser.length>1?ser.map((s,si)=>`${s.l||'Series '+(si+1)} (${si?'dashed':'solid'} line): ${pl(s)}`).join('. '):`Points joined by straight lines: ${ser[0]?pl(ser[0]):''}`)+'.','line');}
+
+// f. tree diagram: left to right; each branch from one outcome to the next, its label beside it (above the top branch,
+// below the bottom one, above a middle one); the whole outcome at each end
+function figTree(f){const C=figCanvas(),dep=n=>n.br&&n.br.length?1+Math.max(...n.br.map(dep)):0,D=dep(f),fan3=n=>(n.br||[]).length===3||(n.br||[]).some(fan3),LS=fan3(f)?46:D>=3?34:32,run=D>=3?52:fan3(f)?80:64,W=[0],nodes=[];let lv=0;
+  const walk=(n,s,path)=>{const me={n,s,path};nodes.push(me);if(s)W[s]=Math.max(W[s]||0,figTW(n.o||'',F2L));if(n.br&&n.br.length){me.kids=n.br.map(k=>walk(k,s+1,[...path,k.o||'']));me.y=(me.kids[0].y+me.kids[me.kids.length-1].y)/2;}else{me.y=lv*LS;lv++;}return me;};
+  const root=walk(f,0,[]),xs=[0];for(let s=1;s<=D;s++)xs[s]=(s===1?4:xs[s-1]+W[s-1]+6)+run;
+  C.circle(gp(0,root.y),3,'fpt');const br=[];
+  nodes.forEach(m=>{if(m.s)C.text(gp(xs[m.s],m.y),m.n.o||'',{cls:'fl',anchor:'start',base:'central',fs:F2L,role:'o'+m.s});
+    (m.kids||[]).forEach((k,j)=>{const a=m.s?gp(xs[m.s]+figTW(m.n.o||'',F2L)+5,m.y):gp(3,m.y),b=gp(xs[k.s]-5,k.y);C.line(a,b,'fs',` data-br="${k.path.join('|')}"`);br.push([a,b,k,j,m.kids.length]);});});
+  if(f.ends!==false&&f.ends){const xe=xs[D]+W[D]+22;nodes.filter(m=>!m.kids&&m.s).forEach(m=>C.text(gp(xe,m.y),m.n.end!=null?m.n.end:m.path.join(f.sep!=null?f.sep:''),{cls:'fl',anchor:'start',base:'central',fs:F2L,role:'end'}));}
+  br.forEach(([a,b,k,j,nk])=>{if(k.n.l==null||k.n.l==='')return;const up=j<(nk-1)/2||(nk===3&&j===1)||nk===1;const mid=nk===3&&j===1,lab=String(k.n.l),o={cls:lab==='?'?'fu':'fl',fs:F2L,own:[a,b]},d=gunit(gsub(b,a));let nn=gp(-d.y,d.x);if(nn.y>0===up)nn=gmul(nn,-1);
+    // centred on the normal (its ink a few units clear of the branch, more than the canvas's estimate for "/"), nearer its own branch than any other line
+    const reach=(Math.abs(nn.x)*figTW(lab,F2L)+Math.abs(nn.y)*0.8*F2L)/2;for(const strict of[true,false])for(const of of[7,9,11])for(const t of mid?[0.78,0.85,0.9,0.7]:[0.5,0.42,0.58,0.34,0.66]){const q=gadd(gadd(a,gmul(gsub(b,a),t)),gmul(nn,of+reach)),bx=C.ink(q,lab,o);if(C.clear(bx)&&C.ownNear(bx,[a,b],strict))return C.text(q,lab,o);}
+    C.sideLabel(a,b,gp((a.x+b.x)/2,(a.y+b.y)/2+(up?40:-40)),{l:lab,fs:F2L},7,mid?0.78:0.5);});
+  const dl=(n,pre)=>(n.br||[]).map(k=>`${pre}${k.o||''}${k.l!=null&&k.l!==''?' ('+f2u(k.l)+')':''}`+(k.br&&k.br.length?`, then ${f2list(dl(k,'').map(x=>x))}`:''));
+  return f2wrap(f,C,`Tree diagram with ${D} stage${D===1?'':'s'}, branch labels in brackets: ${f2list(dl(f,''))}.`,'tree');}
+
+// g. two-way table: headings bold; the total row and column after a heavier line; "?" in the accent colour
+function figTwoway(f){const C=figCanvas(),R=f.rows||[],K=f.cols||[],cl=f.cells||[],RH=30,fs=F2L,f1=v=>(+v).toFixed(1);
+  const w0=Math.max(figTW(f.corner||'',fs)*1.06,...R.map(r=>figTW(r,fs)*1.06))+18,ws=K.map((c,j)=>Math.max(46,figTW(c,fs)*1.06+18,...cl.map(r=>figTW(String(r[j]),fs)+18))),xs=[0,w0];
+  ws.forEach(w=>xs.push(xs[xs.length-1]+w));const W=xs[xs.length-1],H=(R.length+1)*RH;
+  for(let i=0;i<=R.length+1;i++)C.line(gp(0,i*RH),gp(W,i*RH),i<=1||i>=R.length?'fax':'fg');
+  for(let j=0;j<xs.length;j++)C.line(gp(xs[j],0),gp(xs[j],H),j<=1||j>=xs.length-2?'fax':'fg');
+  if(f.corner)C.text(gp(w0/2,RH/2),f.corner,{cls:'fp',fs});
+  K.forEach((c,j)=>C.text(gp((xs[j+1]+xs[j+2])/2,RH/2),c,{cls:'fp',fs}));
+  R.forEach((r,i)=>{C.text(gp(w0/2,(i+1.5)*RH),r,{cls:'fp',fs});K.forEach((c,j)=>{const v=cl[i]?cl[i][j]:'';if(v!==''&&v!=null)f2t(C,gp((xs[j+1]+xs[j+2])/2,(i+1.5)*RH),String(v),{role:`c${i}-${j}`});});});
+  return f2wrap(f,C,`Two-way table. Columns: ${f2list(K)}. ${R.map((r,i)=>`${r}: ${K.map((c,j)=>`${c} ${f2u(cl[i]?cl[i][j]:'')}`).join(', ')}`).join('. ')}.`,'twoway');}
+
+// h. Venn diagram: 2 or 3 circles in a rectangle (the universal set); each value in its own region, at the spot furthest
+// from every line; optional shading of a region (2 circles)
+const VENN_SH={'A∩B':'in both','A∪B':'in either or both','A only':'in the first only','B only':'in the second only','A′':'not in the first','B′':'not in the second','neither':'in neither'};
+function figVenn(f){const C=figCanvas(),S=f.sets||[],three=S.length===3,r=three?52:58,cs=three?[gp(-31,-18),gp(31,-18),gp(0,36)]:[gp(-36,0),gp(36,0)],f1=v=>(+v).toFixed(1),n=f.n||{};
+  const nm=three?[[gp(cs[0].x+12,cs[0].y-r-6),'end','auto'],[gp(cs[1].x-12,cs[1].y-r-6),'start','auto'],[gp(cs[2].x+r*0.74+3,cs[2].y+r*0.74+2),'start','hanging']]:[[gp(cs[0].x+14,-r-6),'end','auto'],[gp(cs[1].x-14,-r-6),'start','auto']];
+  const nb=S.map((s,i)=>C.ink(nm[i][0],s,{fs:F2L,anchor:nm[i][1],base:nm[i][2],cls:'fp'}));
+  let x0=Math.min(...cs.map(c=>c.x-r),...nb.map(b=>b[0]))-10,x1=Math.max(...cs.map(c=>c.x+r),...nb.map(b=>b[2]))+10,y0=Math.min(...cs.map(c=>c.y-r),...nb.map(b=>b[1]))-10,y1=Math.max(...cs.map(c=>c.y+r),...nb.map(b=>b[3]))+(n.out!=null?30:12);
+  const ub=C.ink(gp(0,0),f.u||'ξ',{fs:F2L,anchor:'start',base:'hanging'});x0=Math.min(x0,nb[0][0]-(ub[2]-ub[0])-18);
+  const rect=`M${f1(x0)} ${f1(y0)}H${f1(x1)}V${f1(y1)}H${f1(x0)}Z`,circ=c=>`M${f1(c.x-r)} ${f1(c.y)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+  if(f.shade&&!three){const h=Math.sqrt(r*r-36*36),T=`0 ${f1(-h)}`,B=`0 ${f1(h)}`,A=(l,s,p)=>`A${r} ${r} 0 ${l} ${s} ${p}`;
+    const d={'A∩B':`M${T}${A(0,1,B)}${A(0,1,T)}Z`,'A only':`M${T}${A(1,0,B)}${A(0,1,T)}Z`,'B only':`M${T}${A(1,1,B)}${A(0,0,T)}Z`,'A∪B':`M${T}${A(1,0,B)}${A(1,0,T)}Z`,'A′':rect+circ(cs[0]),'B′':rect+circ(cs[1]),'neither':rect+`M${T}${A(1,0,B)}${A(1,0,T)}Z`}[f.shade];
+    if(d)C.items.push(`<path d="${d}" class="fsh" fill-rule="evenodd" data-shade="${esc(f.shade)}"/>`);}
+  C.poly([gp(x0,y0),gp(x1,y0),gp(x1,y1),gp(x0,y1)],'fs');
+  cs.forEach((c,i)=>C.pathB(circ(c),'fs',Array.from({length:61},(_,k)=>gp(c.x+r*Math.cos(k*6*D2R),c.y+r*Math.sin(k*6*D2R))),` data-cx="${c.x}" data-cy="${c.y}" data-r="${r}" data-set="${i}"`));
+  C.text(gp(x0+7,y0+7),f.u||'ξ',{cls:'fl',anchor:'start',base:'hanging',fs:F2L,role:'u'});
+  S.forEach((s,i)=>C.text(nm[i][0],s,{cls:'fp',anchor:nm[i][1],base:nm[i][2],fs:F2L,role:'set'+i}));
+  const keys=three?['a','b','c','ab','ac','bc','abc','out']:['a','b','ab','out'],inK=(p,k)=>{const ins=cs.map(c=>glen(gsub(p,c))<r);return k==='out'?ins.every(x=>!x):['a','b','c'].slice(0,cs.length).every((L,i)=>ins[i]===k.includes(L));};
+  keys.forEach(k=>{if(n[k]==null||n[k]==='')return;const s=String(n[k]),o={cls:s==='?'?'fu':'fl',fs:F2L,role:'r'+k},cand=[];
+    for(let x=x0+4;x<=x1-4;x+=2)for(let y=y0+4;y<=y1-4;y+=2){const p=gp(x,y);if(!inK(p,k))continue;cand.push([Math.min(...cs.map(c=>Math.abs(glen(gsub(p,c))-r)),x-x0,x1-x,y-y0,y1-y),p]);}
+    cand.sort((a,b)=>b[0]-a[0]);for(const[,p]of cand){const b=C.ink(p,s,o),cn=[gp(b[0],b[1]),gp(b[2],b[1]),gp(b[0],b[3]),gp(b[2],b[3])];if(C.clear(b)&&cn.every(q=>inK(q,k)))return C.text(p,s,o);}
+    if(cand[0])C.text(cand[0][1],s,Object.assign(o,{fb:1}));});
+  const nmK={a:`${S[0]} only`,b:`${S[1]} only`,c:`${S[2]} only`,ab:three?`${S[0]} and ${S[1]} only`:`both ${S[0]} and ${S[1]}`,ac:`${S[0]} and ${S[2]} only`,bc:`${S[1]} and ${S[2]} only`,abc:`all three`,out:three?'outside all three circles':'outside both circles'};
+  const vals=keys.filter(k=>n[k]!=null&&n[k]!=='').map(k=>`${nmK[k]}: ${f2u(n[k])}`);
+  return f2wrap(f,C,`Venn diagram: ${three?'three':'two'} overlapping circles, ${f2list(S)}, inside a rectangle labelled ${f.u||'ξ'}.${vals.length?' '+vals.join('; ')+'.':''}${f.shade&&!three&&VENN_SH[f.shade]?` The region ${f.shade} (${VENN_SH[f.shade].replace('the first',S[0]).replace('the second',S[1])}) is shaded.`:''}`,'venn');}
+// the fields each type needs (without them, nothing is drawn)
+const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
+  line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3)}[f.t]();};
+const FIG2B={dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn};
+function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
+function renderFig(f){if(!f)return '';if(FIG2B[f.t])return f2ok(f)?FIG2B[f.t](f):'';if(f.t==='solid')return figSolid(f);if(f.t==='comp')return figComp(f);if(f.t==='grid')return figGrid(f);if(f.t==='rtri')return figRtri(f);if(GEO_T.includes(f.t))return figGeo(f);if(f.t==='stemleaf')return `<figure class="fig"><table class="fig-table fig-stemleaf"><caption>${esc(f.caption||'Stem-and-leaf plot')}</caption><thead><tr><th scope="col">Stem</th><th scope="col">Leaf</th></tr></thead><tbody>${f.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>${f.key?`<figcaption>Key: ${esc(f.key)}</figcaption>`:''}</figure>`;if(f.t==='freqtable')return `<figure class="fig"><table class="fig-table fig-freq"><caption>${esc(f.caption||'Frequency table')}</caption><thead><tr>${f.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map((c,k)=>k?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></figure>`;return '';}
 let galleryMode=false;const galleryAnswers=()=>typeof location!=='undefined'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 function renderGallery(){const el=document.getElementById('meView');if(!el)return;galleryMode=true;const ans=galleryAnswers();let h='<div class="me-wrap gallery"><section class="me-box"><h3>Diagram gallery</h3><p class="me-sub">Every figure in the app, for checking by eye. HELPFUL figures show here even when “Show diagrams” is off. '+(ans?'The answer is shown (only on this computer) so you can check that no figure gives it away.':'Answers are shown only when the app runs on this computer (localhost).')+'</p></section>';
   CHAPTERS.forEach(ch=>{const qs=ch.questionPool.filter(q=>q.fig),cs=ch.concepts.filter(c=>c.figs);if(!qs.length&&!cs.length)return;h+=`<h3 class="gal-ch">${esc(ch.num)} · ${esc(ch.title)}</h3>`;

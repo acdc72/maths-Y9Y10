@@ -3,7 +3,8 @@
 // of the same chapter and level (the cross-check), a few changed forms and the student forms of Phase 2a (letter orders,
 // factor orders, π forms, mixed numbers, units) is run with main's index.html and with this one. Every input whose
 // result differs must be in tests/marking-changes-2a.json (question ID, input, before, after), and no change may be
-// right -> wrong. When this page's script differs from main's, an entry of the file that no longer differs fails too.
+// right -> wrong. When this page's script differs from main's, an entry of the file whose input no longer gets its approved
+// result here fails too (Phase 2b-1: the entries are on main now, so "no longer differs from main" is not the test).
 // Usage: node marking-diff.test.js [index.html] [--write]   (main = git show origin/main:index.html, or main)
 //   --write  rewrites tests/marking-changes-2a.json and the generated part of docs/marking-2a.md (review them!)
 const fs = require("fs"), path = require("path"), { execSync } = require("child_process");
@@ -114,10 +115,12 @@ if (WRITE) {
 }
 const r2w = diffs.filter(d => d.before === true && d.after !== true);
 const unlisted = diffs.filter(d => !amap.has(key(d)) || amap.get(key(d)).before !== d.before || amap.get(key(d)).after !== d.after);
-const stale = approved.filter(d => !dmap.has(key(d)));
+// stale: this page no longer gives the approved result (once a listed change is on main it is no longer a difference from
+// main, so "still a difference" would call every entry stale on the next branch)
+const bqById = new Map(bq.map(q => [q.id, q])), stale = approved.filter(d => !bqById.has(d.id) || tryMark(B, d.input, bqById.get(d.id)) !== d.after);
 ok(!r2w.length, `no change from right to wrong over ${n} (question, input) pairs (${nForms} of them Phase 2a student forms)` + (r2w.length ? " — " + r2w.slice(0, 5).map(d => `${d.id} "${d.input}"`).join("; ") : ""));
 ok(!unlisted.length, `every change is in tests/marking-changes-2a.json (${diffs.length} changes, ${approved.length} listed)` + (unlisted.length ? " — not listed: " + unlisted.slice(0, 5).map(d => `${d.id} "${d.input}" ${d.before}->${d.after}`).join("; ") : ""));
 if (same) ok(true, "this page's script is main's: no entry of the list is checked for being stale");
-else ok(!stale.length, "every entry of the list is still a change (none stale)" + (stale.length ? " — stale: " + stale.slice(0, 5).map(d => `${d.id} "${d.input}"`).join("; ") : ""));
+else ok(!stale.length, "every entry of the list still gets its approved result here (none stale)" + (stale.length ? " — stale: " + stale.slice(0, 5).map(d => `${d.id} "${d.input}"`).join("; ") : ""));
 ok(correctOk === bq.length, `every stored answer is marked correct here (${correctOk}/${bq.length})`);
 console.log("RESULT " + P + "/" + (P + F)); process.exit(F ? 1 : 0);

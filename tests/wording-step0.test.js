@@ -82,7 +82,7 @@ ok(/<th scope="col">Stem<\/th><th scope="col">Leaf<\/th>/.test(slHtml) && /<th s
 ok(/<figcaption>Key: 1 \| 2 = 12<\/figcaption>/.test(slHtml), "stem-and-leaf key shown");
 const ftHtml = app.renderFig(ft.fig);
 ok(/<caption>Frequency table<\/caption>/.test(ftHtml) && /<th scope="col">Value<\/th><th scope="col">Frequency<\/th>/.test(ftHtml) && (ftHtml.match(/<tr>/g) || []).length === 4, "frequency table: caption, 2 headers, 3 rows");
-ok(app.renderFig(null) === "" && app.renderFig(undefined) === "" && app.renderFig({ t: "venn" }) === "" && app.renderFig({ t: "solid", kind: "pyramid" }) === "" && app.renderFig({ t: "comp", kind: "star" }) === "", "no fig, a type not built yet (venn, step 5), or an unknown solid or composite kind, draws nothing");
+ok(app.renderFig(null) === "" && app.renderFig(undefined) === "" && app.renderFig({ t: "venn" }) === "" && app.renderFig({ t: "solid", kind: "pyramid" }) === "" && app.renderFig({ t: "comp", kind: "star" }) === "", "no fig, a data figure without its data (venn with no sets, Phase 2b-1), or an unknown solid or composite kind, draws nothing");
 ok(!/<script|<b>/.test(app.renderFig({ t: "freqtable", head: ["<b>x</b>"], rows: [["<script>", 1]] })), "fig labels are escaped");
 const withFig = app.CHAPTERS.flatMap(c => c.questionPool).filter(q => q.fig && /^(stemleaf|freqtable)$/.test(q.fig.t));
 ok(withFig.length === 2, `exactly the 2 step-0 questions have a table fig (${withFig.length})`);
