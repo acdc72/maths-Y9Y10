@@ -78,6 +78,7 @@ SUITES = [
     ('Stage 4 bank in the app (IDs, marking, cross-check, practice set, figures, faults)', [NODE, 's4-bank.test.js', html]),
     ('sympy: every Stage 4 answer and alt (generated files, version, faults)', [PY, 'sympy_s4_bank.py', html]),
     ('Phase 2a marking: fixes, new answer types, multiple choice (deliberate faults)', [NODE, 'marking-2a.test.js', html]),
+    ('Phase 2b-1 data and graph figures: data and drawing rules, fixture answers (deliberate faults)', [NODE, 'figures-2b.test.js', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -103,6 +104,7 @@ if not args.no_browser:
         ('Browser: not synced yet (status line, retry when online)', [PY, 'sync_status_ui.py', url, shots]),
         ('Browser: Stage 4 course (picker, practice, Summary, gallery, signed in)', [PY, 's4_ui.py', url, shots]),
         ('Browser: Phase 2a answer types and multiple choice (fixture course)', [PY, 'marking_2a_ui.py', url, shots]),
+        ('Browser: Phase 2b-1 data and graph figures (fixture course, 4 devices, light and dark)', [PY, 'figures_2b_ui.py', url]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 

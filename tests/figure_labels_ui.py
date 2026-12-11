@@ -8,7 +8,9 @@ ink box of every text label (the glyphs, from the browser's font metrics, not th
 Every failing figure is listed with the labels involved. The assessment bank's figures (not shown in the app yet) are
 added to the test's copy of the gallery page and checked the same way. The SVG is drawn in its own units (viewBox), so this part does
 not depend on the screen size; it runs once, in light mode at 390 px. It also checks that "13 cm" in 7-078n7h1 sits
-beside a side's midpoint, far from the dimension lines. Every Stage 4 figure (the s4 gallery) is checked the same way.
+beside a side's midpoint, far from the dimension lines. Every Stage 4 figure (the s4 gallery) is checked the same way, and every figure of the Phase 2b-1 fixture course
+(tests/fixtures/fx-figures-2b.js: dot plots, column, picture, sector and line graphs, trees, two-way tables, Venn diagrams),
+with dots, symbols and bars counted as strokes.
 Part 2, at 320 and 390 px in the real Summary and Practice cards: ticks and arcs big enough to read (see MARKS).
 Step 4 (5.12), solids and composite shapes: every dimension label (or its pointer's start) is nearer its own edge, radius line
 or dimension line than any other stroke of the figure, measured along the real strokes (ellipse arcs, rims, dashed hidden
@@ -161,6 +163,11 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
     out.push({id:name(sec),bad,gaps,crv,rdn,pto14,sol,rad,sbad,npt,pbad,card:!sec.id,own:svg.querySelectorAll('text[data-own]').length,vtx:svg.querySelectorAll('text[data-vtx]').length,tri:L.length+R.length,pto:svg.querySelectorAll('text[data-pto]').length});});
   return out;})()"""
 
+# Phase 2b-1: the same measure, with filled dots and picture symbols (no outline) counted as strokes too
+MEASURE_2B = MEASURE.replace("""const shapes=[...svg.querySelectorAll('line,polyline,polygon,path')].filter(e=>getComputedStyle(e).stroke!=='none')""", """const shapes=[...svg.querySelectorAll('line,polyline,polygon,path,circle')].filter(e=>getComputedStyle(e).stroke!=='none'||e.matches('.fpt,.fsym'))""")
+assert MEASURE_2B != MEASURE
+FXF = "{id:'fxf',title:'Fixture Figures',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b.js',version:'test',unitWord:'units'}"
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 390, 'height': 844}, color_scheme='light'); errs = []
@@ -229,6 +236,28 @@ with sync_playwright() as p:
         n4p = sum(f['pto14'] for f in s4o); n4s = sum(f['sol'] for f in s4o)
         ok(n4p >= 10 and n4s >= 12 or n_s4 < 40, f'Stage 4: grid point labels ({n4p}) and solid or composite dimension labels ({n4s}) are among them')
         pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
+    # Phase 2b-1 (docs/figures-2b.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b.js (the eight data
+    # and graph types) under the same overlap and line rules, with dots, picture symbols, bars and sector outlines counted
+    # as strokes (a label may sit inside a sector or a shaded region, never on its outline), and tree branch labels under
+    # the ownership rule (each nearer its own branch). On --live before Phase 2b-1 there is nothing to check.
+    if pg.evaluate("typeof FIG2B!=='undefined'"):
+        pg.evaluate(f"COURSES.push({FXF});switchCourse('fxf')"); pg.wait_for_function("ACTIVE.id==='fxf'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m2b = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxf-')]; o2b = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxf-')]
+        bad2b = [(f['id'], m) for f in m2b + o2b for m in f['bad']]
+        for i, m in bad2b: print(f'  {i}: {m}')
+        ok(n_2b >= 16 and len(m2b) == n_2b and len(o2b) == n_2b and not bad2b,
+           f'Phase 2b-1: every fixture data and graph figure ({len(m2b)} of {n_2b}, {sum(f["n"] for f in m2b)} labels) has no label on another label, a line, a bar, a dot or a symbol, and every branch label nearer its own branch' + (f' — {len(bad2b)} problems' if bad2b else ''))
+        ok(sum(f['own'] for f in o2b) >= 30, f'Phase 2b-1: tree branch labels checked for ownership ({sum(f["own"] for f in o2b)})')
+        # owner's review of PR #25: in every tree, the ink boxes of any two branch labels at least 8 units apart (browser font metrics)
+        tg = pg.evaluate(r"""()=>{const cv=document.createElement('canvas').getContext('2d');return [...document.querySelectorAll('.gal-item figure[data-fig="tree"] svg')].map(svg=>{
+          const bx=[...svg.querySelectorAll('text[data-own]')].map(t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
+            return [bb.x-m.actualBoundingBoxLeft,base-m.actualBoundingBoxAscent,bb.x+m.actualBoundingBoxRight,base+m.actualBoundingBoxDescent];});let g=1e9;
+          for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const a=bx[i],b=bx[j];g=Math.min(g,Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3])));}return g;});}""")
+        ok(len(tg) >= 3 and min(tg) >= 8, f'Phase 2b-1: in every tree, any two branch labels are at least 8 units apart (closest {min(tg):.1f}; per tree ' + ', '.join(f'{g:.1f}' for g in tg) + ')')
+        pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
+    else:
+        ok(True, 'Phase 2b-1: this page has no data and graph figures yet (main before Phase 2b-1): nothing to check')
 
     for W in (320, 390):
         pg = b.new_page(viewport={'width': W, 'height': 700}, color_scheme='light')

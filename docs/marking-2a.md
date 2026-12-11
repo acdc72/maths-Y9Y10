@@ -55,7 +55,8 @@ answer, its alts, the other answers of the same chapter and level (the cross-che
 student forms of this phase made from each stored answer and alt (letter orders, factor orders, π forms, mixed numbers,
 and the new units the question uses). Every input whose result differs is listed in `tests/marking-changes-2a.json`
 and below. The test fails if a change is right → wrong, if a change is not in the file, or (when the page differs
-from main) if an entry is no longer a change. `node tests/marking-diff.test.js --write` rewrites the file and the list
+from main) if an entry no longer gets its approved result on this page (Phase 2b-1: the entries are on main now, so
+"no longer a difference from main" would flag them all). `node tests/marking-diff.test.js --write` rewrites the file and the list
 below; review the diff before committing it.
 
 Summary: 111 changes, all wrong → right: 48 a number with "degrees", 38 π forms (10×π, π10, …), 23 letter orders

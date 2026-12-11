@@ -1422,29 +1422,7 @@ Q('L3', 'A 2-digit number is made using two different digits from 1, 2, 3 and 4.
 Q('L3', 'A whole number from 1 to 50 is chosen at random. Find the probability that it is a perfect square.', R(sum(1 for i in range(1, 51) if int(i ** 0.5) ** 2 == i), 50), 'frac', strat='List systematically',
   h='1, 4, 9, 16, 25, 36, 49: 7 of the 50 numbers, P = 7/50')
 
-# ============================================================================ deferred to Phase 2
-DEFERRED = [
-    ('Unit 2', 'Mixed-number answers ("2 1/2")', 'Not supported: the marker removes spaces, so "2 1/2" reads as 21/2. Questions ask for an improper fraction or a decimal instead.'),
-    ('Unit 2', 'Recurring decimal answers with dots (0.1̇8̇)', 'No way to type or mark the dot notation. Questions ask for the fraction instead.'),
-    ('Unit 2, 3', '"Simplest form" is not enforced', 'The marker accepts any equal fraction (6/8 for 3/4), as in Year 9. Phase 2: an option to require simplest form.'),
-    ('Unit 7', 'Composite shape (L-shape, notch) figure with side labels', 'The comp "split" figure has no side labels. The questions describe the shape in words.'),
-    ('Unit 8', 'Kite figure', 'No kite figure type. The kite questions have no figure.'),
-    ('Unit 9', 'Parallel lines and a transversal figure', 'No figure type for parallel lines cut by a transversal (corresponding, alternate, co-interior). The questions name the angle pair in words.'),
-    ('Unit 9', 'Angles at a point, vertically opposite angles, clock faces', 'The angles figure only draws two angles on a straight line. These questions have no figure.'),
-    ('Unit 10', 'Dot plot, column graph and sector graph figures', 'No graph figure types. The data are given in a table (freqtable) or in words.'),
-    ('Unit 10', 'Word answers ("categorical", "continuous", "discrete")', 'Short word answers are marked only by exact match (no synonyms). The questions ask "how many of these are …" instead.'),
-    ('Unit 11', 'Surd answers (√58)', 'Year 9 marks surds as text, but Year 8 gives lengths as numbers: a length that is not whole is asked "correct to 1 decimal place".'),
-    ('Unit 12', 'Circle and sector figures', 'The comp figures draw a rectangle with a semicircle or with a circle cut out, not a circle or a sector on its own. Those questions are in words.'),
-    ('Unit 12, 13', 'π = 3.14 answers', 'Rounded answers use the π key. Every rounded answer with π is checked to round the same with 3.14; the one that does not (160π) says "Using the π key".'),
-    ('Unit 13', 'Composite solids and prisms with other cross-sections', 'The solid figures draw a cube, a rectangular prism, a right-angled triangular prism and a cylinder (and others not used here). Other prisms are given by their cross-section area in words.'),
-    ('Unit 14', 'Distance–time graph figure', 'No line-graph figure for travel. Distance–time questions give a table (freqtable) or words.'),
-    ('Unit 14', 'Ratio answers in other forms (3/4 for 3 : 4, unsimplified 6 : 8)', 'A ratio is marked as text: "3:4" and "3 : 4" are accepted, "6:8" and "3/4" are not. Questions say "in simplest form" where it matters.'),
-    ('Unit 15', 'Word answers for triangle and quadrilateral types ("isosceles", "rhombus")', 'Exact-match marking, no synonyms. Unit 15 asks only for angles, angle sums and numbers of sides.'),
-    ('Unit 15', 'Polygon, kite and parallelogram angle figures', 'Only triangles (tri) have angle figures here; the other shapes are described in words.'),
-    ('Unit 17', 'Plotting points by tapping; coordinate-pair answers; "Use the graph" line graphs', 'No plotting input. Coordinates are marked as text in Year 9, but these questions ask for one coordinate or a number. Grids are numbered only for a length, area or perimeter, otherwise sketches (5.9).'),
-    ('Unit 18', 'Probability as a percentage ("25%"); tree diagrams and two-way tables', 'A probability is a fraction or a decimal: "25%" is marked wrong (checked). No tree or two-way table figure; outcomes are listed in words or the hint.'),
-    ('All', 'Strategy tags on screen', 'L2 and L3 questions carry a strategy tag in the data and in this review list; the app does not show it yet.'),
-]
+# The "Deferred to Phase 2" table is hand-written in docs/s4-questions-review.md, above the generated part (Phase 2b-1).
 
 # ============================================================================ checks
 def num_back(s):
@@ -1579,8 +1557,6 @@ def review_part():
            'button per unit below. The same data is `S4_LINK` in `index.html` (written by `--write`). Chapters 10 and 20 are',
            'review chapters and have no ability test rating.', '', '| Year 9 chapter | s4 units |', '|---|---|']
     md += [f'| {c_} | ' + '; '.join(f'Unit {u_} {tt[u_]}' for u_ in us) + ' |' for c_, us in sorted(Y9_TO_S4.items())]
-    md += ['', '## Deferred to Phase 2', '', '| Where | What | Why, and what the questions do now |', '|---|---|---|']
-    md += [f'| {w_} | {esc_md(t_)} | {esc_md(r_)} |' for w_, t_, r_ in DEFERRED]
     return '\n'.join(md) + '\n'
 
 # What students type, per question type: (start of the question, form, accepted?). The forms of the PR #22 follow-up,

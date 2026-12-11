@@ -3,6 +3,60 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-11 — Phase 2b-1: data and graph figures (engine only) — PR #25, branch `feature/figures-2b1`
+- **Eight new figure types for `renderFig`** (`index.html`; formats, drawing rules and decisions in `docs/figures-2b.md`):
+  - `dotplot`, `column` and `picture`;
+  - `sector` (pie chart);
+  - `line` (one or two series, for distance–time graphs too);
+  - `tree` (1–3 stages, 2–3 branches);
+  - `twoway` (two-way table with totals);
+  - `venn` (2 or 3 circles, shading for 2).
+
+  All are SVG, light and dark, with an alt text that gives the data. Every value is on a tick, a grid line, a half
+  symbol or a grid crossing; column and picture axes start at 0. Labels are 16 units and tick numbers 15. Each figure
+  is at most 300 units wide.
+- **No question changes.** The Year 9 ID snapshot, the s4 version (35fd044df8), `content/s4.js` and the Year 9 pixel
+  check are unchanged, and the marking diff shows no new change. The figures are used only by the TEST-ONLY fixture
+  course `tests/fixtures/fx-figures-2b.js`, which has 19 questions with at least 2 per type, the busiest allowed cases
+  included.
+- **The figure canvas gained three options that leave existing figures unchanged:**
+  - `circle`;
+  - attributes on `poly`;
+  - a font size on `sideLabel`.
+- **docs/s4-questions-review.md:**
+  - The "Deferred to Phase 2" table moved above the generated part and is now hand-written; `sympy_s4_bank.py` no
+    longer writes it.
+  - Dot plot, column and sector graphs (Unit 10), the distance–time graph (Unit 14), and tree diagrams and two-way
+    tables (Unit 18) are marked "engine ready, used in 2c".
+- **Tests:**
+  - `figures-2b.test.js` checks every rule in docs/figures-2b.md section 3 on the data and on the drawn SVG, with 14
+    deliberate faults.
+  - `figures_2b_ui.py` checks the fixture course on 4 devices, light and dark, and saves screenshots to
+    `tests/output/figures-2b/`, which are not committed.
+  - `figure_labels_ui.py` now also measures every fixture figure: overlaps, lines, bars, dots and symbols, and
+    tree-label ownership.
+  - Both new suites are in `run-all.py`.
+  - Owner's review of PR #25, on the same branch:
+    - **Tree labels.** Between two groups of ends from different points there is now 18 units more for each stage
+      back to where their paths split, so labels of neighbouring branches no longer stack ("1/2" over "1/2" was 3.8
+      units apart). The closest two branch labels are now 17.8 units apart by the canvas's estimate and 18.3 by the
+      browser's font metrics.
+    - **New rule.** Any two branch labels are at least 8 units apart. It is checked in `figures-2b.test.js` (with a
+      deliberate fault: the old spacing) and in `figure_labels_ui.py` (with the browser's font metrics).
+    - **Alt texts.**
+      - Sector: each value as given, and the % with `pct`; no computed angle.
+      - Venn shading: in words only ("Everything outside circle A is shaded."), never in set notation.
+      - Tree: every path from the start to an end.
+    - **New check.** The answer is never in the alt text, unless it is a value given in the figure's data. It has
+      deliberate faults for sector angles back in the alt text and for Venn shading in set notation.
+  - Two existing tests changed after PR #24 merged:
+    - `marking-diff.test.js` called an entry "stale" when it was no longer a difference from main. Now that the 111
+      changes are on main, that flagged them all. An entry is now stale when this page no longer gives its approved
+      result; a deliberately broken "degrees" unit is still caught.
+    - `wording-step0.test.js` expected `{t: "venn"}` to draw nothing, as a type not built yet. A data figure without
+      its required fields still draws nothing, and the test message now says so.
+- **Test results:** see the PR.
+
 ## 2026-12-11 — Phase 2a: marking fixes and new answer types — PR #24, branch `feature/marking-2a`
 - **Marking fixes for every course** (`markAnswer` in `index.html`; plan and decisions in `docs/marking-2a.md`): the
   letters of a monomial in any order (15yx = 15xy, 6ba(2a+3b) = 6ab(2a+3b), A/(1+tr) = A/(1+rt)); primes and prime
