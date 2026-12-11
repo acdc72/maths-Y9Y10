@@ -3,6 +3,45 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 2a: marking fixes and new answer types — branch `feature/marking-2a`
+- **Marking fixes for every course** (`markAnswer` in `index.html`; plan and decisions in `docs/marking-2a.md`): the
+  letters of a monomial in any order (15yx = 15xy, 6ba(2a+3b) = 6ab(2a+3b), A/(1+tr) = A/(1+rt)); primes and prime
+  powers multiplied in any order, with ×, *, · or nothing between them (3²×2³ = 2³·3² = 2^3 3^2); π products and
+  quotients (10×π = 10*π = π×10 = π10 = 10π, 9π/2 = 4.5π, 60+9π/2 = 60+4.5π); `°C`, `degrees` and `ha` added to the
+  units stripped after a number (km/h, m/s, mL, m³, units and units² were already stripped and are now tested). The
+  words "or" and "by" and the units cm, mm, km, kg, mL, ha are never reordered ("3 ro 4" stays wrong), and three
+  letters in a row are kept (names like PQR). Nothing is expanded or worked out, so "Factorise", "Expand", a stated
+  rounding and "x = …" vs "y = …" decide as before.
+- **New answer types, set by a field on the question** (a question without one is marked as before): `mixed: true`
+  ("1 1/2", "1½", "1 and 1/2" = 3/2; "21/2" is still 21/2); `simplest: true` (an equal fraction or ratio not in
+  simplest form gets "Correct value, but give it in simplest form.", not a mistake); `kind: "word"` with `accept`
+  (case, spaces and a final full stop ignored; a plural only when listed as "word(s)"); `kind: "time"` ("8:35 pm" =
+  "8:35pm" = "8.35 pm" = "20:35"; "8:35" alone only when the question has no am/pm); `mc` (5 options, `a` "A"–"E"):
+  five tap buttons, at least 44 px, letter A–E with the option text beside it, no text box; the first tap is the
+  answer, with the typed-answer rules for the goal and the mistakes book (first try, no hint); the hint is open
+  before the tap; no "I think my answer is right"; keys A–E; screen readers read "A: 21" in a group named by the
+  question. No question uses the new fields yet (retrofits come in Phase 2c).
+- **Year 9 safety:** "marking diff = 0" is now "marking diff = the approved list". `marking-diff.test.js` runs every
+  Year 9 Practice and assessment question (699) with its stored answer, alts, the cross-check inputs and the Phase 2a
+  student forms (letter orders, factor orders, π forms, mixed numbers, units): 111 inputs are marked differently from
+  main, all wrong → right, listed in `tests/marking-changes-2a.json` and in `docs/marking-2a.md` for review (48 a
+  number with "degrees", 38 π forms, 23 letter orders, 2 with the dot sign). The test fails on a change from right
+  to wrong, an unlisted change, or a stale entry. The Year 9 ID snapshot is unchanged, and Year 9's home, a practice
+  set and Me are pixel-identical to main.
+- **Stage 4:** `sympy_s4_bank.py` no longer adds the letter-order and prime-factor-order alts (345 → 301 alts); the
+  bracket forms stay. The student-form checks still pass, with 8 more (2^3 3^2, 3²2³, 10×π, π10, 60+9π/2 and 9π/2+60
+  accepted; 2^33^2 and 60+9π rejected). Questions and IDs unchanged; `content/s4.js` and its version change.
+- **Tests:** `marking-2a.test.js` (new, 161 checks: every rule with right and wrong forms, the multiple-choice
+  flow on a stub page, and 6 deliberate faults: mixed numbers off, simplest not enforced, word synonyms ignored, time
+  am/pm ignored, a second MC tap counted, an MC answer accepted from the text box). `marking_2a_ui.py` (new,
+  104 browser checks with the TEST-ONLY fixture course `tests/fixtures/fx-marking.js` at 320 px, iPhone, iPad and
+  laptop, light and dark). `y9_pixels_ui.py` (new, 24 pixel comparisons). `.gitignore` allows
+  `tests/marking-changes-2a.json`.
+- **Test results:** baseline on main before the branch: local 55/55 and `--live` 56/56 suites (the two emulator
+  suites re-run on their own after a port clash from running both at once). On the branch: local `run-all.py` 58/58
+  suites; `--live` (the live page is main, before this PR) 59/59: the new 2a suites report "nothing to check" on
+  main, the marking diff is 0 there, and the Year 9 pixel check passes.
+
 ## 2026-12-11 — Phase 1b: Stage 4 Year 8 units and the ability-test link — PR #23, branch `feature/s4-year8`
 - **Eight Year 8 units in "Years 7–8 Review" (`s4`):** 11 Pythagoras' theorem (MA4-PYT-C-01), 12 Circles (MA4-LEN-C-01,
   MA4-ARE-C-01), 13 Volume (MA4-VOL-C-01), 14 Ratios and rates (MA4-RAT-C-01), 15 Properties of geometrical figures

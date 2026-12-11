@@ -107,6 +107,16 @@
   Practice questions. The ability test never shows a question's answer or
   hint, and its answers never reach the mistakes book or Today
   (docs/ability-test.md).
+- Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every
+  course. Every question accepts letters of a monomial and prime powers in any
+  order, π forms (10×π = π10 = 10π, 9π/2 = 4.5π) and the units the marker
+  strips; nothing is expanded or worked out, so "Factorise", "Expand", a stated
+  rounding and "x = …" vs "y = …" still decide. Other answer types are a field
+  on the question: `mixed: true`, `simplest: true`, `kind: "word"` with
+  `accept`, `kind: "time"`, `mc` (5 options, `a` "A"–"E"). A question without
+  a field is marked as before. Any change to Year 9 marking must be in
+  tests/marking-changes-2a.json (`node tests/marking-diff.test.js --write`,
+  reviewed by the repo owner); a change from right to wrong is never allowed.
 
 ## Course rules (docs/courses-design.md)
 - Year 9 question IDs never change: tests/ids-y9.json is the snapshot

@@ -12,7 +12,7 @@ Usage (from the repo root or tests/):
   python tests/sympy_s4_bank.py --write    write content/s4.js, the s4 version in index.html and the review doc
 Deliberate faults (always run in check mode): a wrong answer, a missing hint, a wrong level count, a stale version.
 """
-import hashlib, itertools, json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 from sympy import Rational, Integer, Poly, expand, symbols, factorint, sqrt, root, solve, Symbol, Eq, nsimplify, asin, pi, N as Nf
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
 
@@ -156,19 +156,10 @@ def Q(s, q, val, kind='num', h='', strat=None, fig=None, unit_=None, var=None, c
     e['alts'] = e['alts'] + e['extra']
     BANK.append(e); CUR['questionPool'].append(e)
 
-# ---- more correct forms a student may type (PR #22 follow-up). The app's isCorrect is not changed (Year 9 marking
-# stays identical): these are alts, made here from the answer and checked by sympy like every other alt.
-LETTERS_RE = re.compile(r'(?<![a-z])((?:[a-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\^\d+)?){2,})')
-def letter_orders(form):
-    """Every order of the letters in each monomial (number first): 15xy -> 15yx; 6ab(2a+3b) -> 6ba(2a+3b)."""
-    toks = LETTERS_RE.findall(form)
-    if not toks: return []
-    units = [re.findall(r'[a-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\^\d+)?', t_) for t_ in toks]
-    out = []
-    for combo in itertools.product(*[[''.join(p_) for p_ in itertools.permutations(u_)] for u_ in units]):
-        it = iter(combo); out.append(LETTERS_RE.sub(lambda m_: next(it), form))
-    return [z for z in out if z != form]
-
+# ---- more correct forms a student may type (PR #22 follow-up). Since Phase 2a the app's marking accepts the letters of a
+# monomial and prime powers in any order, with ×, *, · or nothing between them (docs/marking-2a.md), so those alts are
+# gone; the forms with brackets are still alts, made here from the answer and checked by sympy like every other alt.
+# The student forms below (STUDENT_FORMS) still check every order.
 def bracket_forms(v):
     """Equal forms with brackets: the common factor taken out, and c − (…) when every other term is negative."""
     v = expand(v); out = []
@@ -181,18 +172,8 @@ def bracket_forms(v):
 
 def extra_alts(e):
     kd, v, out = e['kind'], e['val'], []
-    if kd == 'pf':  # every order of the prime factors, with ×, * or · between them, powers as ² or ^2
-        fs = sorted(factorint(int(v)).items())
-        for perm in itertools.permutations(fs):
-            for sep in ('×', '*', '·'):
-                for pw in (lambda b_, z: f'{b_}{sup(z) if z > 1 else ""}', lambda b_, z: f'{b_}^{z}' if z > 1 else f'{b_}'):
-                    out.append(sep.join(pw(b_, z) for b_, z in perm))
-    if kd in ('expr', 'exprw', 'factor'):
-        forms = [e['a']] + e['alts']
-        if kd in ('expr', 'exprw') and 'Write an expression' in e['q'] and 'simplif' not in e['q'].lower():
-            for f_ in bracket_forms(v): forms += [f_, ascii_(f_)]
-        out += forms
-        for f_ in forms: out += letter_orders(f_)
+    if kd in ('expr', 'exprw') and 'Write an expression' in e['q'] and 'simplif' not in e['q'].lower():
+        for f_ in bracket_forms(v): out += [f_, ascii_(f_)]
     return out
 
 def answer_forms(e):
@@ -1630,7 +1611,11 @@ STUDENT_FORMS = [
     ('Simplify the ratio 18 : 24.', '6:8', False), ('Simplify the ratio 18 : 24.', '3/4', False),
     ('A spinner has 8 equal sectors', '0.25', True), ('A spinner has 8 equal sectors', '1/4', True), ('A spinner has 8 equal sectors', '2/8', True),
     ('A spinner has 8 equal sectors', '25%', False), ('A fair six-sided die is rolled. Find the probability of rolling a number greater', '0.33', True),
-    ('A fair six-sided die is rolled. Find the probability of rolling a number greater', '0.3', False),
+    ('A fair six-sided die is rolled. Find the probability of rolling a number greater', '0.3', False),    # Phase 2a: accepted by the marking itself (docs/marking-2a.md), no alt needed
+    ('Write 72 as a product', '2^3 3^2', True), ('Write 72 as a product', '3²2³', True), ('Write 72 as a product', '2^33^2', False),
+    ('A circle has a radius of 5 cm. Find its circumference', '10×π', True), ('A circle has a radius of 5 cm. Find its circumference', 'π10', True),
+    ('A shape is a rectangle 10 cm long and 6 cm wide', '60+9π/2', True), ('A shape is a rectangle 10 cm long and 6 cm wide', '9π/2+60', True),
+    ('A shape is a rectangle 10 cm long and 6 cm wide', '60+9π', False),
 ]
 NODE_FORMS = r"""
 const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/,'');
@@ -1715,7 +1700,7 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False, link
     try: got = json.loads(pf_.stdout)
     except Exception: got = None
     bad = [f"{e['q'][:30]}: {f_} -> {g_}" for (e, f_, want), g_ in zip(rows, got or [])] if got is None else [f"{e['q'][:30]}: {f_} {'rejected' if want else 'accepted'}" for (e, f_, want), g_ in zip(rows, got) if g_ != want]
-    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets, 10π, 31.4, 3 : 4, 0.25 and 1/4 accepted; "1 1/2", 31.42, 4:3 rejected)',
+    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets, 10π, 10×π, 9π/2, 31.4, 3 : 4, 0.25 and 1/4 accepted; "1 1/2", 31.42, 4:3 rejected)',
         got is not None and not bad and not miss, f"{bad[:4]} {('not found: ' + ', '.join(miss)) if miss else ''} {(pf_.stderr or '')[-200:] if got is None else ''}")
     chk('content/s4.js equals the --write output', content_text == content_js(units, bank))
     mm = S4_RE.search(html_text)

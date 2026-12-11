@@ -71,12 +71,13 @@ SUITES = [
     ('sympy: every assessment bank answer and alt', [PY, 'sympy_assessment_bank.py', html]),
     ('Ability test and study plan', [NODE, 'ability-test.test.js', html]),
     ('Year 9 ID snapshot (= main, deliberate faults 1-3)', [NODE, 'ids-snapshot.test.js', html]),
-    ('Marking diff = 0 (main and this page)', [NODE, 'marking-diff.test.js', html]),
+    ('Marking diff = the approved list (Year 9, main and this page; tests/marking-changes-2a.json)', [NODE, 'marking-diff.test.js', html]),
     ('Course layer (registry, switching, localStorage, Parent view, indexes, fault 10)', [NODE, 'course-layer.test.js', html]),
     ('Course migration (emulator, deliberate faults 4-9 and 11)', [PY, 'rules_emulator.py', 'migration.test.js', html]),
     ('No cloud write before a successful sync (faults 11-12)', [NODE, 'sync-guard.test.js', html]),
     ('Stage 4 bank in the app (IDs, marking, cross-check, practice set, figures, faults)', [NODE, 's4-bank.test.js', html]),
     ('sympy: every Stage 4 answer and alt (generated files, version, faults)', [PY, 'sympy_s4_bank.py', html]),
+    ('Phase 2a marking: fixes, new answer types, multiple choice (deliberate faults)', [NODE, 'marking-2a.test.js', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -101,6 +102,8 @@ if not args.no_browser:
         ('Browser: course picker and switching (fixture course)', [PY, 'course_ui.py', url, shots]),
         ('Browser: not synced yet (status line, retry when online)', [PY, 'sync_status_ui.py', url, shots]),
         ('Browser: Stage 4 course (picker, practice, Summary, gallery, signed in)', [PY, 's4_ui.py', url, shots]),
+        ('Browser: Phase 2a answer types and multiple choice (fixture course)', [PY, 'marking_2a_ui.py', url, shots]),
+        ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 
 # ---- local web server for the browser suites
