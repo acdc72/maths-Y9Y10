@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 2b-1: data and graph figures (engine only) — branch `feature/figures-2b1`
+## 2026-12-11 — Phase 2b-1: data and graph figures (engine only) — PR #25, branch `feature/figures-2b1`
 - **Eight new figure types for `renderFig`** (`index.html`; formats, drawing rules and decisions in `docs/figures-2b.md`):
   - `dotplot`, `column` and `picture`;
   - `sector` (pie chart);
