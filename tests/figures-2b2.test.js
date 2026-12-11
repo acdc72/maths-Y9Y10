@@ -57,6 +57,9 @@ function fparse(s) {
 const num = v => { if (typeof v === "number") return v; const f = fparse(v); return f ? f[0] / f[1] : NaN; };
 const degOf = s => { const m = String(s == null ? "" : s).match(/^(\d+(?:\.\d+)?)°$/); return m ? +m[1] : null; };
 const lenOf = s => { const m = String(s == null ? "" : s).match(/^(\d+(?:\.\d+)?)\s*(mm|cm|m|km)?$/); return m ? +m[1] : null; };
+// the same in one unit (cm), for the scale checks, so "0.5 m" and "30 cm" on one figure compare (Phase 2c: s4 kites)
+const UNIT_CM = { mm: 0.1, cm: 1, m: 100, km: 100000 };
+const lenCm = s => { const m = String(s == null ? "" : s).match(/^(\d+(?:\.\d+)?)\s*(mm|cm|m|km)?$/); return m ? +m[1] * (m[2] ? UNIT_CM[m[2]] : 1) : null; };
 const isUnknown = s => /^(\?|[a-zθα-ω]°?)$/.test(String(s));
 const mixed = a => { const [n, d] = a; if (d === 1 || Math.abs(n) < d) return fstr(a); return `${Math.trunc(n / d)} ${Math.abs(n) % d}/${d}`; };
 
@@ -297,7 +300,10 @@ function drawnProblems(f, html) {
         if (what === "rectilinear" && Math.abs(interior(flip, i) - 90) > 0.5 && Math.abs(interior(flip, i) - 270) > 0.5) P.push(`rectilinear: the corner at vertex ${i + 1} is drawn ${interior(flip, i).toFixed(1)}°`); }
       // numbered side labels to scale with the drawing: label ÷ drawn length the same for every numbered side
       const own = T.filter(t => t["data-own"]).map(t => { const o = nums(t["data-own"]); return [t.s, [o[0], o[1]], [o[2], o[3]]]; }), sideOf = (a, b) => ps.findIndex((p, i) => (dist(p, a) < 0.2 && dist(ps[(i + 1) % n], b) < 0.2) || (dist(p, b) < 0.2 && dist(ps[(i + 1) % n], a) < 0.2));
-      const sc = own.filter(([s]) => lenOf(s) != null).map(([s, a, b]) => lenOf(s) / dist(a, b)); if (sc.some(v => Math.abs(v / sc[0] - 1) > 0.005)) P.push(`${what}: the numbered side labels are not to scale with the drawing`);
+      const sc = own.filter(([s]) => lenCm(s) != null).map(([s, a, b]) => lenCm(s) / dist(a, b)); if (sc.some(v => Math.abs(v / sc[0] - 1) > 0.005)) P.push(`${what}: the numbered side labels are not to scale with the drawing`);
+      // diagonals (Phase 2c, s4 kites): each joins its own two vertices; a numbered one is in the scale check above
+      (f.diags || []).forEach(([i, j]) => { const l = L.find(l => l["data-diag"] === `${i}-${j}`), e = l ? lineEnds(l) : null;
+        if (!e || !((dist(e[0], ps[i]) < 0.2 && dist(e[1], ps[j]) < 0.2) || (dist(e[0], ps[j]) < 0.2 && dist(e[1], ps[i]) < 0.2))) P.push(`polygon: the diagonal ${i + 1}–${j + 1} does not join its two vertices`); });
       (f.sides || []).forEach((s, i) => { if (s && !own.some(([t, a, b]) => t === String(s) && sideOf(a, b) === i)) P.push(`${what}: the label ${s} is not beside side ${i + 1}`); });
       sideLabelProblems(T, ps).forEach(m => P.push(`${what}: ${m}`));
       if (what === "polygon") {
@@ -479,6 +485,8 @@ const FAULTS = [  // [name, code change or null, fixture change or null, the che
   ["parallel arrows following the side order in the trapezium (the old direction)", ["rev=(b.x-a.x)*pdir[PA[i]].x+(b.y-a.y)*pdir[PA[i]].y<0", "rev=false"], null, "fixture 14 (polygon): drawn rules"],
   ["the two parallel lines' arrows pointing opposite ways", ["f2chev(C,gp(0,G),gp(260,G),1,'l1',0.9)", "f2chev(C,gp(260,G),gp(0,G),1,'l1',0.1)"], null, "fixture 16 (parallel): drawn rules"],
   ["U-shape notch labels side by side on one line (\"? 4 cm\": the old placement)", ["if(dot(A.d,B.d)>-0.999||", "if(1||"], null, "fixture 23 (rectilinear): drawn rules"],
+  ["a diagonal ending at the wrong vertex (kite)", ["C.line(ps[i],ps[j],'fs'", "C.line(ps[i],ps[(j+1)%n],'fs'"], fx(11, q => { q.fig.diags = [[0, 2], [1, 3, "6 cm"]]; }), "fixture 12 (polygon): drawn rules"],
+  ["a diagonal label not to scale (kite: 7 cm across a 6 cm diagonal)", null, fx(11, q => { q.fig.diags = [[0, 2], [1, 3, "7 cm"]]; }), "fixture 12 (polygon): drawn rules"],
   ["a chord not to scale with the radius", null, fx(10, q => { q.fig.chord.to = 330; }), "fixture 11 (circle): data rules"],
   ["a sector drawn off its angle label", null, fx(10, q => { q.fig.sector.to = 97; }), "fixture 11 (circle): drawn rules"],
   ["the answer in the alt text (the shaded count read as a decimal)", ["`${m.l?m.l+': ':''}${what}, ${k}", "`${m.l?m.l+': ':''}${what}, ${m.model==='grid'?k/(+m.rows*+m.cols)+' of it, ':''}${k}"], null, "fixture 8 (fraction): the answer is not in the alt text"],

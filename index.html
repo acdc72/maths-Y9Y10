@@ -331,7 +331,7 @@ let CHBYID=new Map(CHAPTERS.map(ch=>[ch.id,ch]));
 const COURSES=[
   {id:'y9',title:'Year 9 Maths Review',navTitle:'Year 9 Review',short:'Year 9',ready:true,inline:true,ability:true,unitWord:'chapters',
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
-  {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'35fd044df8',unitWord:'units'}];
+  {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'4f0e8e837e',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -1729,6 +1729,15 @@ function f2sides(C,ps,S,inside){const n=ps.length,sa=ps.reduce((s,p,i)=>s+p.x*ps
     if(best){C.text(best.A.p,lab(i).l,best.A.o);C.text(best.B.p,lab(j).l,best.B.o);return;}
     C.sideLabel(ps[i],ps[(i+1)%n],inside(i),lab(i),8);const B=sd(j);
     if(!C.leader(gadd(B.a,gmul(B.d,B.L/2)),[B.out,gmul(B.d,-1),B.d],lab(j).l,{cls:figU(lab(j))?'fu':'fl',own:[B.a,B.b],fs:F2L}))C.sideLabel(ps[j],ps[(j+1)%n],inside(j),lab(j),8);});}
+// diagonal labels (Phase 2c: kites) on dimension lines outside the shape, as the Year 9 quad and the s4 rhombus do: a
+// label inside sat by the other diagonal or a side and could be read as theirs. The dimension line is parallel to its
+// diagonal, on the side where the shape reaches less far, 18 units beyond the shape, with a bar at each end.
+function f2diags(C,ps,DG){const n=ps.length;
+  DG.forEach(([i,j,l])=>{if(l==null||l==='')return;const a=ps[i],b=ps[j],d=gunit(gsub(b,a)),lb={l:String(l),fs:F2L};
+    const reach=v=>Math.max(...ps.map(p=>(p.x-a.x)*v.x+(p.y-a.y)*v.y)),n1=gp(-d.y,d.x),n2=gmul(n1,-1),nn=reach(n1)<=reach(n2)+0.01?n1:n2;
+    const o=gmul(nn,reach(nn)+18),a2=gadd(a,o),b2=gadd(b,o);
+    C.line(a2,b2,'fdim',` data-ddim="${i}-${j}"`);C.line(gadd(a2,gmul(nn,-5)),gadd(a2,gmul(nn,5)),'fdim');C.line(gadd(b2,gmul(nn,-5)),gadd(b2,gmul(nn,5)),'fdim');
+    C.sideLabel(a2,b2,gsub(a2,nn),lb,6);});}
 // a label clear of everything, tried at p and then moved step by step along dir
 function f2put(C,p,dir,str,o,n){for(let i=0;i<=(n||16);i++){const q=gadd(p,gmul(dir,2*i));if(C.clear(C.ink(q,str,o)))return C.text(q,str,o);}C.text(p,str,o);}
 const f2ord=k=>k+(k%10===1&&k%100!==11?'st':k%10===2&&k%100!==12?'nd':k%10===3&&k%100!==13?'rd':'th');
@@ -1828,6 +1837,7 @@ function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=
   const ang=i=>{const an=dg(D[i],D[(i+1)%n]),ap=dg(D[i],D[(i+n-1)%n]);return ccw?[an,((ap-an)%360+360)%360]:[ap,((an-ap)%360+360)%360];};
   const S=f.sides||[],TK=f.ticks||[],PA=f.par||[],AN=f.angles||[],RT=f.right||[],nm=f.names||[],cen=gmul(ps.reduce((s,p)=>gadd(s,p),gp(0,0)),1/n),alt=[];
   C.poly(ps,'fs',' data-poly="1"');
+  const DG=f.diags||[];DG.forEach(([i,j])=>C.line(ps[i],ps[j],'fs',` data-diag="${i}-${j}"`));  // diagonals [i, j, label] (Phase 2c: kites)
   let ext=null;if(f.ext){const i=f.ext.at,ae=dg(D[(i+n-1)%n],D[i]),e=gadd(ps[i],gmul(f2dir(ae),58));C.line(ps[i],e,'fs',` data-ext="${i}"`);ext=[i,ae];}
   // parallel arrows: every side of one group (the same number of arrows) points the way of the group's first side, so
   // AB and DC both point left to right; a reversed side keeps its arrows at the same place along it
@@ -1837,12 +1847,14 @@ function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=
   for(let i=0;i<n;i++)if(AN[i]!=null&&AN[i]!==''&&!RT.includes(i)){const[a0,s]=ang(i);f2arc(C,ps[i],a0,s,AN[i],'v'+i);}
   if(ext){const[i,ae]=ext,an=dg(D[i],D[(i+1)%n]),d=((an-ae)%360+360)%360;f2arc(C,ps[i],d<=180?ae:an,d<=180?d:360-d,f.ext.l,'x'+i);}
   f2sides(C,ps,S,i=>cen);
+  f2diags(C,ps,DG);
   nm.forEach((s,i)=>{if(!s)return;const[a0,sw]=ang(i),u=gmul(f2dir(a0+sw/2),-1),o=Object.assign({cls:'fp',fs:F2L,vtx:ps[i],role:'v'},figDir(u));f2put(C,gadd(ps[i],gmul(u,8)),u,s,o);});
   const vn=i=>nm[i]?nm[i]:`vertex ${i+1}`,sn=i=>nm[i]&&nm[(i+1)%n]?nm[i]+nm[(i+1)%n]:`side ${i+1}`;
   alt.push(`${f.regular?'A regular polygon':'A polygon'} with ${n} sides${nm.length?', vertices '+nm.join(', ')+' in order':''}`);
   for(let i=0;i<n;i++)if(S[i])alt.push(`${sn(i)} labelled ${f2u(S[i])}`);
   const grp=(arr,word)=>{const g={};arr.forEach((c,i)=>{if(c)(g[c]=g[c]||[]).push(sn(i));});return Object.values(g).map(l=>`${f2list(l)} marked with ${word}`);};
   alt.push(...grp(TK,'the same equal-side ticks'),...grp(PA,'the same parallel arrows'));
+  DG.forEach(([i,j,l])=>alt.push(`a diagonal from ${vn(i)} to ${vn(j)}${l!=null&&l!==''?' labelled '+f2u(l):''}`));
   RT.forEach(i=>alt.push(`a right angle at ${vn(i)}`));
   for(let i=0;i<n;i++)if(AN[i]!=null&&AN[i]!==''&&!RT.includes(i))alt.push(`the angle at ${vn(i)} labelled ${f2u(AN[i])}`);
   if(f.ext)alt.push(`the side ${nm[(f.ext.at+n-1)%n]&&nm[f.ext.at]?nm[(f.ext.at+n-1)%n]+nm[f.ext.at]:'into '+vn(f.ext.at)} extended past ${vn(f.ext.at)}, and the exterior angle there labelled ${f2u(f.ext.l)}`);

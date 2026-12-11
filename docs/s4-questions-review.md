@@ -96,34 +96,104 @@ its ID are unchanged).
 
 ## Deferred to Phase 2
 
-This table is written by hand (it was in the generated part until Phase 2b-1). Rows marked "engine ready, used in 2c" have
-their figure type in `renderFig` now (Phase 2b-1 and 2b-2); their questions change in Phase 2c.
+This table is written by hand (it was in the generated part until Phase 2b-1). Rows marked **Done in 2c** were done in
+Phase 2c: each changed question is listed, with its old and new text, answer type and figure, in the generated
+"Phase 2c changes" section below. The other rows stay open.
 
 | Where | What | Why, and what the questions do now |
 |---|---|---|
-| Unit 2 | Mixed-number answers ("2 1/2") | Not supported: the marker removes spaces, so "2 1/2" reads as 21/2. Questions ask for an improper fraction or a decimal instead. |
+| Unit 2 | Mixed-number answers ("2 1/2") | **Done in 2c.** `mixed: true` (docs/marking-2a.md) on the one question where a mixed number is natural (2/3 ÷ 4/9, now "Give your answer as a mixed number"): "1 1/2", "1½", "3/2" and "1.5" are right. Its ID is unchanged. |
 | Unit 2 | Recurring decimal answers with dots (0.1̇8̇) | No way to type or mark the dot notation. Questions ask for the fraction instead. |
-| Unit 2, 3 | "Simplest form" is not enforced | The marker accepts any equal fraction (6/8 for 3/4), as in Year 9. Phase 2: an option to require simplest form. |
-| Unit 7 | Composite shape (L-shape, notch) figure with side labels | **Engine ready, used in 2c** (Phase 2b-2: `rectilinear`, docs/figures-2b2.md). Until then the comp "split" figure has no side labels, and the questions describe the shape in words. |
-| Unit 8 | Kite figure | **Engine ready, used in 2c** (Phase 2b-2: `polygon`, docs/figures-2b2.md). Until then the kite questions have no figure. |
-| Unit 9 | Parallel lines and a transversal figure | **Engine ready, used in 2c** (Phase 2b-2: `parallel`, docs/figures-2b2.md). Until then the questions name the angle pair (corresponding, alternate, co-interior) in words. |
-| Unit 9 | Angles at a point, vertically opposite angles, clock faces | **Engine ready, used in 2c** (Phase 2b-2: `angpoint` and `clock`, docs/figures-2b2.md). Until then these questions have no figure (the angles figure only draws two angles on a straight line). |
-| Unit 10 | Dot plot, column graph and sector graph figures | **Engine ready, used in 2c** (Phase 2b-1: `dotplot`, `column`, `sector`, docs/figures-2b.md). Until then the data are given in a table (freqtable) or in words. |
-| Unit 10 | Word answers ("categorical", "continuous", "discrete") | Short word answers are marked only by exact match (no synonyms). The questions ask "how many of these are …" instead. |
+| Unit 2, 3 | "Simplest form" is not enforced | **Done in 2c.** `simplest: true` on the 7 fraction questions that say "simplest form" (6 in Unit 2, 1 in Unit 3): an equal fraction not in simplest form ("24/36") gets "Correct value, but give it in simplest form." and is not a mistake; the decimal is still right. IDs unchanged. |
+| Unit 7 | Composite shape (L-shape, notch) figure with side labels | **Done in 2c.** `rectilinear` figures on the L-shaped room and the notched rectangle (HELPFUL). The kite perimeter question stays in words. |
+| Unit 8 | Kite figure | **Done in 2c.** `polygon` kites with their diagonals, labelled on dimension lines outside the shape (a new `diags` field, docs/figures-2b2.md) on the two kite-area questions (HELPFUL). |
+| Unit 9 | Parallel lines and a transversal figure | **Done in 2c.** `parallel` figures on the 7 corresponding, alternate and co-interior questions (HELPFUL). |
+| Unit 9 | Angles at a point, vertically opposite angles | **Done in 2c.** `angpoint` figures on the 5 angles-at-a-point and vertically-opposite questions (HELPFUL). |
+| Unit 9 | Clock faces | Open. No Unit 9 question asks about the angle between clock hands yet; the `clock` figure is ready (docs/figures-2b2.md). |
+| Unit 10 | Dot plot, column graph and sector graph figures | **Done in 2c.** The dot-plot questions now show the dot plot (REQUIRED; their table is gone), two column-graph questions show the graph (REQUIRED; new data that fit the graph rules, so new IDs), and the two sector-graph questions show the sectors with their names (HELPFUL). |
+| Unit 10 | Word answers ("categorical", "continuous", "discrete") | **Done in 2c.** The three "how many of these are …" questions are replaced by word answers (`kind: "word"` with an accept list): eye colour (categorical), mass of a parcel (continuous), cars in a car park (discrete numerical). New IDs. |
 | Unit 11 | Surd answers (√58) | Year 9 marks surds as text, but Year 8 gives lengths as numbers: a length that is not whole is asked "correct to 1 decimal place". |
-| Unit 12 | Circle and sector figures | **Engine ready, used in 2c** (Phase 2b-2: `circle`, docs/figures-2b2.md). Until then those questions are in words (the comp figures draw only a rectangle with a semicircle or with a circle cut out). |
+| Unit 12 | Circle and sector figures | **Done in 2c.** `circle` figures (a radius or diameter, a shaded sector with its angle) on 8 questions (HELPFUL). Semicircles, the running track and the path around a garden stay in words. |
 | Unit 12, 13 | π = 3.14 answers | Rounded answers use the π key. Every rounded answer with π is checked to round the same with 3.14; the one that does not (160π) says "Using the π key". |
 | Unit 13 | Composite solids and prisms with other cross-sections | The solid figures draw a cube, a rectangular prism, a right-angled triangular prism and a cylinder (and others not used here). Other prisms are given by their cross-section area in words. |
-| Unit 14 | Distance–time graph figure | **Engine ready, used in 2c** (Phase 2b-1: `line`, docs/figures-2b.md). Until then distance–time questions give a table (freqtable) or words. |
+| Unit 14 | Distance–time graph figure | **Done in 2c.** The two distance–time tables are now `line` graphs (REQUIRED). The cyclist keeps its ID; the car trip has new numbers (135 km and 165 km do not sit on a graph scale of 2 to 10 steps), so a new ID. |
 | Unit 14 | Ratio answers in other forms (3/4 for 3 : 4, unsimplified 6 : 8) | A ratio is marked as text: "3:4" and "3 : 4" are accepted, "6:8" and "3/4" are not. Questions say "in simplest form" where it matters. |
-| Unit 15 | Word answers for triangle and quadrilateral types ("isosceles", "rhombus") | Exact-match marking, no synonyms. Unit 15 asks only for angles, angle sums and numbers of sides. |
-| Unit 15 | Polygon, kite and parallelogram angle figures | **Engine ready, used in 2c** (Phase 2b-2: `polygon`, with angle arcs, right-angle marks and an exterior angle, docs/figures-2b2.md). Until then only triangles (tri) have angle figures here, and the other shapes are described in words. |
+| Unit 15 | Word answers for triangle and quadrilateral types ("isosceles", "rhombus") | **Done in 2c.** Two questions replaced by word answers: a triangle with angles 50°, 65°, 65° (isosceles) and a quadrilateral's most specific name (rhombus). "Isosceles" and "isosceles triangle" are right; "isoceles" is wrong. New IDs. |
+| Unit 15 | Polygon, kite and parallelogram angle figures | **Done in 2c.** `polygon` figures with angle arcs on 6 questions (quadrilateral, regular hexagon, parallelogram, kite, pentagon, rhombus; HELPFUL). The exterior-angle question (its answer is the number of sides) stays without a figure. |
 | Unit 17 | Plotting points by tapping; coordinate-pair answers; "Use the graph" line graphs | No plotting input. Coordinates are marked as text in Year 9, but these questions ask for one coordinate or a number. Grids are numbered only for a length, area or perimeter, otherwise sketches (5.9). |
 | Unit 18 | Probability as a percentage ("25%") | A probability is a fraction or a decimal: "25%" is marked wrong (checked). |
-| Unit 18 | Tree diagrams and two-way tables | **Engine ready, used in 2c** (Phase 2b-1: `tree`, `twoway`, and `venn` for Venn diagrams, docs/figures-2b.md). Until then outcomes are listed in words or the hint. |
+| Unit 18 | Tree diagrams and two-way tables | **Done in 2c.** Tree diagrams (no probabilities on the branches, which would show an answer) on the two-coin and three-coin questions (HELPFUL); a two-way table and a Venn diagram question (REQUIRED) replace two plain questions (new IDs). The coin-and-die question stays without a tree: a tree has 2 or 3 branches from each point, and a die needs 6. |
 | All | Strategy tags on screen | L2 and L3 questions carry a strategy tag in the data and in this review list; the app does not show it yet. |
 
 <!-- generated by tests/sympy_s4_bank.py --write: everything below this line -->
+
+## Phase 2c changes
+
+55 questions changed in Phase 2c: new figures (the Phase 2b types) and new answer types. A reworded question keeps
+its ID (its old text is kept as `idq`); a question replaced by a different one has a new ID (old → new). The figure
+need is R (REQUIRED: the data are only in the figure, and the words do not repeat them) or H (HELPFUL).
+
+| Per unit | Unit 2 | Unit 3 | Unit 7 | Unit 8 | Unit 9 | Unit 10 | Unit 12 | Unit 14 | Unit 15 | Unit 18 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Changed | 6 | 1 | 2 | 2 | 12 | 10 | 8 | 2 | 8 | 4 |
+
+| ID | Unit, level | Old text | New text | Answer | Alts | Answer type | Figure |
+|---|---|---|---|---|---|---|---|
+| `s4-16l5gwg` | 2 L1 | (unchanged) | Work out 3/4 × 8/9. Give your answer in simplest form. | 2/3 |  | fraction, simplest form (`simplest: true`) |  |
+| `s4-14brblm` | 2 L1 | Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal. | Work out 2/3 ÷ 4/9. Give your answer as a mixed number. | 1 1/2 | 3/2, 1.5 | mixed number (`mixed: true`) |  |
+| `s4-1hzfahp` | 2 L1 | (unchanged) | Write 0.45 as a fraction in simplest form. | 9/20 | 0.45 | fraction, simplest form (`simplest: true`) |  |
+| `s4-1pl79ha` | 2 L2 | (unchanged) | Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form. | 7/11 |  | fraction, simplest form (`simplest: true`) |  |
+| `s4-0swycbt` | 2 L2 | (unchanged) | What fraction of an hour is 25 minutes? Give your answer in simplest form. | 5/12 |  | fraction, simplest form (`simplest: true`) |  |
+| `s4-0bh8y0y` | 2 L3 | (unchanged) | Write 0.2333… (only the 3 repeats) as a fraction in simplest form. | 7/30 |  | fraction, simplest form (`simplest: true`) |  |
+| `s4-15frhkw` | 3 L1 | (unchanged) | Write 45% as a fraction in simplest form. | 9/20 | 0.45 | fraction, simplest form (`simplest: true`) |  |
+| `s4-01nek3h` | 7 L2 | (unchanged) | An L-shaped room is a 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | 28 | 28 m | number | rectilinear H |
+| `s4-0p9o66d` | 7 L3 | (unchanged) | A 12 cm by 8 cm rectangle has a 3 cm by 3 cm square notch cut into the middle of one of its long sides. Find the perimeter of the new shape, in centimetres. | 46 | 46 cm | number | rectilinear H |
+| `s4-1inxybd` | 8 L1 | (unchanged) | A kite has diagonals of 9 cm and 12 cm. Find its area, in square centimetres. | 54 | 54 cm² | number | polygon H |
+| `s4-0hk6x5u` | 8 L2 | (unchanged) | A kite has diagonals of 30 cm and 0.5 m. Find its area, in square centimetres. | 750 | 750 cm² | number | polygon H |
+| `s4-05tip78` | 9 L1 | (unchanged) | Three angles meet at a point. Two of them are 150° and 120°. Find the third angle, in degrees. | 90 | 90° | number (degrees) | angpoint H |
+| `s4-08hpdfi` | 9 L1 | (unchanged) | Two straight lines cross. One of the angles is 47°. Find the angle vertically opposite it, in degrees. | 47 | 47° | number (degrees) | angpoint H |
+| `s4-10lrh29` | 9 L1 | (unchanged) | Two parallel lines are cut by a transversal. One angle is 74°. Find the angle corresponding to it, in degrees. | 74 | 74° | number (degrees) | parallel H |
+| `s4-1ejeg7l` | 9 L1 | (unchanged) | Two parallel lines are cut by a transversal. One of a pair of co-interior angles is 105°. Find the other, in degrees. | 75 | 75° | number (degrees) | parallel H |
+| `s4-1rh7gqg` | 9 L1 | (unchanged) | Two parallel lines are cut by a transversal. One angle is 58°. Find the angle alternate to it, in degrees. | 58 | 58° | number (degrees) | parallel H |
+| `s4-1qmrh89` | 9 L2 | (unchanged) | Four angles meet at a point: 85°, 110°, 2y° and y°. Find y. | 55 | y=55 | number | angpoint H |
+| `s4-0fhl9rn` | 9 L2 | (unchanged) | Two parallel lines are cut by a transversal. A pair of co-interior angles are (x + 20)° and (2x + 10)°. Find x. | 50 | x=50 | number | parallel H |
+| `s4-1gh6sh1` | 9 L2 | (unchanged) | Two parallel lines are cut by a transversal. One angle is 63°. Find the angle vertically opposite the co-interior angle to it, in degrees. | 117 | 117° | number (degrees) | parallel H |
+| `s4-0z1dqzv` | 9 L2 | (unchanged) | Two parallel lines are cut by a transversal. A pair of alternate angles are (5x − 12)° and (3x + 20)°. Find x. | 16 | x=16 | number | parallel H |
+| `s4-1onsqal` | 9 L3 | (unchanged) | Five angles meet at a point: x°, 2x°, 3x°, 4x° and 5x°. Find the largest of them, in degrees. | 120 | 120° | number (degrees) | angpoint H |
+| `s4-1prbo7b` | 9 L3 | (unchanged) | Two parallel lines are cut by a transversal. One of the eight angles formed is 38°. Find the sum of all the obtuse angles formed, in degrees. | 568 | 568° | number (degrees) | parallel H |
+| `s4-025hvrt` | 9 L3 | (unchanged) | Three straight lines cross at one point, making six angles. Two angles next to each other are 50° and 70°. Find the size of the third different angle, in degrees. | 60 | 60° | number (degrees) | angpoint H |
+| `s4-0yje4yt` → `s4-04mpawt` | 10 L1 | How many of these are numerical data: number of pets, eye colour, height, favourite sport, shoe size? | The eye colour of each student in a class is recorded. Is this categorical data or numerical data? | categorical | categorical data, qualitative, qualitative data | word (`kind: "word"`, accept list) |  |
+| `s4-1o2mihe` → `s4-1aw1moy` | 10 L1 | How many of these are continuous data: mass of a parcel, number of goals scored, time to run 100 m, number of siblings? | The mass of a parcel is measured. Is this discrete data or continuous data? | continuous | continuous data, continuous numerical, continuous numerical data, numerical continuous | word (`kind: "word"`, accept list) |  |
+| `s4-1uj113a` | 10 L1 | A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many games did the team play? | The dot plot shows the number of goals a team scored in each game of a season. How many games did the team play? | 15 |  | number | dotplot R |
+| `s4-1tt4ewr` → `s4-1xaaxtl` | 10 L1 | In a column graph of favourite fruit, the column for apples reaches 12 and the column for bananas reaches 7. How many more students chose apples than bananas? | The column graph shows the favourite fruit of the students in a class: apples, bananas, pears or grapes. How many more students chose apples than bananas? | 4 |  | number | column R |
+| `s4-05rr4jj` | 10 L2 | A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many goals did the team score in the whole season? | The dot plot shows the number of goals a team scored in each game of a season. How many goals did the team score in the whole season? | 18 |  | number | dotplot R |
+| `s4-1snyux7` | 10 L2 | A sector graph shows how a student spends the 24 hours of a day. The sector for sleep has an angle of 135°. How many hours of sleep is that? | A sector graph shows how a student spends the 24 hours of a day: sleep, school and other. The sector for sleep has an angle of 135°. How many hours of sleep is that? | 9 | 9 h | number | sector H |
+| `s4-1j2as5r` → `s4-0yivmfa` | 10 L2 | The table gives the heights of the columns in a column graph of how students travel to school. What percentage of these students travel by bus? | The column graph shows how the students in a class travel to school: walk, bus, car or bike. What percentage of these students travel by bus? | 37.5 | 75/2, 37.5% | number (per cent) | column R |
+| `s4-05p16gd` → `s4-0tabuzc` | 10 L2 | How many of these are continuous numerical data: temperature, number of cars in a car park, length of a leaf, postcode, time spent on homework? | The number of cars in a car park is counted. Is this data categorical, discrete numerical or continuous numerical? | discrete numerical | discrete numerical data, numerical discrete, discrete, discrete data, numerical, discrete, discrete, numerical, numerical and discrete, discrete and numerical | word (`kind: "word"`, accept list) |  |
+| `s4-18v5gcc` | 10 L3 | A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. Find the mean number of goals per game. | The dot plot shows the number of goals a team scored in each game of a season. Find the mean number of goals per game. | 1.2 | 6/5 | number | dotplot R |
+| `s4-0lkg8iw` | 10 L3 | A sector graph shows 90 votes. Two of its sectors have angles of 120° and 100°, and there is one other sector. How many votes does the other sector show? | A sector graph shows 90 votes for three options, A, B and C. The sectors for A and B have angles of 120° and 100°. How many votes does the sector for C show? | 35 |  | number | sector H |
+| `s4-15wi7s9` | 12 L1 | (unchanged) | A circle has a radius of 5 cm. Find its circumference, in centimetres, in terms of π. | 10π | 10pi, 10π cm | exact, in terms of π | circle H |
+| `s4-1ilaakl` | 12 L1 | (unchanged) | A circle has a radius of 6 m. Find its area, in square metres, in terms of π. | 36π | 36pi, 36π m² | exact, in terms of π | circle H |
+| `s4-14mha90` | 12 L1 | (unchanged) | A circular garden bed has a diameter of 10 m. Find its circumference, in metres, correct to 1 decimal place. | 31.4 | 31.4 m | rounded | circle H |
+| `s4-1x1m9bh` | 12 L1 | (unchanged) | A circle has a radius of 3 cm. Find its area, in square centimetres, correct to 1 decimal place. | 28.3 | 28.3 cm² | rounded | circle H |
+| `s4-0icttkb` | 12 L1 | (unchanged) | A circle has a radius of 7.5 cm. Find its diameter, in centimetres. | 15 | 15 cm | number | circle H |
+| `s4-1cpqyyo` | 12 L1 | (unchanged) | A quarter circle (a sector with an angle of 90°) has a radius of 10 cm. Find its area, in square centimetres, in terms of π. | 25π | 25pi, 25π cm² | exact, in terms of π | circle H |
+| `s4-0owhtb6` | 12 L2 | (unchanged) | A sector has a radius of 6 cm and an angle of 120°. Find its area, in square centimetres, in terms of π. | 12π | 12pi, 12π cm² | exact, in terms of π | circle H |
+| `s4-0p691na` | 12 L3 | (unchanged) | A sector has a radius of 9 cm and an angle of 80°. Find its perimeter, in centimetres, correct to 1 decimal place. | 30.6 | 30.6 cm | rounded | circle H |
+| `s4-1x00zw2` → `s4-1t0ai0u` | 14 L2 | The table shows how far a car had travelled from home at three times on one trip. Find its average speed between 9:00 am and 11:00 am, in km/h. | The distance–time graph shows how far a car was from home on a trip that started at 9:00 am. Find its average speed between 9:00 am and 11:00 am, in km/h. | 80 | 80 km/h | number | line R |
+| `s4-0rtvpq9` | 14 L3 | The table shows how far a cyclist was from home at four times. Find the cyclist's fastest average speed over one of the three time intervals, in km/h. | The distance–time graph shows how far a cyclist was from home during a ride in three parts. Find the cyclist's fastest average speed over one of the three parts, in km/h. | 24 | 24 km/h | number | line R |
+| `s4-1t6o1x4` | 15 L1 | (unchanged) | Three angles of a quadrilateral are 95°, 110° and 70°. Find the fourth angle, in degrees. | 85 | 85° | number (degrees) | polygon H |
+| `s4-01y7evq` | 15 L1 | (unchanged) | Find the size of each interior angle of a regular hexagon, in degrees. | 120 | 120° | number (degrees) | polygon H |
+| `s4-0yxxopl` → `s4-13ac0zb` | 15 L1 | Find the size of each angle of an equilateral triangle, in degrees. | A triangle has angles of 50°, 65° and 65°. Is it scalene, isosceles or equilateral? | isosceles | isosceles triangle, an isosceles triangle, it is isosceles | word (`kind: "word"`, accept list) |  |
+| `s4-01nkxxq` | 15 L1 | (unchanged) | A parallelogram has one angle of 65°. Find the size of an angle next to it, in degrees. | 115 | 115° | number (degrees) | polygon H |
+| `s4-04hmfga` | 15 L1 | (unchanged) | A kite has angles of 110° and 60°, and its other two angles are equal. Find one of the equal angles, in degrees. | 95 | 95° | number (degrees) | polygon H |
+| `s4-0go1s2f` → `s4-17ra9np` | 15 L2 | An isosceles triangle has an angle of 36° between its two equal sides. Find one of its other angles, in degrees. | A quadrilateral has four equal sides, and its angles are 70°, 110°, 70° and 110°. What is its most specific name: square, rectangle, rhombus or parallelogram? | rhombus | a rhombus, it is a rhombus | word (`kind: "word"`, accept list) |  |
+| `s4-1y3lps3` | 15 L2 | (unchanged) | Four of the angles of a pentagon are 100°, 120°, 95° and 110°. Find the fifth angle, in degrees. | 115 | 115° | number (degrees) | polygon H |
+| `s4-1lfngjp` | 15 L2 | (unchanged) | A rhombus has one angle of 70°. Find the size of one of its obtuse angles, in degrees. | 110 | 110° | number (degrees) | polygon H |
+| `s4-08ygok8` → `s4-0qaqtv9` | 18 L1 | A card is chosen at random from cards numbered 1 to 20. Find the probability that its number is a multiple of 5. | The two-way table shows the boys and girls in a class, by sport or no sport. A student is chosen at random. Find the probability that the student is a girl who plays a sport. | 1/3 |  | fraction | twoway R |
+| `s4-0kvmzno` | 18 L2 | (unchanged) | Two coins are tossed. Find the probability of getting exactly one head. | 1/2 | 0.5 | fraction | tree H |
+| `s4-1erkvie` → `s4-04j1vph` | 18 L2 | A fair die is rolled. Find the probability of not rolling a 6. | The Venn diagram shows how many students in a class play netball and how many play tennis. A student is chosen at random. Find the probability that the student plays exactly one of netball and tennis. | 16/25 | 0.64 | fraction | venn R |
+| `s4-1uo8xtq` | 18 L3 | (unchanged) | Three coins are tossed. Find the probability of getting at least one head. | 7/8 | 0.875 | fraction | tree H |
 
 ## Questions
 
@@ -168,7 +238,7 @@ Summary cards: Adding and subtracting fractions; Multiplying and dividing fracti
 | L1 | `s4-0a9vmuk` | Work out 2/5 + 1/3. Give your answer as a fraction. | 11/15 |  | 6/15 + 5/15 = 11/15 |  |  |
 | L1 | `s4-1qzd19i` | Work out 5/6 − 1/4. Give your answer as a fraction. | 7/12 |  | 10/12 − 3/12 = 7/12 |  |  |
 | L1 | `s4-16l5gwg` | Work out 3/4 × 8/9. Give your answer in simplest form. | 2/3 |  | 24/36 = 2/3 |  |  |
-| L1 | `s4-14brblm` | Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal. | 3/2 | 1.5 | 2/3 × 9/4 = 18/12 = 3/2 |  |  |
+| L1 | `s4-14brblm` | Work out 2/3 ÷ 4/9. Give your answer as a mixed number. | 1 1/2 | 3/2, 1.5 | 2/3 × 9/4 = 18/12 = 3/2 = 1 1/2 |  |  |
 | L1 | `s4-0obh649` | Work out 3.27 + 14.8. | 18.07 | 1807/100 | Line up the points: 3.27 + 14.80 = 18.07 |  |  |
 | L1 | `s4-0q581e2` | Work out 0.3 × 0.9. | 0.27 | 27/100 | 3 × 9 = 27 with two decimal places: 0.27 |  |  |
 | L1 | `s4-12k6be1` | Write 7/20 as a decimal. | 0.35 | 7/20 | 7/20 = 35/100 = 0.35 |  |  |
@@ -321,7 +391,7 @@ Summary cards: Perimeter; Perimeter of quadrilaterals; Composite shapes; Convert
 | L2 | `s4-08f5ztp` | A rectangle has a perimeter of 50 cm and a length of 16 cm. Find its width, in centimetres. | 9 | 9 cm | Two lengths use 32 cm; 50 − 32 = 18 cm for two widths, so the width is 9 cm | Working backwards |  |
 | L2 | `s4-18srg7c` | A square field has a perimeter of 2.4 km. Find its side length, in metres. | 600 | 600 m | 2.4 km = 2400 m; 2400 ÷ 4 = 600 m | Convert units first |  |
 | L2 | `s4-03rmgp1` | Find the perimeter, in centimetres, of a rectangle 1.2 m long and 45 cm wide. | 330 | 330 cm | 1.2 m = 120 cm; 2 × (120 + 45) = 330 cm | Convert units first |  |
-| L2 | `s4-01nek3h` | An L-shaped room is a 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | 28 | 28 m | Moving the two inner sides out to the corner gives the full 8 m by 6 m rectangle: 2 × (8 + 6) = 28 m | Spot the structure |  |
+| L2 | `s4-01nek3h` | An L-shaped room is a 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | 28 | 28 m | Moving the two inner sides out to the corner gives the full 8 m by 6 m rectangle: 2 × (8 + 6) = 28 m | Spot the structure | rectilinear H |
 | L2 | `s4-13gkzf4` | A rectangle is twice as long as it is wide. Its perimeter is 42 cm. Find its length, in centimetres. | 14 | 14 cm | The perimeter is 6 widths: 42 ÷ 6 = 7, so the length is 2 × 7 = 14 cm | Bar model |  |
 | L2 | `s4-0hspy64` | Fencing costs $12 per metre. How much does it cost to fence a rectangular paddock 25 m by 18 m? | 1032 | $1032 | Perimeter = 2 × (25 + 18) = 86 m; 86 × 12 = $1032 | Work step by step |  |
 | L2 | `s4-0wmec1u` | A rhombus has a perimeter of 46 cm. Find its side length, in centimetres. | 11.5 | 23/2, 11.5 cm | 4 equal sides: 46 ÷ 4 = 11.5 cm | Working backwards |  |
@@ -329,7 +399,7 @@ Summary cards: Perimeter; Perimeter of quadrilaterals; Composite shapes; Convert
 | L3 | `s4-073tqwh` | A square and an equilateral triangle have the same perimeter. The sides of the triangle are 12 cm. Find the side length of the square, in centimetres. | 9 | 9 cm | The triangle's perimeter is 3 × 12 = 36 cm; the square's side is 36 ÷ 4 = 9 cm | Work step by step |  |
 | L3 | `s4-1ubxzjb` | Square tiles with sides of 20 cm are laid in a single row to make a strip. The perimeter of the strip is 4.4 m. How many tiles are in the strip? | 10 |  | 4.4 m = 440 cm. A strip of n tiles is 20n cm by 20 cm: 2(20n + 20) = 440, so 20n = 200 and n = 10 | Convert units first |  |
 | L3 | `s4-1alvqbs` | A garden bed is a 6 m by 4 m rectangle. A path 1 m wide goes all the way around the outside of it. Find the perimeter of the outer edge of the path, in metres. | 28 | 28 m | The outer edge is (6 + 2) m by (4 + 2) m = 8 m by 6 m: 2 × (8 + 6) = 28 m | Draw a diagram |  |
-| L3 | `s4-0p9o66d` | A 12 cm by 8 cm rectangle has a 3 cm by 3 cm square notch cut into the middle of one of its long sides. Find the perimeter of the new shape, in centimetres. | 46 | 46 cm | The rectangle has perimeter 40 cm. The notch removes 3 cm of edge but adds 3 + 3 + 3 cm: 40 − 3 + 9 = 46 cm | Spot the structure |  |
+| L3 | `s4-0p9o66d` | A 12 cm by 8 cm rectangle has a 3 cm by 3 cm square notch cut into the middle of one of its long sides. Find the perimeter of the new shape, in centimetres. | 46 | 46 cm | The rectangle has perimeter 40 cm. The notch removes 3 cm of edge but adds 3 + 3 + 3 cm: 40 − 3 + 9 = 46 cm | Spot the structure | rectilinear H |
 | L3 | `s4-0h5a2w0` | A rectangle has whole-number side lengths, in centimetres, and a perimeter of 24 cm. How many different rectangles are possible? (A 5 by 7 rectangle is the same as a 7 by 5 one. A square counts as a rectangle.) | 6 |  | Length + width = 12: 1 by 11, 2 by 10, 3 by 9, 4 by 8, 5 by 7, 6 by 6. That is 6 rectangles. | List systematically |  |
 | L3 | `s4-0guw37f` | A piece of wire 1 m long is bent into a rectangle whose length is 14 cm more than its width. Find the width, in centimetres. | 18 | 18 cm | 1 m = 100 cm; 2(w + w + 14) = 100; 4w + 28 = 100; w = 18 cm | Write an equation |  |
 
@@ -343,14 +413,14 @@ Summary cards: Rectangles and triangles; Parallelograms and trapeziums; Rhombuse
 | L1 | `s4-10724xa` | A parallelogram has a base of 12 cm and a perpendicular height of 7 cm. Find its area, in square centimetres. | 84 | 84 cm² | 12 × 7 = 84 cm² |  | quad/para H |
 | L1 | `s4-061dqpk` | A trapezium has parallel sides of 10 m and 6 m and a perpendicular height of 5 m. Find its area, in square metres. | 40 | 40 m² | ½ × (10 + 6) × 5 = 40 m² |  | quad/trap H |
 | L1 | `s4-00uey64` | A rhombus has diagonals of 16 cm and 10 cm. Find its area, in square centimetres. | 80 | 80 cm² | ½ × 16 × 10 = 80 cm² |  | quad/rhombus H |
-| L1 | `s4-1inxybd` | A kite has diagonals of 9 cm and 12 cm. Find its area, in square centimetres. | 54 | 54 cm² | ½ × 9 × 12 = 54 cm² |  |  |
+| L1 | `s4-1inxybd` | A kite has diagonals of 9 cm and 12 cm. Find its area, in square centimetres. | 54 | 54 cm² | ½ × 9 × 12 = 54 cm² |  | polygon H |
 | L1 | `s4-07fumtz` | A rectangle is 13 m long and 7 m wide. Find its area, in square metres. | 91 | 91 m² | 13 × 7 = 91 m² |  | quad/rect H |
 | L1 | `s4-1jnvn4h` | Convert 4 m² to square centimetres. | 40000 | 40000 cm² | 1 m² = 10 000 cm²: 4 × 10 000 = 40 000 cm² |  |  |
 | L1 | `s4-09o6x3h` | Convert 25 000 m² to hectares. | 2.5 | 5/2, 2.5 ha | 1 ha = 10 000 m²: 25 000 ÷ 10 000 = 2.5 ha |  |  |
 | L2 | `s4-0ngdyvb` | A triangle has an area of 36 cm² and a base of 8 cm. Find its perpendicular height, in centimetres. | 9 | 9 cm | ½ × 8 × h = 36, so 4h = 36 and h = 9 cm | Working backwards |  |
 | L2 | `s4-0s738uc` | A trapezium has parallel sides of 7 m and 13 m and an area of 60 m². Find its perpendicular height, in metres. | 6 | 6 m | ½ × 20 × h = 60, so 10h = 60 and h = 6 m | Working backwards |  |
 | L2 | `s4-1p07wh2` | Find the area, in square metres, of a rectangle 2.5 m long and 80 cm wide. | 2 | 2 m² | 80 cm = 0.8 m; 2.5 × 0.8 = 2 m² | Convert units first |  |
-| L2 | `s4-0hk6x5u` | A kite has diagonals of 30 cm and 0.5 m. Find its area, in square centimetres. | 750 | 750 cm² | 0.5 m = 50 cm; ½ × 30 × 50 = 750 cm² | Convert units first |  |
+| L2 | `s4-0hk6x5u` | A kite has diagonals of 30 cm and 0.5 m. Find its area, in square centimetres. | 750 | 750 cm² | 0.5 m = 50 cm; ½ × 30 × 50 = 750 cm² | Convert units first | polygon H |
 | L2 | `s4-1crg7f9` | A square has the same area as a rectangle 16 cm by 9 cm. Find the side length of the square, in centimetres. | 12 | 12 cm | Area = 144 cm²; side = √144 = 12 cm | Use a formula |  |
 | L2 | `s4-1p4284a` | A rhombus has an area of 96 cm² and one diagonal of 12 cm. Find the other diagonal, in centimetres. | 16 | 16 cm | ½ × 12 × d = 96, so 6d = 96 and d = 16 cm | Working backwards |  |
 | L2 | `s4-0pw1blq` | A parallelogram has sides of 10 cm and 6 cm. Its perpendicular height, measured to the 10 cm side, is 5 cm. Find its area, in square centimetres. | 50 | 50 cm² | Use the base and the perpendicular height, not the slanted side: 10 × 5 = 50 cm² | Spot the structure | quad/para H |
@@ -371,25 +441,25 @@ Summary cards: Angles at a point and on a line; Complementary and supplementary 
 | L1 | `s4-1ar6e4u` | Two angles lie on a straight line. One of them is 125°. Find the other angle, in degrees. | 55 | 55° | 180 − 125 = 55° |  | angles H |
 | L1 | `s4-15qgjll` | Find the complement of 28°. | 62 | 62° | 90 − 28 = 62° |  |  |
 | L1 | `s4-1y40uhz` | Find the supplement of 113°. | 67 | 67° | 180 − 113 = 67° |  |  |
-| L1 | `s4-05tip78` | Three angles meet at a point. Two of them are 150° and 120°. Find the third angle, in degrees. | 90 | 90° | 360 − 150 − 120 = 90° |  |  |
-| L1 | `s4-08hpdfi` | Two straight lines cross. One of the angles is 47°. Find the angle vertically opposite it, in degrees. | 47 | 47° | Vertically opposite angles are equal: 47° |  |  |
-| L1 | `s4-10lrh29` | Two parallel lines are cut by a transversal. One angle is 74°. Find the angle corresponding to it, in degrees. | 74 | 74° | Corresponding angles on parallel lines are equal: 74° |  |  |
-| L1 | `s4-1ejeg7l` | Two parallel lines are cut by a transversal. One of a pair of co-interior angles is 105°. Find the other, in degrees. | 75 | 75° | Co-interior angles add to 180°: 180 − 105 = 75° |  |  |
-| L1 | `s4-1rh7gqg` | Two parallel lines are cut by a transversal. One angle is 58°. Find the angle alternate to it, in degrees. | 58 | 58° | Alternate angles on parallel lines are equal: 58° |  |  |
+| L1 | `s4-05tip78` | Three angles meet at a point. Two of them are 150° and 120°. Find the third angle, in degrees. | 90 | 90° | 360 − 150 − 120 = 90° |  | angpoint H |
+| L1 | `s4-08hpdfi` | Two straight lines cross. One of the angles is 47°. Find the angle vertically opposite it, in degrees. | 47 | 47° | Vertically opposite angles are equal: 47° |  | angpoint H |
+| L1 | `s4-10lrh29` | Two parallel lines are cut by a transversal. One angle is 74°. Find the angle corresponding to it, in degrees. | 74 | 74° | Corresponding angles on parallel lines are equal: 74° |  | parallel H |
+| L1 | `s4-1ejeg7l` | Two parallel lines are cut by a transversal. One of a pair of co-interior angles is 105°. Find the other, in degrees. | 75 | 75° | Co-interior angles add to 180°: 180 − 105 = 75° |  | parallel H |
+| L1 | `s4-1rh7gqg` | Two parallel lines are cut by a transversal. One angle is 58°. Find the angle alternate to it, in degrees. | 58 | 58° | Alternate angles on parallel lines are equal: 58° |  | parallel H |
 | L2 | `s4-04hetif` | Two angles on a straight line are 3x° and 2x°. Find x. | 36 | x=36 | 3x + 2x = 180; 5x = 180; x = 36 | Write an equation | angles H |
-| L2 | `s4-1qmrh89` | Four angles meet at a point: 85°, 110°, 2y° and y°. Find y. | 55 | y=55 | 85 + 110 + 3y = 360; 3y = 165; y = 55 | Write an equation |  |
+| L2 | `s4-1qmrh89` | Four angles meet at a point: 85°, 110°, 2y° and y°. Find y. | 55 | y=55 | 85 + 110 + 3y = 360; 3y = 165; y = 55 | Write an equation | angpoint H |
 | L2 | `s4-00o9qd7` | Two straight lines cross. One angle is 4 times the size of the angle next to it. Find the smaller angle, in degrees. | 36 | 36° | Angles next to each other add to 180°: 1 part + 4 parts = 180°, so 1 part = 36° | Bar model |  |
-| L2 | `s4-0fhl9rn` | Two parallel lines are cut by a transversal. A pair of co-interior angles are (x + 20)° and (2x + 10)°. Find x. | 50 | x=50 | (x + 20) + (2x + 10) = 180; 3x + 30 = 180; x = 50 | Write an equation |  |
-| L2 | `s4-1gh6sh1` | Two parallel lines are cut by a transversal. One angle is 63°. Find the angle vertically opposite the co-interior angle to it, in degrees. | 117 | 117° | The co-interior angle is 180 − 63 = 117°; the angle vertically opposite it is also 117° | Work step by step |  |
+| L2 | `s4-0fhl9rn` | Two parallel lines are cut by a transversal. A pair of co-interior angles are (x + 20)° and (2x + 10)°. Find x. | 50 | x=50 | (x + 20) + (2x + 10) = 180; 3x + 30 = 180; x = 50 | Write an equation | parallel H |
+| L2 | `s4-1gh6sh1` | Two parallel lines are cut by a transversal. One angle is 63°. Find the angle vertically opposite the co-interior angle to it, in degrees. | 117 | 117° | The co-interior angle is 180 − 63 = 117°; the angle vertically opposite it is also 117° | Work step by step | parallel H |
 | L2 | `s4-1a383nx` | An angle is 24° more than its complement. Find the angle, in degrees. | 57 | 57° | a + (a − 24) = 90; 2a = 114; a = 57° | Write an equation |  |
-| L2 | `s4-0z1dqzv` | Two parallel lines are cut by a transversal. A pair of alternate angles are (5x − 12)° and (3x + 20)°. Find x. | 16 | x=16 | Alternate angles are equal: 5x − 12 = 3x + 20; 2x = 32; x = 16 | Write an equation |  |
+| L2 | `s4-0z1dqzv` | Two parallel lines are cut by a transversal. A pair of alternate angles are (5x − 12)° and (3x + 20)°. Find x. | 16 | x=16 | Alternate angles are equal: 5x − 12 = 3x + 20; 2x = 32; x = 16 | Write an equation | parallel H |
 | L2 | `s4-0409vsj` | Find the smaller angle between the hands of a clock at 4 o'clock, in degrees. | 120 | 120° | Each hour mark is 360 ÷ 12 = 30° apart; 4 marks apart: 4 × 30 = 120° | Draw a diagram |  |
-| L3 | `s4-1onsqal` | Five angles meet at a point: x°, 2x°, 3x°, 4x° and 5x°. Find the largest of them, in degrees. | 120 | 120° | 15x = 360, so x = 24; the largest is 5 × 24 = 120° | Write an equation |  |
-| L3 | `s4-1prbo7b` | Two parallel lines are cut by a transversal. One of the eight angles formed is 38°. Find the sum of all the obtuse angles formed, in degrees. | 568 | 568° | Four of the angles are 38° and the other four are 180 − 38 = 142°: 4 × 142 = 568° | Spot the structure |  |
+| L3 | `s4-1onsqal` | Five angles meet at a point: x°, 2x°, 3x°, 4x° and 5x°. Find the largest of them, in degrees. | 120 | 120° | 15x = 360, so x = 24; the largest is 5 × 24 = 120° | Write an equation | angpoint H |
+| L3 | `s4-1prbo7b` | Two parallel lines are cut by a transversal. One of the eight angles formed is 38°. Find the sum of all the obtuse angles formed, in degrees. | 568 | 568° | Four of the angles are 38° and the other four are 180 − 38 = 142°: 4 × 142 = 568° | Spot the structure | parallel H |
 | L3 | `s4-1djkpte` | The supplement of an angle is three times its complement. Find the angle, in degrees. | 45 | 45° | 180 − a = 3(90 − a); 180 − a = 270 − 3a; 2a = 90; a = 45° | Write an equation |  |
 | L3 | `s4-0eys3is` | Find the smaller angle between the hands of a clock at 2:30, in degrees. | 105 | 105° | The minute hand is at 30 × 6 = 180°. The hour hand has moved halfway from 2 to 3: 60 + 15 = 75°. 180 − 75 = 105° | Draw a diagram |  |
 | L3 | `s4-10y20n1` | Two parallel lines are cut by a transversal. A pair of co-interior angles are in the ratio 2 : 7. Find the larger of the two angles, in degrees. | 140 | 140° | They add to 180°: 9 parts = 180°, 1 part = 20°, 7 parts = 140° | Use a rate or ratio |  |
-| L3 | `s4-025hvrt` | Three straight lines cross at one point, making six angles. Two angles next to each other are 50° and 70°. Find the size of the third different angle, in degrees. | 60 | 60° | Three angles next to each other make a straight line (the other three are vertically opposite them): 180 − 50 − 70 = 60° | Spot the structure |  |
+| L3 | `s4-025hvrt` | Three straight lines cross at one point, making six angles. Two angles next to each other are 50° and 70°. Find the size of the third different angle, in degrees. | 60 | 60° | Three angles next to each other make a straight line (the other three are vertically opposite them): 180 − 50 − 70 = 60° | Spot the structure | angpoint H |
 
 ### Unit 10 Data and graphs (MA4-DAT-C-01, Year 7)
 
@@ -397,24 +467,24 @@ Summary cards: Types of data; Dot plots and stem-and-leaf plots; Column graphs; 
 
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
-| L1 | `s4-0yje4yt` | How many of these are numerical data: number of pets, eye colour, height, favourite sport, shoe size? | 3 |  | Number of pets, height and shoe size are numbers; eye colour and favourite sport are categories. That is 3. |  |  |
-| L1 | `s4-1o2mihe` | How many of these are continuous data: mass of a parcel, number of goals scored, time to run 100 m, number of siblings? | 2 |  | Mass and time are measured (continuous); goals and siblings are counted (discrete). That is 2. |  |  |
+| L1 | `s4-04mpawt` | The eye colour of each student in a class is recorded. Is this categorical data or numerical data? | categorical | categorical data, qualitative, qualitative data | Eye colours are names (brown, blue, green), not numbers, so the data are categorical. |  |  |
+| L1 | `s4-1aw1moy` | The mass of a parcel is measured. Is this discrete data or continuous data? | continuous | continuous data, continuous numerical, continuous numerical data, numerical continuous | Mass is measured, and it can be any value in a range (2.35 kg, 2.351 kg …), so it is continuous. |  |  |
 | L1 | `s4-0onae9s` | How many values are shown in the stem-and-leaf plot? | 9 |  | Count the leaves: 3 + 4 + 2 = 9 |  | stemleaf R |
 | L1 | `s4-04izlsa` | What is the largest value in the stem-and-leaf plot? | 34 |  | The last leaf on the last stem: 3 \| 4 = 34 |  | stemleaf R |
-| L1 | `s4-1uj113a` | A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many games did the team play? | 15 |  | One dot for each game: 4 + 6 + 3 + 2 = 15 |  | freqtable R |
-| L1 | `s4-1tt4ewr` | In a column graph of favourite fruit, the column for apples reaches 12 and the column for bananas reaches 7. How many more students chose apples than bananas? | 5 |  | 12 − 7 = 5 |  |  |
+| L1 | `s4-1uj113a` | The dot plot shows the number of goals a team scored in each game of a season. How many games did the team play? | 15 |  | One dot for each game: 4 + 6 + 3 + 2 = 15 |  | dotplot R |
+| L1 | `s4-1xaaxtl` | The column graph shows the favourite fruit of the students in a class: apples, bananas, pears or grapes. How many more students chose apples than bananas? | 4 |  | Read each column against the scale: apples 12, bananas 8. 12 − 8 = 4 |  | column R |
 | L1 | `s4-1ay0tru` | A sector graph shows the choices of 60 students. One sector shows 15 students. What is the angle of that sector, in degrees? | 90 | 90° | 15/60 × 360 = 90° |  |  |
 | L1 | `s4-1baljtg` | A sector in a sector graph has an angle of 72°. What percentage of the whole does it show? | 20 | 20% | 72/360 × 100 = 20% |  |  |
 | L2 | `s4-1pkvvuq` | Find the range of the values in the stem-and-leaf plot. | 26 |  | Largest 67, smallest 41: 67 − 41 = 26 | Work step by step | stemleaf R |
 | L2 | `s4-0jl9z0f` | Find the median of the values in the stem-and-leaf plot. | 52 |  | 9 values in order; the 5th is the median: 52 | List systematically | stemleaf R |
-| L2 | `s4-05rr4jj` | A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many goals did the team score in the whole season? | 18 |  | 0 × 4 + 1 × 6 + 2 × 3 + 3 × 2 = 0 + 6 + 6 + 6 = 18 | Work step by step | freqtable R |
+| L2 | `s4-05rr4jj` | The dot plot shows the number of goals a team scored in each game of a season. How many goals did the team score in the whole season? | 18 |  | 0 × 4 + 1 × 6 + 2 × 3 + 3 × 2 = 0 + 6 + 6 + 6 = 18 | Work step by step | dotplot R |
 | L2 | `s4-1ie9fwv` | In a survey of 120 people, 45 chose rugby as their favourite sport. What angle should the rugby sector have in a sector graph, in degrees? | 135 | 135° | 45/120 × 360 = 135° | Use a rate or ratio |  |
-| L2 | `s4-1snyux7` | A sector graph shows how a student spends the 24 hours of a day. The sector for sleep has an angle of 135°. How many hours of sleep is that? | 9 | 9 h | 135/360 × 24 = 9 hours | Use a rate or ratio |  |
-| L2 | `s4-1j2as5r` | The table gives the heights of the columns in a column graph of how students travel to school. What percentage of these students travel by bus? | 37.5 | 75/2, 37.5% | Total = 9 + 15 + 12 + 4 = 40; 15/40 × 100 = 37.5% | Use a rate or ratio | freqtable R |
-| L2 | `s4-05p16gd` | How many of these are continuous numerical data: temperature, number of cars in a car park, length of a leaf, postcode, time spent on homework? | 3 |  | Measured: temperature, length, time (3). Counted: number of cars. A label: postcode. | List systematically |  |
+| L2 | `s4-1snyux7` | A sector graph shows how a student spends the 24 hours of a day: sleep, school and other. The sector for sleep has an angle of 135°. How many hours of sleep is that? | 9 | 9 h | 135/360 × 24 = 9 hours | Use a rate or ratio | sector H |
+| L2 | `s4-0yivmfa` | The column graph shows how the students in a class travel to school: walk, bus, car or bike. What percentage of these students travel by bus? | 37.5 | 75/2, 37.5% | Total = 10 + 15 + 10 + 5 = 40; 15/40 × 100 = 37.5% | Use a rate or ratio | column R |
+| L2 | `s4-0tabuzc` | The number of cars in a car park is counted. Is this data categorical, discrete numerical or continuous numerical? | discrete numerical | discrete numerical data, numerical discrete, discrete, discrete data, numerical, discrete, discrete, numerical, numerical and discrete, discrete and numerical | The data are numbers, so they are numerical. Cars are counted (0, 1, 2 …, never 2.5), so the data are discrete. | Work step by step |  |
 | L2 | `s4-0flj7t4` | In a dot plot of 20 test scores, 4 students scored 10, 6 scored 9, 7 scored 8 and everyone else scored 7. How many students scored 7? | 3 |  | 20 − 4 − 6 − 7 = 3 | Use the complement |  |
-| L3 | `s4-18v5gcc` | A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. Find the mean number of goals per game. | 1.2 | 6/5 | Total goals = 18 and games = 15: 18 ÷ 15 = 1.2 | Work step by step | freqtable R |
-| L3 | `s4-0lkg8iw` | A sector graph shows 90 votes. Two of its sectors have angles of 120° and 100°, and there is one other sector. How many votes does the other sector show? | 35 |  | The other sector is 360 − 120 − 100 = 140°: 140/360 × 90 = 35 votes | Use the complement |  |
+| L3 | `s4-18v5gcc` | The dot plot shows the number of goals a team scored in each game of a season. Find the mean number of goals per game. | 1.2 | 6/5 | Total goals = 18 and games = 15: 18 ÷ 15 = 1.2 | Work step by step | dotplot R |
+| L3 | `s4-0lkg8iw` | A sector graph shows 90 votes for three options, A, B and C. The sectors for A and B have angles of 120° and 100°. How many votes does the sector for C show? | 35 |  | The other sector is 360 − 120 − 100 = 140°: 140/360 × 90 = 35 votes | Use the complement | sector H |
 | L3 | `s4-1mht80m` | Find the median of the 10 values in the stem-and-leaf plot. | 35 |  | 10 values: the median is halfway between the 5th and 6th, 34 and 36: 35 | Work step by step | stemleaf R |
 | L3 | `s4-0maef3q` | Five numbers have a mean of 9. Four of them are 3, 7, 10 and 12. Find the fifth number. | 13 |  | The five numbers add to 5 × 9 = 45; 45 − 32 = 13 | Working backwards |  |
 | L3 | `s4-1aj3ltq` | A column graph shows how many books 25 students read in a month: 3 read 0 books, 7 read 1 book, x read 2 books, 6 read 3 books and 4 read 4 books. Find x. | 5 | x=5 | 3 + 7 + x + 6 + 4 = 25, so x = 25 − 20 = 5 | Use the complement |  |
@@ -455,18 +525,18 @@ Summary cards: Parts of a circle; Circumference; Area of a circle; Sectors and s
 
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
-| L1 | `s4-15wi7s9` | A circle has a radius of 5 cm. Find its circumference, in centimetres, in terms of π. | 10π | 10pi, 10π cm | C = 2πr = 2 × π × 5 = 10π cm |  |  |
-| L1 | `s4-1ilaakl` | A circle has a radius of 6 m. Find its area, in square metres, in terms of π. | 36π | 36pi, 36π m² | A = πr² = π × 36 = 36π m² |  |  |
-| L1 | `s4-14mha90` | A circular garden bed has a diameter of 10 m. Find its circumference, in metres, correct to 1 decimal place. | 31.4 | 31.4 m | C = πd = 10π = 31.416… ≈ 31.4 m |  |  |
-| L1 | `s4-1x1m9bh` | A circle has a radius of 3 cm. Find its area, in square centimetres, correct to 1 decimal place. | 28.3 | 28.3 cm² | A = π × 3² = 9π = 28.274… ≈ 28.3 cm² |  |  |
-| L1 | `s4-0icttkb` | A circle has a radius of 7.5 cm. Find its diameter, in centimetres. | 15 | 15 cm | d = 2r = 2 × 7.5 = 15 cm |  |  |
+| L1 | `s4-15wi7s9` | A circle has a radius of 5 cm. Find its circumference, in centimetres, in terms of π. | 10π | 10pi, 10π cm | C = 2πr = 2 × π × 5 = 10π cm |  | circle H |
+| L1 | `s4-1ilaakl` | A circle has a radius of 6 m. Find its area, in square metres, in terms of π. | 36π | 36pi, 36π m² | A = πr² = π × 36 = 36π m² |  | circle H |
+| L1 | `s4-14mha90` | A circular garden bed has a diameter of 10 m. Find its circumference, in metres, correct to 1 decimal place. | 31.4 | 31.4 m | C = πd = 10π = 31.416… ≈ 31.4 m |  | circle H |
+| L1 | `s4-1x1m9bh` | A circle has a radius of 3 cm. Find its area, in square centimetres, correct to 1 decimal place. | 28.3 | 28.3 cm² | A = π × 3² = 9π = 28.274… ≈ 28.3 cm² |  | circle H |
+| L1 | `s4-0icttkb` | A circle has a radius of 7.5 cm. Find its diameter, in centimetres. | 15 | 15 cm | d = 2r = 2 × 7.5 = 15 cm |  | circle H |
 | L1 | `s4-1jxm533` | Find the area of a semicircle with a radius of 4 cm, in square centimetres, in terms of π. | 8π | 8pi, 8π cm² | Half of π × 4² = half of 16π = 8π cm² |  |  |
 | L1 | `s4-1o2l8ci` | A circle has a circumference of 20π cm. Find its diameter, in centimetres. | 20 | 20 cm | C = πd, so 20π = π × d and d = 20 cm |  |  |
-| L1 | `s4-1cpqyyo` | A quarter circle (a sector with an angle of 90°) has a radius of 10 cm. Find its area, in square centimetres, in terms of π. | 25π | 25pi, 25π cm² | ¼ × π × 10² = ¼ × 100π = 25π cm² |  |  |
+| L1 | `s4-1cpqyyo` | A quarter circle (a sector with an angle of 90°) has a radius of 10 cm. Find its area, in square centimetres, in terms of π. | 25π | 25pi, 25π cm² | ¼ × π × 10² = ¼ × 100π = 25π cm² |  | circle H |
 | L2 | `s4-10p12d6` | A circle has an area of 49π cm². Find its radius, in centimetres. | 7 | 7 cm | πr² = 49π, so r² = 49 and r = 7 cm | Working backwards |  |
 | L2 | `s4-1opd3hw` | A wheel has a diameter of 60 cm. How far does it roll in 10 full turns? Give your answer in metres, correct to 1 decimal place. | 18.8 | 18.8 m | One turn is π × 60 = 60π cm; 10 turns are 600π cm = 6π m = 18.850… ≈ 18.8 m | Convert units first |  |
 | L2 | `s4-0dql21n` | Find the perimeter of a semicircle with a radius of 5 cm (the curved edge and the diameter), in centimetres, correct to 1 decimal place. | 25.7 | 25.7 cm | Curved edge: ½ × 2π × 5 = 5π; diameter 10. Total 5π + 10 = 25.708… ≈ 25.7 cm | Split into parts |  |
-| L2 | `s4-0owhtb6` | A sector has a radius of 6 cm and an angle of 120°. Find its area, in square centimetres, in terms of π. | 12π | 12pi, 12π cm² | 120/360 = 1/3 of the circle: ⅓ × π × 36 = 12π cm² | Use a formula |  |
+| L2 | `s4-0owhtb6` | A sector has a radius of 6 cm and an angle of 120°. Find its area, in square centimetres, in terms of π. | 12π | 12pi, 12π cm² | 120/360 = 1/3 of the circle: ⅓ × π × 36 = 12π cm² | Use a formula | circle H |
 | L2 | `s4-0pap10i` | A shape is a rectangle 10 cm long and 6 cm wide with a semicircle on one of its 6 cm ends. Find the area of the shape, in square centimetres, in terms of π. | 60+4.5π | 60+4.5pi, 60+4.5π cm² | Rectangle 10 × 6 = 60. The semicircle has radius 3: ½ × π × 9 = 4.5π. Total 60+4.5π cm² | Split into parts | comp/semi H |
 | L2 | `s4-0pvxzoq` | A circle with a radius of 5 cm is cut out of a square with sides of 10 cm. Find the area that is left, in square centimetres, in terms of π. | 100−25π | 100−25pi, 100−25π cm² | Square 10 × 10 = 100; circle π × 5² = 25π; left: 100−25π cm² | Split into parts | comp/hole H |
 | L2 | `s4-0e8sq2y` | A circular pond has a circumference of 31.4 m. Using π = 3.14, find its radius, in metres. | 5 | 5 m | 2 × 3.14 × r = 31.4, so 6.28r = 31.4 and r = 5 m | Working backwards |  |
@@ -474,7 +544,7 @@ Summary cards: Parts of a circle; Circumference; Area of a circle; Sectors and s
 | L3 | `s4-0imudow` | For one circle, the number for its circumference in centimetres equals the number for its area in square centimetres. Find its radius, in centimetres. | 2 | 2 cm | 2πr = πr². Divide both sides by πr: 2 = r, so r = 2 cm | Write an equation |  |
 | L3 | `s4-0gjf8gy` | A running track has two straight sections, each 100 m long, joined by two semicircular ends. Each end has a diameter of 60 m. Find the length of one lap, to the nearest metre. | 388 | 388 m | The two ends make one full circle: π × 60 = 60π. Lap = 200 + 60π = 388.50… ≈ 388 m | Split into parts |  |
 | L3 | `s4-1vtoqbs` | One pizza with a diameter of 30 cm costs the same as two pizzas with diameters of 20 cm. How many more square centimetres of pizza does the one large pizza give? Give your answer in terms of π. | 25π | 25pi, 25π cm² | Large: π × 15² = 225π. Two small: 2 × π × 10² = 200π. Difference: 25π cm² | Spot the structure |  |
-| L3 | `s4-0p691na` | A sector has a radius of 9 cm and an angle of 80°. Find its perimeter, in centimetres, correct to 1 decimal place. | 30.6 | 30.6 cm | Arc: 80/360 × 2π × 9 = 4π. Perimeter = 9 + 9 + 4π = 30.566… ≈ 30.6 cm | Split into parts |  |
+| L3 | `s4-0p691na` | A sector has a radius of 9 cm and an angle of 80°. Find its perimeter, in centimetres, correct to 1 decimal place. | 30.6 | 30.6 cm | Arc: 80/360 × 2π × 9 = 4π. Perimeter = 9 + 9 + 4π = 30.566… ≈ 30.6 cm | Split into parts | circle H |
 | L3 | `s4-09vcryo` | The radius of a circle is doubled. How many times as large is its new area? | 4 |  | π(2r)² = 4πr²: the area is 4 times as large | Spot the structure |  |
 | L3 | `s4-0emvp0i` | A circular garden has a radius of 7 m. A path 1 m wide goes around the outside of it. Find the area of the path, in square metres, in terms of π. | 15π | 15pi, 15π m² | The outer circle has radius 8: π × 64 − π × 49 = 15π m² | Draw a diagram |  |
 
@@ -525,7 +595,7 @@ Summary cards: Simplifying ratios; Dividing in a given ratio; Rates and best buy
 | L2 | `s4-057z16z` | Share 84 lollies among three friends in the ratio 2 : 3 : 7. How many lollies does the friend with the largest share get? | 49 |  | 12 parts = 84, so 1 part = 7; the largest share is 7 × 7 = 49 | Bar model |  |
 | L2 | `s4-0ufwvi5` | A cyclist rides 18 km in 45 minutes. Find the average speed, in km/h. | 24 | 24 km/h | 45 minutes = 0.75 h; 18 ÷ 0.75 = 24 km/h | Convert units first |  |
 | L2 | `s4-0xoi8w5` | A runner keeps up a speed of 5 m/s. How far, in kilometres, does the runner go in 1 hour? | 18 | 18 km | 1 hour = 3600 s; 5 × 3600 = 18 000 m = 18 km | Convert units first |  |
-| L2 | `s4-1x00zw2` | The table shows how far a car had travelled from home at three times on one trip. Find its average speed between 9:00 am and 11:00 am, in km/h. | 82.5 | 165/2, 82.5 km/h | From 9:00 am to 11:00 am is 2 hours and the car went 165 km: 165 ÷ 2 = 82.5 km/h | Use a formula | freqtable R |
+| L2 | `s4-1t0ai0u` | The distance–time graph shows how far a car was from home on a trip that started at 9:00 am. Find its average speed between 9:00 am and 11:00 am, in km/h. | 80 | 80 km/h | 11:00 am is 2 hours after 9:00 am, and the graph is at 160 km then: 160 ÷ 2 = 80 km/h | Use a formula | line R |
 | L2 | `s4-1h8jtrs` | Concrete is made by mixing cement, sand and gravel in the ratio 1 : 2 : 4 by mass. How many kilograms of sand are needed for 350 kg of concrete? | 100 | 100 kg | 7 parts = 350 kg, so 1 part = 50 kg; sand is 2 parts = 100 kg | Bar model |  |
 | L2 | `s4-1te9wjt` | The ratio of red to blue counters in a bag is 3 : 8. There are 40 more blue counters than red ones. How many counters are in the bag? | 88 |  | The difference is 8 − 3 = 5 parts = 40, so 1 part = 8; the bag has 11 parts = 88 counters | Bar model |  |
 | L2 | `s4-1y9ioy2` | A printer prints 18 pages in 45 seconds. How many pages does it print in 4 minutes? | 96 |  | 4 minutes = 240 s; 18 ÷ 45 = 0.4 pages per second; 0.4 × 240 = 96 pages | Use a rate or ratio |  |
@@ -534,7 +604,7 @@ Summary cards: Simplifying ratios; Dividing in a given ratio; Rates and best buy
 | L3 | `s4-1qlbrou` | Two numbers are in the ratio 5 : 7. When 6 is added to each of them, the ratio becomes 3 : 4. Find the smaller number. | 30 |  | Call them 5k and 7k: (5k + 6) : (7k + 6) = 3 : 4, so 4(5k + 6) = 3(7k + 6); 20k + 24 = 21k + 18; k = 6; the smaller is 30 | Write an equation |  |
 | L3 | `s4-1etezdu` | A tap drips once every second, and 20 drops make 1 mL. How many litres drip in one week? | 30.24 | 756/25, 30.24 L | 1 week = 7 × 24 × 3600 = 604 800 s, so 604 800 drops = 604 800 ÷ 20 = 30 240 mL = 30.24 L | Convert units first |  |
 | L3 | `s4-0vdc33d` | Train A leaves a station at 9:00 am at 80 km/h. Train B leaves the same station at 10:00 am along the same track in the same direction at 120 km/h. How far from the station does train B catch up with train A, in kilometres? | 240 | 240 km | After t hours from 9:00 am: 80t = 120(t − 1), so 40t = 120 and t = 3; distance 80 × 3 = 240 km | Write an equation |  |
-| L3 | `s4-0rtvpq9` | The table shows how far a cyclist was from home at four times. Find the cyclist's fastest average speed over one of the three time intervals, in km/h. | 24 | 24 km/h | 0 to 20 min: 6 km in ⅓ h = 18 km/h; 20 to 50 min: no distance (resting); 50 to 80 min: 12 km in ½ h = 24 km/h. Fastest: 24 km/h | Use a rate or ratio | freqtable R |
+| L3 | `s4-0rtvpq9` | The distance–time graph shows how far a cyclist was from home during a ride in three parts. Find the cyclist's fastest average speed over one of the three parts, in km/h. | 24 | 24 km/h | 0 to 20 min: 6 km in ⅓ h = 18 km/h; 20 to 50 min: no distance (resting); 50 to 80 min: 12 km in ½ h = 24 km/h. Fastest: 24 km/h | Use a rate or ratio | line R |
 
 ### Unit 15 Properties of geometrical figures (MA4-GEO-C-01, Year 8)
 
@@ -543,18 +613,18 @@ Summary cards: Angle sum of a triangle; Angle sum of a quadrilateral; Angles of 
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
 | L1 | `s4-02g6ryt` | Two angles of a triangle are 48° and 77°. Find the third angle, in degrees. | 55 | 55° | 180 − 48 − 77 = 55° |  | tri H |
-| L1 | `s4-1t6o1x4` | Three angles of a quadrilateral are 95°, 110° and 70°. Find the fourth angle, in degrees. | 85 | 85° | 360 − 95 − 110 − 70 = 85° |  |  |
+| L1 | `s4-1t6o1x4` | Three angles of a quadrilateral are 95°, 110° and 70°. Find the fourth angle, in degrees. | 85 | 85° | 360 − 95 − 110 − 70 = 85° |  | polygon H |
 | L1 | `s4-06wm3i7` | Find the sum of the interior angles of an octagon (8 sides), in degrees. | 1080 | 1080° | (8 − 2) × 180 = 1080° |  |  |
-| L1 | `s4-01y7evq` | Find the size of each interior angle of a regular hexagon, in degrees. | 120 | 120° | (6 − 2) × 180 = 720°; 720 ÷ 6 = 120° |  |  |
+| L1 | `s4-01y7evq` | Find the size of each interior angle of a regular hexagon, in degrees. | 120 | 120° | (6 − 2) × 180 = 720°; 720 ÷ 6 = 120° |  | polygon H |
 | L1 | `s4-0btfvc6` | An isosceles triangle has two equal angles of 52°. Find its third angle, in degrees. | 76 | 76° | 180 − 52 − 52 = 76° |  |  |
-| L1 | `s4-0yxxopl` | Find the size of each angle of an equilateral triangle, in degrees. | 60 | 60° | Three equal angles: 180 ÷ 3 = 60° |  |  |
-| L1 | `s4-01nkxxq` | A parallelogram has one angle of 65°. Find the size of an angle next to it, in degrees. | 115 | 115° | Angles next to each other in a parallelogram add to 180°: 180 − 65 = 115° |  |  |
-| L1 | `s4-04hmfga` | A kite has angles of 110° and 60°, and its other two angles are equal. Find one of the equal angles, in degrees. | 95 | 95° | 360 − 110 − 60 = 190; 190 ÷ 2 = 95° |  |  |
+| L1 | `s4-13ac0zb` | A triangle has angles of 50°, 65° and 65°. Is it scalene, isosceles or equilateral? | isosceles | isosceles triangle, an isosceles triangle, it is isosceles | Two angles are equal (65° and 65°), so two sides are equal: the triangle is isosceles. |  |  |
+| L1 | `s4-01nkxxq` | A parallelogram has one angle of 65°. Find the size of an angle next to it, in degrees. | 115 | 115° | Angles next to each other in a parallelogram add to 180°: 180 − 65 = 115° |  | polygon H |
+| L1 | `s4-04hmfga` | A kite has angles of 110° and 60°, and its other two angles are equal. Find one of the equal angles, in degrees. | 95 | 95° | 360 − 110 − 60 = 190; 190 ÷ 2 = 95° |  | polygon H |
 | L2 | `s4-064nv5e` | The angles of a triangle are x°, 2x° and 3x°. Find x. | 30 | x=30 | 6x = 180, so x = 30 | Write an equation |  |
-| L2 | `s4-0go1s2f` | An isosceles triangle has an angle of 36° between its two equal sides. Find one of its other angles, in degrees. | 72 | 72° | The other two angles are equal: (180 − 36) ÷ 2 = 72° | Work step by step |  |
+| L2 | `s4-17ra9np` | A quadrilateral has four equal sides, and its angles are 70°, 110°, 70° and 110°. What is its most specific name: square, rectangle, rhombus or parallelogram? | rhombus | a rhombus, it is a rhombus | Four equal sides make it a rhombus or a square. Its angles are not 90°, so it is not a square: it is a rhombus. | Work step by step |  |
 | L2 | `s4-1917z65` | Each interior angle of a regular polygon is 140°. How many sides does it have? | 9 |  | (n − 2) × 180 = 140n; 180n − 360 = 140n; 40n = 360; n = 9 | Write an equation |  |
-| L2 | `s4-1y3lps3` | Four of the angles of a pentagon are 100°, 120°, 95° and 110°. Find the fifth angle, in degrees. | 115 | 115° | A pentagon's angles add to (5 − 2) × 180 = 540°; 540 − 425 = 115° | Use a formula |  |
-| L2 | `s4-1lfngjp` | A rhombus has one angle of 70°. Find the size of one of its obtuse angles, in degrees. | 110 | 110° | A rhombus is a parallelogram: angles next to each other add to 180°, so the obtuse angles are 180 − 70 = 110° | Spot the structure |  |
+| L2 | `s4-1y3lps3` | Four of the angles of a pentagon are 100°, 120°, 95° and 110°. Find the fifth angle, in degrees. | 115 | 115° | A pentagon's angles add to (5 − 2) × 180 = 540°; 540 − 425 = 115° | Use a formula | polygon H |
+| L2 | `s4-1lfngjp` | A rhombus has one angle of 70°. Find the size of one of its obtuse angles, in degrees. | 110 | 110° | A rhombus is a parallelogram: angles next to each other add to 180°, so the obtuse angles are 180 − 70 = 110° | Spot the structure | polygon H |
 | L2 | `s4-00vbbai` | An isosceles triangle has two equal sides. One of the angles opposite them is 64°. Find the angle between the two equal sides, in degrees. | 52 | 52° | The other base angle is also 64°: 180 − 64 − 64 = 52° | Spot the structure | tri H |
 | L2 | `s4-09b2o33` | The exterior angles of any polygon add to 360°. Each exterior angle of a regular polygon is 24°. How many sides does it have? | 15 |  | 360 ÷ 24 = 15 sides | Use a formula |  |
 | L2 | `s4-0izcm12` | The angles of a quadrilateral are in the ratio 2 : 3 : 3 : 4. Find the largest angle, in degrees. | 120 | 120° | 12 parts = 360°, so 1 part = 30°; the largest is 4 × 30 = 120° | Use a rate or ratio |  |
@@ -635,17 +705,17 @@ Summary cards: Probability of an event; Complementary events; Listing outcomes; 
 | L1 | `s4-06f990j` | A letter is chosen at random from the word MATHEMATICS. Find the probability that it is the letter M. | 2/11 |  | 2 of the 11 letters are M: 2/11 |  |  |
 | L1 | `s4-07z58fa` | A spinner has 8 equal sectors numbered 1 to 8. Find the probability of spinning a multiple of 3. | 1/4 | 0.25 | 3 and 6: 2 of 8, P = 2/8 = 1/4 |  |  |
 | L1 | `s4-1xp3zhq` | Two coins are tossed. How many different outcomes are there? | 4 |  | HH, HT, TH, TT: 4 outcomes |  |  |
-| L1 | `s4-08ygok8` | A card is chosen at random from cards numbered 1 to 20. Find the probability that its number is a multiple of 5. | 1/5 | 0.2 | 5, 10, 15, 20: 4 of 20, P = 4/20 = 1/5 |  |  |
+| L1 | `s4-0qaqtv9` | The two-way table shows the boys and girls in a class, by sport or no sport. A student is chosen at random. Find the probability that the student is a girl who plays a sport. | 1/3 |  | Girls who play a sport: 10, of 30 students. P = 10/30 = 1/3 |  | twoway R |
 | L1 | `s4-0osptiv` | A coin was tossed 50 times and landed heads 22 times. What is the experimental probability of heads? | 11/25 | 0.44 | 22/50 = 11/25 = 0.44 |  |  |
-| L2 | `s4-0kvmzno` | Two coins are tossed. Find the probability of getting exactly one head. | 1/2 | 0.5 | HH, HT, TH, TT: exactly one head in HT and TH, so P = 2/4 = 1/2 | List systematically |  |
+| L2 | `s4-0kvmzno` | Two coins are tossed. Find the probability of getting exactly one head. | 1/2 | 0.5 | HH, HT, TH, TT: exactly one head in HT and TH, so P = 2/4 = 1/2 | List systematically | tree H |
 | L2 | `s4-0ejt8wp` | Two fair dice are rolled and the two numbers are added. Find the probability that the total is 7. | 1/6 |  | (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1): 6 of 36, P = 1/6 | List systematically |  |
 | L2 | `s4-0r7ip17` | A bag holds only red and blue counters. The probability of taking a red counter is 3/8. There are 15 blue counters. How many counters are in the bag? | 24 |  | P(blue) = 1 − 3/8 = 5/8, so 5/8 of the counters are 15 and the bag holds 15 ÷ 5/8 = 24 | Use the complement |  |
-| L2 | `s4-1erkvie` | A fair die is rolled. Find the probability of not rolling a 6. | 5/6 |  | P(6) = 1/6, so P(not 6) = 1 − 1/6 = 5/6 | Use the complement |  |
+| L2 | `s4-04j1vph` | The Venn diagram shows how many students in a class play netball and how many play tennis. A student is chosen at random. Find the probability that the student plays exactly one of netball and tennis. | 16/25 | 0.64 | Exactly one: netball only 7 + tennis only 9 = 16, of 25 students. P = 16/25 | Work step by step | venn R |
 | L2 | `s4-1gx8p9s` | A letter is chosen at random from the word SEPTEMBER. Find the probability that it is the letter E. | 1/3 |  | S, E, P, T, E, M, B, E, R: 3 of the 9 letters are E, P = 3/9 = 1/3 | List systematically |  |
 | L2 | `s4-17hst8m` | A spinner landed on red 18 times in 60 spins. Using this result, how many times would you expect it to land on red in 200 spins? | 60 |  | 18/60 = 0.3 of the spins; 0.3 × 200 = 60 | Use a rate or ratio |  |
 | L2 | `s4-0bji90i` | A coin is tossed and a die is rolled. Find the probability of getting a head and an even number. | 1/4 | 0.25 | 12 outcomes (H1 … H6, T1 … T6); H2, H4, H6 are wanted: 3/12 = 1/4 | List systematically |  |
 | L2 | `s4-09bxsq9` | A game can be won, drawn or lost. The probability of a win is 0.45 and of a draw is 0.2. Find the probability of a loss. | 0.35 | 7/20 | The three probabilities add to 1: 1 − 0.45 − 0.2 = 0.35 | Use the complement |  |
-| L3 | `s4-1uo8xtq` | Three coins are tossed. Find the probability of getting at least one head. | 7/8 | 0.875 | There are 8 outcomes; only TTT has no head. P = 1 − 1/8 = 7/8 | Count the opposite |  |
+| L3 | `s4-1uo8xtq` | Three coins are tossed. Find the probability of getting at least one head. | 7/8 | 0.875 | There are 8 outcomes; only TTT has no head. P = 1 − 1/8 = 7/8 | Count the opposite | tree H |
 | L3 | `s4-1pskcvn` | Two fair dice are rolled. Find the probability that the two numbers are different. | 5/6 |  | 6 of the 36 outcomes are doubles, so P(different) = 1 − 6/36 = 30/36 = 5/6 | Use the complement |  |
 | L3 | `s4-07caovp` | A bag holds 4 red marbles and some green ones. After 6 more green marbles are added, the probability of taking a red marble is 1/5. How many green marbles were in the bag at first? | 10 |  | 4 red must be 1/5 of the marbles, so there are 20 marbles: 4 + g + 6 = 20, g = 10 | Write an equation |  |
 | L3 | `s4-0h7je8v` | Two fair dice are rolled and the two numbers are multiplied. Find the probability that the product is odd. | 1/4 | 0.25 | The product is odd only when both numbers are odd: 3 × 3 = 9 of 36 outcomes, P = 1/4 | Spot the structure |  |

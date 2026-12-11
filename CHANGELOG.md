@@ -3,6 +3,36 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 2c: s4 questions use the new figures and answer types — branch `feature/s4-retrofit-2c`
+- **55 s4 questions changed** (all in `tests/sympy_s4_bank.py`, written with `--write`); each is listed with its old
+  and new text, answer and alts, answer type and figure in the new generated section "Phase 2c changes" of
+  `docs/s4-questions-review.md`. Per unit: Unit 2: 6, Unit 3: 1, Unit 7: 2, Unit 8: 2, Unit 9: 12, Unit 10: 10,
+  Unit 12: 8, Unit 14: 2, Unit 15: 8, Unit 18: 4. Counts stay 8 L1 + 8 L2 + 6 L3 per unit (396).
+  - Answer types (docs/marking-2a.md): `mixed: true` on 2/3 ÷ 4/9 (now "Give your answer as a mixed number");
+    `simplest: true` on the 7 fraction questions that say "simplest form"; `kind: "word"` with an accept list on 5
+    new questions (categorical, continuous, discrete numerical, isosceles, rhombus).
+  - Figures (the Phase 2b types): `rectilinear` (Unit 7), `polygon` kites with diagonals (Unit 8), `parallel` and
+    `angpoint` (Unit 9), `dotplot`, `column` and `sector` (Unit 10), `circle` (Unit 12), `line` distance–time graphs
+    (Unit 14), `polygon` with angle arcs (Unit 15), `tree`, `twoway` and `venn` (Unit 18). Data figures that hold the
+    data are REQUIRED (the words do not repeat their numbers); every other figure is HELPFUL.
+- **IDs.** A reworded question keeps its ID (`idq` holds the old text). 10 questions were replaced and have new IDs:
+  `s4-0yje4yt` → `s4-04mpawt`, `s4-1o2mihe` → `s4-1aw1moy`, `s4-1tt4ewr` → `s4-1xaaxtl`, `s4-1j2as5r` → `s4-0yivmfa`,
+  `s4-05p16gd` → `s4-0tabuzc` (Unit 10); `s4-1x00zw2` → `s4-1t0ai0u` (Unit 14); `s4-0yxxopl` → `s4-13ac0zb`,
+  `s4-0go1s2f` → `s4-17ra9np` (Unit 15); `s4-08ygok8` → `s4-0qaqtv9`, `s4-1erkvie` → `s4-04j1vph` (Unit 18). Saved
+  progress that still holds a removed ID is ignored by the mistakes book and Review (unchanged code; now tested).
+- **Engine (2b-2 code only).** `polygon` gets `diags: [[i, j, label]]`: diagonals, each label on a dimension line
+  outside the shape, as the Year 9 quadrilaterals and the s4 rhombus do (docs/figures-2b2.md, decision 15). No Year 9
+  figure uses it.
+- **Tests.** `sympy_s4_bank.py`: Phase 2c checks (word answers, mixed and simplest only on fractions, simplest exactly
+  where the question says so, REQUIRED data figures, idq or replaces) and 115 student forms through `markAnswer`.
+  `s4-bank.test.js`: every ID equals main's but the listed replacements; the Phase 2b types. `figures-2b2.test.js`:
+  diagonals join their vertices, labels in mixed units checked to scale; 2 new faults. `s4_ui.py`: every Phase 2c
+  figure in a practice set, the new answer types typed in the browser, saved progress with removed IDs (and a fault).
+- **No Year 9 change:** the ID snapshot, the marking diff and the Year 9 pixel check are unchanged.
+- **Test results (local, 2026-12-12): 62 of 62 suites passed**, among them sympy_s4_bank 30/30, s4-bank 32/32,
+  s4_ui 241/241, figures-2b 176/176, figures-2b2 264/264, figure_labels_ui 35/35, Year 9 ID snapshot 10/10, marking
+  diff 5/5, Year 9 pixels 25/25, privacy scan 98/98.
+
 ## 2026-12-12 — Phase 2b-2: geometry and number figures (engine only) — PR #27, branch `feature/figures-2b2`
 - **Ten new figure types for `renderFig`** (`index.html`; formats, drawing and accuracy rules and decisions in
   `docs/figures-2b2.md`):
