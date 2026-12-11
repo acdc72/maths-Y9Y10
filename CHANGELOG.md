@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 2b-2: geometry and number figures (engine only) — branch `feature/figures-2b2`
+## 2026-12-12 — Phase 2b-2: geometry and number figures (engine only) — PR #27, branch `feature/figures-2b2`
 - **Ten new figure types for `renderFig`** (`index.html`; formats, drawing and accuracy rules and decisions in
   `docs/figures-2b2.md`):
   - `numberline`: whole numbers, negatives, fractions, mixed numbers or decimals; points, arrows, jumps and "?";
