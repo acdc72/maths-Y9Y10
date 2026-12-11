@@ -115,8 +115,9 @@
 - Geometry and number figures (docs/figures-2b2.md): `numberline`, `clock`, `fraction`, `circle`,
   `polygon`, `parallel`, `angpoint`, `rectilinear`, `cubes`, `net`. Drawn to scale; every numbered
   angle within 0.5° of its label; ticks, points and clock hands exact; equal-side ticks and parallel
-  arrows only where true; a net must fold into its solid; an unknown angle carries only its letter; a
-  clock's alt text never gives the time. tests/figures-2b2.test.js checks every such figure in every course.
+  arrows only where true, every arrow of one group pointing the same way; side labels at least 8 units
+  apart, and two facing each other across a notch at different heights; a net must fold into its
+  solid; an unknown angle carries only its letter; a clock's alt text never gives the time. tests/figures-2b2.test.js checks every such figure in every course.
 - Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every
   course. Every question accepts letters of a monomial and prime powers in any
   order, π forms (10×π = π10 = 10π, 9π/2 = 4.5π) and the units the marker

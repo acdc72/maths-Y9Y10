@@ -152,6 +152,12 @@ fig: { t: "polygon", need: "H", regular: 6, names: ["A", "B", "C", "D", "E", "F"
 - **Drawing.**
   - The polygon is fitted into 220 × 165 units.
   - Ticks and arrows sit at the side's middle; with both on one side, the ticks go at 0.36 and the arrows at 0.64.
+  - Every arrow of one parallel group (the same `par` count) points the same way: the way of the group's first side,
+    from vertex i to vertex i + 1. In parallelogram ABCD, AB and DC both point left to right, and BC and AD both point
+    up. Arrows that followed the side order would point opposite ways on DC and could read as "not parallel"
+    (owner's review of PR #27). A reversed side keeps its arrows at the same place along it.
+  - Side labels go outside their sides as in 2b-1. Two labels on sides that face each other across a gap are placed
+    as described in section h.
   - An angle arc is 22 units (27 under 60°, 34 under 38°), with its label on the bisector, nearer its own vertex
     than any other.
   - A vertex name sits outside, on the bisector.
@@ -160,7 +166,8 @@ fig: { t: "polygon", need: "H", regular: 6, names: ["A", "B", "C", "D", "E", "F"
   - The drawing is similar to the data: every side to scale (0.5%) and every angle within 0.5°.
   - Every numbered side label ÷ its drawn length is the same for all of them (to scale), to 0.5%.
   - Every numbered angle label is within 0.5° of the drawn arc. With every angle given, they add to (n − 2) × 180.
-  - Equal-side ticks only on equal sides (0.5%), and parallel arrows only on parallel sides (0.5°).
+  - Equal-side ticks only on equal sides (0.5%), and parallel arrows only on parallel sides (0.5°). The arrow heads of
+    one group all point the same way, within 1°.
   - A right-angle mark only on a 90° angle. A numbered exterior angle is 180° minus the interior angle.
 
 ### f. `parallel`: parallel lines and a transversal
@@ -221,12 +228,22 @@ fig: { t: "rectilinear", need: "R", pts: [[0, 0], [9, 0], [9, 4], [4, 4], [4, 8]
 - **Drawing.**
   - The shape is fitted into 196 × 160 units, to scale.
   - Each side label sits outside its own side (on the outward normal), or on a pointer.
+  - **Labels facing each other across a gap** (owner's review of PR #27). Two sides face each other when they are
+    parallel, run opposite ways, each one's outside points towards the other, and they overlap along their length,
+    as the two inner sides of a U's notch do. Their labels used to sit side by side on one line, and "?" and "4 cm"
+    read as one label, "? 4 cm". Now these labels go in last, at different heights. Each label stays nearer its own
+    side than any other side, and at least 8 units from every other label (12 when there is room). The two labels are
+    at least 8 units apart along the sides. The pair nearest the middles of the sides wins. In fixture 23, "4 cm" sits
+    near the top of its side and "?" at the middle of its side. If no pair fits, one label goes outside on a short
+    pointer. The same rule applies to polygons.
   - There are no right-angle marks, because every corner is one. The alt text says so.
 - **Accuracy.**
   - Every corner is 90° (in the data and drawn, 0.5°), and the shape is drawn to scale.
   - Every numbered label ÷ its side's length is the same, so the sides on opposite edges add up.
   - A "?" side is the only side in its direction (horizontal or vertical) without a number, so it can be worked out
     from the others.
+  - Side labels, in polygons too: any two at least 8 units apart, each nearer its own side than any other side, and
+    two labels facing each other across a gap at least 8 units apart along the sides (never side by side on one line).
 
 ### i. `cubes`: unit cubes in isometric view
 
@@ -312,6 +329,12 @@ fig: { t: "net", need: "R", solid: "pyramid", a: 6, s: 5, faces: ["Base"] }
 12. **Three fixture angle figures are REQUIRED** (parallel lines twice, crossing lines), because the words cannot say
     where each letter is. The circle, polygon and angles-on-a-line questions give every number and the shape in
     words, so their figures are HELPFUL.
+13. **Parallel arrows follow the group's first side** (owner's review of PR #27), not each side's own direction.
+    The parallel-lines type already drew both arrows left to right; it is now checked the same way.
+14. **"Facing" is decided by the sides, not by the labels' distance.** In fixture 23 the old labels were about 19 units
+    apart and each was already nearer its own side, so the rules "8 units apart" and "nearer its own side" alone did not
+    catch the fault. The extra rule is that facing labels are at least 8 units apart along the sides, which is what
+    "not on one line" means. The tests check all three rules.
 
 ## 4. As built: the fixture questions (`tests/fixtures/fx-figures-2b2.js`, course `fxg`)
 
@@ -358,13 +381,21 @@ fig: { t: "net", need: "R", solid: "pyramid", a: 6, s: 5, faces: ["Base"] }
   - the busiest cases are present (a clock at 8:35, a hundredths grid, a kite, a regular hexagon, an exterior angle,
     a 3-row stack with a hidden cube, a cube net and prism nets, and more).
 
-  It also runs 27 deliberate faults, and each one must be caught:
+  It also checks two rules from the owner's review of PR #27. The arrow heads of one parallel group point the same
+  way (within 1°), in polygons and parallel lines. For side labels in polygons and rectilinear shapes: any two at least
+  8 units apart, each nearer its own side than any other side, and labels facing each other across a gap at least
+  8 units apart along the sides.
+
+  It also runs 32 deliberate faults, and each one must be caught:
   - number line: a tick off its spacing, a point off its value, a jump ending off its value;
   - clock: the hour hand on the hour at 8:35, the time in the alt text;
   - fraction: unequal parts, the wrong number shaded, the answer in the alt text;
   - angles drawn 5° off their label: parallel lines and a parallelogram;
   - parallel lines: lines not parallel, an unknown drawn with its value;
   - polygon: ticks on unequal sides, arrows on sides that are not parallel, angles that do not add up;
+  - parallel arrows in the old side-order direction (the hexagon, trapezium and parallelogram), and the two parallel
+    lines' arrows pointing opposite ways;
+  - the U-shape's notch labels side by side on one line (the old placement);
   - angles at a point: not adding to 360, vertically opposite angles drawn unequal;
   - rectilinear: a corner that is not 90°, a "?" that cannot be found, lengths that do not add up;
   - cubes: a floating cube, a visible face not drawn;
@@ -373,5 +404,7 @@ fig: { t: "net", need: "R", solid: "pyramid", a: 6, s: 5, faces: ["Base"] }
 - `tests/figures_2b2_ui.py` checks the fixture course on 320 px, iPhone, iPad and laptop, light and dark. Screenshots
   go to `tests/output/figures-2b2/` and are not committed.
 - `tests/figure_labels_ui.py` measures every fixture figure with the label rules: overlaps; lines, arcs, marks and dots;
-  side, angle and vertex labels nearest their own part. At 320 and 390 px it checks that ticks and arcs are readable
-  in the Practice cards.
+  side, angle and vertex labels nearest their own part. With browser font metrics, it checks the side labels of every
+  polygon and rectilinear shape: any two at least 8 units apart, each nearer its own side, and facing labels at
+  different heights. A copy of the U-shape with its "?" moved back to the old placement must fail. At 320 and 390 px it
+  checks that ticks and arcs are readable in the Practice cards.

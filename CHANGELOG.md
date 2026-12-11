@@ -28,14 +28,34 @@ before the branch workflow in `CLAUDE.md` was adopted.
   answers can be checked by hand: see the table in `docs/figures-2b2.md`.
 - **The canvas is unchanged.** The new types use the 2b-1 helpers. There is new CSS only for clock hands, a highlighted
   arc, fraction parts, net faces and three cube-face tints.
+- **Fixes from the owner's review of PR #27** (2026-12-12):
+  - **Parallel arrows point the same way on every side of one group.** They followed the side order, so in fixtures
+    13 (hexagon: AB ">" but ED "<"), 14 (trapezium) and 15 (parallelogram: AB ">" but DC "<", BC up but DA down) the
+    pairs pointed opposite ways. Now every arrow of a group points the way of the group's first side. The
+    parallel-lines type already did this and is now checked too.
+  - **U-shape notch labels at different heights.** In fixture 23 the inner sides' "?" and "4 cm" sat side by side on one
+    line and read as "? 4 cm". Labels on sides that face each other across a gap now go in last, at different heights:
+    each nearer its own side, at least 8 units from every other label (12 when there is room), and at least 8 apart
+    along the sides; if no pair fits, one goes outside on a pointer. Now "4 cm" sits near the top of its side and "?"
+    at the middle.
+  - Only the 2b-2 polygon and rectilinear code changed (`f2sides`, new). The shared `sideLabel` and every Year 9 and s4
+    figure are unchanged (Year 9 pixel check identical to main).
 - **Docs.**
   - `docs/figures-2b2.md` (new), `README.md`, `CLAUDE.md` (a Geometry and number figures rule) and `tests/README.md`.
+  - After the review: `docs/figures-2b2.md` (arrow direction, facing labels, decisions 13 and 14, tests),
+    `CLAUDE.md` (the same two rules in Geometry and number figures) and `tests/README.md`.
   - In docs/s4-questions-review.md's hand-written "Deferred to Phase 2" table, the L-shape, kite, parallel lines,
     angles at a point (and clock), circle and sector, and polygon angle rows say "Engine ready, used in 2c".
-- **Tests.** New: `tests/figures-2b2.test.js`, 227/227 with 27 deliberate faults, all caught. It folds every net in 3D
+- **Tests.** New: `tests/figures-2b2.test.js`, 232/232 with 32 deliberate faults, all caught. After the review it
+  also checks that the arrow heads of one parallel group point the same way (within 1°), and that side labels are at
+  least 8 units apart, each nearer its own side, with facing labels at least 8 apart along the sides. New faults: the
+  old arrow direction in fixtures 13, 14 and 15, opposite arrows on parallel lines, and the old notch-label placement.
+  On the old placement the labels were about 19 units apart and each already nearer its own side, so only the facing
+  rule catches it. It folds every net in 3D
   and works out every fixture answer again from the data. `tests/figures_2b2_ui.py` passes 68/68 on 4 devices in light
   and dark, with screenshots in `tests/output/figures-2b2/` (not committed). `tests/figure_labels_ui.py` now also
-  measures every fixture figure and the Practice-card marks at 320 and 390 px (33/33). Both new suites are in
+  measures every fixture figure and the Practice-card marks at 320 and 390 px. After the review it also checks the
+  same side-label rules with browser font metrics, with a copy of the U-shape at the old placement as a fault (35/35). Both new suites are in
   `run-all.py`. Full local run: **62 of 62 suites passed**. The Year 9 ID snapshot (10/10), Year 9 pixels identical to
   main (25/25), the marking diff equal to the approved list (5/5), and `content/s4.js` and its version are unchanged.
 

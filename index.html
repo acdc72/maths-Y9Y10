@@ -1705,6 +1705,30 @@ function f2right(C,v,a0,key){const k=11,a=gadd(v,gmul(f2dir(a0),k)),c=gadd(v,gmu
 function f2ticks(C,a,b,n,key,t){const d=gunit(gsub(b,a)),nn=gp(-d.y,d.x),m=gadd(a,gmul(gsub(b,a),t==null?0.5:t));for(let i=0;i<n;i++){const c=gadd(m,gmul(d,(i-(n-1)/2)*6));C.line(gadd(c,gmul(nn,7)),gadd(c,gmul(nn,-7)),'fa',` data-tick="${key}"`);}}
 function f2chev(C,a,b,n,key,t){const d=gunit(gsub(b,a)),nn=gp(-d.y,d.x),m=gadd(a,gmul(gsub(b,a),t==null?0.5:t));for(let i=0;i<n;i++){const tip=gadd(m,gmul(d,(i-(n-1)/2)*7+4)),w1=gadd(tip,gadd(gmul(d,-7),gmul(nn,5))),w2=gadd(tip,gadd(gmul(d,-7),gmul(nn,-5)));
   C.pathB(`M${f2f1(w1.x)} ${f2f1(w1.y)}L${f2f1(tip.x)} ${f2f1(tip.y)}L${f2f1(w2.x)} ${f2f1(w2.y)}`,'fa',[w1,tip,w2],` data-par="${key}"`);}}
+// Side labels of a polygon or rectilinear shape (ps in drawing order, S its labels; inside(i) the point that side i's
+// label stays away from). Two labels on sides that face each other across a gap (a notch or a narrow part: parallel,
+// opposite, each one's outside towards the other, overlapping along their length) would read as one label ("? 4 cm"), so
+// they go in last, at different heights: each nearer its own side, at least 8 units from every other label (12 if
+// there is room) and 8 apart along the sides; nearest the middles first. If no such pair fits, one of them goes outside on a short pointer.
+// Every other side label goes in as before (C.sideLabel).
+function f2sides(C,ps,S,inside){const n=ps.length,sa=ps.reduce((s,p,i)=>s+p.x*ps[(i+1)%n].y-ps[(i+1)%n].x*p.y,0),G=8;
+  const sd=i=>{const a=ps[i],b=ps[(i+1)%n],d=gunit(gsub(b,a));return{a,b,d,L:glen(gsub(b,a)),out:sa>0?gp(d.y,-d.x):gp(-d.y,d.x),m:gmid(a,b)};},dot=(u,v)=>u.x*v.x+u.y*v.y;
+  const lab=i=>({l:String(S[i]),fs:F2L}),pair={},pairs=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(!S[i]||!S[j]||pair[i]!=null||pair[j]!=null)continue;const A=sd(i),B=sd(j);
+    if(dot(A.d,B.d)>-0.999||dot(gsub(B.m,A.m),A.out)<=1||dot(gsub(A.m,B.m),B.out)<=1)continue;
+    const u=[dot(gsub(B.a,A.a),A.d),dot(gsub(B.b,A.a),A.d)];if(Math.min(A.L,Math.max(...u))-Math.max(0,Math.min(...u))<=1)continue;
+    pair[i]=j;pair[j]=i;pairs.push([i,j]);}
+  for(let i=0;i<n;i++)if(S[i]&&pair[i]==null)C.sideLabel(ps[i],ps[(i+1)%n],inside(i),lab(i),8);
+  const gap=(p,q)=>Math.hypot(Math.max(0,p[0]-q[2],q[0]-p[2]),Math.max(0,p[1]-q[3],q[1]-p[3]));
+  const along=(p,q,d)=>{const pr=b=>[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(c=>c[0]*d.x+c[1]*d.y),x=pr(p),y=pr(q);return Math.max(0,Math.min(...y)-Math.max(...x),Math.min(...x)-Math.max(...y));};
+  const spot=(i,t)=>{const s=sd(i),o=Object.assign({cls:figU(lab(i))?'fu':'fl',own:[s.a,s.b],fs:F2L},figDir(s.out)),p=gadd(gadd(s.a,gmul(s.d,s.L*t)),gmul(s.out,G));return{p,o,bx:C.ink(p,lab(i).l,o),s};};
+  const TS=[0.5,0.42,0.58,0.34,0.66,0.27,0.73,0.2,0.8];
+  pairs.forEach(([i,j])=>{let best=null;
+    for(const room of[12,G])for(const strict of[true,false]){if(best)break;for(const ti of TS)for(const tj of TS){const A=spot(i,ti),B=spot(j,tj),sc=Math.abs(ti-0.5)+Math.abs(tj-0.5);if(best&&best.sc<=sc)continue;
+        if(!C.clear(A.bx)||!C.clear(B.bx)||C.tbs.some(t=>gap(t,A.bx)<room||gap(t,B.bx)<room)||along(A.bx,B.bx,A.s.d)<G||!C.ownNear(A.bx,A.o.own,strict)||!C.ownNear(B.bx,B.o.own,strict))continue;best={A,B,sc};}}
+    if(best){C.text(best.A.p,lab(i).l,best.A.o);C.text(best.B.p,lab(j).l,best.B.o);return;}
+    C.sideLabel(ps[i],ps[(i+1)%n],inside(i),lab(i),8);const B=sd(j);
+    if(!C.leader(gadd(B.a,gmul(B.d,B.L/2)),[B.out,gmul(B.d,-1),B.d],lab(j).l,{cls:figU(lab(j))?'fu':'fl',own:[B.a,B.b],fs:F2L}))C.sideLabel(ps[j],ps[(j+1)%n],inside(j),lab(j),8);});}
 // a label clear of everything, tried at p and then moved step by step along dir
 function f2put(C,p,dir,str,o,n){for(let i=0;i<=(n||16);i++){const q=gadd(p,gmul(dir,2*i));if(C.clear(C.ink(q,str,o)))return C.text(q,str,o);}C.text(p,str,o);}
 const f2ord=k=>k+(k%10===1&&k%100!==11?'st':k%10===2&&k%100!==12?'nd':k%10===3&&k%100!==13?'rd':'th');
@@ -1805,11 +1829,14 @@ function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=
   const S=f.sides||[],TK=f.ticks||[],PA=f.par||[],AN=f.angles||[],RT=f.right||[],nm=f.names||[],cen=gmul(ps.reduce((s,p)=>gadd(s,p),gp(0,0)),1/n),alt=[];
   C.poly(ps,'fs',' data-poly="1"');
   let ext=null;if(f.ext){const i=f.ext.at,ae=dg(D[(i+n-1)%n],D[i]),e=gadd(ps[i],gmul(f2dir(ae),58));C.line(ps[i],e,'fs',` data-ext="${i}"`);ext=[i,ae];}
-  for(let i=0;i<n;i++){if(TK[i])f2ticks(C,ps[i],ps[(i+1)%n],TK[i],'s'+i,PA[i]?0.36:0.5);if(PA[i])f2chev(C,ps[i],ps[(i+1)%n],PA[i],'s'+i,TK[i]?0.64:0.5);}
+  // parallel arrows: every side of one group (the same number of arrows) points the way of the group's first side, so
+  // AB and DC both point left to right; a reversed side keeps its arrows at the same place along it
+  const pdir={};for(let i=0;i<n;i++)if(PA[i]&&!pdir[PA[i]])pdir[PA[i]]=gsub(ps[(i+1)%n],ps[i]);
+  for(let i=0;i<n;i++){if(TK[i])f2ticks(C,ps[i],ps[(i+1)%n],TK[i],'s'+i,PA[i]?0.36:0.5);if(PA[i]){const a=ps[i],b=ps[(i+1)%n],t=TK[i]?0.64:0.5,rev=(b.x-a.x)*pdir[PA[i]].x+(b.y-a.y)*pdir[PA[i]].y<0;f2chev(C,rev?b:a,rev?a:b,PA[i],'s'+i,rev?1-t:t);}}
   RT.forEach(i=>{const[a0]=ang(i);f2right(C,ps[i],a0,'v'+i);});
   for(let i=0;i<n;i++)if(AN[i]!=null&&AN[i]!==''&&!RT.includes(i)){const[a0,s]=ang(i);f2arc(C,ps[i],a0,s,AN[i],'v'+i);}
   if(ext){const[i,ae]=ext,an=dg(D[i],D[(i+1)%n]),d=((an-ae)%360+360)%360;f2arc(C,ps[i],d<=180?ae:an,d<=180?d:360-d,f.ext.l,'x'+i);}
-  for(let i=0;i<n;i++)if(S[i])C.sideLabel(ps[i],ps[(i+1)%n],cen,{l:String(S[i]),fs:F2L},8);
+  f2sides(C,ps,S,i=>cen);
   nm.forEach((s,i)=>{if(!s)return;const[a0,sw]=ang(i),u=gmul(f2dir(a0+sw/2),-1),o=Object.assign({cls:'fp',fs:F2L,vtx:ps[i],role:'v'},figDir(u));f2put(C,gadd(ps[i],gmul(u,8)),u,s,o);});
   const vn=i=>nm[i]?nm[i]:`vertex ${i+1}`,sn=i=>nm[i]&&nm[(i+1)%n]?nm[i]+nm[(i+1)%n]:`side ${i+1}`;
   alt.push(`${f.regular?'A regular polygon':'A polygon'} with ${n} sides${nm.length?', vertices '+nm.join(', ')+' in order':''}`);
@@ -1853,7 +1880,7 @@ function figRectil(f){const C=figCanvas(),D=f.pts||[],n=D.length,xs=D.map(p=>p[0
   const T=p=>gp((p[0]-x0)*k,-(p[1]-y0)*k),ps=D.map(T),ar=D.reduce((s,p,i)=>s+p[0]*D[(i+1)%n][1]-D[(i+1)%n][0]*p[1],0),S=f.sides||[];
   C.poly(ps,'fs',' data-rl="1"');
   if(f.split)C.line(T(f.split[0]),T(f.split[1]),'fd',' data-split="1"');
-  for(let i=0;i<n;i++){if(!S[i])continue;const a=ps[i],b=ps[(i+1)%n],d=gunit(gsub(b,a)),out=ar>0?gp(-d.y,d.x):gp(d.y,-d.x);C.sideLabel(a,b,gadd(gmid(a,b),gmul(out,-20)),{l:String(S[i]),fs:F2L},8);}
+  f2sides(C,ps,S,i=>{const a=ps[i],b=ps[(i+1)%n],d=gunit(gsub(b,a)),out=ar>0?gp(-d.y,d.x):gp(d.y,-d.x);return gadd(gmid(a,b),gmul(out,-20));});
   (f.regions||[]).forEach(r=>C.text(T([r.x,r.y]),String(r.l),{cls:'fp',fs:F2L,role:'region'}));
   const dirw=(a,b)=>b[0]>a[0]?'right':b[0]<a[0]?'left':b[1]>a[1]?'up':'down',lab=S.map((s,i)=>s?`${dirw(D[i],D[(i+1)%n])} ${f2u(s)}`:`${dirw(D[i],D[(i+1)%n])} (no label)`);
   return f2wrap(f,C,`A shape made of straight sides that meet at right angles, ${n} sides. Going round from the bottom left corner: ${lab.join(', ')}.`+(f.split?' A dashed line splits it into two rectangles'+(f.regions&&f.regions.length?', labelled '+f2list(f.regions.map(r=>r.l)):'')+'.':''),'rectilinear');}

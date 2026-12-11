@@ -10,6 +10,10 @@
 //     parallel arrows only on parallel sides;
 //   - parallel lines: the two lines parallel; each numbered angle within 0.5°; an unknown never drawn with its value;
 //   - angles at a point: 360 when all are given; vertically opposite angles drawn equal;
+//   - parallel arrows (owner's review of PR #27): every arrow head of one group points the same way (within 1°);
+//   - side labels (owner's review of PR #27): any two at least 8 units apart, each nearer its own side than any other side
+//     of the outline; two labels on sides that face each other across a gap (a notch) never side by side on one line:
+//     at least 8 units apart along the sides (different heights), unless one is outside on a pointer;
 //   - rectilinear: every corner 90°, drawn to scale, lengths consistent, a "?" side worked out from the others;
 //   - cubes: every cube supported, counted from the height map, every visible face drawn in its place;
 //   - net: folded in 3D by this test into its solid with no faces overlapping; fold lines on shared edges only;
@@ -196,6 +200,40 @@ function sharedFolds(faces) { const out = [], key = p => p.map(v => v.toFixed(3)
 
 // ---- drawn rules (on the SVG the app draws)
 let TW = null;
+// the estimated ink box of a label, as the engine works it out (figCanvas ink)
+function inkBox(t) {
+  const fs = +(((t.style || "").match(/font-size:([\d.]+)px/) || [])[1] || 18), w = TW(t.s, fs) * (/\bfp\b/.test(t.class) ? 1.06 : 1), x = +t.x, y = +t.y, an = t["text-anchor"] || "middle", bl = t["dominant-baseline"] || "central";
+  const x0 = an === "start" ? x : an === "end" ? x - w : x - w / 2, y0 = bl === "hanging" ? y : bl === "auto" ? y - 0.76 * fs : y - 0.4 * fs;
+  return [x0, y0, x0 + w, y0 + 0.8 * fs + (/[(),gjpqy]/.test(t.s) ? 0.22 * fs : 0)];
+}
+const boxGap = (p, q) => Math.hypot(Math.max(0, p[0] - q[2], q[0] - p[2]), Math.max(0, p[1] - q[3], q[1] - p[3]));
+const segDist = (c, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / L)) : 0; return dist(c, [a[0] + t * dx, a[1] + t * dy]); };
+// owner's review of PR #27: side labels apart, each nearer its own side; labels facing each other across a gap not on one line
+function sideLabelProblems(T, ps) {
+  const P = [], n = ps.length, own = T.filter(t => t["data-own"]).map(t => { const o = nums(t["data-own"]); return { s: t.s, a: [o[0], o[1]], b: [o[2], o[3]], bx: inkBox(t), ptr: t["data-ptr"] != null }; });
+  for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) { const g = boxGap(own[i].bx, own[j].bx); if (g < 8) P.push(`side labels "${own[i].s}" and "${own[j].s}" are ${g.toFixed(1)} apart (at least 8)`); }
+  const sideOf = l => ps.findIndex((p, i) => (dist(p, l.a) < 0.2 && dist(ps[(i + 1) % n], l.b) < 0.2) || (dist(p, l.b) < 0.2 && dist(ps[(i + 1) % n], l.a) < 0.2));
+  own.forEach(l => { const k = sideOf(l); if (k < 0 || l.ptr) return; const c = [(l.bx[0] + l.bx[2]) / 2, (l.bx[1] + l.bx[3]) / 2], dO = segDist(c, l.a, l.b);
+    const other = ps.map((p, i) => i).filter(i => i !== k).map(i => segDist(c, ps[i], ps[(i + 1) % n])).filter(d => d <= dO);
+    if (other.length) P.push(`side label "${l.s}" is ${dO.toFixed(1)} from its own side but ${Math.min(...other).toFixed(1)} from another side`); });
+  // facing: own sides parallel and apart, overlapping along their length, and both labels between the two side lines
+  for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) { const A = own[i], B = own[j]; if (A.ptr || B.ptr) continue;
+    const d = [(A.b[0] - A.a[0]) / dist(A.a, A.b), (A.b[1] - A.a[1]) / dist(A.a, A.b)], nn = [-d[1], d[0]], pr = (p, v) => p[0] * v[0] + p[1] * v[1];
+    if (dirDiff(angSvg(A.a, A.b), angSvg(B.a, B.b)) > 0.5) continue;
+    const sa = pr(A.a, nn), sb = pr(B.a, nn); if (Math.abs(sa - sb) < 1) continue;
+    const ua = [pr(A.a, d), pr(A.b, d)].sort((x, y) => x - y), ub = [pr(B.a, d), pr(B.b, d)].sort((x, y) => x - y); if (Math.min(ua[1], ub[1]) - Math.max(ua[0], ub[0]) <= 1) continue;
+    const lo = Math.min(sa, sb), hi = Math.max(sa, sb), mid = bx => pr([(bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2], nn); if (![A, B].every(l => mid(l.bx) > lo && mid(l.bx) < hi)) continue;
+    const cs = bx => [[bx[0], bx[1]], [bx[2], bx[1]], [bx[0], bx[3]], [bx[2], bx[3]]].map(c => pr(c, d)), x = cs(A.bx), y = cs(B.bx), g = Math.max(0, Math.min(...y) - Math.max(...x), Math.min(...x) - Math.max(...y));
+    if (g < 8) P.push(`side labels "${A.s}" and "${B.s}" face each other across a gap on one line (${g.toFixed(1)} apart along the sides, at least 8)`); }
+  return P;
+}
+// owner's review of PR #27: the arrow heads of one parallel group all point the same way (within 1°)
+function arrowProblems(PA, group) {
+  const P = [], g = {};
+  PA.filter(p => p["data-par"] != null).forEach(p => { const m = nums(p.d), w1 = [m[0], m[1]], tip = [m[2], m[3]], w2 = [m[4], m[5]], k = group(p["data-par"]); if (k == null) return; (g[k] = g[k] || []).push([p["data-par"], angSvg([(w1[0] + w2[0]) / 2, (w1[1] + w2[1]) / 2], tip)]); });
+  Object.values(g).forEach(hs => hs.forEach(([s, a]) => { const dd = Math.abs(a - hs[0][1]) % 360; if (Math.min(dd, 360 - dd) > 1) P.push(`parallel arrows of one group point different ways (${hs[0][0]} at ${hs[0][1].toFixed(1)}°, ${s} at ${a.toFixed(1)}°)`); }));
+  return P;
+}
 function drawnProblems(f, html) {
   const P = [], svg = (html.match(/<svg[\s\S]*<\/svg>/) || [""])[0];
   if (!svg) return ["no SVG drawn"];
@@ -261,11 +299,13 @@ function drawnProblems(f, html) {
       const own = T.filter(t => t["data-own"]).map(t => { const o = nums(t["data-own"]); return [t.s, [o[0], o[1]], [o[2], o[3]]]; }), sideOf = (a, b) => ps.findIndex((p, i) => (dist(p, a) < 0.2 && dist(ps[(i + 1) % n], b) < 0.2) || (dist(p, b) < 0.2 && dist(ps[(i + 1) % n], a) < 0.2));
       const sc = own.filter(([s]) => lenOf(s) != null).map(([s, a, b]) => lenOf(s) / dist(a, b)); if (sc.some(v => Math.abs(v / sc[0] - 1) > 0.005)) P.push(`${what}: the numbered side labels are not to scale with the drawing`);
       (f.sides || []).forEach((s, i) => { if (s && !own.some(([t, a, b]) => t === String(s) && sideOf(a, b) === i)) P.push(`${what}: the label ${s} is not beside side ${i + 1}`); });
+      sideLabelProblems(T, ps).forEach(m => P.push(`${what}: ${m}`));
       if (what === "polygon") {
         const flip = ps.map(p => [p[0], -p[1]]), sides = i => [ps[i], ps[(i + 1) % n]], ln = i => dist(...sides(i)), dr = i => angSvg(...sides(i));
         const grp = (attr, ok, word) => { const g = {}; [...L, ...PA].filter(e => e[attr] != null).forEach(e => { g[e[attr]] = (g[e[attr]] || 0) + 1; }); const by = {}; Object.entries(g).forEach(([s, c]) => { const ct = attr === "data-tick" ? c : c; (by[ct] = by[ct] || []).push(+s.slice(1)); });
           Object.values(by).forEach(is => is.forEach(i => { if (!ok(is[0], i)) P.push(`polygon: ${word} on sides ${is[0] + 1} and ${i + 1}, which are not ${word === "equal-side ticks" ? "equal" : "parallel"}`); })); };
         grp("data-tick", (i, j) => Math.abs(ln(i) / ln(j) - 1) <= 0.005, "equal-side ticks"); grp("data-par", (i, j) => dirDiff(dr(i), dr(j)) <= 0.5, "parallel arrows");
+        arrowProblems(PA, k => (f.par || [])[+k.slice(1)] || null).forEach(m => P.push("polygon: " + m));
         (f.angles || []).forEach((s, i) => { if (s != null && s !== "" && !(f.right || []).includes(i)) checkArc("v" + i, s, "polygon"); });
         if (f.ext) { checkArc("x" + f.ext.at, f.ext.l, "polygon"); const e = L.find(l => l["data-ext"] != null); if (!e) P.push("polygon: no extended side");
           else { const v = ps[f.ext.at], pv = ps[(f.ext.at + n - 1) % n], [a, b] = lineEnds(e); if (dist(a, v) > 0.2 || dirDiff(angSvg(pv, v), angSvg(a, b)) > 0.5) P.push("polygon: the extension is not the side carried on past its vertex"); } }
@@ -279,6 +319,7 @@ function drawnProblems(f, html) {
     const pl = L.filter(l => l["data-pl"] != null).map(lineEnds);
     if (pl.length !== 2 || dirDiff(angSvg(...pl[0]), angSvg(...pl[1])) > 0.5) P.push(`parallel: the two lines are not parallel (${pl.length === 2 ? dirDiff(angSvg(...pl[0]), angSvg(...pl[1])).toFixed(1) + "° apart" : pl.length + " lines"})`);
     if (PA.filter(p => (p["data-par"] || "").startsWith("l")).length < 2) P.push("parallel: the lines have no arrow marks");
+    arrowProblems(PA, k => k[0] === "l" ? "l" : null).forEach(m => P.push("parallel: " + m));
     for (const [k, v] of Object.entries(f.angles || {})) checkArc(k, v, "parallel");
   }
   if (f.t === "angpoint") {
@@ -433,6 +474,11 @@ const FAULTS = [  // [name, code change or null, fixture change or null, the che
   ["a net that does not fold (five squares in a row and one more)", null, fx(26, q => { q.fig.cols = [1, 1, 1, 1, 1]; q.fig.cells = [[0, 0, "1"], [0, 1, "2"], [0, 2, "3"], [0, 3, "5"], [0, 4, "?"], [1, 0, "6"]]; }), "fixture 27 (net): drawn rules"],
   ["a fold line on a cut edge", ["if(e.f.length>1)C.line(T(e.a),T(e.b),'fd'", "if(e.f.length>1||e.a[0]===0)C.line(T(e.a),T(e.b),'fd'"], null, "fixture 28 (net): drawn rules"],
   ["a triangular-prism net with a triangle the wrong way round", ["const b=w[i],l=w[(i+2)%3],r=w[(i+1)%3]", "const b=w[i],l=w[(i+1)%3],r=w[(i+2)%3]"], null, "fixture 29 (net): drawn rules"],
+  ["parallel arrows following the side order in the parallelogram (AB \">\" but DC \"<\": the old direction)", ["rev=(b.x-a.x)*pdir[PA[i]].x+(b.y-a.y)*pdir[PA[i]].y<0", "rev=false"], null, "fixture 15 (polygon): drawn rules"],
+  ["parallel arrows following the side order in the hexagon (the old direction)", ["rev=(b.x-a.x)*pdir[PA[i]].x+(b.y-a.y)*pdir[PA[i]].y<0", "rev=false"], null, "fixture 13 (polygon): drawn rules"],
+  ["parallel arrows following the side order in the trapezium (the old direction)", ["rev=(b.x-a.x)*pdir[PA[i]].x+(b.y-a.y)*pdir[PA[i]].y<0", "rev=false"], null, "fixture 14 (polygon): drawn rules"],
+  ["the two parallel lines' arrows pointing opposite ways", ["f2chev(C,gp(0,G),gp(260,G),1,'l1',0.9)", "f2chev(C,gp(260,G),gp(0,G),1,'l1',0.1)"], null, "fixture 16 (parallel): drawn rules"],
+  ["U-shape notch labels side by side on one line (\"? 4 cm\": the old placement)", ["if(dot(A.d,B.d)>-0.999||", "if(1||"], null, "fixture 23 (rectilinear): drawn rules"],
   ["a chord not to scale with the radius", null, fx(10, q => { q.fig.chord.to = 330; }), "fixture 11 (circle): data rules"],
   ["a sector drawn off its angle label", null, fx(10, q => { q.fig.sector.to = 97; }), "fixture 11 (circle): drawn rules"],
   ["the answer in the alt text (the shaded count read as a decimal)", ["`${m.l?m.l+': ':''}${what}, ${k}", "`${m.l?m.l+': ':''}${what}, ${m.model==='grid'?k/(+m.rows*+m.cols)+' of it, ':''}${k}"], null, "fixture 8 (fraction): the answer is not in the alt text"],
