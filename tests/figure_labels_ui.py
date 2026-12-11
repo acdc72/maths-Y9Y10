@@ -10,7 +10,13 @@ added to the test's copy of the gallery page and checked the same way. The SVG i
 not depend on the screen size; it runs once, in light mode at 390 px. It also checks that "13 cm" in 7-078n7h1 sits
 beside a side's midpoint, far from the dimension lines. Every Stage 4 figure (the s4 gallery) is checked the same way, and every figure of the Phase 2b-1 fixture course
 (tests/fixtures/fx-figures-2b.js: dot plots, column, picture, sector and line graphs, trees, two-way tables, Venn diagrams),
-with dots, symbols and bars counted as strokes.
+with dots, symbols and bars counted as strokes, and of the Phase 2b-2 fixture course (tests/fixtures/fx-figures-2b2.js: number
+lines, clocks, fraction models, circles, polygons, parallel lines, angles at a point, rectilinear shapes, cube stacks, nets),
+whose ticks and angle arcs are also measured at 320 and 390 px in their Practice cards. In its polygons and rectilinear
+shapes (owner's review of PR #27), with browser font metrics: any two side labels at least 8 units apart, each nearer its
+own side than any other side, and two labels on sides that face each other across a gap (a notch) at least 8 units apart
+along the sides (never side by side on one line); a copy of the U-shape with its notch labels moved back to the old
+placement (both at the middle height) must fail.
 Part 2, at 320 and 390 px in the real Summary and Practice cards: ticks and arcs big enough to read (see MARKS).
 Step 4 (5.12), solids and composite shapes: every dimension label (or its pointer's start) is nearer its own edge, radius line
 or dimension line than any other stroke of the figure, measured along the real strokes (ellipse arcs, rims, dashed hidden
@@ -166,6 +172,34 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
 # Phase 2b-1: the same measure, with filled dots and picture symbols (no outline) counted as strokes too
 MEASURE_2B = MEASURE.replace("""const shapes=[...svg.querySelectorAll('line,polyline,polygon,path')].filter(e=>getComputedStyle(e).stroke!=='none')""", """const shapes=[...svg.querySelectorAll('line,polyline,polygon,path,circle')].filter(e=>getComputedStyle(e).stroke!=='none'||e.matches('.fpt,.fsym'))""")
 assert MEASURE_2B != MEASURE
+# owner's review of PR #27: side labels of 2b-2 polygons and rectilinear shapes, with browser font metrics. For one SVG:
+# any two side labels' ink boxes at least 8 units apart; each label's centre nearer its own side than any other side of
+# the outline; two labels whose sides are parallel, overlap along their length and have both labels between them (facing
+# each other across a gap) at least 8 units apart along the sides, unless one is on a pointer.
+SIDES_JS = r"""(svg)=>{const cv=document.createElement('canvas').getContext('2d'),nums=s=>(s.match(/-?\d+(\.\d+)?/g)||[]).map(Number),bad=[];
+  const ink=t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
+    return [bb.x-m.actualBoundingBoxLeft,base-m.actualBoundingBoxAscent,bb.x+m.actualBoundingBoxRight,base+m.actualBoundingBoxDescent];};
+  const pg=svg.querySelector('polygon[data-poly],polygon[data-rl]'),pts=nums(pg.getAttribute('points')),ps=[];for(let i=0;i+1<pts.length;i+=2)ps.push([pts[i],pts[i+1]]);const n=ps.length;
+  const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),sd=(c,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((c[0]-a[0])*dx+(c[1]-a[1])*dy)/L)):0;return D(c,[a[0]+t*dx,a[1]+t*dy]);};
+  const gap=(p,q)=>Math.hypot(Math.max(0,p[0]-q[2],q[0]-p[2]),Math.max(0,p[1]-q[3],q[1]-p[3]));
+  const L=[...svg.querySelectorAll('text[data-own]')].map(t=>{const o=nums(t.dataset.own);return{s:t.textContent,a:[o[0],o[1]],b:[o[2],o[3]],bx:ink(t),ptr:!!t.dataset.ptr};});
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const g=gap(L[i].bx,L[j].bx);if(g<8)bad.push(`side labels "${L[i].s}" and "${L[j].s}" are ${g.toFixed(1)} apart (at least 8)`);}
+  L.forEach(l=>{if(l.ptr)return;const k=ps.findIndex((p,i)=>(D(p,l.a)<0.2&&D(ps[(i+1)%n],l.b)<0.2)||(D(p,l.b)<0.2&&D(ps[(i+1)%n],l.a)<0.2));if(k<0)return;const c=[(l.bx[0]+l.bx[2])/2,(l.bx[1]+l.bx[3])/2],dO=sd(c,l.a,l.b);
+    const o=ps.map((p,i)=>i).filter(i=>i!==k).map(i=>sd(c,ps[i],ps[(i+1)%n])).filter(d=>d<=dO);if(o.length)bad.push(`side label "${l.s}" is ${dO.toFixed(1)} from its own side but ${Math.min(...o).toFixed(1)} from another side`);});
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];if(A.ptr||B.ptr)continue;const len=D(A.a,A.b),d=[(A.b[0]-A.a[0])/len,(A.b[1]-A.a[1])/len],nn=[-d[1],d[0]],pr=(p,v)=>p[0]*v[0]+p[1]*v[1];
+    const lb=D(B.a,B.b),e=[(B.b[0]-B.a[0])/lb,(B.b[1]-B.a[1])/lb];if(Math.abs(Math.abs(pr(d,e))-1)>1e-4)continue;const sa=pr(A.a,nn),sb=pr(B.a,nn);if(Math.abs(sa-sb)<1)continue;
+    const ua=[pr(A.a,d),pr(A.b,d)].sort((x,y)=>x-y),ub=[pr(B.a,d),pr(B.b,d)].sort((x,y)=>x-y);if(Math.min(ua[1],ub[1])-Math.max(ua[0],ub[0])<=1)continue;
+    const lo=Math.min(sa,sb),hi=Math.max(sa,sb),mid=bx=>pr([(bx[0]+bx[2])/2,(bx[1]+bx[3])/2],nn);if(![A,B].every(l=>mid(l.bx)>lo&&mid(l.bx)<hi))continue;
+    const cs=bx=>[[bx[0],bx[1]],[bx[2],bx[1]],[bx[0],bx[3]],[bx[2],bx[3]]].map(c=>pr(c,d)),x=cs(A.bx),y=cs(B.bx),g=Math.max(0,Math.min(...y)-Math.max(...x),Math.min(...x)-Math.max(...y));
+    if(g<8)bad.push(`side labels "${A.s}" and "${B.s}" face each other across a gap on one line (${g.toFixed(1)} apart along the sides, at least 8)`);}
+  return{n:L.length,bad};}"""
+SIDES_2B2 = r"""()=>{const chk=""" + SIDES_JS + r""";return [...document.querySelectorAll('.gal-item figure[data-fig="polygon"] svg,.gal-item figure[data-fig="rectilinear"] svg')].map((svg,i)=>Object.assign({i,kind:svg.closest('figure').dataset.fig},chk(svg)));}"""
+# the fault: a copy of the U-shape (the rectilinear figure with 8 corners) with its notch labels moved back to the old
+# placement: the "?" and the facing "4 cm" (the labels of the two inner vertical sides) both at the middle height
+SIDES_2B2_FAULT = r"""()=>{const chk=""" + SIDES_JS + r""";const svg=[...document.querySelectorAll('.gal-item figure[data-fig="rectilinear"] svg')].find(s=>(s.querySelector('polygon[data-rl]').getAttribute('points').match(/,/g)||[]).length===8);
+  if(!svg)return{found:false,bad:[]};const c=svg.cloneNode(true);svg.parentNode.appendChild(c);const N=s=>s.match(/-?\d+(\.\d+)?/g).map(Number),xs=N(c.querySelector('polygon[data-rl]').getAttribute('points')).filter((v,i)=>i%2===0),x0=Math.min(...xs),x1=Math.max(...xs);
+  [...c.querySelectorAll('text[data-own]')].forEach(t=>{const o=N(t.dataset.own);if(Math.abs(o[0]-o[2])<0.1&&o[0]>x0+0.1&&o[0]<x1-0.1)t.setAttribute('y',String((o[1]+o[3])/2));});const r=chk(c);c.remove();return{found:true,bad:r.bad};}"""
+FXG = "{id:'fxg',title:'Fixture Figures 2',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b2.js',version:'test',unitWord:'units'}"
 FXF = "{id:'fxf',title:'Fixture Figures',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b.js',version:'test',unitWord:'units'}"
 
 with sync_playwright() as p:
@@ -258,6 +292,30 @@ with sync_playwright() as p:
         pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
     else:
         ok(True, 'Phase 2b-1: this page has no data and graph figures yet (main before Phase 2b-1): nothing to check')
+    # Phase 2b-2 (docs/figures-2b2.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b2.js under
+    # the same rules: no label on another label, a line, an arc, a tick mark, an arrow, a dot, a clock mark or a cube edge; every
+    # side label nearer its own side, every angle and vertex label nearer its own vertex. On --live before Phase 2b-2 there is
+    # nothing to check.
+    if pg.evaluate("typeof figNumline==='function'"):
+        pg.evaluate(f"COURSES.push({FXG});switchCourse('fxg')"); pg.wait_for_function("ACTIVE.id==='fxg'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b2 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m2 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxg-')]; o2 = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxg-')]
+        bad2 = [(f['id'], m) for f in m2 + o2 for m in f['bad']]
+        for i, m in bad2: print(f'  {i}: {m}')
+        ok(n_2b2 >= 20 and len(m2) == n_2b2 and len(o2) == n_2b2 and not bad2,
+           f'Phase 2b-2: every fixture geometry and number figure ({len(m2)} of {n_2b2}, {sum(f["n"] for f in m2)} labels) has no label on another label, a line, an arc, a mark or a dot, and every side, angle and vertex label nearer its own part' + (f' — {len(bad2)} problems' if bad2 else ''))
+        ok(sum(f['own'] for f in o2) >= 20 and sum(f['vtx'] for f in o2) >= 25, f'Phase 2b-2: labels tagged with what they label ({sum(f["own"] for f in o2)} side labels, {sum(f["vtx"] for f in o2)} angle and vertex labels)')
+        # owner's review of PR #27: side labels of polygons and rectilinear shapes (browser font metrics)
+        sl = pg.evaluate(SIDES_2B2)
+        for f in sl:
+            for m in f['bad']: print(f'  {f["kind"]} {f["i"]}: {m}')
+        ok(len(sl) >= 7 and sum(f['n'] for f in sl) >= 20 and not any(f['bad'] for f in sl),
+           f'Phase 2b-2: in every polygon and rectilinear shape ({len(sl)}, {sum(f["n"] for f in sl)} side labels) any two side labels are at least 8 units apart, each nearer its own side, and labels facing each other across a notch are at different heights' + (f' — {sum(len(f["bad"]) for f in sl)} problems' if any(f['bad'] for f in sl) else ''))
+        flt = pg.evaluate(SIDES_2B2_FAULT)
+        ok(flt['found'] and any('on one line' in m for m in flt['bad']), 'deliberate fault (the U-shape notch labels "?" and "4 cm" at the old placement, both at the middle height): caught' + (f' ({flt["bad"][0]})' if flt['bad'] else ' — not caught'))
+        pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
+    else:
+        ok(True, 'Phase 2b-2: this page has no geometry and number figures yet (main before Phase 2b-2): nothing to check')
 
     for W in (320, 390):
         pg = b.new_page(viewport={'width': W, 'height': 700}, color_scheme='light')
@@ -276,6 +334,15 @@ with sync_playwright() as p:
         ok(marked and not bad, f'{W} px: ticks and arcs readable in {len(marked)} figures with marks (cards and Practice)'
            + (f' — {len(bad)} with problems' if bad else ''))
         ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{W} px: no sideways scroll')
+        # Phase 2b-2: the fixture course's ticks and angle arcs readable in its Practice cards on this phone
+        if pg.evaluate("typeof figNumline==='function'"):
+            pg.evaluate(f"COURSES.push({FXG});switchCourse('fxg')"); pg.wait_for_function("ACTIVE.id==='fxg'", timeout=10000)
+            pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(200)
+            mk = pg.evaluate(MARKS, '#tabPractice')
+            for f in mk:
+                for m in f['bad']: print(f'  {W} px fixture {f["id"]}: {m}')
+            ok(len(mk) >= 9 and not any(f['bad'] for f in mk), f'{W} px: Phase 2b-2 fixture: ticks and arcs readable in {len(mk)} figures with marks' + (f' — {sum(1 for f in mk if f["bad"])} with problems' if any(f['bad'] for f in mk) else ''))
+            ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{W} px: Phase 2b-2 fixture: no sideways scroll')
         ok(not errs, f'{W} px: no page errors' + (f' — {errs[:2]}' if errs else ''))
     b.close()
 print(f'RESULT {sum(res)}/{len(res)}')

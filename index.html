@@ -65,7 +65,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 :root{--fig-u:#3049c9;}@media(prefers-color-scheme:dark){:root{--fig-u:#a9b8ff;}}.fig-svg svg{display:block;max-width:100%;height:auto;color:var(--text);overflow:visible;}.fig-svg .fs{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;}.fig-svg .fg{stroke:var(--muted);stroke-width:1.5;}.fig-svg .fd{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:5 4;}.fig-svg .fa{fill:none;stroke:currentColor;stroke-width:1.5;}.fig-svg text{font-size:18px;font-family:'Segoe UI',system-ui,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--fig-halo,var(--surface));stroke-width:4px;stroke-linejoin:round;}.fig-svg .fsh{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:none;}.fig-svg .fdim{stroke:var(--muted);stroke-width:1.2;}.fig-sm svg{max-width:min(100%,170px);margin:0 auto;}.fig-svg figcaption{text-align:center;font-weight:700;}.fig-grid.fig-grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(250px,calc(50% - 8px))),1fr));gap:4px 16px;}.fig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 12px;margin:8px 0;}.fig-grid .fig{margin:0;}.fig-svg .fu{fill:var(--fig-u);font-weight:700;}.fig-svg .fp{font-weight:700;}.fig-svg .fn{font-size:13px;fill:var(--muted);stroke:none;}
 .fig-svg .fgl{stroke:color-mix(in srgb,var(--muted) 38%,transparent);stroke-width:1;}
 .fig-svg .fax{stroke:currentColor;stroke-width:1.5;}
-:root{--fig-c1:#c8d7fa;--fig-c2:#fbd9ad;--fig-c3:#c3e9cf;--fig-c4:#e2d2f8;--fig-c5:#f8ccd4;--fig-c6:#c2e8ec;}@media(prefers-color-scheme:dark){:root{--fig-c1:#2d4678;--fig-c2:#6e4b1c;--fig-c3:#245a3b;--fig-c4:#4d3878;--fig-c5:#702d3b;--fig-c6:#1d5b62;}}.fig-svg .fc1{fill:var(--fig-c1);}.fig-svg .fc2{fill:var(--fig-c2);}.fig-svg .fc3{fill:var(--fig-c3);}.fig-svg .fc4{fill:var(--fig-c4);}.fig-svg .fc5{fill:var(--fig-c5);}.fig-svg .fc6{fill:var(--fig-c6);}.fig-svg :is(.fc1,.fc2,.fc3,.fc4,.fc5,.fc6,.fbar){stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fbar{fill:color-mix(in srgb,var(--accent) 35%,transparent);}.fig-svg .fsym{fill:var(--accent);stroke:none;}
+:root{--fig-c1:#c8d7fa;--fig-c2:#fbd9ad;--fig-c3:#c3e9cf;--fig-c4:#e2d2f8;--fig-c5:#f8ccd4;--fig-c6:#c2e8ec;}@media(prefers-color-scheme:dark){:root{--fig-c1:#2d4678;--fig-c2:#6e4b1c;--fig-c3:#245a3b;--fig-c4:#4d3878;--fig-c5:#702d3b;--fig-c6:#1d5b62;}}.fig-svg .fc1{fill:var(--fig-c1);}.fig-svg .fc2{fill:var(--fig-c2);}.fig-svg .fc3{fill:var(--fig-c3);}.fig-svg .fc4{fill:var(--fig-c4);}.fig-svg .fc5{fill:var(--fig-c5);}.fig-svg .fc6{fill:var(--fig-c6);}.fig-svg :is(.fc1,.fc2,.fc3,.fc4,.fc5,.fc6,.fbar){stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fbar{fill:color-mix(in srgb,var(--accent) 35%,transparent);}.fig-svg .fsym{fill:var(--accent);stroke:none;}.fig-svg .fhh{stroke:currentColor;stroke-width:5;stroke-linecap:round;}.fig-svg .fhm{stroke:currentColor;stroke-width:3;stroke-linecap:round;}.fig-svg .fhl{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;}.fig-svg .ffr{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .ffr.fon{fill:color-mix(in srgb,var(--accent) 40%,transparent);}.fig-svg .fnet{fill:color-mix(in srgb,var(--accent) 10%,transparent);stroke:none;}.fig-svg :is(.fq1,.fq2,.fq3){stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fq1{fill:color-mix(in srgb,var(--accent) 14%,var(--surface));}.fig-svg .fq2{fill:color-mix(in srgb,var(--accent) 34%,var(--surface));}.fig-svg .fq3{fill:color-mix(in srgb,var(--accent) 56%,var(--surface));}
 .fig-svg .ftk{fill:var(--muted);}.fig-svg .fth{stroke-width:7px;}.fig-svg .fvar{font-style:italic;}
 .fig-svg .fpt{fill:currentColor;stroke:none;}.fig-svg .fmid{fill:var(--surface);stroke:currentColor;stroke-width:1.5;}.concept-body .fig-svg{--fig-halo:var(--surface);margin:8px 0;}.concept-body .worked .fig-svg{--fig-halo:color-mix(in srgb,var(--accent) 6%,var(--surface2));margin:8px -10px 4px;max-width:calc(100% + 20px);}body.no-helpful .fig[data-need="H"]{display:none;}.gallery .fig[data-need="H"]{display:block!important;}.gal-ch{margin:18px 2px 8px;font-size:.95rem;}
 .formula-pill{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:.85rem;text-align:center;}
@@ -1686,10 +1686,245 @@ function figVenn(f){const C=figCanvas(),S=f.sets||[],three=S.length===3,r=three?
   const nmK={a:`${S[0]} only`,b:`${S[1]} only`,c:`${S[2]} only`,ab:three?`${S[0]} and ${S[1]} only`:`both ${S[0]} and ${S[1]}`,ac:`${S[0]} and ${S[2]} only`,bc:`${S[1]} and ${S[2]} only`,abc:`all three`,out:three?'outside all three circles':'outside both circles'};
   const vals=keys.filter(k=>n[k]!=null&&n[k]!=='').map(k=>`${nmK[k]}: ${f2u(n[k])}`);
   return f2wrap(f,C,`Venn diagram: ${three?'three':'two'} overlapping circles, ${f2list(S)}, inside a rectangle labelled ${f.u||'ξ'}.${vals.length?' '+vals.join('; ')+'.':''}${f.shade&&!three&&VENN_SH[f.shade]?' '+VENN_SH[f.shade].replace(/circle A/g,'circle '+S[0]).replace(/circle B/g,'circle '+S[1]):''}`,'venn');}
+// ---- geometry and number figures (Phase 2b-2, docs/figures-2b2.md): number line, clock, fraction models, circle,
+// polygon, parallel lines, angles at a point, rectilinear shape, cube stacks and nets. Angles in the data are degrees
+// anticlockwise from 3 o'clock (the SVG's y runs down). Every check of the data and the drawing: tests/figures-2b2.test.js.
+const f2num=v=>{if(typeof v==='number')return v;const s=String(v).replace(/−/g,'-').trim(),m=s.match(/^(-?)(\d+)\/(\d+)$/);return m?(m[1]?-1:1)*m[2]/m[3]:+s;};
+const f2dir=a=>gp(Math.cos(a*D2R),-Math.sin(a*D2R)),f2f1=x=>(+x).toFixed(1);
+const f2U=s=>/^(\?|[a-zθα-ω]°?)$/.test(String(s)),f2cls=s=>f2U(s)?'fu':'fl';  // an unknown: "?" or a letter
+// an angle arc at v from math direction a0, sweeping s degrees anticlockwise; its label on the bisector just past the arc,
+// nearer v than any other vertex (a pointer when there is no room)
+function f2arc(C,v,a0,s,lab,key,r){r=r||(s<38?34:s<60?27:22);const p0=gadd(v,gmul(f2dir(a0),r)),p1=gadd(v,gmul(f2dir(a0+s),r)),pts=Array.from({length:13},(_,i)=>gadd(v,gmul(f2dir(a0+s*i/12),r)));
+  C.pathB(`M${f2f1(p0.x)} ${f2f1(p0.y)}A${r} ${r} 0 ${s>180?1:0} 0 ${f2f1(p1.x)} ${f2f1(p1.y)}`,'fa',pts,` data-arc="${key}" data-at="${f2f1(v.x)} ${f2f1(v.y)}"`);
+  if(lab==null||lab==='')return;const str=String(lab),bi=f2dir(a0+s/2),o={cls:f2cls(str),fs:F2L,vtx:v,role:'ang-'+key},reach=(Math.abs(bi.x)*figTW(str,F2L)+Math.abs(bi.y)*0.8*F2L)/2;
+  for(let d=r+5+reach;d<=r+40+reach;d+=2){const q=gadd(v,gmul(bi,d)),bx=C.ink(q,str,o);if(C.clear(bx)&&C.vtxNear(gp((bx[0]+bx[2])/2,(bx[1]+bx[3])/2),v))return C.text(q,str,o);}
+  if(!C.leader(gadd(v,gmul(bi,r)),[0,25,-25,50,-50,80,-80].map(e=>f2dir(a0+s/2+e)),str,o))C.text(gadd(v,gmul(bi,r+6+reach)),str,o);}
+function f2right(C,v,a0,key){const k=11,a=gadd(v,gmul(f2dir(a0),k)),c=gadd(v,gmul(f2dir(a0+90),k)),b=gadd(a,gmul(f2dir(a0+90),k));
+  C.items.push(`<polyline points="${[a,b,c].map(p=>f2f1(p.x)+','+f2f1(p.y)).join(' ')}" class="fa" data-right="${key}"/>`);C.segs.push([a,b],[b,c]);}
+// equal-side ticks and parallel arrows on the side a-b, at t of the way along
+function f2ticks(C,a,b,n,key,t){const d=gunit(gsub(b,a)),nn=gp(-d.y,d.x),m=gadd(a,gmul(gsub(b,a),t==null?0.5:t));for(let i=0;i<n;i++){const c=gadd(m,gmul(d,(i-(n-1)/2)*6));C.line(gadd(c,gmul(nn,7)),gadd(c,gmul(nn,-7)),'fa',` data-tick="${key}"`);}}
+function f2chev(C,a,b,n,key,t){const d=gunit(gsub(b,a)),nn=gp(-d.y,d.x),m=gadd(a,gmul(gsub(b,a),t==null?0.5:t));for(let i=0;i<n;i++){const tip=gadd(m,gmul(d,(i-(n-1)/2)*7+4)),w1=gadd(tip,gadd(gmul(d,-7),gmul(nn,5))),w2=gadd(tip,gadd(gmul(d,-7),gmul(nn,-5)));
+  C.pathB(`M${f2f1(w1.x)} ${f2f1(w1.y)}L${f2f1(tip.x)} ${f2f1(tip.y)}L${f2f1(w2.x)} ${f2f1(w2.y)}`,'fa',[w1,tip,w2],` data-par="${key}"`);}}
+// Side labels of a polygon or rectilinear shape (ps in drawing order, S its labels; inside(i) the point that side i's
+// label stays away from). Two labels on sides that face each other across a gap (a notch or a narrow part: parallel,
+// opposite, each one's outside towards the other, overlapping along their length) would read as one label ("? 4 cm"), so
+// they go in last, at different heights: each nearer its own side, at least 8 units from every other label (12 if
+// there is room) and 8 apart along the sides; nearest the middles first. If no such pair fits, one of them goes outside on a short pointer.
+// Every other side label goes in as before (C.sideLabel).
+function f2sides(C,ps,S,inside){const n=ps.length,sa=ps.reduce((s,p,i)=>s+p.x*ps[(i+1)%n].y-ps[(i+1)%n].x*p.y,0),G=8;
+  const sd=i=>{const a=ps[i],b=ps[(i+1)%n],d=gunit(gsub(b,a));return{a,b,d,L:glen(gsub(b,a)),out:sa>0?gp(d.y,-d.x):gp(-d.y,d.x),m:gmid(a,b)};},dot=(u,v)=>u.x*v.x+u.y*v.y;
+  const lab=i=>({l:String(S[i]),fs:F2L}),pair={},pairs=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(!S[i]||!S[j]||pair[i]!=null||pair[j]!=null)continue;const A=sd(i),B=sd(j);
+    if(dot(A.d,B.d)>-0.999||dot(gsub(B.m,A.m),A.out)<=1||dot(gsub(A.m,B.m),B.out)<=1)continue;
+    const u=[dot(gsub(B.a,A.a),A.d),dot(gsub(B.b,A.a),A.d)];if(Math.min(A.L,Math.max(...u))-Math.max(0,Math.min(...u))<=1)continue;
+    pair[i]=j;pair[j]=i;pairs.push([i,j]);}
+  for(let i=0;i<n;i++)if(S[i]&&pair[i]==null)C.sideLabel(ps[i],ps[(i+1)%n],inside(i),lab(i),8);
+  const gap=(p,q)=>Math.hypot(Math.max(0,p[0]-q[2],q[0]-p[2]),Math.max(0,p[1]-q[3],q[1]-p[3]));
+  const along=(p,q,d)=>{const pr=b=>[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(c=>c[0]*d.x+c[1]*d.y),x=pr(p),y=pr(q);return Math.max(0,Math.min(...y)-Math.max(...x),Math.min(...x)-Math.max(...y));};
+  const spot=(i,t)=>{const s=sd(i),o=Object.assign({cls:figU(lab(i))?'fu':'fl',own:[s.a,s.b],fs:F2L},figDir(s.out)),p=gadd(gadd(s.a,gmul(s.d,s.L*t)),gmul(s.out,G));return{p,o,bx:C.ink(p,lab(i).l,o),s};};
+  const TS=[0.5,0.42,0.58,0.34,0.66,0.27,0.73,0.2,0.8];
+  pairs.forEach(([i,j])=>{let best=null;
+    for(const room of[12,G])for(const strict of[true,false]){if(best)break;for(const ti of TS)for(const tj of TS){const A=spot(i,ti),B=spot(j,tj),sc=Math.abs(ti-0.5)+Math.abs(tj-0.5);if(best&&best.sc<=sc)continue;
+        if(!C.clear(A.bx)||!C.clear(B.bx)||C.tbs.some(t=>gap(t,A.bx)<room||gap(t,B.bx)<room)||along(A.bx,B.bx,A.s.d)<G||!C.ownNear(A.bx,A.o.own,strict)||!C.ownNear(B.bx,B.o.own,strict))continue;best={A,B,sc};}}
+    if(best){C.text(best.A.p,lab(i).l,best.A.o);C.text(best.B.p,lab(j).l,best.B.o);return;}
+    C.sideLabel(ps[i],ps[(i+1)%n],inside(i),lab(i),8);const B=sd(j);
+    if(!C.leader(gadd(B.a,gmul(B.d,B.L/2)),[B.out,gmul(B.d,-1),B.d],lab(j).l,{cls:figU(lab(j))?'fu':'fl',own:[B.a,B.b],fs:F2L}))C.sideLabel(ps[j],ps[(j+1)%n],inside(j),lab(j),8);});}
+// a label clear of everything, tried at p and then moved step by step along dir
+function f2put(C,p,dir,str,o,n){for(let i=0;i<=(n||16);i++){const q=gadd(p,gmul(dir,2*i));if(C.clear(C.ink(q,str,o)))return C.text(q,str,o);}C.text(p,str,o);}
+const f2ord=k=>k+(k%10===1&&k%100!==11?'st':k%10===2&&k%100!==12?'nd':k%10===3&&k%100!==13?'rd':'th');
+
+// i. number line: a tick every step, numbered (every `every` ticks); points, arrows and jumps exactly at their values
+function figNumline(f){const C=figCanvas(),fr=f2num(f.from),to=f2num(f.to),st=f2num(f.step),n=Math.round((to-fr)/st),sp=Math.max(18,Math.min(48,Math.floor(268/n))),X=v=>(f2num(v)-fr)/st*sp,ev=f.every||1,W=n*sp;
+  const rv=k=>+(fr+k*st).toFixed(9),hide=(f.hide||[]).map(f2num),ask=(f.ask||[]).map(f2num),has=(a,v)=>a.some(x=>Math.abs(x-v)<1e-9),J=f.jumps||[],PT=f.pts||[],AR=f.arrows||[];
+  const lab=v=>{if(f.den&&(f.fmt==='frac'||f.fmt==='mixed')){let p=Math.round(v*f.den),q=f.den;const g=(a,b)=>b?g(b,a%b):Math.abs(a),k=g(p,q)||1;p/=k;q/=k;const sg=p<0?'−':'';p=Math.abs(p);
+    if(q===1)return sg+p;if(f.fmt==='mixed'&&p>q)return `${sg}${Math.floor(p/q)} ${p%q}/${q}`;return `${sg}${p}/${q}`;}return f2n(v);};
+  const numd=k=>k%ev===0&&!has(hide,rv(k))&&!has(ask,rv(k));
+  C.line(gp(-16,0),gp(W+16,0),'fax',' data-axis="1"');
+  for(const[x,s]of[[-16,-1],[W+16,1]])C.pathB(`M${f2f1(x-s*7)} -5L${x} 0L${f2f1(x-s*7)} 5`,'fa',[gp(x-s*7,-5),gp(x,0),gp(x-s*7,5)]);
+  for(let k=0;k<=n;k++){const v=rv(k);C.line(gp(k*sp,-6),gp(k*sp,6),'fax',` data-tv="${v}"`);
+    if(numd(k))C.text(gp(k*sp,10),lab(v),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});else if(has(ask,v))C.text(gp(k*sp,10),'?',{cls:'fu',anchor:'middle',base:'hanging',fs:F2L,role:'ask'});}
+  let top=-6;const jl=[];
+  J.forEach((j,i)=>{const x0=X(j.from),x1=X(j.to),w=Math.abs(x1-x0),h=Math.min(30,Math.max(14,w*0.35)),xm=(x0+x1)/2,cy=-2*h-4,qb=t=>gp((1-t)*(1-t)*x0+2*t*(1-t)*xm+t*t*x1,(1-t)*(1-t)*-4+2*t*(1-t)*cy+t*t*-4);
+    C.pathB(`M${f2f1(x0)} -4Q${f2f1(xm)} ${f2f1(cy)} ${f2f1(x1)} -4`,'fa',Array.from({length:13},(_,t)=>qb(t/12)),` data-jump="${i}" data-from="${f2num(j.from)}" data-to="${f2num(j.to)}"`);
+    const d=gunit(gp(x1-xm,-4-cy)),nn=gp(-d.y,d.x),tip=gp(x1,-4),w1=gadd(tip,gadd(gmul(d,-7),gmul(nn,4))),w2=gadd(tip,gadd(gmul(d,-7),gmul(nn,-4)));
+    C.pathB(`M${f2f1(w1.x)} ${f2f1(w1.y)}L${f2f1(tip.x)} ${f2f1(tip.y)}L${f2f1(w2.x)} ${f2f1(w2.y)}`,'fa',[w1,tip,w2]);top=Math.min(top,-h-4);jl.push([gp(xm,-h-8),j.l]);});
+  const ay=Math.min(-34,top-16);
+  AR.forEach((a,i)=>{const x=X(a.v);C.line(gp(x,ay),gp(x,-3),'fa',` data-arr="${i}" data-v="${f2num(a.v)}"`);C.pathB(`M${f2f1(x-4)} -10L${f2f1(x)} -3L${f2f1(x+4)} -10`,'fa',[gp(x-4,-10),gp(x,-3),gp(x+4,-10)]);});
+  PT.forEach((p,i)=>C.circle(gp(X(p.v),0),4.5,p.open?'fmid':'fpt',` data-npt="${i}" data-v="${f2num(p.v)}"`));
+  jl.forEach(([p,l])=>{if(l!=null&&l!=='')f2put(C,p,gp(0,-1),String(l),{cls:f2cls(l),anchor:'middle',base:'auto',fs:F2L,role:'jump'});});
+  AR.forEach(a=>{if(a.l)f2put(C,gp(X(a.v),ay-4),gp(0,-1),String(a.l),{cls:f2cls(a.l),anchor:'middle',base:'auto',fs:F2L,role:'arr'});});
+  PT.forEach(p=>{if(!p.l)return;const s=String(p.l),o={cls:f2U(s)?'fu':'fp',anchor:'middle',base:'auto',fs:F2L,role:'pt'};for(let y=-10;y>=-70;y-=2){const q=gp(X(p.v),y);if(C.clear(C.ink(q,s,o)))return C.text(q,s,o);}C.text(gp(X(p.v),-10),s,o);});
+  // the alt text says where each mark is against the ticks, as a sighted student sees it (never a value the line does not show)
+  const tick=k=>numd(k)?`the tick for ${lab(rv(k))}`:`the ${f2ord(k+1)} tick from the left`,pos=v=>{const k=(f2num(v)-fr)/st,r=Math.round(k);if(Math.abs(k-r)<1e-6)return `on ${tick(r)}`;const lo=Math.floor(k);return `${Math.abs(k-lo-0.5)<1e-6?'halfway ':''}between ${tick(lo)} and ${tick(lo+1)}`;};
+  const nums=Array.from({length:n+1},(_,k)=>k).filter(numd),parts=[`Number line from ${nums.includes(0)?lab(fr):'the 1st tick'} to ${nums.includes(n)?lab(to):'the last tick'}, with ${n+1} evenly spaced ticks`+(nums.length===n+1?', every tick numbered':nums.length?`, numbered ${f2list(nums.map(k=>lab(rv(k))))}`:', no numbers')];
+  ask.forEach(v=>parts.push(`the ${f2ord(Math.round((v-fr)/st)+1)} tick from the left is labelled ? (to find)`));
+  PT.forEach(p=>parts.push(`${p.open?'an open dot':'a dot'}${p.l?' labelled '+f2u(p.l):''} ${pos(p.v)}`));
+  AR.forEach(a=>parts.push(`an arrow${a.l?' labelled '+f2u(a.l):''} pointing ${pos(a.v).replace(/^on /,'to ')}`));
+  J.forEach(j=>parts.push(`a jump from ${pos(j.from).replace(/^on /,'')} to ${pos(j.to).replace(/^on /,'')}${j.l!=null&&j.l!==''?', labelled '+f2u(j.l):''}`));
+  return f2wrap(f,C,parts.join('; ')+'.','numberline');}
+
+// ii. clock: an analogue face, 12 numbers and a mark for every minute; hour hand 30 × hour + 0.5 × minutes, minute hand 6 × minutes
+function figClock(f){const C=figCanvas(),R=90,h=+f.h,m=+f.m||0,P=(a,r)=>gp(r*Math.sin(a*D2R),-r*Math.cos(a*D2R)),Ah=(30*(h%12)+0.5*m)%360,Am=(6*m)%360;
+  C.circle(gp(0,0),R,'fs',' data-face="1"');
+  for(let i=0;i<60;i++)C.line(P(6*i,R-(i%5?5:10)),P(6*i,R),i%5?'fa':'fax',` data-min="${i}"`);
+  for(let k=1;k<=12;k++)C.text(P(30*k,66),String(k),{cls:'fl',anchor:'middle',base:'central',fs:F2L,role:'n'+k});
+  C.line(gp(0,0),P(Ah,38),'fhh',` data-hand="h" data-ang="${+Ah.toFixed(3)}"`);C.line(gp(0,0),P(Am,54),'fhm',` data-hand="m" data-ang="${+Am.toFixed(3)}"`);C.circle(gp(0,0),4,'fpt');
+  const nm=k=>String(((k+11)%12)+1),at=(a,min)=>{const s=a/30,lo=Math.floor(s+1e-9),off=Math.round((a-30*lo)/6);return Math.abs(s-Math.round(s))<1e-9?`at ${nm(Math.round(s)||12)}`:`between ${nm(lo||12)} and ${nm(lo+1)}`+(min&&off?`, ${off} minute mark${off===1?'':'s'} past ${nm(lo||12)}`:'');};
+  return f2wrap(f,C,`Analogue clock face with the numbers 1 to 12 and a mark for every minute. The short hour hand points ${at(Ah,false)}. The long minute hand points ${at(Am,true)}.`,'clock');}
+
+// iii. fraction models: a bar of equal parts, a circle of equal sectors (from 12 o'clock, clockwise) or a grid of equal
+// squares; the first `shade` parts shaded (or the parts in `which`), each with an optional name on its left
+function figFraction(f){const C=figCanvas(),Ms=f.models||[f],lw=Math.max(0,...Ms.map(m=>m.l?figTW(m.l,F2L)+12:0)),alt=[];let y=0;
+  Ms.forEach((m,mi)=>{const sh=new Set(m.which?m.which:Array.from({length:+m.shade||0},(_,i)=>i)),cl=i=>'ffr'+(sh.has(i)?' fon':''),ex=i=>` data-part="${mi}-${i}" data-on="${sh.has(i)?1:0}"`;let hg,what;
+    if(m.model==='circle'){const n=+m.parts,R=58,c=gp(lw+R,y+R),P=a=>gadd(c,gp(R*Math.sin(a*D2R),-R*Math.cos(a*D2R)));hg=2*R;
+      for(let i=0;i<n;i++){const a0=360*i/n,a1=360*(i+1)/n,p0=P(a0),p1=P(a1),arc=Array.from({length:9},(_,k)=>P(a0+(a1-a0)*k/8));
+        C.pathB(n===1?`M${f2f1(c.x-R)} ${f2f1(c.y)}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0Z`:`M${f2f1(c.x)} ${f2f1(c.y)}L${f2f1(p0.x)} ${f2f1(p0.y)}A${R} ${R} 0 0 1 ${f2f1(p1.x)} ${f2f1(p1.y)}Z`,cl(i),[c,...arc,c],ex(i)+` data-c="${f2f1(c.x)} ${f2f1(c.y)}"`);}
+      what=`a circle split into ${n} equal sectors`;}
+    else if(m.model==='grid'){const NR=+m.rows,NC=+m.cols,cs=Math.min(22,Math.floor((272-lw)/NC),Math.floor(200/NR));hg=NR*cs;
+      for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const i=r*NC+c,x=lw+c*cs,yy=y+r*cs;C.poly([gp(x,yy),gp(x+cs,yy),gp(x+cs,yy+cs),gp(x,yy+cs)],cl(i),ex(i));}
+      what=`a ${NR} by ${NC} grid of ${NR*NC} equal squares`;}
+    else{const n=+m.parts,Wd=Math.min(264-lw,Math.max(120,n*24)),H=40;hg=H;for(let i=0;i<n;i++){const x0=lw+Wd*i/n,x1=lw+Wd*(i+1)/n;C.poly([gp(x0,y),gp(x1,y),gp(x1,y+H),gp(x0,y+H)],cl(i),ex(i));}
+      what=`a bar split into ${n} equal parts`;}
+    if(m.l)C.text(gp(lw-12,y+hg/2),String(m.l),{cls:'fl',anchor:'end',base:'central',fs:F2L,role:'m'+mi});
+    const k=sh.size,inOrder=[...sh].every(i=>i<k);alt.push(`${m.l?m.l+': ':''}${what}, ${k} ${k===1?'is':'are'} shaded`+(inOrder||m.model==='circle'?'':` (${m.model==='grid'?'squares':'parts'} ${f2list([...sh].sort((a,b)=>a-b).map(i=>i+1))}, counting from the ${m.model==='grid'?'top left, row by row':'left'})`));
+    y+=hg+20;});
+  return f2wrap(f,C,`Fraction model${Ms.length>1?'s':''}: ${alt.join('. ')}.`,'fraction');}
+
+// iv. circle: radius, diameter, chords, an arc, a sector with its angle and named points, each label on its own part
+function figCircle(f){const C=figCanvas(),R=80,O=gp(0,0),P=a=>gmul(f2dir(a),R),L=x=>x==null?[]:Array.isArray(x)?x:[x],alt=[];
+  const SE=L(f.sector),RA=L(f.radius),DI=L(f.diameter),CH=L(f.chord),AC=L(f.arc),PT=f.pts||{},sw=(a,b)=>((b-a)%360+360)%360;
+  SE.forEach((s,i)=>{if(!s.shade)return;const d=sw(s.from,s.to),p0=P(s.from),p1=P(s.to);C.items.push(`<path d="M0 0L${f2f1(p0.x)} ${f2f1(p0.y)}A${R} ${R} 0 ${d>180?1:0} 0 ${f2f1(p1.x)} ${f2f1(p1.y)}Z" class="fsh" data-sh="${i}"/>`);});
+  C.pathB(`M${-R} 0a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0Z`,'fs',Array.from({length:73},(_,k)=>P(5*k)),` data-circle="${R}"`);
+  AC.forEach((a,i)=>{const d=sw(a.from,a.to),p0=P(a.from),p1=P(a.to);C.pathB(`M${f2f1(p0.x)} ${f2f1(p0.y)}A${R} ${R} 0 ${d>180?1:0} 0 ${f2f1(p1.x)} ${f2f1(p1.y)}`,'fhl',Array.from({length:13},(_,k)=>P(a.from+d*k/12)),` data-arcseg="${i}" data-from="${a.from}" data-to="${a.to}"`);});
+  SE.forEach((s,i)=>{C.line(O,P(s.from),'fs',` data-secr="${i}"`);C.line(O,P(s.to),'fs',` data-secr="${i}"`);});
+  RA.forEach((r,i)=>C.line(O,P(r.at),'fs',` data-radius="${i}" data-at="${r.at}"`));
+  DI.forEach((d,i)=>C.line(P(d.at+180),P(d.at),'fs',` data-diam="${i}" data-at="${d.at}"`));
+  CH.forEach((c,i)=>C.line(P(c.from),P(c.to),'fs',` data-chord="${i}" data-from="${c.from}" data-to="${c.to}"`));
+  if(f.centre)C.circle(O,3,'fpt',' data-centre="1"');
+  Object.keys(PT).forEach(k=>C.circle(P(PT[k]),3,'fpt',` data-cpt="${k}"`));
+  SE.forEach((s,i)=>f2arc(C,O,s.from,sw(s.from,s.to),s.l,'s'+i));
+  RA.forEach(r=>{if(r.l)C.sideLabel(O,P(r.at),gmul(f2dir(r.at-90),20),{l:String(r.l),fs:F2L},7);});
+  DI.forEach(d=>{if(d.l)C.sideLabel(P(d.at+180),P(d.at),gmul(f2dir(d.at-90),20),{l:String(d.l),fs:F2L},7,0.3);});
+  CH.forEach(c=>{if(!c.l)return;const a=P(c.from),b=P(c.to),m=gmid(a,b);C.sideLabel(a,b,glen(m)>1?gmul(m,1.4):gmul(f2dir(c.from+90),20),{l:String(c.l),fs:F2L},7);});
+  AC.forEach(a=>{if(!a.l)return;const mid=a.from+sw(a.from,a.to)/2,u=f2dir(mid),s=String(a.l),o=Object.assign({cls:f2cls(s),fs:F2L,role:'arc'},figDir(u));f2put(C,gmul(u,R+8),u,s,o);});
+  Object.keys(PT).forEach(k=>{const u=f2dir(PT[k]);f2put(C,gmul(u,R+7),u,k,Object.assign({cls:'fp',fs:F2L,role:'pt'},figDir(u)));});
+  if(f.centre){const s=String(f.centre),o={cls:'fp',fs:F2L,role:'centre',anchor:'middle',base:'central'};let done=false;
+    for(const a of[225,315,135,45,270,90,180,0]){for(const d of[13,17,21]){const q=gmul(f2dir(a),d);if(C.clear(C.ink(q,s,o))){C.text(q,s,o);done=true;break;}}if(done)break;}if(!done)C.text(gp(-12,12),s,o);}
+  alt.push(`A circle${f.centre?' with centre '+f.centre+' (marked with a dot)':''}`);
+  const ptAt=a=>{const k=Object.keys(PT).find(k=>Math.abs(sw(PT[k],a))<1e-6||Math.abs(sw(PT[k],a)-360)<1e-6);return k?' '+k:'';};
+  RA.forEach(r=>alt.push(`a radius${ptAt(r.at)?' to'+ptAt(r.at):''}${r.l?' labelled '+f2u(r.l):''}`));
+  DI.forEach(d=>alt.push(`a diameter${d.l?' labelled '+f2u(d.l):''}`));
+  CH.forEach(c=>alt.push(`a chord${ptAt(c.from)&&ptAt(c.to)?(' from'+ptAt(c.from)+' to'+ptAt(c.to)):''}${c.l?' labelled '+f2u(c.l):''}`));
+  AC.forEach(a=>alt.push(`an arc drawn thick${ptAt(a.from)&&ptAt(a.to)?(' from'+ptAt(a.from)+' to'+ptAt(a.to)):''}${a.l?', labelled '+f2u(a.l):''}`));
+  SE.forEach(s=>alt.push(`${s.shade?'a shaded sector':'a sector'} between two radii${s.l?', its angle at the centre labelled '+f2u(s.l):''}`));
+  const pk=Object.keys(PT).filter(k=>!alt.some(a=>a.includes(' '+k+' ')||a.endsWith(' '+k)));if(pk.length)alt.push(`point${pk.length>1?'s':''} ${f2list(pk)} on the circle`);
+  return f2wrap(f,C,alt.join('; ')+'.','circle');}
+
+// v. polygon from its vertices (to scale): side labels, equal-side ticks, parallel arrows, angle arcs, right-angle marks
+// and one exterior angle (its side extended). `regular: n` makes a regular n-gon with a horizontal bottom side.
+function f2polyPts(f){if(f.regular){const n=+f.regular;return Array.from({length:n},(_,k)=>{const a=(-90-180/n+360*k/n)*D2R;return[Math.cos(a),Math.sin(a)];});}return f.pts||[];}
+function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=>p[0]),ys=D.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs)||1,h=Math.max(...ys)-Math.min(...ys)||1,k=Math.min(220/w,165/h);
+  const ps=D.map(p=>gp((p[0]-Math.min(...xs))*k,-(p[1]-Math.min(...ys))*k)),ar=D.reduce((s,p,i)=>s+p[0]*D[(i+1)%n][1]-D[(i+1)%n][0]*p[1],0),ccw=ar>0,dg=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/D2R;
+  const ang=i=>{const an=dg(D[i],D[(i+1)%n]),ap=dg(D[i],D[(i+n-1)%n]);return ccw?[an,((ap-an)%360+360)%360]:[ap,((an-ap)%360+360)%360];};
+  const S=f.sides||[],TK=f.ticks||[],PA=f.par||[],AN=f.angles||[],RT=f.right||[],nm=f.names||[],cen=gmul(ps.reduce((s,p)=>gadd(s,p),gp(0,0)),1/n),alt=[];
+  C.poly(ps,'fs',' data-poly="1"');
+  let ext=null;if(f.ext){const i=f.ext.at,ae=dg(D[(i+n-1)%n],D[i]),e=gadd(ps[i],gmul(f2dir(ae),58));C.line(ps[i],e,'fs',` data-ext="${i}"`);ext=[i,ae];}
+  // parallel arrows: every side of one group (the same number of arrows) points the way of the group's first side, so
+  // AB and DC both point left to right; a reversed side keeps its arrows at the same place along it
+  const pdir={};for(let i=0;i<n;i++)if(PA[i]&&!pdir[PA[i]])pdir[PA[i]]=gsub(ps[(i+1)%n],ps[i]);
+  for(let i=0;i<n;i++){if(TK[i])f2ticks(C,ps[i],ps[(i+1)%n],TK[i],'s'+i,PA[i]?0.36:0.5);if(PA[i]){const a=ps[i],b=ps[(i+1)%n],t=TK[i]?0.64:0.5,rev=(b.x-a.x)*pdir[PA[i]].x+(b.y-a.y)*pdir[PA[i]].y<0;f2chev(C,rev?b:a,rev?a:b,PA[i],'s'+i,rev?1-t:t);}}
+  RT.forEach(i=>{const[a0]=ang(i);f2right(C,ps[i],a0,'v'+i);});
+  for(let i=0;i<n;i++)if(AN[i]!=null&&AN[i]!==''&&!RT.includes(i)){const[a0,s]=ang(i);f2arc(C,ps[i],a0,s,AN[i],'v'+i);}
+  if(ext){const[i,ae]=ext,an=dg(D[i],D[(i+1)%n]),d=((an-ae)%360+360)%360;f2arc(C,ps[i],d<=180?ae:an,d<=180?d:360-d,f.ext.l,'x'+i);}
+  f2sides(C,ps,S,i=>cen);
+  nm.forEach((s,i)=>{if(!s)return;const[a0,sw]=ang(i),u=gmul(f2dir(a0+sw/2),-1),o=Object.assign({cls:'fp',fs:F2L,vtx:ps[i],role:'v'},figDir(u));f2put(C,gadd(ps[i],gmul(u,8)),u,s,o);});
+  const vn=i=>nm[i]?nm[i]:`vertex ${i+1}`,sn=i=>nm[i]&&nm[(i+1)%n]?nm[i]+nm[(i+1)%n]:`side ${i+1}`;
+  alt.push(`${f.regular?'A regular polygon':'A polygon'} with ${n} sides${nm.length?', vertices '+nm.join(', ')+' in order':''}`);
+  for(let i=0;i<n;i++)if(S[i])alt.push(`${sn(i)} labelled ${f2u(S[i])}`);
+  const grp=(arr,word)=>{const g={};arr.forEach((c,i)=>{if(c)(g[c]=g[c]||[]).push(sn(i));});return Object.values(g).map(l=>`${f2list(l)} marked with ${word}`);};
+  alt.push(...grp(TK,'the same equal-side ticks'),...grp(PA,'the same parallel arrows'));
+  RT.forEach(i=>alt.push(`a right angle at ${vn(i)}`));
+  for(let i=0;i<n;i++)if(AN[i]!=null&&AN[i]!==''&&!RT.includes(i))alt.push(`the angle at ${vn(i)} labelled ${f2u(AN[i])}`);
+  if(f.ext)alt.push(`the side ${nm[(f.ext.at+n-1)%n]&&nm[f.ext.at]?nm[(f.ext.at+n-1)%n]+nm[f.ext.at]:'into '+vn(f.ext.at)} extended past ${vn(f.ext.at)}, and the exterior angle there labelled ${f2u(f.ext.l)}`);
+  return f2wrap(f,C,alt.join('; ')+'.','polygon');}
+
+// vi. two parallel lines (arrow marks) cut by a transversal at theta degrees; angles at P (top) and Q (bottom), each
+// tl, tr, bl or br: tr = bl = theta, tl = br = 180 - theta
+function f2theta(f){if(f.theta!=null)return+f.theta;for(const k of Object.keys(f.angles||{})){const v=parseFloat(String(f.angles[k]).replace('−','-'));if(isFinite(v)&&/^\d/.test(String(f.angles[k])))return /tr|bl/.test(k)?v:180-v;}return 60;}
+function figParallel(f){const C=figCanvas(),th=f2theta(f),G=96,up=f2dir(th),dx=G/Math.tan(th*D2R),P=gp(130+dx/2,0),Q=gp(130-dx/2,G),A=f.angles||{},nm=f.names||{};
+  C.line(gp(0,0),gp(260,0),'fs',' data-pl="0"');C.line(gp(0,G),gp(260,G),'fs',' data-pl="1"');
+  C.line(gadd(Q,gmul(up,-52)),gadd(P,gmul(up,52)),'fs',' data-tr="1"');
+  f2chev(C,gp(0,0),gp(260,0),1,'l0',0.9);f2chev(C,gp(0,G),gp(260,G),1,'l1',0.9);
+  const pos={tr:[0,th],tl:[th,180-th],bl:[180,th],br:[180+th,180-th]};
+  for(const k of Object.keys(A)){const[at,p]=k.split('.'),v=at==='P'?P:Q,[a0,s]=pos[p];f2arc(C,v,a0,s,A[k],k);}
+  for(const at of['P','Q'])if(nm[at]){const v=at==='P'?P:Q,u=at==='P'?gp(0.25,-1):gp(-0.25,1),o={cls:'fp',fs:F2L,vtx:v,role:'v',anchor:'middle',base:'central'};
+    const free=Object.keys(pos).filter(p=>!A[at+'.'+p]),pick=free.length?pos[free[0]]:null,dir=pick?f2dir(pick[0]+pick[1]/2):gunit(u);f2put(C,gadd(v,gmul(dir,16)),dir,nm[at],o);}
+  const word={tr:'above the line and right of the transversal',tl:'above the line and left of the transversal',bl:'below the line and left of the transversal',br:'below the line and right of the transversal'};
+  const ln=at=>nm[at]?`${nm[at]}, where the transversal meets the ${at==='P'?'top':'bottom'} line`:`the point where the transversal meets the ${at==='P'?'top':'bottom'} line`;
+  return f2wrap(f,C,`Two parallel lines, marked with arrows, cut by a transversal that slopes ${th<90?'up to the right':th>90?'up to the left':'straight up'}. `+
+    Object.keys(A).map(k=>{const[at,p]=k.split('.');return `At ${ln(at)}, the angle ${word[p]} is labelled ${f2u(A[k])}`;}).join('. ')+'.','parallel');}
+
+// vii. angles at a point: rays from one point (degrees, in order anticlockwise); labels[i] is the angle from ray i to
+// ray i + 1; `lines` pairs rays that make one straight line (so vertically opposite angles are drawn equal)
+function figAngpoint(f){const C=figCanvas(),Rs=f.rays||[],n=Rs.length,O=gp(0,0),L=96,LB=f.labels||[],RT=f.right||[],nm=f.names||[];
+  Rs.forEach((a,i)=>C.line(O,gmul(f2dir(a),L),'fs',` data-ray="${i}" data-dir="${a}"`));C.circle(O,3,'fpt');
+  for(let i=0;i<n;i++){const a0=Rs[i],s=((Rs[(i+1)%n]-a0)%360+360)%360||360;if(RT.includes(i))f2right(C,O,a0,'g'+i);else if(LB[i]!=null&&LB[i]!=='')f2arc(C,O,a0,s,LB[i],'g'+i,s<38?34:s<60?27:22+6*(i%2));}  // neighbouring arcs at different radii, so each reads as its own angle
+  nm.forEach((s,i)=>{if(!s)return;const u=f2dir(Rs[i]);f2put(C,gmul(u,L+8),u,s,Object.assign({cls:'fp',fs:F2L,role:'ray'},figDir(u)));});
+  if(f.centre)f2put(C,gp(0,16),gp(0,1),f.centre,{cls:'fp',fs:F2L,role:'centre',anchor:'middle',base:'hanging'});
+  const rn=i=>nm[i]?`ray ${f.centre?f.centre+nm[i]:nm[i]}`:`ray ${i+1}`,ls=(f.lines||[]).map(([i,j])=>`${rn(i)} and ${rn(j)} make one straight line`);
+  const gs=[];for(let i=0;i<n;i++){if(RT.includes(i))gs.push(`a right angle between ${rn(i)} and ${rn((i+1)%n)}`);else if(LB[i]!=null&&LB[i]!=='')gs.push(`the angle between ${rn(i)} and ${rn((i+1)%n)} labelled ${f2u(LB[i])}`);}
+  return f2wrap(f,C,`${n} rays from one point${f.centre?' '+f.centre:''}, in order anticlockwise${nm.length?' ('+nm.filter(Boolean).join(', ')+')':''}. `+[...ls,...gs].join('; ').replace(/^./,c=>c.toUpperCase())+'.','angpoint');}
+
+// viii. rectilinear shape (to scale): every corner a right angle; side labels outside their own sides; a dashed split line
+function figRectil(f){const C=figCanvas(),D=f.pts||[],n=D.length,xs=D.map(p=>p[0]),ys=D.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs)||1,h=Math.max(...ys)-Math.min(...ys)||1,k=Math.min(196/w,160/h),x0=Math.min(...xs),y0=Math.min(...ys);
+  const T=p=>gp((p[0]-x0)*k,-(p[1]-y0)*k),ps=D.map(T),ar=D.reduce((s,p,i)=>s+p[0]*D[(i+1)%n][1]-D[(i+1)%n][0]*p[1],0),S=f.sides||[];
+  C.poly(ps,'fs',' data-rl="1"');
+  if(f.split)C.line(T(f.split[0]),T(f.split[1]),'fd',' data-split="1"');
+  f2sides(C,ps,S,i=>{const a=ps[i],b=ps[(i+1)%n],d=gunit(gsub(b,a)),out=ar>0?gp(-d.y,d.x):gp(d.y,-d.x);return gadd(gmid(a,b),gmul(out,-20));});
+  (f.regions||[]).forEach(r=>C.text(T([r.x,r.y]),String(r.l),{cls:'fp',fs:F2L,role:'region'}));
+  const dirw=(a,b)=>b[0]>a[0]?'right':b[0]<a[0]?'left':b[1]>a[1]?'up':'down',lab=S.map((s,i)=>s?`${dirw(D[i],D[(i+1)%n])} ${f2u(s)}`:`${dirw(D[i],D[(i+1)%n])} (no label)`);
+  return f2wrap(f,C,`A shape made of straight sides that meet at right angles, ${n} sides. Going round from the bottom left corner: ${lab.join(', ')}.`+(f.split?' A dashed line splits it into two rectangles'+(f.regions&&f.regions.length?', labelled '+f2list(f.regions.map(r=>r.l)):'')+'.':''),'rectilinear');}
+
+// ix. cube stack in isometric view from a height map (rows from the back, columns from the left); each visible face drawn
+// (top light, front and right darker), back to front, so nearer cubes cover the faces behind them
+function figCubes(f){const C=figCanvas(),H=f.h||[],NR=H.length,NC=Math.max(...H.map(r=>r.length)),s=2*Math.min(14,Math.floor(125/((NR+NC)*0.866))),c30=Math.round(0.866*s),occ=(r,c,z)=>r>=0&&c>=0&&r<NR&&z>=0&&z<((H[r]||[])[c]||0);
+  const pj=(r,c,z)=>gp((c-r)*c30,(c+r)*s/2-z*s),cubes=[];
+  for(let r=0;r<NR;r++)for(let c=0;c<NC;c++)for(let z=0;z<((H[r]||[])[c]||0);z++)cubes.push([r,c,z]);
+  cubes.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2])||a[2]-b[2]);
+  cubes.forEach(([r,c,z])=>{const id=`${r},${c},${z}`;
+    if(!occ(r,c,z+1))C.poly([pj(r,c,z+1),pj(r,c+1,z+1),pj(r+1,c+1,z+1),pj(r+1,c,z+1)],'fq1',` data-face="${id},top"`);
+    if(!occ(r+1,c,z))C.poly([pj(r+1,c,z),pj(r+1,c+1,z),pj(r+1,c+1,z+1),pj(r+1,c,z+1)],'fq2',` data-face="${id},front"`);
+    if(!occ(r,c+1,z))C.poly([pj(r,c+1,z),pj(r+1,c+1,z),pj(r+1,c+1,z+1),pj(r,c+1,z+1)],'fq3',` data-face="${id},right"`);});
+  return f2wrap(f,C,`Unit cubes stacked on a base of ${NR} row${NR===1?'':'s'} by ${NC} column${NC===1?'':'s'}, drawn from the front right, above. The heights of the stacks, from the back row to the front row, each row from left to right: ${H.map(r=>r.join(', ')).join('; ')}.`,'cubes');}
+
+// x. net of a cube, rectangular prism (a grid of faces: column widths, row heights, cells), triangular prism (three
+// rectangles in a row, a triangle on two of them) or square pyramid (a square with a triangle on each side); fold
+// lines dashed (shared edges only), cut edges solid, optional face labels
+function f2netFaces(f){const out=[];
+  if(f.solid==='cube'||f.solid==='cuboid'){const cw=f.cols||[],rh=f.rows||[],cx=i=>cw.slice(0,i).reduce((s,v)=>s+v,0),ry=i=>rh.slice(0,i).reduce((s,v)=>s+v,0);
+    (f.cells||[]).forEach(([r,c,l])=>{const x=cx(c),y=ry(r),w=cw[c]==null?1:cw[c],h=rh[r]==null?1:rh[r];out.push({ps:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],l});});}
+  if(f.solid==='triprism'){const w=f.tri,L=+f.len,at=f.at||[1,1],x=[0,w[0],w[0]+w[1]],lab=f.faces||[];
+    for(let i=0;i<3;i++)out.push({ps:[[x[i],0],[x[i]+w[i],0],[x[i]+w[i],L],[x[i],L]],l:lab[i]});
+    const apex=(i,dn)=>{const b=w[i],l=w[(i+2)%3],r=w[(i+1)%3],u=(b*b+l*l-r*r)/(2*b),v=Math.sqrt(Math.max(0,l*l-u*u));return[x[i]+u,dn?L+v:-v];};
+    out.push({ps:[[x[at[0]],0],apex(at[0],false),[x[at[0]]+w[at[0]],0]],l:lab[3]},{ps:[[x[at[1]],L],[x[at[1]]+w[at[1]],L],apex(at[1],true)],l:lab[4]});}
+  if(f.solid==='pyramid'){const a=+f.a,s=+f.s,lab=f.faces||[];out.push({ps:[[0,0],[a,0],[a,a],[0,a]],l:lab[0]},{ps:[[0,0],[a/2,-s],[a,0]],l:lab[1]},{ps:[[a,0],[a+s,a/2],[a,a]],l:lab[2]},{ps:[[a,a],[a/2,a+s],[0,a]],l:lab[3]},{ps:[[0,a],[-s,a/2],[0,0]],l:lab[4]});}
+  return out;}
+function figNet(f){const C=figCanvas(),F=f2netFaces(f),all=F.flatMap(x=>x.ps),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),k=Math.min(236/((Math.max(...xs)-Math.min(...xs))||1),200/((Math.max(...ys)-Math.min(...ys))||1)),x0=Math.min(...xs),y0=Math.min(...ys);
+  const T=p=>gp((p[0]-x0)*k,(p[1]-y0)*k),key=(a,b)=>[a,b].map(p=>p.map(v=>v.toFixed(4)).join(',')).sort().join('|'),E={};
+  F.forEach((x,i)=>{C.poly(x.ps.map(T),'fnet',` data-nface="${i}"`);x.ps.forEach((p,j)=>{const q=x.ps[(j+1)%x.ps.length],kk=key(p,q);(E[kk]=E[kk]||{a:p,b:q,f:[]}).f.push(i);});});
+  Object.values(E).forEach(e=>{if(e.f.length>1)C.line(T(e.a),T(e.b),'fd',` data-fold="${e.f.join('-')}"`);else C.line(T(e.a),T(e.b),'fs',' data-cut="1"');});
+  F.forEach((x,i)=>{if(x.l==null||x.l==='')return;const c=gmul(x.ps.map(T).reduce((s,p)=>gadd(s,p),gp(0,0)),1/x.ps.length);C.text(c,String(x.l),{cls:f2cls(x.l),fs:F2L,role:'face'});});
+  (f.lens||[]).forEach(z=>{const fc=F[z.face];if(!fc)return;const a=T(fc.ps[z.edge]),b=T(fc.ps[(z.edge+1)%fc.ps.length]),c=gmul(fc.ps.map(T).reduce((s,p)=>gadd(s,p),gp(0,0)),1/fc.ps.length);C.sideLabel(a,b,c,{l:String(z.l),fs:F2L},8);});
+  const nm={cube:'a cube',cuboid:'a rectangular prism',triprism:'a triangular prism',pyramid:'a square pyramid'}[f.solid],nf=F.length,lb=F.map(x=>x.l).filter(x=>x!=null&&x!=='');
+  const shape=x=>x.ps.length===3?'triangle':Math.abs((x.ps[1][0]-x.ps[0][0])-(x.ps[2][1]-x.ps[1][1]))<1e-9?'square':'rectangle',cnt={};F.forEach(x=>{const s=shape(x);cnt[s]=(cnt[s]||0)+1;});
+  return f2wrap(f,C,`A net of ${nm}: ${f2list(Object.entries(cnt).map(([s,c])=>`${c} ${s}${c===1?'':'s'}`))}, joined along dashed fold lines.`+(lb.length?` Faces labelled ${f2list(lb.map(String))}.`:'')+((f.lens||[]).length?` Edges labelled ${f2list(f.lens.map(z=>f2u(z.l)))}.`:''),'net');}
 // the fields each type needs (without them, nothing is drawn)
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
-  line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3)}[f.t]();};
-const FIG2B={dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn};
+  line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
+  numberline:()=>isFinite(f2num(f.from))&&isFinite(f2num(f.to))&&f2num(f.step)>0&&f2num(f.to)>f2num(f.from),clock:()=>N(f.h),fraction:()=>A(f.models)||!!f.model,circle:()=>true,
+  polygon:()=>f.regular>=3||(A(f.pts)&&f.pts.length>=3),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid)}[f.t]();};
+const FIG2B={dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
+  numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
 function renderFig(f){if(!f)return '';if(FIG2B[f.t])return f2ok(f)?FIG2B[f.t](f):'';if(f.t==='solid')return figSolid(f);if(f.t==='comp')return figComp(f);if(f.t==='grid')return figGrid(f);if(f.t==='rtri')return figRtri(f);if(GEO_T.includes(f.t))return figGeo(f);if(f.t==='stemleaf')return `<figure class="fig"><table class="fig-table fig-stemleaf"><caption>${esc(f.caption||'Stem-and-leaf plot')}</caption><thead><tr><th scope="col">Stem</th><th scope="col">Leaf</th></tr></thead><tbody>${f.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>${f.key?`<figcaption>Key: ${esc(f.key)}</figcaption>`:''}</figure>`;if(f.t==='freqtable')return `<figure class="fig"><table class="fig-table fig-freq"><caption>${esc(f.caption||'Frequency table')}</caption><thead><tr>${f.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map((c,k)=>k?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></figure>`;return '';}
 let galleryMode=false;const galleryAnswers=()=>typeof location!=='undefined'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
