@@ -49,6 +49,8 @@ firebase-debug.log
 !tests/rules/package.json
 # the Year 9 ID snapshot (docs/courses-design.md 2.3) and the Firestore index settings (no secrets)
 !tests/ids-y9.json
+# the approved list of Year 9 marking changes of Phase 2a (docs/marking-2a.md)
+!tests/marking-changes-2a.json
 !firestore.indexes.json
 .env*
 .claude/

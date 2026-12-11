@@ -88,6 +88,16 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .q-feedback{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.85rem;display:none;}
 .q-feedback.show{display:block;}
 .q-feedback.ok{background:color-mix(in srgb,var(--success) 12%,var(--surface2));border-left:3px solid var(--success);}
+.q-feedback.near{background:color-mix(in srgb,var(--warn) 14%,var(--surface2));border-left:3px solid var(--warn);}
+.mc-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.mc-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font-size:.9rem;text-align:left;cursor:pointer;}
+.mc-btn:hover:not(:disabled){border-color:var(--accent);}
+.mc-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.mc-btn:disabled{cursor:default;}
+.mc-btn.ok{border:2px solid var(--success);background:color-mix(in srgb,var(--success) 12%,var(--surface2));}
+.mc-btn.bad{border:2px solid var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface2));}
+.mc-l{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;}
+.mc-t{flex:1;min-width:0;overflow-wrap:anywhere;}
 .q-feedback.bad{background:color-mix(in srgb,var(--danger) 10%,var(--surface2));border-left:3px solid var(--danger);}
 .q-hint{margin-top:8px;padding:10px 12px;background:color-mix(in srgb,var(--accent) 8%,var(--surface2));border-left:3px solid var(--accent);border-radius:6px;font-size:.82rem;display:none;}
 .q-hint.show{display:block;}
@@ -320,7 +330,7 @@ let CHBYID=new Map(CHAPTERS.map(ch=>[ch.id,ch]));
 const COURSES=[
   {id:'y9',title:'Year 9 Maths Review',navTitle:'Year 9 Review',short:'Year 9',ready:true,inline:true,ability:true,unitWord:'chapters',
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
-  {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'07c17adc31',unitWord:'units'}];
+  {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'35fd044df8',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -1543,24 +1553,24 @@ function renderGallery(){const el=document.getElementById('meView');if(!el)retur
   el.innerHTML=h+'</div>';showView('meView');document.getElementById('navTitle').textContent='Diagram gallery';}
 function buildSummary(ch){let html=`<div class="sum-box"><h3>Key Concepts — tap to expand</h3>`;ch.concepts.forEach((c,i)=>{html+=`<div class="concept-card" id="cc_${i}"><div class="concept-header" onclick="toggleConcept(${i})"><span class="concept-icon">${c.icon}</span><div style="flex:1;min-width:0;"><div class="concept-title">${c.title}</div><div class="concept-summary-line">${c.summary}</div></div><span class="concept-arrow">▶</span></div><div class="concept-body">${c.figs?c.detail.replace(/<!--fig(\d+)-->/g,(m,k)=>renderFig(c.figs[k])):c.detail}</div></div>`;});html+=`</div>`;if(ch.formulas&&ch.formulas.length){html+=`<div class="sum-box"><h3>Quick Reference — Formulas</h3><div class="formula-grid">`;ch.formulas.forEach(f=>{html+=`<div class="formula-pill">${f}</div>`;});html+=`</div></div>`;}document.getElementById('tabSummary').innerHTML=html;}
 function toggleConcept(i){const c=document.getElementById('cc_'+i);if(c)c.classList.toggle('open');}
-function buildQuestions(){scores={};lastAnswers={};countedNow={};tried={};hinted={};const sn=ACTIVE.levelNames||{};let html=reviewMode?reviewBar():`<div class="score-bar"><div class="score-num" id="score-display">0</div><div class="score-lbl">/ ${currentQuestions.length} correct</div><button class="hint-all-btn" onclick="showAllHints()">💡 All Hints</button><button class="regen-btn" onclick="regenQuestions()">🔄 New Questions</button><button class="mark-done-btn" onclick="markChapterDone()">✅ Mark Done</button></div>`;let lastS='';currentQuestions.forEach((q,idx)=>{if(!reviewMode&&q.s!==lastS){if(lastS)html+=`<div class="section-divider">— — —</div>`;html+=`<div class="section-label">${sn[q.s]||q.s}</div>`;lastS=q.s;}html+=isProof(q)?proofCard(q,idx):`<div class="q-card" id="qc_${idx}"><div class="q-num">Q${idx+1}${reviewMode?' · '+CHBYID.get(q.ch).num:''} · ${levelLabel(q.s)}${q.rv?' · Ch '+q.rv+' review':''}</div><div class="q-text">${q.q}</div>${renderFig(q.fig)}<div class="q-input-row"><input class="q-input" id="qi_${idx}" placeholder="Your answer…" onkeydown="if(event.key==='Enter')checkAnswer(${idx})"><button class="q-submit" onclick="checkAnswer(${idx})">Check</button></div><div class="sym-bar">${SYMS.map((s,k)=>`<button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="insertSym(${idx},${k})" aria-label="Insert ${s[0]}">${s[0]}</button>`).join('')}</div><div class="sym-tip">Tip: you can also type x^2, sqrt(5), pi</div><button class="hint-btn" id="hb_${idx}" onclick="showHint(${idx})">💡 Show hint</button><div class="q-hint" id="qh_${idx}">${q.h}</div><div class="q-feedback" id="qf_${idx}"></div></div>`;});document.getElementById('tabPractice').innerHTML=html;}
+function buildQuestions(){scores={};lastAnswers={};countedNow={};tried={};hinted={};const sn=ACTIVE.levelNames||{};let html=reviewMode?reviewBar():`<div class="score-bar"><div class="score-num" id="score-display">0</div><div class="score-lbl">/ ${currentQuestions.length} correct</div><button class="hint-all-btn" onclick="showAllHints()">💡 All Hints</button><button class="regen-btn" onclick="regenQuestions()">🔄 New Questions</button><button class="mark-done-btn" onclick="markChapterDone()">✅ Mark Done</button></div>`;let lastS='';currentQuestions.forEach((q,idx)=>{if(!reviewMode&&q.s!==lastS){if(lastS)html+=`<div class="section-divider">— — —</div>`;html+=`<div class="section-label">${sn[q.s]||q.s}</div>`;lastS=q.s;}html+=isProof(q)?proofCard(q,idx):q.mc?mcCard(q,idx):`<div class="q-card" id="qc_${idx}"><div class="q-num">Q${idx+1}${reviewMode?' · '+CHBYID.get(q.ch).num:''} · ${levelLabel(q.s)}${q.rv?' · Ch '+q.rv+' review':''}</div><div class="q-text">${q.q}</div>${renderFig(q.fig)}<div class="q-input-row"><input class="q-input" id="qi_${idx}" placeholder="Your answer…" onkeydown="if(event.key==='Enter')checkAnswer(${idx})"><button class="q-submit" onclick="checkAnswer(${idx})">Check</button></div><div class="sym-bar">${SYMS.map((s,k)=>`<button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="insertSym(${idx},${k})" aria-label="Insert ${s[0]}">${s[0]}</button>`).join('')}</div><div class="sym-tip">Tip: you can also type x^2, sqrt(5), pi</div><button class="hint-btn" id="hb_${idx}" onclick="showHint(${idx})">💡 Show hint</button><div class="q-hint" id="qh_${idx}">${q.h}</div><div class="q-feedback" id="qf_${idx}"></div></div>`;});document.getElementById('tabPractice').innerHTML=html;}
 function regenQuestions(){if(!currentChapter)return;currentQuestions=pickQuestions(currentChapter.questionPool);buildQuestions();}
 // Symbol toolbar: [label, text to insert, how far to move the cursor back]
 const SYMS=[['x²','²'],['x³','³'],['^','^'],['√','√'],['π','π'],['±','±'],['°','°'],['≤','≤'],['≥','≥'],['−','−'],['( )','()',1]];
 function insertSym(idx,k){const inp=document.getElementById('qi_'+idx),sym=SYMS[k];if(!inp||inp.disabled||!sym)return;const v=inp.value,st=inp.selectionStart??v.length,en=inp.selectionEnd??st;inp.value=v.slice(0,st)+sym[1]+v.slice(en);const pos=st+sym[1].length-(sym[2]||0);inp.focus();inp.setSelectionRange(pos,pos);}
 const SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
-const UNIT='(?:km/h|m/s|km|cm|mm|ml|kg|min(?:ute)?s?|h(?:ou)?rs?|h|days?|years?|units?|m|g|l|s)(?:²|³|\\^\\(?[23]\\)?)?';
+const UNIT='(?:°c|degrees?|km/h|m/s|km|cm|mm|ml|kg|min(?:ute)?s?|ha|h(?:ou)?rs?|h|days?|years?|units?|m|g|l|s)(?:²|³|\\^\\(?[23]\\)?)?';
 // A unit is stripped only when it follows a stand-alone number ("25cm²", "3.5m", "x=4kg"),
 // never inside an expression, so the variable m in "2m²+3m" is kept.
 const UNIT_RE=new RegExp('(^|or|and|,|;|=)(-?\\$?\\d[\\d.]*)'+UNIT+'(?=$|or|and|,|;|\\))','g');
 // Step 1: spelling-level clean-up shared by every comparison (labels like "x=" are kept here).
 function prep(s){
-  s=String(s).toLowerCase().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/÷/g,'/').replace(/;/g,',');
+  s=String(s).toLowerCase().replace(/\^(\d+)\s+(?=\d)/g,'^$1*').replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹])\s*(?=\d)/g,'$1*').replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/÷/g,'/').replace(/;/g,',');
   s=s.replace(/(\d),(?=\d{3}(?!\d))/g,'$1');            // thousands separators: 1,000 = 1000
   s=s.replace(UNIT_RE,'$1$2');
   s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g,m=>'^'+[...m].map(c=>SUP[c]).join('')).replace(/\^\((-?\d+)\)/g,'^$1'); // x² = x^2 = x^(2)
   s=s.replace(/sqrt/g,'√').replace(/√\(([a-z0-9]+)\)/g,'√$1').replace(/pi/g,'π'); // sqrt(5) = sqrt5 = √5, pi = π
-  s=s.replace(/\+-|-\+|\+\/-/g,'±').replace(/>=/g,'≥').replace(/<=/g,'≤').replace(/×/g,'*');
+  s=s.replace(/\+-|-\+|\+\/-/g,'±').replace(/>=/g,'≥').replace(/<=/g,'≤').replace(/[×·⋅]/g,'*');
   // drop end punctuation but keep decimal points, so 2.5 never equals 25
   return s.replace(/\.(?!\d)/g,'').replace(/[!?]/g,'').replace(/°/g,'').replace(/dollars|dollar|\$/g,'');
 }
@@ -1571,7 +1581,37 @@ function stripLabels(s){const labs=[...s.matchAll(/(^|or|and|,)([a-z]+)=(?![=<>]
 function flipIneq(s){const m=s.match(/^([^<>≤≥a-z]+)(<|>|≤|≥)([a-z])$/);return m?m[3]+{'<':'>','>':'<','≤':'≥','≥':'≤'}[m[2]]+m[1]:s;}
 // Split a sum into signed terms at bracket depth 0 (a "-" after ^ * / ( = < > is part of a term).
 function splitTerms(s){const out=[];let d=0,cur='';for(const c of s){if(c==='(')d++;else if(c===')')d--;if(d===0&&(c==='+'||c==='-')&&cur!==''&&!/[\^*/(=<>≤≥±]$/.test(cur)){out.push(cur);cur=c==='-'?'-':'';continue;}cur+=c;}if(cur!=='')out.push(cur);return out;}
-function sortTerms(s){const t=splitTerms(s);return t.length<2?s:t.map(x=>x[0]==='-'?x:'+'+x).sort().join('');}
+function sortTerms(s){const t=splitTerms(s).map(canonTerm);return t.length<2?t.join(''):t.map(x=>x[0]==='-'?x:'+'+x).sort().join('');}
+// ---- Phase 2a marking (docs/marking-2a.md) ----
+// One term in a set order, so equal forms match: a number times π (10×π = 10*π = π×10 = π10 = 10π; 9π/2 = 4.5π),
+// primes and prime powers multiplied in any order (3²×2³ = 2³·3² = 2³×3²), and the letters of a monomial in any order
+// (15yx = 15xy; 6ba(2a+3b) = 6ab(2a+3b); 2rπ = 2πr). Nothing is expanded, factorised or worked out.
+const isPrime=n=>{if(!Number.isInteger(n)||n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const numStr=v=>String(+v.toFixed(10));
+function piTerm(b){
+  const m=b.match(/^(?:(\d+(?:\.\d+)?)\*?π|π\*?(\d+(?:\.\d+)?)|π)(?:\/(\d+(?:\.\d+)?))?$/);if(!m)return null;
+  const n=parseFloat(m[1]||m[2]||'1'),d=m[3]?parseFloat(m[3]):1;if(!d)return null;const c=n/d;
+  if(Math.abs(c*1e6-Math.round(c*1e6))<1e-6)return c===1?'π':numStr(c)+'π';        // a decimal that ends: 4.5π
+  if(Number.isInteger(n)&&Number.isInteger(d)){const g=gcd(n,d);return (n/g===1?'':n/g)+'π/'+d/g;}  // 10π/3 stays a fraction
+  return null;}
+const FACTOR_RE=/^(?:[a-zπ](?:\^\d+)?)+/;
+// two letters that are a word or a unit in any order ("or", "by", "cm", "mc") are kept as typed: "3 ro 4" is not "3 or 4"
+const KEEP_RUNS=new Set(['or','by','cm','mm','km','kg','ml','ha'].map(w=>[...w].sort().join('')));
+const sortFactors=run=>run.match(/[a-zπ](?:\^\d+)?/g).sort((x,y)=>{const k=z=>z[0]==='π'?'!'+z:z;return k(x)<k(y)?-1:k(x)>k(y)?1:0;}).join('');
+function canonTerm(t){
+  const sg=/^[+-]/.test(t)?t[0]:'',b=sg?t.slice(1):t;
+  const p=piTerm(b);if(p)return sg+p;
+  const fs=b.split('*');
+  if(fs.length>1&&fs.every(f=>{const m=f.match(/^(\d+)(?:\^\d+)?$/);return m&&isPrime(+m[1]);}))
+    return sg+fs.sort((x,y)=>parseInt(x,10)-parseInt(y,10)||(x<y?-1:1)).join('*');
+  // letters next to each other at bracket depth 0 (never an exponent: "2^xy" is kept)
+  let out='',d=0;
+  for(let i=0;i<b.length;){const c=b[i];
+    if(c==='(')d++;else if(c===')')d--;
+    if(d===0&&/[a-zπ]/.test(c)&&b[i-1]!=='^'){const run=b.slice(i).match(FACTOR_RE)[0];out+=KEEP_RUNS.has([...run.replace(/\^\d+/g,'')].sort().join(''))?run:sortFactors(run);i+=run.length;continue;}
+    out+=c;i++;}
+  return sg+out;}
 // Order-free forms for algebra: (3+x) = (x+3); (x-2)(x+3) = (x+3)(x-2); 1+2x = 2x+1.
 // Skipped for words, lists, equations and inequalities.
 function canonOrder(s){
@@ -1644,7 +1684,7 @@ function sameSolutions(us,as){
   const key=multi(as)||multi(us)?i=>i.lab+'='+i.key:i=>i.key;                         // labelled pairs, or a plain set
   const a=us.map(key).sort(),b=as.map(key).sort();return a.every((x,k)=>x===b[k]);
 }
-function isCorrect(val,q){
+function markTyped(val,q){
   const answers=[q.a,...(q.alts||[])],u=normalise(val),rounding=ROUND_RE.test(q.q||'');
   if(tooPrecise(val,maxPlaces(q.q)))return false;   // follow the rounding instruction: no extra decimal places
   // an answer written "x = ..." (a vertical line, or solutions for x) is not met by the same value written "y = ...", and the other way round
@@ -1657,7 +1697,62 @@ function isCorrect(val,q){
   if(q.unordered){const un=unorderedNums(val);if(un)for(const ans of answers){const an=unorderedNums(ans);if(an&&an.length===un.length&&an.every((v,i)=>Math.abs(v-un[i])<1e-9))return true;}}
   return false;
 }
-function checkAnswer(idx){if(scores[idx]===true)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const q=currentQuestions[idx];const ok=isCorrect(val,q);const first=!tried[idx];tried[idx]=true;scores[idx]=ok;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — check your working, or tap the hint.<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
+// ---- answer types set by a field on the question (questions without one are marked as before)
+// mixed: true  "1 1/2", "1½" and "1 and 1/2" are 3/2 (a typed "21/2", with no space, is still 21/2)
+const VULGAR={'½':[1,2],'⅓':[1,3],'⅔':[2,3],'¼':[1,4],'¾':[3,4],'⅕':[1,5],'⅖':[2,5],'⅗':[3,5],'⅘':[4,5],'⅙':[1,6],'⅚':[5,6],'⅛':[1,8],'⅜':[3,8],'⅝':[5,8],'⅞':[7,8]};
+function mixedToFrac(s){
+  s=String(s).replace(/[−–]/g,'-').replace(/(-?)(\d*)\s*([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g,(m,sg,w,f)=>{const [n,d]=VULGAR[f];return sg+((+w||0)*d+n)+'/'+d;});
+  return s.replace(/(^|[^\d.\/])(-?)(\d+)(?:\s+and\s+|\s+)(\d+)\/(\d+)(?![\d.\/])/gi,(m,pre,sg,w,n,d)=>+n<+d&&+d>0?pre+sg+(+w*+d+ +n)+'/'+d:m);}
+// simplest: true  a fraction or ratio equal to the answer but not in simplest form ("6/8", "4 : 6", "1.5 : 2")
+function ratioOf(s){const t=prep(s),sep=t.includes(':')?':':(t.match(/\//g)||[]).length===1?'/':null;if(!sep)return null;
+  const p=t.split(sep);return p.length>=2&&p.every(x=>/^-?\d+(\.\d+)?$/.test(x))?{sep,p:p.map(Number),whole:p.every(x=>/^-?\d+$/.test(x))}:null;}
+function notSimplest(val,q){const u=ratioOf(val);if(!u)return false;
+  const simple=u.whole&&u.p.reduce(gcd,0)===1&&!(u.sep==='/'&&u.p[1]<0);if(simple)return false;
+  return [q.a,...(q.alts||[])].some(a=>{const r=ratioOf(a);
+    if(u.sep==='/'){const n=r&&r.sep==='/'?r.p[0]/r.p[1]:singleNumber(a);return n!==null&&u.p[1]!==0&&Math.abs(u.p[0]/u.p[1]-n)<1e-9;}
+    return !!r&&r.sep===':'&&r.p.length===u.p.length&&r.p.every((x,i)=>Math.abs(x*u.p[0]-u.p[i]*r.p[0])<1e-9)&&u.p[0]*r.p[0]>0;});}
+// kind: 'word'  the answer and the words in accept (case, spaces and a full stop at the end ignored; "triangle(s)" in
+// the list also accepts "triangles")
+const wordKey=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/\.+$/,'');
+function wordMatch(val,q){const u=wordKey(val);if(!u)return false;
+  return [q.a,...(q.accept||[]),...(q.alts||[])].some(w=>{const k=wordKey(w),pl=k.match(/^(.+)\(s\)$/);return pl?u===pl[1]||u===pl[1]+'s':u===k;});}
+// kind: 'time'  "8:35 pm" = "8:35pm" = "8.35 pm" = "20:35" = "20.35" (h.mm is read as h:mm, for time questions only).
+// An answer with am/pm: a 12-hour time without am/pm that is right with the suffix ("8:35", "8.35") gets 'ampm' ("Add am
+// or pm."). An answer without am/pm: "8:35" alone is right only when the question has no am/pm.
+const AMPM_RE=/\d\s*[ap]\.?m\b/i;
+function timeOf(s){const t=String(s).toLowerCase().replace(/\s+/g,'').replace(/([ap])\.?m\.?$/,'$1m');
+  const m=t.match(/^(\d{1,2})(?:([:.])(\d{2}))?(am|pm)?$/);if(!m)return null;const h=+m[1],mi=m[3]?+m[3]:0;if(mi>59)return null;
+  if(m[4]){if(h<1||h>12)return null;return{t:(h%12)*60+mi+(m[4]==='pm'?720:0),ap:true};}
+  if(!m[2]||h>23)return null;
+  return h>12||h===0||m[1].length===2&&m[1][0]==='0'?{t:h*60+mi}:{t:(h%12)*60+mi,half:true};}  // "8:35": am or pm not said
+function timeMark(val,q){const u=timeOf(val);if(!u)return 'wrong';let nudge=false;
+  for(const a of [q.a,...(q.alts||[])]){const c=timeOf(a);if(!c)continue;
+    if(u.half&&c.ap){if(u.t%720===c.t%720)nudge=true;continue;}
+    if(u.half||c.half){if(!AMPM_RE.test(plainText(q.q||''))&&u.t%720===c.t%720)return 'right';continue;}
+    if(u.t===c.t)return 'right';}
+  return nudge?'ampm':'wrong';}
+// Mark a typed answer: 'right', 'wrong', 'simplest' (the right value, not in simplest form) or 'ampm' (a time right
+// but for its am/pm). 'simplest' and 'ampm' are not mistakes; they use up the first try.
+// A multiple-choice question is answered only by tapping a choice (checkChoice), never by typed text.
+function markAnswer(val,q){
+  if(!q||q.mc)return 'wrong';
+  if(q.kind==='word')return wordMatch(val,q)?'right':'wrong';
+  if(q.kind==='time')return timeMark(val,q);
+  if(q.mixed){val=mixedToFrac(val);q=Object.assign({},q,{a:mixedToFrac(q.a),alts:(q.alts||[]).map(mixedToFrac)});}
+  if(q.simplest&&notSimplest(val,q))return 'simplest';
+  return markTyped(val,q)?'right':'wrong';}
+function isCorrect(val,q){return markAnswer(val,q)==='right';}
+function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(res==='simplest'||res==='ampm'){fb.className='q-feedback show near';fb.textContent=res==='ampm'?'Add am or pm.':'Correct value, but give it in simplest form.';card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — check your working, or tap the hint.<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
+// Multiple choice (mc: five options, a: "A"–"E"): five tap buttons. The first tap is the answer: the same goal and
+// mistakes-book rules as a typed answer (first try, no hint); no "I think my answer is right". Keys A–E pick a choice.
+const MC_L=['A','B','C','D','E'];
+function mcCard(q,idx){return `<div class="q-card" id="qc_${idx}"><div class="q-num">Q${idx+1}${reviewMode?' · '+CHBYID.get(q.ch).num:''} · ${levelLabel(q.s)}${q.rv?' · Ch '+q.rv+' review':''}</div><div class="q-text" id="qt_${idx}">${q.q}</div>${renderFig(q.fig)}<div class="mc-list" role="group" aria-labelledby="qt_${idx}" onkeydown="mcKey(event,${idx})">${q.mc.map((o,k)=>`<button type="button" class="mc-btn" id="mc_${idx}_${MC_L[k]}" data-l="${MC_L[k]}" aria-label="${MC_L[k]}: ${esc(plainText(o))}" onclick="checkChoice(${idx},'${MC_L[k]}')"><span class="mc-l">${MC_L[k]}</span><span class="mc-t">${o}</span></button>`).join('')}</div><div class="sym-tip">Tap your answer (or press A–E). Your first tap is your answer.</div><button class="hint-btn" id="hb_${idx}" onclick="showHint(${idx})">💡 Show hint</button><div class="q-hint" id="qh_${idx}">${q.h}</div><div class="q-feedback" id="qf_${idx}" role="status"></div></div>`;}
+function checkChoice(idx,L){const q=currentQuestions[idx];if(!q||!q.mc||tried[idx]||!MC_L.includes(L))return;const ok=L===q.a;tried[idx]=true;scores[idx]=ok;
+  MC_L.forEach(k=>{const b=document.getElementById('mc_'+idx+'_'+k);if(!b)return;b.disabled=true;if(k===L){b.classList.add(ok?'ok':'bad');b.setAttribute('aria-pressed','true');}});
+  const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);
+  if(ok){fb.className='q-feedback show ok';fb.textContent=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':'✅ Correct!';card.classList.add('correct');card.classList.remove('wrong');recordRight(q);if(!hinted[idx])countCorrect(idx);}
+  else{fb.className='q-feedback show bad';fb.textContent='❌ Not quite — '+L+' is not right. Tap the hint to see why.';card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
+function mcKey(e,idx){const L=String(e.key||'').toUpperCase();if(e.ctrlKey||e.metaKey||e.altKey||!MC_L.includes(L))return;e.preventDefault();checkChoice(idx,L);}
 function updateScore(){const c=Object.values(scores).filter(Boolean).length;const el=document.getElementById('score-display');if(el)el.textContent=c;}
 // A hint opened before a correct answer means that answer does not count toward Today (not for proofs:
 // reading the model proof is expected).

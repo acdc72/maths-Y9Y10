@@ -197,7 +197,7 @@ Summary cards: Writing expressions; Simplifying expressions; Expanding brackets;
 | L1 | `s4-14ehflg` | Write an expression for 7 more than n. | n+7 |  | Add 7 to n: n+7 |  |  |
 | L1 | `s4-00vtgnu` | Write an expression for the product of 4 and x, minus 3. | 4x−3 | 4x-3 | 4 × x = 4x; then subtract 3: 4x−3 |  |  |
 | L1 | `s4-0ybijhf` | Simplify 5a + 3a − 2a. | 6a |  | 5 + 3 − 2 = 6, so 6a |  |  |
-| L1 | `s4-0gec4ql` | Simplify 3x × 5y. | 15xy | 15yx | 3 × 5 = 15 and x × y = xy: 15xy |  |  |
+| L1 | `s4-0gec4ql` | Simplify 3x × 5y. | 15xy |  | 3 × 5 = 15 and x × y = xy: 15xy |  |  |
 | L1 | `s4-1et01l7` | Simplify 20ab ÷ 4b. | 5a |  | 20 ÷ 4 = 5 and ab ÷ b = a: 5a |  |  |
 | L1 | `s4-0xlkcqa` | Expand 4(x + 6). | 4x+24 |  | 4 × x + 4 × 6 = 4x+24 |  |  |
 | L1 | `s4-0t7pwyd` | Find the value of 3p + 7 when p = 5. | 22 |  | 3 × 5 + 7 = 15 + 7 = 22 |  |  |
@@ -211,7 +211,7 @@ Summary cards: Writing expressions; Simplifying expressions; Expanding brackets;
 | L2 | `s4-0wmtj42` | Find the value of 2a² − 3b when a = 4 and b = −2. | 38 |  | 2 × 16 − 3 × (−2) = 32 + 6 = 38 | Work step by step |  |
 | L2 | `s4-1nbwczm` | Simplify (5x × 4xy) ÷ 10y. | 2x² | 2x^2 | 5x × 4xy = 20x²y; 20x²y ÷ 10y = 2x² | Spot the structure |  |
 | L3 | `s4-0ml7hs3` | Expand and simplify 5(2x − 3) − 3(x − 4). | 7x−3 | 7x-3 | 10x − 15 − 3x + 12 = 7x−3 | Work step by step |  |
-| L3 | `s4-12fw1wv` | Factorise fully 12a²b + 18ab². | 6ab(2a+3b) | 6ba(2a+3b) | The HCF is 6ab: 6ab(2a+3b) | Spot the structure |  |
+| L3 | `s4-12fw1wv` | Factorise fully 12a²b + 18ab². | 6ab(2a+3b) |  | The HCF is 6ab: 6ab(2a+3b) | Spot the structure |  |
 | L3 | `s4-1mxg3do` | A rectangular garden is x metres long. Its width is 3 metres less than its length. Write a simplified expression for its perimeter, in metres. | 4x−6 | 4x-6, 2(2x−3) | Width = x − 3; perimeter = 2x + 2(x − 3) = 4x−6 | Draw a diagram |  |
 | L3 | `s4-0rtcajn` | n is a whole number. Write a simplified expression for the sum of n and the next two whole numbers. | 3n+3 | 3(n+1) | n + (n + 1) + (n + 2) = 3n+3 | Spot the structure |  |
 | L3 | `s4-1aup0t4` | Adult tickets cost $x and child tickets cost $y. A family buys 2 adult and 3 child tickets and pays with a $100 note. Write an expression for their change, in dollars. | 100−2x−3y | 100-2x-3y, 100−(2x+3y), 100-(2x+3y) | They spend 2x + 3y, so the change is 100−2x−3y | Work step by step |  |
@@ -252,7 +252,7 @@ Summary cards: Prime factors in index form; Square roots and cube roots; Index l
 
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
-| L1 | `s4-0mbquvr` | Write 72 as a product of prime factors in index form. | 2³×3² | 2^3×3^2, 2^3*3^2, 2³*3², 2³·3², 2^3·3^2, 3²×2³, 3^2×2^3, 3²*2³, 3^2*2^3, 3²·2³, 3^2·2^3 | 72 = 8 × 9 = 2 × 2 × 2 × 3 × 3 = 2³ × 3² |  |  |
+| L1 | `s4-0mbquvr` | Write 72 as a product of prime factors in index form. | 2³×3² | 2^3×3^2, 2^3*3^2 | 72 = 8 × 9 = 2 × 2 × 2 × 3 × 3 = 2³ × 3² |  |  |
 | L1 | `s4-0zdbu0x` | Find √196. | 14 |  | 14 × 14 = 196, so √196 = 14 |  |  |
 | L1 | `s4-1a8zui0` | Find ∛64. | 4 |  | 4 × 4 × 4 = 64, so ∛64 = 4 |  |  |
 | L1 | `s4-0uy31c3` | Write 3 × 3 × 3 × 3 × 3 in index form. | 3⁵ | 3^5 | Five 3s multiplied: 3⁵ |  |  |
@@ -260,7 +260,7 @@ Summary cards: Prime factors in index form; Square roots and cube roots; Index l
 | L1 | `s4-0t6736b` | Simplify x⁹ ÷ x⁴. | x⁵ | x^5 | Subtract the indices: 9 − 4 = 5, so x⁵ |  |  |
 | L1 | `s4-0bpb2tw` | Evaluate 9⁰. | 1 |  | Any non-zero number to the power 0 is 1 |  |  |
 | L1 | `s4-10ro830` | Evaluate 2⁵. | 32 |  | 2 × 2 × 2 × 2 × 2 = 32 |  |  |
-| L2 | `s4-09rlfs0` | Write 600 as a product of prime factors in index form. | 2³×3×5² | 2^3×3×5^2, 2^3*3*5^2, 2³*3*5², 2³·3·5², 2^3·3·5^2, 2³×5²×3, 2^3×5^2×3, 2³*5²*3, 2^3*5^2*3, 2³·5²·3, 2^3·5^2·3, 3×2³×5², 3×2^3×5^2, 3*2³*5², 3*2^3*5^2, 3·2³·5², 3·2^3·5^2, 3×5²×2³, 3×5^2×2^3, 3*5²*2³, 3*5^2*2^3, 3·5²·2³, 3·5^2·2^3, 5²×2³×3, 5^2×2^3×3, 5²*2³*3, 5^2*2^3*3, 5²·2³·3, 5^2·2^3·3, 5²×3×2³, 5^2×3×2^3, 5²*3*2³, 5^2*3*2^3, 5²·3·2³, 5^2·3·2^3 | 600 = 6 × 100 = 2 × 3 × 2² × 5² = 2³ × 3 × 5² | Draw a diagram |  |
+| L2 | `s4-09rlfs0` | Write 600 as a product of prime factors in index form. | 2³×3×5² | 2^3×3×5^2, 2^3*3*5^2 | 600 = 6 × 100 = 2 × 3 × 2² × 5² = 2³ × 3 × 5² | Draw a diagram |  |
 | L2 | `s4-1bgb2x6` | Simplify (y³)⁴. | y¹² | y^12 | Multiply the indices: 3 × 4 = 12, so y¹² | Use a formula |  |
 | L2 | `s4-1ppjy9e` | Simplify 3x² × 4x⁵. | 12x⁷ | 12x^7 | 3 × 4 = 12 and x² × x⁵ = x⁷: 12x⁷ | Work step by step |  |
 | L2 | `s4-1jfhqzg` | Between which two consecutive whole numbers does √70 lie? Give the smaller number. | 8 |  | 8² = 64 and 9² = 81, so √70 is between 8 and 9 | Number line |  |
