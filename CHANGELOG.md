@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 2a: marking fixes and new answer types — branch `feature/marking-2a`
+## 2026-12-11 — Phase 2a: marking fixes and new answer types — PR #24, branch `feature/marking-2a`
 - **Marking fixes for every course** (`markAnswer` in `index.html`; plan and decisions in `docs/marking-2a.md`): the
   letters of a monomial in any order (15yx = 15xy, 6ba(2a+3b) = 6ab(2a+3b), A/(1+tr) = A/(1+rt)); primes and prime
   powers multiplied in any order, with ×, *, · or nothing between them (3²×2³ = 2³·3² = 2^3 3^2); π products and
