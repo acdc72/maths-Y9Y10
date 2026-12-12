@@ -112,6 +112,13 @@
   crossing (column and picture axes from 0); sectors match their values; tables, trees and Venn
   diagrams add up (a "?" must be solvable); the answer is never printed in the figure (tick
   numbers aside). tests/figures-2b.test.js checks every such figure in every course.
+- Grid and square figures (docs/figures-2b3.md): `gridmap` and `squares`. A grid map names cells: columns A, B, C…
+  from the left along the bottom, rows 1, 2, 3… from the bottom up; every mark and route vertex at its cell centre, every
+  route step horizontal or vertical, the compass outside the grid. `squares` rows are `.` empty, `#` full, and a half
+  cell named by its shaded corner (a bottom-left, b bottom-right, c top-right, d top-left); up to 3 shapes; no area or
+  count printed or in the alt text. A cell the question asks for is never in the alt text unless the question gives it.
+  A column graph may have `vals2` with two `names` (two touching bars, a key above); every column graph without them is
+  drawn byte for byte as before. tests/figures-2b3.test.js checks every such figure in every course.
 - Wide fonts (PR #28 review): labels use system fonts, so a phone may draw them wider than this
   PC. Every Phase 2b figure and every figure of a course other than Year 9 is drawn for labels 1.3
   times the estimated width (`FIG_WIDE`); column category names at least 8 units apart; every label
