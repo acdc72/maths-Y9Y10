@@ -1,19 +1,21 @@
-"""Browser checks for the Stage 2 course, Phase 3a-1 (docs/courses-design.md section 3), on 320 px, iPhone, iPad and
-laptop, light and dark, signed out:
+"""Browser checks for the Stage 2 course, Phases 3a-1 and 3a-2 (docs/courses-design.md section 3), on 320 px, iPhone,
+iPad and laptop, light and dark, signed out:
   - s2 is hidden (ready: false): the picker shows only Year 9 and Years 7–8; switchCourse('s2') is refused; a saved
     courseCurrent of s2 does not open it; Year 9 unit cards show no year line;
-  - opened directly, as the tests open the fixture courses (ready set true in this page only): its title, 8 unit cards
-    with no "Year" headings, each card showing its year ("Year 3" or "Year 4"), "0 / 8 units complete";
+  - opened directly, as the tests open the fixture courses (ready set true in this page only): its title, 16 unit cards
+    with no "Year" headings, each card showing its year ("Year 3", "Year 4" or "Years 3–4"), "0 / 16 units complete";
   - a practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3"; every L3 card has 5 tap buttons A–E (at least 44 px
     tall) and no text box; the first tap answers and locks all five buttons (a right tap, a wrong tap, a second tap that
-    changes nothing); the keys A–E answer; a typed answer as a student types it (4,307 for 4 307; .7 for 0.7);
+    changes nothing); the keys A–E answer; a typed answer as a student types it (4,307 for 4 307; .7 for 0.7; Phase 3a-2:
+    3 / 4, 1 and 3/4, 35cm, 12 cm2, c4), and 7/4 for a mixed number gets the "Give it as a mixed number" reply;
   - no maths keypad and no "Tip: you can also type …" line (keypad: false) in Practice and in Review mistakes, where the
     answer box and Check still work (PR #31 review);
   - the hint opens with its worked steps on separate lines; the Summary cards (worked example, common mistake);
-  - the number lines of unit 3 inside the screen with alt text; the gallery shows every s2 figure;
+  - every s2 figure (number lines, fraction models, grid maps, angles, clocks, polygons, squares) inside the screen with
+    alt text; the gallery shows every s2 figure;
   - no sideways scroll, no page errors; switching back to Year 9 changes nothing.
 Screenshots at 320 px, light and dark (tests/output, not committed): the s2 home, a practice set, a multiple-choice card
-after a tap, a hint, a Summary card and a number line.
+after a tap, a hint, a Summary card, and every s2 figure in its card (s2-fig-<id>).
 Usage: python s2_ui.py [url] [screenshots_dir]"""
 import os, sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -59,9 +61,10 @@ with sync_playwright() as p:
             # ---- opened directly (test only)
             pg.evaluate("COURSES.find(c=>c.id==='s2').ready=true;switchCourse('s2')"); pg.wait_for_function("ACTIVE.id==='s2'", timeout=8000); pg.wait_for_timeout(200)
             s = pg.evaluate(STATE); parts = pg.evaluate("CHAPTERS.map(u=>u.year)")
-            ok(s['h1'] == 'Years 3–4 Review' and s['title'] == 'Years 3–4 Review' and s['cards'] == 8 and not s['groups'] and s['label'] == '0 / 8 units complete' and not s['scroll'],
-               f'{tag}: s2 opened directly: its title, 8 unit cards, no "Year" headings, "0 / 8 units complete"')
-            ok(s['years'] == parts and parts == ['Year 3', 'Year 4', 'Year 4', 'Year 3', 'Year 4', 'Year 3', 'Year 4', 'Year 4'],
+            ok(s['h1'] == 'Years 3–4 Review' and s['title'] == 'Years 3–4 Review' and s['cards'] == 16 and not s['groups'] and s['label'] == '0 / 16 units complete' and not s['scroll'],
+               f'{tag}: s2 opened directly: its title, 16 unit cards, no "Year" headings, "0 / 16 units complete"')
+            ok(s['years'] == parts and parts == ['Year 3', 'Year 4', 'Year 4', 'Year 3', 'Year 4', 'Year 3', 'Year 4', 'Year 4',
+                                                 'Year 3', 'Year 4', 'Years 3–4', 'Year 4', 'Years 3–4', 'Year 3', 'Years 3–4', 'Years 3–4'],
                f'{tag}: each unit card shows its year ({", ".join(s["years"])})')
             if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-home.png'))
             # ---- practice
@@ -87,18 +90,24 @@ with sync_playwright() as p:
             ok('correct' in c_['cls'] and c_['dis'] == 5 and c_['pressed'] == keys[2], f'{tag}: pressing the key "{keys[2].lower()}" answers the card (right, all buttons locked)')
             # typed answers as a student types them
             tq = pg.evaluate("""(()=>{const t=CHAPTERS.flatMap(u=>u.questionPool);const big=t.find(q=>/\\d\\u202f\\d{3}$/.test(q.a)&&!q.mc),dec=t.find(q=>/^0\\.\\d+$/.test(q.a)),mon=t.find(q=>/^\\$\\d+\\.\\d\\d$/.test(q.a));
-              currentQuestions=[big,dec,mon];buildQuestions();return [big.a,dec.a,mon.a]})()"""); pg.wait_for_timeout(120)
-            forms = [tq[0].replace('\u202f', ','), tq[1][1:], tq[2][1:]]
+              const fr=t.find(q=>/^\\d+\\/\\d+$/.test(q.a)&&!q.mc),mx=t.find(q=>q.form==='mixed'),ln=t.find(q=>/^\\d+ cm$/.test(q.a)),ar=t.find(q=>/ cm²$/.test(q.a)),ce=t.find(q=>/^[A-H]\\d$/.test(q.a)&&!q.mc);
+              currentQuestions=[big,dec,mon,fr,mx,ln,ar,ce,mx];buildQuestions();return [big.a,dec.a,mon.a,fr.a,mx.a,ln.a,ar.a,ce.a]})()"""); pg.wait_for_timeout(120)
+            mw, mf = tq[4].split(' '); mn, md = map(int, mf.split('/'))
+            forms = [tq[0].replace('\u202f', ','), tq[1][1:], tq[2][1:], tq[3].replace('/', ' / '), f'{mw} and {mf}', tq[5].replace(' ', ''),
+                     tq[6].replace('²', '2'), tq[7].lower()]
             got = []
             for i_, f_ in enumerate(forms):
                 pg.fill(f'#qi_{i_}', f_); pg.press(f'#qi_{i_}', 'Enter'); pg.wait_for_timeout(60); got.append('correct' in pg.evaluate(f"document.getElementById('qc_{i_}').className"))
-            ok(all(got), f'{tag}: typed forms are right: "{forms[0]}" for {tq[0]}, "{forms[1]}" for {tq[1]}, "{forms[2]}" for {tq[2]}')
+            ok(all(got), f'{tag}: typed forms are right: ' + ', '.join(f'"{f_}" for {a_}' for f_, a_ in zip(forms, tq)))
+            imp = f'{int(mw) * md + mn}/{md}'; pg.fill('#qi_8', imp); pg.press('#qi_8', 'Enter'); pg.wait_for_timeout(60)
+            nd = pg.evaluate("(()=>({fb:document.getElementById('qf_8').textContent,cls:document.getElementById('qc_8').className,mis:Object.keys(mistakes).length}))()")
+            ok('mixed number' in nd['fb'] and 'correct' not in nd['cls'] and 'wrong' not in nd['cls'], f'{tag}: "{imp}" for a mixed number gets the reply "{nd["fb"]}" (not right, not a mistake)')
             # PR #31 review: no maths keypad and no "Tip: …" line in s2 (keypad: false); the answer box and Check still work,
             # in Practice and in Review mistakes
             KP = "(()=>{const t=document.getElementById('tabPractice');return{bar:t.querySelectorAll('.sym-bar,.sym-btn').length,tip:[...t.querySelectorAll('.sym-tip')].filter(e=>/you can also type/.test(e.textContent)).length,tipText:/you can also type/.test(t.textContent),inputs:t.querySelectorAll('.q-input').length,checks:t.querySelectorAll('.q-submit').length}})()"
             kp = pg.evaluate(KP)
-            ok(kp['bar'] == 0 and kp['tip'] == 0 and not kp['tipText'] and kp['inputs'] == 3 and kp['checks'] == 3 and all(got),
-               f'{tag}: Practice: no maths keypad and no "Tip: you can also type …" line; the 3 answer boxes and Check buttons work (typed answers marked right)')
+            ok(kp['bar'] == 0 and kp['tip'] == 0 and not kp['tipText'] and kp['inputs'] == 9 and kp['checks'] == 9 and all(got),
+               f'{tag}: Practice: no maths keypad and no "Tip: you can also type …" line; the 9 answer boxes and Check buttons work (typed answers marked right)')
             if dev == 'phone320': pg.locator('#qc_0').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-no-keypad.png'))
             pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(120)
             ti = pg.evaluate("currentQuestions.findIndex(q=>!q.mc)")
@@ -125,16 +134,19 @@ with sync_playwright() as p:
             ok(3 <= nc <= 4 and pg.locator('#cc_0 .worked').is_visible() and pg.locator('#cc_0 .tip').is_visible() and pg.evaluate(NOSCROLL),
                f'{tag}: the Summary tab shows {nc} cards; an open card shows a worked example and a common mistake')
             if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-summary.png'))
-            # number lines (unit 3) and the gallery
-            pg.evaluate("openChapter(CHBYID.get(3));switchTab('practice');currentQuestions=CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig);buildQuestions()"); pg.wait_for_timeout(200)
+            # every s2 figure (Phase 3a-2: all units) and the gallery
+            pg.evaluate("openChapter(CHBYID.get(3));switchTab('practice');currentQuestions=CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig);buildQuestions()"); pg.wait_for_timeout(250)
+            nf = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
             fc = pg.evaluate("""[...document.querySelectorAll('#tabPractice .q-card')].map(c=>{const s=c.querySelector('figure svg');const r=s&&s.getBoundingClientRect();return s?{w:r.width,l:r.left,r:r.right,alt:!!s.getAttribute('aria-label')}:null})""")
-            ok(len(fc) == 3 and all(f_ and f_['w'] > 100 and f_['l'] >= -0.5 and f_['r'] <= w + 0.5 and f_['alt'] for f_ in fc) and pg.evaluate(NOSCROLL),
-               f'{tag}: the 3 number lines are drawn inside the screen with alt text')
-            if dev == 'phone320': pg.locator('#qc_2').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-numberline.png'))
+            ok(nf >= 30 and len(fc) == nf and all(f_ and f_['w'] > 100 and f_['l'] >= -0.5 and f_['r'] <= w + 0.5 and f_['alt'] for f_ in fc) and pg.evaluate(NOSCROLL),
+               f'{tag}: all {nf} s2 figures are drawn inside the screen with alt text')
+            if dev == 'phone320':
+                fids = pg.evaluate("currentQuestions.map(q=>q.id)")
+                for i_, fid in enumerate(fids): pg.locator(f'#qc_{i_}').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-fig-{fid}.png'))
             pg.evaluate('renderGallery()'); pg.wait_for_timeout(200)
             g = pg.evaluate("""()=>{const it=[...document.querySelectorAll('.gal-item[id^="g_s2-"]')];return{n:it.length,drawn:it.filter(e=>e.querySelector('svg[role="img"]')).length,
               lvl:it.every(e=>/· Level [123] ·/.test(e.querySelector('.dispute-meta').textContent))}}""")
-            ok(g['n'] == 3 and g['drawn'] == 3 and g['lvl'] and pg.evaluate(NOSCROLL), f'{tag}: the gallery shows every s2 figure ({g["n"]}), drawn, labelled "Level n"')
+            ok(g['n'] == nf and g['drawn'] == nf and g['lvl'] and pg.evaluate(NOSCROLL), f'{tag}: the gallery shows every s2 figure ({g["n"]}), drawn, labelled "Level n"')
             # back to Year 9
             pg.evaluate('goHome()'); pg.wait_for_timeout(100); pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=5000); pg.wait_for_timeout(150)
             s = pg.evaluate(STATE)

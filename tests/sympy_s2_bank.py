@@ -1,7 +1,9 @@
 """Stage 2 (Years 3-4) course bank: the only source of the s2 content (docs/courses-design.md section 3).
 
-Phase 3a-1: units 1-8 (Number and algebra: place value, additive and multiplicative relations). All 23 units are in
-UNITS_SPEC so their numbers never change; units 9-16 come in Phase 3a-2 and units 17-23 in Phase 3a-3.
+Phase 3a-1: units 1-8 (Number and algebra: place value, additive and multiplicative relations). Phase 3a-2: units 9-16
+(fractions, then Measurement and space: length, grid maps, angles, shapes, moving shapes, area). All 23 units are in
+UNITS_SPEC so their numbers never change; units 17-23 come in Phase 3a-3. Units 1-8 are unchanged by 3a-2: their keys are
+placed first, on their own, exactly as in 3a-1 (place_keys), and a check compares them with origin/main's content/s2.js.
 
 Each unit has 8 L1 (school level), 8 L2 (two steps) and 6 L3 (OC level) questions, and 3 or 4 Summary cards. Every
 question is written here with its numbers as Python values; its answer is computed from those numbers with sympy, and
@@ -16,7 +18,8 @@ Usage (from the repo root or tests/):
                                            up to date
   python tests/sympy_s2_bank.py --write    write content/s2.js, the s2 version in index.html and the review doc
 Deliberate faults (always run in check mode): a wrong answer, a missing hint, a wrong level count, a wrong multiple-
-choice key, a stale version, two equal options, a bad key spread, an ungrouped 5-digit number.
+choice key, a stale version, two equal options, a bad key spread, an ungrouped 5-digit number, a changed unit 1-8 question,
+the answer drawn in a figure.
 """
 import hashlib, json, os, re, subprocess, sys
 from sympy import Rational, Integer
@@ -68,7 +71,8 @@ UNITS_SPEC = [
     ('Reading tables, dot plots and column graphs', 'MA2-DATA-02', SP, 'A/B'),
     ('Chance experiments', 'MA2-CHAN-01', SP, 'A/B'),
 ]
-BUILT = list(range(1, 9))   # the units with content in this phase (3a-1)
+BUILT = list(range(1, 17))   # the units with content: 1-8 (Phase 3a-1) and 9-16 (Phase 3a-2)
+PHASE_OF = lambda i: '3a-1' if i <= 8 else '3a-2' if i <= 16 else '3a-3'
 N_UNITS = len(BUILT); N_Q = N_UNITS * sum(LEVELS.values())
 
 # ============================================================================ formatters (value -> text)
@@ -78,6 +82,10 @@ def G(v):
     v = R(v); neg = v < 0; v = abs(v)
     if v.q == 1: s = str(v.p)
     else:
+        q_ = v.q
+        for f_ in (2, 5):
+            while q_ % f_ == 0: q_ //= f_
+        assert q_ == 1, f'{v} has no exact decimal: write it with F or MX'
         e = 0
         while (v * 10 ** e).q != 1: e += 1
         assert e <= 3, v
@@ -133,17 +141,26 @@ def card(icon, title, summary, idea, worked, mistake):
     CUR['concepts'].append(dict(icon=icon, title=title, summary=summary,
         detail=f'<p>{idea}</p><div class="worked">{worked}</div><div class="tip">{mistake[0].upper() + mistake[1:]}</div>'))
 
-def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None):
+def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None, unit=None, mcm=False):
     """A typed question. kind: num (a whole number or a decimal) | money | word (val is the answer word; accept: the
     other correct forms; wrong: typical wrong forms). noun: (singular, plural) of the thing the answer counts, named in
-    the question: "<answer> <noun>" is an alt in both forms ("1 marble", "1 marbles")."""
-    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, accept=accept or [], wrong=wrong or [], mc=None, noun=noun)
+    the question: "<answer> <noun>" is an alt in both forms ("1 marble", "1 marbles"); more pairs may follow.
+    Phase 3a-2 kinds: frac (a fraction, 3/4; accept: word forms where the question allows them) | mixed (a mixed number,
+    1 3/4, only when the question asks for one: 7/4 then gets the reply "Give it as a mixed number") | len (a length; unit
+    cm, m or mm; mcm: "2 m 45 cm" is an alt too) | area (unit cm², m² or squares) | cell (a grid map cell, C4)."""
+    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, accept=accept or [], wrong=wrong or [], mc=None, noun=noun,
+             u=unit, mcm=mcm)
+    if kind == 'mixed': e['mixed'] = True; e['form'] = 'mixed'
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
     BANK.append(e); CUR['questionPool'].append(e)
 
 def opt_text(v, fmt):
     if isinstance(v, str): return v
-    return M(v) if fmt == 'money' else G(v)
+    if fmt == 'money': return M(v)
+    if fmt == 'frac': return F(v)
+    if fmt == 'mixed': return MX(v)
+    if fmt in ('cm', 'm', 'mm', 'cm²', 'm²'): return f'{G(v)} {fmt}'
+    return G(v)
 
 def MC(q, val, options, h, strat, fmt='num', fig=None):
     """A multiple-choice question (every L3): options = [(value, reason)], the right one with reason None; values are
@@ -174,6 +191,27 @@ def answer_forms(e):
         return a_, alts
     if kd == 'word':
         return v, [z for z in e['accept'] if z != v]
+    if kd == 'frac':                                # 3/4 (3 / 4, 0.75 and 6/8 are right in the marking already)
+        return F(v), [z for z in e['accept']]
+    if kd == 'mixed':                               # 1 3/4 ("1 and 3/4" is right in the marking already)
+        return MX(v), []
+    if kd == 'len':                                 # 35 cm: 35cm, 35, 35 centimetres; .5 m; 2 m 45 cm where natural
+        v = R(v); u = e['u']; g_ = G(v); a_ = f'{g_} {u}'; w_ = UNIT_WORD[u][0 if v == 1 else 1]
+        alts = [f'{g_}{u}', g_, f'{g_} {w_}']
+        if TS in g_: alts += [f'{plain(v)} {u}', plain(v)]
+        if 0 < v < 1: alts += [f'{g_[1:]} {u}', g_[1:]]
+        if e['mcm']:
+            m_, c_ = divmod(v * 100, 100); assert u == 'm' and c_.q == 1 and m_ >= 1 and c_ > 0, v
+            alts += [f'{m_} m {c_} cm', f'{m_}m {c_}cm']
+        return a_, alts
+    if kd == 'area':                                # 12 cm²: 12, 12 cm2, 12 squares, 12 square units, 12 square centimetres
+        v = R(v); u = e['u']; g_ = G(v)
+        if u == 'cm²': return f'{g_} cm²', [f'{g_} cm2', g_, f'{g_} square centimetres', f'{g_} squares', f'{g_} square units']
+        if u == 'm²': return f'{g_} m²', [f'{g_} m2', g_, f'{g_} square metres', f'{g_} squares', f'{g_} square units']
+        if u == 'squares': return g_, [f'{g_} squares', f'{g_} square units']
+        raise ValueError(u)
+    if kd == 'cell':                                # C4 (c4 and C 4 are right in the marking already)
+        return v, []
     raise ValueError(kd)
 
 def wrong_forms(e):
@@ -181,6 +219,11 @@ def wrong_forms(e):
     if kd == 'num': v = R(v); return [G(v + 1), G(v * 10)] if v else [G(1)]
     if kd == 'money': v = R(v); return [M(v + 1), M(v * 10)]
     if kd == 'word': return list(e['wrong'])
+    if kd == 'frac': v = R(v); return [F(v + R(1, v.q)), F(v * 2)]
+    if kd == 'mixed': v = R(v); return [MX(v + 1), MX(v + R(1, v.q))]
+    if kd == 'len': v = R(v); return [f'{G(v + 1)} {e["u"]}', f'{G(v * 10)} {e["u"]}']
+    if kd == 'area': v = R(v); return [G(v + 1), f'{G(v * 2)} squares']
+    if kd == 'cell': return [cell_move(v, 1, 0) if v[0] != COLS[-1] else cell_move(v, -1, 0), cell_move(v, 0, 1)]
     return []
 
 def NL(lo, hi, step, every=None, need='R', ask=None, pts=None):
@@ -743,12 +786,739 @@ MC('12 is in both the 3 times table and the 4 times table. What is the next numb
    [(c34[0], None), (12, 'gave 12 again'), (c34[1], 'skipped a number'), (3 + 4, 'added 3 and 4'), (18, 'in the 3 times table only')],
    f'3s after 12: 15, 18, 21, 24.\n4s after 12: 16, 20, 24.\nThe first number in both lists is {c34[0]}.', 'List systematically')
 
+# ============================================================================ Phase 3a-2 helpers (units 9-16)
+def F(v):
+    """A fraction as the questions write it: 3/4, 2 (a whole number stays whole)."""
+    v = R(v); return str(v.p) if v.q == 1 else f'{v.p}/{v.q}'
+def MX(v):
+    """A mixed number: 1 3/4 (a proper fraction stays 3/4, a whole number stays 2)."""
+    v = R(v); w_, r_ = divmod(v.p, v.q)
+    return str(w_) if r_ == 0 else (f'{w_} ' if w_ else '') + f'{r_}/{v.q}'
+UNIT_WORD = {'cm': ('centimetre', 'centimetres'), 'm': ('metre', 'metres'), 'mm': ('millimetre', 'millimetres')}
+def sq_area(rows):
+    """The area of a squares shape from its rows: a full cell 1, a half cell 1/2."""
+    return sum(R(1) if c == '#' else R(1, 2) for r_ in rows for c in r_ if c != '.')
+def sq_rot(cells):
+    """A set of (row, col) cells turned a quarter turn clockwise, moved back to row 0 and column 0."""
+    h_ = max(r_ for r_, _ in cells) + 1
+    out = {(c, h_ - 1 - r_) for r_, c in cells}; mr, mc = min(r_ for r_, _ in out), min(c for _, c in out)
+    return {(r_ - mr, c - mc) for r_, c in out}
+def sq_rows(cells, w, h, dr=0, dc=0, grid=None):
+    """Put a set of (row, col) cells into a w × h squares grid at (dr, dc); grid: rows to add them to."""
+    g = [list(r_) for r_ in (grid or ['.' * w] * h)]
+    for r_, c in cells:
+        assert g[r_ + dr][c + dc] == '.', (r_, c); g[r_ + dr][c + dc] = '#'
+    return [''.join(r_) for r_ in g]
+COLS = 'ABCDEFGH'
+def cell_move(cell, right=0, up=0):
+    """A grid map cell moved right and up (negative: left and down)."""
+    return COLS[COLS.index(cell[0]) + right] + str(int(cell[1:]) + up)
+DIRS = ['north', 'east', 'south', 'west']
+def turn(face, quarters):
+    """The direction faced after a number of quarter turns (positive clockwise, negative anticlockwise)."""
+    return DIRS[(DIRS.index(face) + quarters) % 4]
+def hands_angle(h):
+    """The smaller angle between the hands of a clock at h o'clock, in degrees (for classifying only, never shown)."""
+    a_ = (30 * h) % 360; return min(a_, 360 - a_)
+def angle_kind(deg):
+    return 'acute' if deg < 90 else 'right angle' if deg == 90 else 'obtuse' if deg < 180 else 'straight angle' if deg == 180 else 'reflex'
+def NLF(lo, hi, step, den, every=None, need='R', ask=None, pts=None, fmt='frac'):
+    """A number line in fractions (docs/figures-2b2.md 2a): tick numbers as fractions or mixed numbers."""
+    f = NL(lo, hi, step, every=every, need=need, ask=ask, pts=pts); f['fmt'] = fmt; f['den'] = den
+    return f
+def FR(model, parts, shade, need='R'):
+    return {'t': 'fraction', 'need': need, 'model': model, 'parts': parts, 'shade': shade}
+def GM(cols, rows, marks=None, route=None, compass=False, need='R'):
+    f = {'t': 'gridmap', 'need': need, 'cols': cols, 'rows': rows}
+    if marks: f['marks'] = [{'at': a_, 'l': l_} for a_, l_ in marks]
+    if route: f['route'] = route
+    if compass: f['compass'] = True
+    return f
+def SQ(w, h, shapes, unit=None, line=None, need='R'):
+    f = {'t': 'squares', 'need': need, 'w': w, 'h': h, 'shapes': [({'rows': s_[0], 'l': s_[1]} if isinstance(s_, tuple) else {'rows': s_}) for s_ in shapes]}
+    if line: f['line'] = line
+    if unit: f['unit'] = unit
+    return f
+
+# ============================================================================ Unit 9 Unit fractions on a number line (Year 3)
+unit(9)
+card('🍕', 'Unit fractions', 'One whole cut into equal parts: each part is a unit fraction.',
+     'Cut one whole into equal parts. If there are 5 equal parts, each part is one fifth, written 1/5. The parts must all be the same size.',
+     f'A strip is cut into 5 equal parts.\nEach part is {F(R(1, 5))} of the strip.\n5 fifths make 1 whole: 5 × {F(R(1, 5))} = {F(5 * R(1, 5))}',
+     'calling the parts fifths when they are not all the same size.')
+card('⚖️', 'Comparing unit fractions', 'More parts means smaller parts.',
+     'The more equal parts a whole is cut into, the smaller each part is. So one third is larger than one fifth.',
+     f'Which is larger, 1/3 or 1/5?\nThirds: the whole is cut into 3 equal parts.\nFifths: the same whole is cut into 5 equal parts.\nFewer parts are bigger parts, so {F(max(R(1, 3), R(1, 5)))} is larger',
+     'thinking 1/5 is larger than 1/3 because 5 is larger than 3.')
+card('📏', 'Fractions on a number line', 'Count the equal gaps from 0.',
+     'Split the line from 0 to 1 into equal gaps. With 4 gaps, each gap is one quarter. A point 3 gaps from 0 is at 3/4.',
+     f'0 to 1 in quarters; the point is 3 gaps from 0\n= 3 × {F(R(1, 4))}\n= {F(3 * R(1, 4))}',
+     'counting the ticks instead of the gaps, and getting one too many.')
+card('🍬', 'A fraction of a group', 'To find one third of a group, share it into 3 equal groups.',
+     'One third of a group is one of 3 equal shares. Divide by the bottom number of the unit fraction.',
+     f'1/3 of 12 stickers:\n12 ÷ 3 = {12 // 3}\nSo 1/3 of 12 is {12 // 3} stickers',
+     'multiplying 12 by 3 instead of sharing 12 into 3 equal groups.')
+Q('L1', 'How many thirds make one whole?', R(1) / R(1, 3), strat='Spot the structure', noun=('third', 'thirds'),
+  h='One whole cut into 3 equal parts gives 3 thirds.\nSo 3 thirds make one whole.')
+Q('L1', 'A pizza is cut into 5 equal slices. What fraction of the pizza is one slice?', R(1, 5), 'frac', strat='Draw a diagram',
+  fig=FR('circle', 5, 1, need='H'), h='There are 5 equal slices.\nOne slice is 1 of 5 equal parts.\nSo it is 1/5 of the pizza.')
+Q('L1', 'The number line goes from 0 to 1 in quarters. What fraction is at the question mark?', 3 * R(1, 4), 'frac', strat='Number line',
+  fig=NLF(0, 1, '1/4', 4, every=4, ask=['3/4']), h='From 0 to 1 there are 4 equal gaps, so each gap is 1/4.\nThe question mark is 3 gaps from 0.\nSo it is 3/4.')
+Q('L1', 'Which is larger, 1/2 or 1/4?', max(R(1, 2), R(1, 4)), 'frac', strat='Draw a diagram',
+  h='Halves: 2 equal parts. Quarters: 4 equal parts of the same whole.\nFewer parts are bigger parts.\nSo 1/2 is larger.')
+Q('L1', 'A ribbon is cut into 2 equal pieces. What is each piece called?', 'a half', 'word', accept=['half', 'a half', 'one half'],
+  wrong=['a quarter', 'a third'], strat='Draw a diagram', h='One whole cut into 2 equal parts gives 2 halves.\nSo each piece is a half.')
+Q('L1', 'How many halves are in 2 wholes?', 2 / R(1, 2), strat='Spot the structure', noun=('half', 'halves'),
+  h='1 whole is 2 halves.\nSo 2 wholes are 2 × 2 = 4 halves.')
+Q('L1', 'A cake is cut into 3 equal pieces. Ben eats 1 piece. What fraction of the cake does he eat?', R(1, 3), 'frac', strat='Draw a diagram',
+  h='There are 3 equal pieces.\nBen eats 1 of the 3 pieces.\nSo he eats 1/3 of the cake.')
+Q('L1', 'The bar is cut into equal parts. What fraction of the bar is shaded?', R(2, 5), 'frac', strat='Draw a diagram',
+  fig=FR('bar', 5, 2), h='Count the equal parts: there are 5, so each part is 1/5.\n2 parts are shaded.\nSo 2/5 of the bar is shaded.')
+Q('L2', 'Which is smaller, 1/3 or 1/4?', min(R(1, 3), R(1, 4)), 'frac', strat='Draw a diagram',
+  h='Thirds: 3 equal parts. Quarters: 4 equal parts of the same whole.\nMore parts are smaller parts.\nSo 1/4 is smaller.')
+Q('L2', 'A rope is 20 m long. It is cut into 4 equal pieces. How long is each piece?', R(20, 4), 'len', unit='m', strat='Bar model',
+  h='Each piece is 1/4 of the rope.\n20 ÷ 4 = 5.\nSo each piece is 5 m long.')
+Q('L2', 'There are 30 children in a class. One third of them walk to school. How many children walk to school?', R(30, 3), strat='Bar model',
+  noun=('child', 'children'), h='One third means 1 of 3 equal groups.\n30 ÷ 3 = 10.\nSo 10 children walk to school.')
+Q('L2', 'Put 1/2, 1/5 and 1/3 in order from smallest to largest. Which fraction is in the middle?', sorted([R(1, 2), R(1, 5), R(1, 3)])[1], 'frac', strat='Number line',
+  h='More parts are smaller parts.\nFifths are smallest, then thirds, then halves: 1/5, 1/3, 1/2.\nThe middle one is 1/3.')
+Q('L2', 'The number line from 0 to 1 is cut into fifths. What fraction is at point P?', R(3, 5), 'frac', strat='Number line',
+  fig=NLF(0, 1, '1/5', 5, every=5, pts=[{'v': '3/5', 'l': 'P'}]), h='From 0 to 1 there are 5 equal gaps, so each gap is 1/5.\nP is 3 gaps from 0.\nSo P is at 3/5.')
+Q('L2', 'Sam eats 1/4 of a pie. What fraction of the pie is left?', 1 - R(1, 4), 'frac', strat='Use the complement',
+  h='The whole pie is 4 quarters.\nSam eats 1 quarter.\n4 − 1 = 3, so 3/4 of the pie is left.')
+Q('L2', 'How many thirds are in 2 wholes?', 2 / R(1, 3), strat='Spot the structure', noun=('third', 'thirds'),
+  h='1 whole is 3 thirds.\nSo 2 wholes are 2 × 3 = 6 thirds.')
+Q('L2', 'Lily has 12 stickers. She gives 1/3 of them to Omar. How many stickers does she have left?', 12 - R(12, 3), strat='Bar model',
+  noun=('sticker', 'stickers'), h='1/3 of 12 is 12 ÷ 3 = 4.\nShe gives away 4 stickers.\n12 − 4 = 8 stickers left.')
+bk9 = R(7) / R(1, 3)
+MC('Ella spends 1/3 of her money on a book. The book costs $7. How much money did she have at first?', bk9,
+   [(bk9, None), (R(7), 'gave the cost of the book'), (bk9 - 7, 'gave the money left after the book'), (R(7 + 3), 'added 3 to 7'),
+    (R(7 * 4), 'multiplied by 4, as if the book were 1/4')],
+   'The book is 1 of 3 equal parts of her money.\n1 part = $7, so 3 parts = 3 × $7 = $21.', 'Working backwards', fmt='money')
+ck = R(5); left9 = R(ck - 1 - 2, ck)
+MC('A cake is cut into 5 equal pieces. Mia eats 1 piece and Ravi eats 2 pieces. What fraction of the cake is left?', left9,
+   [(left9, None), (R(3, 5), 'gave the fraction eaten'), (R(4, 5), "took away only Mia's piece"), (R(2, 3), 'compared the pieces left with the pieces eaten'),
+    (R(1, 2), 'thought 2 pieces left means one half')],
+   'The cake is 5 fifths.\nMia and Ravi eat 1 + 2 = 3 pieces.\n5 − 3 = 2 pieces left, so 2/5 is left.', 'Bar model', fmt='frac')
+fj, sj = R(1) / R(1, 4), R(1) / R(1, 2)
+MC('A frog jumps from 0 to 1 on a number line in jumps of 1/4. A snail goes from 0 to 1 in jumps of 1/2. How many more jumps does the frog make than the snail?', fj - sj,
+   [(fj - sj, None), (fj, "gave the frog's jumps only"), (fj + sj, 'added the jumps instead of finding the difference'),
+    (fj + 1 - sj, "counted the frog's ticks (5), not its jumps"), (fj - (sj + 1), "counted the snail's ticks (3), not its jumps")],
+   'Jumps of 1/4: 4 jumps make 1.\nJumps of 1/2: 2 jumps make 1.\n4 − 2 = 2 more jumps.', 'Number line')
+mb = 15; bl, rd = mb // 5, mb // 3; gr = mb - bl - rd
+MC('Tom has 15 marbles. 1/5 of them are blue and 1/3 of them are red. The rest are green. How many marbles are green?', gr,
+   [(gr, None), (bl + rd, 'gave the blue and red together'), (mb - rd, 'took away only the red'), (mb - bl, 'took away only the blue'),
+    (rd - bl, 'found the difference between the red and the blue')],
+   f'1/5 of 15 = 15 ÷ 5 = {bl} blue.\n1/3 of 15 = 15 ÷ 3 = {rd} red.\n15 − {bl} − {rd} = {gr} green.', 'Bar model')
+wl = R(600) / (1 - R(1, 4))
+MC('Mia walks 1/4 of the way to school, then stops at a shop. She still has 600 m to walk. How far is it from home to school?', wl,
+   [(wl, None), (R(600, 4), 'found 1/4 of 600'), (R(600) * R(3, 4), 'found 3/4 of 600'), (600 + R(600, 4), 'added 1/4 of 600 to 600'),
+    (R(600 * 4), 'treated 600 m as 1/4 of the way')],
+   'After 1/4 of the way, 3/4 of the way is left.\n3 quarters = 600 m, so 1 quarter = 600 ÷ 3 = 200 m.\nThe whole way is 4 × 200 = 800 m.', 'Working backwards', fmt='m')
+sl = R(8, 4)
+MC('A pizza is cut into 8 equal slices. Max eats 1/4 of the pizza. How many slices does he eat?', sl,
+   [(sl, None), (R(4), 'thought 1/4 means 4 slices'), (8 - sl, 'gave the slices left'), (R(1), 'thought one quarter is one slice'), (R(8 + 4), 'added 8 and 4')],
+   '1/4 means 1 of 4 equal groups.\n8 slices in 4 equal groups: 8 ÷ 4 = 2 slices in each.\nSo Max eats 2 slices.', 'Draw a diagram')
+
+# ============================================================================ Unit 10 Equivalent fractions; fractions above 1 (Year 4)
+unit(10)
+card('🟰', 'Equivalent fractions', 'Halving every part gives a fraction that is the same size.',
+     'Cut every half in half and you get quarters: 1/2 = 2/4. Cut every quarter in half and you get eighths: 2/4 = 4/8. The top and bottom numbers are both doubled.',
+     f'1/2 = ☐/8\nhalves → quarters → eighths: each part is cut in 2, then in 2 again\n1/2 = 2/4 = 4/8, so the box is {R(1, 2) * 8}',
+     'adding the same number to the top and bottom (1/2 = 7/8 is wrong).')
+card('🔢', 'Fractions above 1', 'A fraction with a top number larger than its bottom number is more than 1.',
+     'Four quarters make one whole. Five quarters is one whole and one more quarter: 5/4 = 1 1/4, a mixed number.',
+     f'Write 9/4 as a mixed number.\n4 quarters make 1 whole, so 8 quarters make 2 wholes\n9/4 = 2 wholes and 1 quarter = {MX(R(9, 4))}',
+     'writing 9/4 as 9 1/4 or 4 1/9.')
+card('📏', 'Fractions past 1 on a number line', 'Keep counting the same gaps after 1.',
+     'On a number line in thirds, the ticks after 1 are 1 1/3, 1 2/3, then 2. Each gap is still one third.',
+     f'4 gaps of 1/3 from 0:\n= 4/3\n= {MX(R(4, 3))}',
+     'starting again at 1/3 after the whole number 1, instead of 1 1/3.')
+card('🍫', 'Comparing fractions', 'Make the bottom numbers the same, then compare the top numbers.',
+     'To compare 3/4 and 5/8, change the quarters into eighths: 3/4 = 6/8. Now 6/8 is more than 5/8.',
+     f'3/4 or 5/8?\n3/4 = 6/8\n6/8 > 5/8, so {F(max(R(3, 4), R(5, 8)))} is larger',
+     'thinking 5/8 is larger because 5 and 8 are bigger numbers than 3 and 4.')
+Q('L1', '1/3 = ☐/6. What number goes in the box?', R(1, 3) * 6, strat='Spot the structure',
+  h='Thirds cut in half make sixths.\nSo 1 third is 2 sixths: 1/3 = 2/6.\nThe box is 2.')
+Q('L1', 'How many eighths make one whole?', R(1) / R(1, 8), strat='Spot the structure', noun=('eighth', 'eighths'),
+  h='One whole cut into 8 equal parts gives 8 eighths.')
+Q('L1', 'Mia has 5 quarters of an orange. Write this as a mixed number of oranges.', R(5, 4), 'mixed', strat='Draw a diagram',
+  h='4 quarters make 1 whole orange.\n5 quarters = 1 whole and 1 quarter.\nSo it is 1 1/4 oranges.')
+Q('L1', 'Which is larger, 3/10 or 7/10?', max(R(3, 10), R(7, 10)), 'frac', strat='Number line',
+  h='Both are tenths.\n7 tenths is more than 3 tenths.\nSo 7/10 is larger.')
+Q('L1', '2/5 = ☐/10. What number goes in the box?', R(2, 5) * 10, strat='Spot the structure',
+  h='Fifths cut in half make tenths.\nEach fifth is 2 tenths, so 2 fifths are 4 tenths.\n2/5 = 4/10, so the box is 4.')
+Q('L1', 'How many halves are in 3 1/2?', (3 + R(1, 2)) / R(1, 2), strat='Spot the structure', noun=('half', 'halves'),
+  h='Each whole is 2 halves, so 3 wholes are 6 halves.\nAdd the extra half: 6 + 1 = 7 halves.')
+Q('L1', 'The number line goes from 0 to 2 in quarters. What number is at the question mark? Write it as a mixed number.', R(7, 4), 'mixed', strat='Number line',
+  fig=NLF(0, 2, '1/4', 4, every=4, ask=['7/4'], fmt='mixed'), h='Each gap is 1/4.\nThe question mark is 3 gaps after 1.\nSo it is 1 3/4.')
+Q('L1', '2 = ☐/3. What number goes in the box?', 2 * 3, strat='Spot the structure',
+  h='1 whole is 3 thirds.\nSo 2 wholes are 2 × 3 = 6 thirds: 2 = 6/3.\nThe box is 6.')
+Q('L2', 'A cake is cut into 10 equal pieces. Ruby eats 3/10 of it and Jack eats 2/10. What fraction of the cake is left?', 1 - R(3, 10) - R(2, 10), 'frac', strat='Bar model',
+  h='The whole cake is 10/10.\nThey eat 3/10 + 2/10 = 5/10.\n10/10 − 5/10 = 5/10 left, which is the same as 1/2.')
+Q('L2', 'Which is larger, 3/4 or 5/8?', max(R(3, 4), R(5, 8)), 'frac', strat='Draw a diagram',
+  h='Change the quarters into eighths: 3/4 = 6/8.\n6/8 is more than 5/8.\nSo 3/4 is larger.')
+Q('L2', 'Hana has 11 quarters of a pizza. How many whole pizzas and quarters is that? Write it as a mixed number.', R(11, 4), 'mixed', strat='Draw a diagram',
+  h='4 quarters make 1 whole, so 8 quarters make 2 wholes.\n11 − 8 = 3 quarters left over.\nSo it is 2 3/4 pizzas.')
+Q('L2', 'How many thirds are in 2 1/3?', (2 + R(1, 3)) / R(1, 3), strat='Spot the structure', noun=('third', 'thirds'),
+  h='Each whole is 3 thirds, so 2 wholes are 6 thirds.\nAdd the extra third: 6 + 1 = 7 thirds.')
+Q('L2', 'Zara ran 7/4 km. Tom ran 1 1/2 km. Who ran further?', 'Zara', 'word', accept=['Zara', 'Zara ran further'], wrong=['Tom'], strat='Number line',
+  h='Write both in quarters: 7/4 km, and 1 1/2 = 6/4 km.\n7/4 is more than 6/4.\nSo Zara ran further.')
+Q('L2', 'The number line goes from 0 to 2 in thirds. What number is at point P? Write it as a mixed number.', R(5, 3), 'mixed', strat='Number line',
+  fig=NLF(0, 2, '1/3', 3, every=3, pts=[{'v': '5/3', 'l': 'P'}], fmt='mixed'), h='Each gap is 1/3.\nP is 2 gaps after 1.\nSo P is at 1 2/3.')
+Q('L2', '2/3 = ☐/12. What number goes in the box?', R(2, 3) * 12, strat='Spot the structure',
+  h='3 × 4 = 12, so each third is 4 twelfths.\n2 thirds are 2 × 4 = 8 twelfths.\nThe box is 8.')
+Q('L2', 'How many tenths are in 2 3/10?', (2 + R(3, 10)) / R(1, 10), strat='Spot the structure', noun=('tenth', 'tenths'),
+  h='Each whole is 10 tenths, so 2 wholes are 20 tenths.\nAdd 3 tenths: 20 + 3 = 23 tenths.')
+kp, lp = R(3, 8), R(1, 4)
+MC('Kai and Lena have pizzas of the same size. Kai cuts his into 8 equal slices and eats 3 of them. Lena cuts hers into 4 equal slices and eats 1. How much more pizza does Kai eat than Lena?', kp - lp,
+   [(F(kp - lp), kp - lp, None), ('2/4', R(2, 4), 'took the top and bottom numbers away: (3 − 1)/(8 − 4)'), (F(lp), lp, 'gave how much Lena ate'),
+    ('2 slices', R(2), 'compared slices of different sizes: 3 − 1'), (F(kp + lp), kp + lp, 'added the two amounts')],
+   'Change Lena\'s quarter into eighths: 1/4 = 2/8.\nKai eats 3/8 and Lena eats 2/8.\n3/8 − 2/8 = 1/8.', 'Draw a diagram')
+MC('Which fraction is NOT the same as 1/2?', True,
+   [('2/4', False, 'did not see that 2 is half of 4'), ('3/6', False, 'did not see that 3 is half of 6'), ('3/5', True, None),
+    ('4/8', False, 'did not see that 4 is half of 8'), ('5/10', False, 'did not see that 5 is half of 10')],
+   'A fraction is the same as 1/2 when its top number is half of its bottom number.\n2/4, 3/6, 4/8 and 5/10 all are.\n3 is not half of 5, so 3/5 is not the same as 1/2.', 'Spot the structure')
+rp = R(3) / R(1, 4)
+MC('A rope is 3 m long. It is cut into pieces that are each 1/4 m long. How many pieces are there?', rp,
+   [(rp, None), (R(4), 'counted the pieces in 1 m only'), (R(3 + 4), 'added 3 and 4'), (R(3, 4), 'found 1/4 of 3'), (rp - 1, 'counted the cuts, not the pieces')],
+   'Each metre makes 4 quarter-metre pieces.\n3 metres make 3 × 4 = 12 pieces.', 'Draw a diagram', fmt='frac')
+MC('Which number is between 1 1/4 and 1 3/4?', 1 + R(1, 2),
+   [(1 + R(1, 2), None), (R(1, 2), 'forgot the whole number 1'), (1 + R(1, 8), 'thought 1/8 is more than 1/4'),
+    (1 + R(4, 5), 'thought 4/5 is less than 3/4'), (1 + R(1, 4), 'chose one of the two ends')],
+   'In quarters: 1 1/4, then 1 2/4, then 1 3/4.\n1 2/4 is the same as 1 1/2.\nSo 1 1/2 is between them.', 'Number line', fmt='mixed')
+pz = (2 + R(1, 2)) / R(1, 4)
+MC('Jun has 2 1/2 pizzas. He cuts every pizza into quarters. How many quarters does he have?', pz,
+   [(pz, None), (R(2 * 4 + 1), 'counted the half pizza as 1 quarter'), (R(2 * 4), 'forgot the half pizza'), (R(3 * 4), 'counted 3 whole pizzas'),
+    (R(5), 'counted halves, not quarters')],
+   'Each whole pizza is 4 quarters: 2 × 4 = 8.\nHalf a pizza is 2 quarters.\n8 + 2 = 10 quarters.', 'Draw a diagram')
+fr10 = [R(3, 4), R(3, 8), R(1, 2), R(5, 8)]
+s10 = tuple(sorted(fr10)); lf = lambda t: ', '.join(F(z) for z in t)
+w1 = tuple(sorted(fr10, key=lambda z: (z.q, z.p)))
+w2 = tuple(sorted(fr10, reverse=True))
+w3 = (R(1, 2), R(3, 8), R(5, 8), R(3, 4))
+w4 = (R(3, 8), R(5, 8), R(1, 2), R(3, 4))
+MC('Which list of fractions is in order from smallest to largest?', s10,
+   [(lf(s10), s10, None), (lf(w1), w1, 'thought a bigger bottom number means a bigger fraction'), (lf(w2), w2, 'largest to smallest'),
+    (lf(w3), w3, 'thought 3/8 is larger than 1/2 because 3 is larger than 1'), (lf(w4), w4, 'put the eighths first, then the other fractions')],
+   'Change them all into eighths: 3/4 = 6/8, 3/8, 1/2 = 4/8, 5/8.\nIn order: 3/8, 4/8, 5/8, 6/8.\nSo the order is 3/8, 1/2, 5/8, 3/4.', 'Number line')
+
+# ============================================================================ Unit 11 Length (Years 3-4)
+unit(11)
+card('📏', 'Metres, centimetres and millimetres', '1 m = 100 cm and 1 cm = 10 mm.',
+     'Use metres (m) for long things like a room, centimetres (cm) for a book, and millimetres (mm) for very small things like an ant.',
+     f'A door is 2 m tall.\n2 m = 2 × 100 cm\n= {2 * 100} cm',
+     'thinking 1 m is 10 cm or 1 000 cm.'.replace('1 000', G(1000)))
+card('🔁', 'Changing metres to centimetres', 'Multiply by 100 to change metres to centimetres.',
+     'Every metre is 100 cm. A length like 1.5 m is 1 m and half a metre, which is 100 cm + 50 cm.',
+     f'Write 2.5 m in centimetres.\n2 m = 200 cm and 0.5 m = 50 cm\n2.5 m = {G(R("2.5") * 100)} cm',
+     'writing 2.5 m as 25 cm or 205 cm.')
+card('🔎', 'Centimetres and millimetres', 'Multiply by 10 to change centimetres to millimetres.',
+     'Every centimetre is 10 mm. To change millimetres to centimetres, divide by 10.',
+     f'Write 45 mm in centimetres.\n45 ÷ 10 = {G(R(45, 10))}\nSo 45 mm = {G(R(45, 10))} cm',
+     'dividing by 100 instead of 10 when changing millimetres to centimetres.')
+card('⚖️', 'Comparing lengths', 'Change every length into the same unit first.',
+     'To compare 1.4 m, 145 cm and 1 m 38 cm, write each one in centimetres: 140 cm, 145 cm and 138 cm.',
+     f'Which is longest: 1.4 m, 145 cm or 1 m 38 cm?\n= 140 cm, 145 cm, 138 cm\nThe longest is {max(140, 145, 138)} cm',
+     'choosing 1 m 38 cm because 38 looks like the biggest number.')
+Q('L1', 'How many centimetres are in 1 metre?', 100, 'len', unit='cm', strat='Convert units first', h='1 metre is 100 centimetres.\nSo 1 m = 100 cm.')
+Q('L1', 'How many millimetres are in 1 centimetre?', 10, 'len', unit='mm', strat='Convert units first', h='1 centimetre is 10 millimetres.\nSo 1 cm = 10 mm.')
+Q('L1', 'Write 3 m in centimetres.', 3 * 100, 'len', unit='cm', strat='Convert units first', h='1 m = 100 cm.\n3 m = 3 × 100 = 300 cm.')
+Q('L1', 'Write 2.5 m in centimetres.', R('2.5') * 100, 'len', unit='cm', strat='Convert units first', h='2 m = 200 cm and half a metre = 50 cm.\n200 + 50 = 250 cm.')
+Q('L1', 'Write 40 mm in centimetres.', R(40, 10), 'len', unit='cm', strat='Convert units first', h='10 mm = 1 cm.\n40 ÷ 10 = 4, so 40 mm = 4 cm.')
+Q('L1', 'Which unit would you use to measure the length of a football field: mm, cm or m?', 'm', 'word', accept=['m', 'metres', 'metre'], wrong=['cm', 'mm'],
+  strat='Convert units first', h='A football field is very long.\nMillimetres and centimetres are too small.\nUse metres (m).')
+Q('L1', 'A pencil is 15 cm long. A crayon is 9 cm long. How much longer is the pencil?', 15 - 9, 'len', unit='cm', strat='Bar model',
+  h='Find the difference.\n15 − 9 = 6.\nThe pencil is 6 cm longer.')
+Q('L1', 'Write 700 cm in metres.', R(700, 100), 'len', unit='m', strat='Convert units first', h='100 cm = 1 m.\n700 ÷ 100 = 7, so 700 cm = 7 m.')
+Q('L2', 'Which is longest: 1.4 m, 145 cm or 1 m 38 cm?', '145 cm', 'word', accept=['145 cm', '145cm', '145 centimetres', '145'], wrong=['1.4 m', '1 m 38 cm'],
+  strat='Convert units first', h='Change them all to centimetres.\n1.4 m = 140 cm and 1 m 38 cm = 138 cm.\n145 cm is the longest.')
+Q('L2', 'A rope is 2 m long. Sam cuts off 65 cm. How much rope is left, in centimetres?', 2 * 100 - 65, 'len', unit='cm', strat='Convert units first',
+  h='2 m = 200 cm.\n200 − 65 = 135.\nSo 135 cm is left.')
+Q('L2', "Mia's ribbon is 1 m 20 cm long. Ravi's ribbon is 85 cm long. How much longer is Mia's ribbon, in centimetres?", 100 + 20 - 85, 'len', unit='cm',
+  strat='Convert units first', h='1 m 20 cm = 120 cm.\n120 − 85 = 35.\nMia\'s ribbon is 35 cm longer.')
+Q('L2', 'Write 1 m 6 cm in centimetres.', 100 + 6, 'len', unit='cm', strat='Convert units first', h='1 m = 100 cm.\n100 + 6 = 106, so 1 m 6 cm = 106 cm.\nIt is not 160 cm: 6 cm is not 60 cm.')
+Q('L2', 'A snail crawls 8 mm every minute. How far does it crawl in 5 minutes? Give your answer in centimetres.', R(8 * 5, 10), 'len', unit='cm', strat='Convert units first',
+  h='8 × 5 = 40 mm.\n10 mm = 1 cm, so 40 mm = 4 cm.')
+Q('L2', 'Write 245 cm in metres.', R(245, 100), 'len', unit='m', mcm=True, strat='Convert units first', h='200 cm = 2 m and 45 cm = 0.45 m.\nSo 245 cm = 2.45 m.')
+Q('L2', 'Three pieces of wood are 45 cm, 30 cm and 25 cm long. They are put end to end. How long are they altogether, in metres?', R(45 + 30 + 25, 100), 'len', unit='m',
+  strat='Convert units first', h='45 + 30 + 25 = 100 cm.\n100 cm = 1 m.')
+Q('L2', 'A path is 9 m long. Each tile is 50 cm long. How many tiles fit along the path, end to end?', R(9 * 100, 50), strat='Convert units first',
+  noun=('tile', 'tiles'), h='9 m = 900 cm.\n900 ÷ 50 = 18.\nSo 18 tiles fit.')
+bm = R(2 * 100 + 40, 30)
+MC('Ella has a ribbon 2 m 40 cm long. Each bookmark needs 30 cm of ribbon. How many bookmarks can she make?', bm,
+   [(bm, None), (R(200 // 30), 'used only the 2 m (200 ÷ 30 is 6 with some left over)'), (R(240, 3), 'divided by 3, not 30'),
+    (R(240, 10), 'divided by 10, not 30'), (bm - 1, 'gave the number of cuts, not pieces')],
+   '2 m 40 cm = 240 cm.\n240 ÷ 30 = 8.\nSo she can make 8 bookmarks.', 'Convert units first')
+MC('Which length is the longest?', True,
+   [('1 m 58 cm', False, 'thought 58 cm is more than 0.6 m because 58 is more than 6'), ('1.6 m', True, None),
+    (f'{G(1500)} mm', False, 'chose the biggest number without changing the units'), ('1.09 m', False, 'read 1.09 m as 1 m 90 cm'),
+    ('145 cm', False, 'thought 145 is more than 1.6, so 145 cm is longer')],
+   f'Change each one to centimetres: 158 cm, 160 cm, {G(1500)} mm = 150 cm, 109 cm and 145 cm.\n160 cm is the longest.\nSo 1.6 m is the longest.', 'Convert units first')
+st = 100 - 3 * 18
+MC('Lucas has a stick 1 m long. He cuts off 3 pieces that are each 18 cm long. How long is the stick now?', st,
+   [(st, None), (R(3 * 18), 'gave the length cut off'), (R(100 - 2 * 18), 'cut off only 2 pieces'), (R(100 - 18), 'cut off only 1 piece'),
+    (R(1000 - 3 * 18), 'used 1 m = 1 000 cm')],
+   '3 pieces: 3 × 18 = 54 cm.\n1 m = 100 cm.\n100 − 54 = 46 cm.', 'Work step by step', fmt='cm')
+wm = R(35 * 4, 10)
+MC('A caterpillar is 35 mm long. A worm is 4 times as long. How long is the worm, in centimetres?', wm,
+   [(wm, None), (R(35 * 4), 'gave millimetres, not centimetres'), (R(35 + 4), 'added 4'), (R(35 * 4, 100), 'divided by 100, not 10'),
+    (R(35 + 4, 10), 'added 4, then changed to centimetres')],
+   '4 × 35 = 140 mm.\n10 mm = 1 cm, so 140 mm = 14 cm.', 'Convert units first', fmt='cm')
+tb = 4 * 100 - 85
+MC('A tree is 4 m tall. A bush is 85 cm tall. How much taller is the tree, in centimetres?', tb,
+   [(tb, None), (R(85 - 4), 'took 4 from 85 without changing the units'), (R(485), 'took the smaller digit from the larger in each column'),
+    (R(100 - 85), 'took 85 cm from 1 m, not 4 m'), (R(4 * 100 - 100), 'rounded the bush up to 1 m')],
+   '4 m = 400 cm.\n400 − 85 = 315.\nThe tree is 315 cm taller.', 'Convert units first', fmt='cm')
+fp = R(10, 2) + 1
+MC('Posts are put 2 m apart along a fence 10 m long. There is a post at each end. How many posts are there?', fp,
+   [(fp, None), (fp - 1, 'forgot the post at one end'), (fp - 2, 'forgot both end posts'), (R(10), 'put a post every metre'), (R(10 * 2), 'multiplied 10 by 2')],
+   'Draw it: posts at 0, 2, 4, 6, 8 and 10 m.\n10 ÷ 2 = 5 gaps, and there is one more post than gaps.\n5 + 1 = 6 posts.', 'Draw a diagram')
+
+# ============================================================================ Unit 12 Position on grid maps (Year 4)
+unit(12)
+card('🗺️', 'Grid references', 'Say the column letter first, then the row number.',
+     'On a grid map the columns are lettered A, B, C… from the left, and the rows are numbered 1, 2, 3… from the bottom. B3 means column B, row 3.',
+     f'Start in B3 and move 2 squares right.\nThe row stays 3; the letter moves on 2: B, C, D\nYou are in {cell_move("B3", 2, 0)}',
+     'giving the row number first, like 3B, or counting the start square as one of the moves.')
+card('🧭', 'Directions', 'North is up, south is down, east is right and west is left.',
+     'A compass shows north (N). Going clockwise from north you meet east, south and west. North is opposite south; east is opposite west.',
+     f'From C4 you walk to C1.\nThe row number goes down from 4 to 1, so you walk down the map\nYou walk south',
+     'mixing up east and west.')
+card('🔄', 'Quarter and half turns', 'A quarter turn moves you to the next direction; a half turn faces the opposite way.',
+     'Clockwise is the way clock hands turn. A quarter turn clockwise from north faces east. A half turn is 2 quarter turns.',
+     f'Face north. Make a half turn.\nNorth → east → south (2 quarter turns)\nYou face {turn("north", 2)}',
+     'turning anticlockwise when the question says clockwise.')
+card('🚶', 'Routes', 'Count the squares along each straight part, then add.',
+     'A route moves along rows and columns. Count the squares moved in each straight part of the route, then add the parts.',
+     f'A1 to D1, then D1 to D3:\n3 squares right + 2 squares up\n= {3 + 2} squares',
+     'counting the start square as one of the squares moved.')
+Q('L1', 'On the grid map, which square is 3 squares to the right of the tree?', cell_move('B4', 3, 0), 'cell', strat='Draw a diagram',
+  fig=GM(6, 5, marks=[('B4', 'Tree')], need='R'), h='The tree is in B4.\nMove 3 letters along: C, D, E. The row stays 4.\nSo it is E4.')
+Q('L1', 'Which square is 3 squares up from D1?', cell_move('D1', 0, 3), 'cell', strat='Draw a diagram',
+  h='Going up, the letter stays D.\nThe row goes 1 → 2 → 3 → 4.\nSo it is D4.')
+Q('L1', 'You face north and make a half turn. Which way do you face now?', turn('north', 2), 'word', accept=['south', 'S'], wrong=['north', 'east', 'west'],
+  strat='Count in layers / Visualise', h='A half turn faces the opposite way.\nThe opposite of north is south.')
+Q('L1', 'You face east and make a quarter turn anticlockwise. Which way do you face now?', turn('east', -1), 'word', accept=['north', 'N'], wrong=['south', 'west'],
+  strat='Count in layers / Visualise', h='Anticlockwise from east goes back towards north.\nOne quarter turn anticlockwise from east faces north.')
+Q('L1', 'In a grid reference like C5, does the letter tell you the column or the row?', 'column', 'word', accept=['column', 'the column'], wrong=['row', 'the row'],
+  strat='Draw a diagram', h='The letter is first: it tells you the column.\nThe number tells you the row.')
+rt = ['A1', 'D1', 'D3', 'F3']
+Q('L1', 'Follow the route on the grid map from the ring to the arrow. How many squares does it move to the right altogether?', 3 + 2, strat='Draw a diagram',
+  noun=('square', 'squares'), fig=GM(6, 4, route=rt), h='Look at the parts that go right.\nA1 to D1 is 3 squares right; D3 to F3 is 2 squares right.\n3 + 2 = 5 squares.')
+Q('L1', 'Which square is 1 square left and 1 square down from C3?', cell_move('C3', -1, -1), 'cell', strat='Draw a diagram',
+  h='1 left: C becomes B.\n1 down: 3 becomes 2.\nSo it is B2.')
+Q('L1', 'Which direction is opposite west?', turn('west', 2), 'word', accept=['east', 'E'], wrong=['west', 'north', 'south'],
+  strat='Count in layers / Visualise', h='West is to the left; the opposite way is to the right.\nThat is east.')
+Q('L2', 'A robot is in square E5. It moves 2 squares left and then 3 squares down. Which square is it in now?', cell_move('E5', -2, -3), 'cell',
+  strat='Draw a diagram', fig=GM(6, 5, marks=[('E5', 'Robot')], need='H'), h='2 left: E → D → C.\n3 down: 5 → 4 → 3 → 2.\nSo the robot is in C2.')
+Q('L2', 'You face south. You make a quarter turn clockwise, then another quarter turn clockwise. Which way do you face now?', turn('south', 2), 'word',
+  accept=['north', 'N'], wrong=['south', 'east', 'west'], strat='Count in layers / Visualise',
+  h='South → west is one quarter turn clockwise.\nWest → north is the second.\nSo you face north.')
+r2 = ['A1', 'A3', 'E3', 'E4']
+Q('L2', 'The route goes from home to school. How many squares long is the route?', 2 + 4 + 1, strat='Draw a diagram', noun=('square', 'squares'),
+  fig=GM(6, 4, marks=[('A1', 'Home'), ('E4', 'School')], route=r2), h='Count each straight part: up 2, right 4, up 1.\n2 + 4 + 1 = 7 squares.')
+Q('L2', 'Which square is 1 square up and 1 square to the right of C2?', cell_move('C2', 1, 1), 'cell', strat='Draw a diagram',
+  h='1 right: C becomes D.\n1 up: 2 becomes 3.\nSo it is D3.')
+Q('L2', 'On a grid map, north is up. Mia walks from C4 to C1. Which direction does she walk?', 'south', 'word', accept=['south', 'S'], wrong=['north', 'east', 'west'],
+  strat='Draw a diagram', h='The letter stays C, so she walks along a column.\nThe row goes down from 4 to 1.\nDown the map is south.')
+Q('L2', 'You face north. You make three quarter turns anticlockwise. Which way do you face now?', turn('north', -3), 'word', accept=['east', 'E'], wrong=['west', 'north', 'south'],
+  strat='Count in layers / Visualise', h='Anticlockwise from north: west, then south, then east.\nSo you face east.')
+Q('L2', 'A grid map has columns A to F and rows 1 to 5. How many squares does it have?', 6 * 5, strat='Spot the structure', noun=('square', 'squares'),
+  h='A to F is 6 columns.\nThere are 5 rows.\n6 × 5 = 30 squares.')
+Q('L2', 'The library is in D2. The pool is 3 squares left and 2 squares up from the library. Which square is the pool in?', cell_move('D2', -3, 2), 'cell',
+  strat='Draw a diagram', h='3 left: D → C → B → A.\n2 up: 2 → 3 → 4.\nSo the pool is in A4.')
+f12 = turn(turn('west', 2), -1)
+MC('You face west. You make a half turn, then a quarter turn anticlockwise. Which way do you face now?', f12.capitalize(),
+   [('North', 'North', None), ('South', 'South', 'turned the quarter turn clockwise instead of anticlockwise'), ('East', 'East', 'stopped after the half turn'),
+    ('West', 'West', 'thought a half turn brings you back to the start'), ('North-west', 'North-west', 'made only half of the quarter turn')],
+   'A half turn from west faces east.\nA quarter turn anticlockwise from east faces north.\nSo you face north.', 'Count in layers / Visualise')
+MC('Kai walks from his home to the park. He moves only right or up, one square at a time. What is the smallest number of squares he moves?', 4 + 3,
+   [(R(4 + 3), None), (R(3), 'counted only the moves up'), (R(4), 'counted only the moves right'), (R(4 + 3 + 1), 'counted the start square as well'),
+    (R(4 * 3), 'multiplied the moves right by the moves up')],
+   'Home is in A1 and the park is in E4.\nRight: A to E is 4 squares. Up: 1 to 4 is 3 squares.\n4 + 3 = 7 squares.', 'Draw a diagram',
+   fig=GM(6, 5, marks=[('A1', 'Home'), ('E4', 'Park')], compass=True, need='R'))
+t3 = cell_move(cell_move(cell_move('B2', 0, 3), 2, 0), 0, -1)
+MC('On a treasure map you start in B2. You go 3 squares north, then 2 squares east, then 1 square south. Which square are you in?', t3,
+   [(t3, t3, None), (cell_move('B2', 2, 3), cell_move('B2', 2, 3), 'missed the last move south'),
+    (cell_move('B2', 3, 1), cell_move('B2', 3, 1), 'mixed up north and east'),
+    (cell_move('B2', 2, 4), cell_move('B2', 2, 4), 'went 1 square north at the end, not south'),
+    (cell_move('B2', 1, 1), cell_move('B2', 1, 1), 'counted the start square as one of the moves each time')],
+   'North is up: B2 → B5.\nEast is right: B5 → D5.\nSouth is down: D5 → D4.', 'Draw a diagram', fig=GM(6, 6, marks=[('B2', 'Start')], compass=True, need='H'))
+MC('You face east. Which turn makes you face west?', True,
+   [('a quarter turn clockwise', False, 'a quarter turn clockwise from east faces south'), ('a half turn', True, None),
+    ('a quarter turn anticlockwise', False, 'a quarter turn anticlockwise from east faces north'), ('a full turn', False, 'a full turn brings you back to east'),
+    ('three quarter turns clockwise', False, 'three quarter turns clockwise from east face north')],
+   'West is the opposite way to east.\nTo face the opposite way, make a half turn.', 'Count in layers / Visualise')
+nc, nr = 8, 6
+MC('A grid map has columns A to H and rows 1 to 6. How many squares are in column C or in row 2 (or in both)?', nr + nc - 1,
+   [(R(nr + nc - 1), None), (R(nr + nc), 'counted square C2 twice'), (R(nc * nr), 'counted every square on the map'), (R(nr), 'counted only column C'),
+    (R(nc), 'counted only row 2')],
+   'Column C has 6 squares (rows 1 to 6).\nRow 2 has 8 squares (A to H).\nC2 is in both, so count it once: 6 + 8 − 1 = 13.', 'List systematically')
+p6 = cell_move(cell_move('A1', 0, 3), 2, 0)
+MC('Ruby starts in A1, facing north. She walks forward 3 squares, makes a quarter turn clockwise and walks forward 2 squares. Which square is she in?', p6,
+   [(p6, p6, None), ('B3', 'B3', 'counted the start square as one of the steps each time'), ('D3', 'D3', 'walked east first, then north'),
+    ('A6', 'A6', 'walked all 5 squares north'), ('C3', 'C3', 'walked only 2 squares north')],
+   'Facing north, forward 3: A1 → A4.\nA quarter turn clockwise from north faces east.\nForward 2: A4 → C4.', 'Draw a diagram')
+
+# ============================================================================ Unit 13 Angles (Years 3-4)
+unit(13)
+card('📐', 'Angles and turns', 'An angle is the amount of turn between two arms.',
+     'An angle is made where two lines meet. The size of the angle is how far one arm turns to reach the other, not how long the arms are.',
+     'A door opens a little, then wide open.\nThe arms are the same length both times\nThe wide-open door makes the larger angle',
+     'thinking an angle with longer arms is a larger angle.')
+card('⬛', 'Right angles', 'A right angle is a quarter turn, like the corner of a page.',
+     'A right angle is a square corner. Two right angles make a straight angle (a half turn). Four right angles make a full turn.',
+     f'How many right angles in a full turn?\na quarter turn is 1 right angle; a full turn is 4 quarter turns\n= {4} right angles',
+     'thinking a half turn is 1 right angle.')
+card('🔺', 'Acute, obtuse and straight', 'Compare each angle with a right angle.',
+     'An acute angle is smaller than a right angle. An obtuse angle is larger than a right angle but smaller than a straight angle. A straight angle is a half turn.',
+     f'At 2 o\'clock the hands are close together\nthe angle is smaller than a right angle\nso it is {angle_kind(hands_angle(2))}',
+     'calling every angle that is not a right angle obtuse.')
+card('🕒', 'Turns on a clock', 'The minute hand makes a quarter turn every 15 minutes.',
+     'From 12 to 3 the minute hand turns one right angle (15 minutes). In one hour it makes a full turn: 4 right angles.',
+     f'The minute hand turns from 12 to 9.\n12 → 3 → 6 → 9\n= {3} right angles',
+     'turning the minute hand the wrong way round the clock.')
+Q('L1', 'What is an angle smaller than a right angle called?', 'acute', 'word', accept=['acute', 'acute angle', 'an acute angle'], wrong=['obtuse', 'right angle'],
+  strat='Count in layers / Visualise', h='An angle smaller than a right angle is acute.')
+Q('L1', 'How many right angles make a half turn?', 2, strat='Count in layers / Visualise', noun=('right angle', 'right angles'),
+  h='A quarter turn is 1 right angle.\nA half turn is 2 quarter turns, so it is 2 right angles.')
+Q('L1', 'What do we call the angle of a quarter turn?', 'right angle', 'word', accept=['right angle', 'a right angle', 'right angles'], wrong=['acute', 'straight angle'],
+  strat='Count in layers / Visualise', h='A quarter turn is a right angle, like the corner of a page.')
+Q('L1', "At 6 o'clock, what kind of angle do the clock hands make?", angle_kind(hands_angle(6)), 'word', accept=['straight angle', 'a straight angle', 'straight'],
+  wrong=['right angle', 'obtuse'], strat='Count in layers / Visualise', fig={'t': 'clock', 'need': 'H', 'h': 6, 'm': 0},
+  h='At 6 o\'clock the hands point to 12 and 6.\nThey make one straight line: a half turn.\nSo it is a straight angle.')
+Q('L1', 'How many right angles does a square have?', 4, strat='Spot the structure', noun=('right angle', 'right angles'),
+  h='Every corner of a square is a right angle.\nA square has 4 corners, so it has 4 right angles.')
+Q('L1', 'Is angle a smaller or larger than a right angle?', 'larger', 'word', accept=['larger', 'bigger', 'larger than a right angle', 'bigger than a right angle'],
+  wrong=['smaller', 'smaller than a right angle'], strat='Count in layers / Visualise', fig={'t': 'angpoint', 'need': 'R', 'rays': [0, 130], 'labels': ['a', None]},
+  h='Picture a square corner at the point.\nThe arm of angle a turns further than the square corner.\nSo angle a is larger than a right angle.')
+Q('L1', 'What is an angle that is larger than a right angle but smaller than a straight angle called?', 'obtuse', 'word', accept=['obtuse', 'obtuse angle', 'an obtuse angle'],
+  wrong=['acute', 'right angle'], strat='Count in layers / Visualise', h='Between a right angle and a straight angle is an obtuse angle.')
+Q('L1', 'The minute hand turns from 12 to 6. What fraction of a full turn is that?', R(6, 12), 'frac', accept=['a half', 'half', 'a half turn', 'half a turn'],
+  strat='Count in layers / Visualise', h='A full turn goes all the way round, from 12 back to 12.\n12 to 6 is half of the way round.\nSo it is 1/2 of a full turn.')
+Q('L2', "At 2 o'clock, is the smaller angle between the clock hands acute, a right angle or obtuse?", angle_kind(hands_angle(2)), 'word',
+  accept=['acute', 'acute angle', 'an acute angle'], wrong=['obtuse', 'right angle'], strat='Count in layers / Visualise',
+  fig={'t': 'clock', 'need': 'H', 'h': 2, 'm': 0}, h='At 3 o\'clock the hands make a right angle.\nAt 2 o\'clock the hour hand is closer to 12.\nSo the angle is smaller than a right angle: acute.')
+Q('L2', "At 5 o'clock, is the smaller angle between the clock hands acute, a right angle or obtuse?", angle_kind(hands_angle(5)), 'word',
+  accept=['obtuse', 'obtuse angle', 'an obtuse angle'], wrong=['acute', 'right angle'], strat='Count in layers / Visualise',
+  fig={'t': 'clock', 'need': 'H', 'h': 5, 'm': 0}, h='At 3 o\'clock the hands make a right angle; at 6 o\'clock a straight angle.\n5 o\'clock is between them.\nSo the angle is obtuse.')
+Q('L2', 'The minute hand turns clockwise from 12 to 9. How many right angles does it turn?', 3, strat='Count in layers / Visualise', noun=('right angle', 'right angles'),
+  h='12 to 3 is 1 right angle, 3 to 6 is another, 6 to 9 is a third.\nSo it turns 3 right angles.')
+Q('L2', 'Which angle is a right angle, a or b?', 'b', 'word', accept=['b', 'angle b'], wrong=['a', 'angle a'], strat='Count in layers / Visualise',
+  fig={'t': 'angpoint', 'need': 'R', 'rays': [0, 50, 140], 'labels': ['a', 'b', None]}, h='Picture the corner of a page at the point.\nAngle a is smaller than the corner.\nAngle b fits the corner exactly, so b is the right angle.')
+Q('L2', 'How many right angles does the minute hand turn from 3:00 to 4:00?', 4, strat='Count in layers / Visualise', noun=('right angle', 'right angles'),
+  h='In one hour the minute hand goes all the way round.\nA full turn is 4 right angles.')
+Q('L2', 'Which is larger: an obtuse angle or a straight angle?', 'straight angle', 'word', accept=['straight angle', 'a straight angle', 'straight'],
+  wrong=['obtuse angle', 'an obtuse angle', 'obtuse'], strat='Count in layers / Visualise', h='An obtuse angle is always smaller than a straight angle.\nSo the straight angle is larger.')
+Q('L2', 'How many right angles are in two full turns?', 2 * 4, strat='Spot the structure', noun=('right angle', 'right angles'),
+  h='One full turn is 4 right angles.\nTwo full turns are 2 × 4 = 8 right angles.')
+Q('L2', 'A triangle has one right angle. Can it also have an obtuse angle?', 'no', 'word', accept=['no'], wrong=['yes'], strat='Count in layers / Visualise',
+  h='A right angle and an obtuse angle together are more than a straight angle.\nThe three angles of a triangle together make only a straight angle.\nSo no, it cannot.')
+mt = (60 + 15) // 15
+MC('How many right angles does the minute hand turn from 6:45 to 8:00?', mt,
+   [(R(mt), None), (R(1), 'counted only to 7:00'), (R(4), 'counted one full turn only'), (R(mt + 1), 'counted the start quarter as well'), (R(75), 'gave the minutes, not the right angles')],
+   'From 6:45 to 7:00 the minute hand turns from 9 to 12: 1 right angle.\nFrom 7:00 to 8:00 it makes a full turn: 4 right angles.\n1 + 4 = 5 right angles.', 'Count in layers / Visualise')
+MC('At which time do the clock hands make an obtuse angle?', True,
+   [("3 o'clock", False, "3 o'clock makes a right angle, not an obtuse angle"), ("1 o'clock", False, "1 o'clock makes an acute angle"),
+    ("4 o'clock", True, None), ("6 o'clock", False, "6 o'clock makes a straight angle"), ("12 o'clock", False, "at 12 o'clock both hands point the same way")],
+   "At 3 o'clock the hands make a right angle, and at 6 o'clock a straight angle.\n4 o'clock is between them.\nSo the angle at 4 o'clock is obtuse.", 'Count in layers / Visualise')
+q1, q2 = DIRS.index('west') - DIRS.index('north'), (DIRS.index('south') - DIRS.index('west')) % 4
+MC('Lena faces north. She turns clockwise until she faces west. Then she turns clockwise again until she faces south. How many right angles has she turned altogether?', q1 + q2,
+   [(R(q1 + q2), None), (R(1 + 1), 'turned anticlockwise both times'), (R(q1), 'counted only the first turn'), (R(q1 + 1), 'went the short way from west to south'),
+    (R(q1 + 2), 'thought west and south are opposite')],
+   'North to west clockwise: east, south, west = 3 right angles.\nWest to south clockwise: north, east, south = 3 right angles.\n3 + 3 = 6 right angles.', 'Count in layers / Visualise')
+rs = 3 * 2
+MC('How many right angles make 3 straight angles?', rs,
+   [(R(rs), None), (R(3), 'counted the straight angles, not the right angles'), (R(3 * 3), 'thought a straight angle is 3 right angles'),
+    (R(3 * 4), 'thought a straight angle is 4 right angles'), (R(3 + 2), 'added 3 and 2')],
+   'A straight angle is a half turn: 2 right angles.\n3 straight angles are 3 × 2 = 6 right angles.', 'Spot the structure')
+ra = 3 * 4 + 2 * 1
+MC('How many right angles are there in 3 squares and 2 right-angled triangles altogether?', ra,
+   [(R(ra), None), (R(3 * 4), 'forgot the triangles'), (R(3 + 2), 'counted the shapes'), (R(3 * 4 + 2 * 2), 'gave each triangle 2 right angles'),
+    (R(3 * 4 + 2 * 3), 'thought a triangle has 3 right angles')],
+   'Each square has 4 right angles: 3 × 4 = 12.\nEach right-angled triangle has 1: 2 × 1 = 2.\n12 + 2 = 14 right angles.', 'Spot the structure')
+MC('Angles a and b are side by side. What kind of angle do a and b make together?', True,
+   [('a straight angle', True, None), ('an obtuse angle', False, 'looked only at angle b'), ('an acute angle', False, 'looked only at angle a'),
+    ('a right angle', False, 'thought an acute and an obtuse angle make a right angle'), ('a full turn', False, 'also counted the angle below the line')],
+   'The outer arms of a and b make one straight line.\nSo a and b together make a half turn: a straight angle.', 'Count in layers / Visualise',
+   fig={'t': 'angpoint', 'need': 'R', 'rays': [0, 70, 180], 'lines': [[0, 2]], 'labels': ['a', 'b', None]})
+
+# ============================================================================ Unit 14 Shapes and their features (Year 3)
+unit(14)
+card('🔷', 'Naming shapes by their sides', 'Count the straight sides to name the shape.',
+     'A triangle has 3 sides, a quadrilateral 4, a pentagon 5, a hexagon 6 and an octagon 8. A shape has as many corners as sides.',
+     f'A shape has 6 straight sides.\nIt has 6 corners too\nIt is a hexagon',
+     'mixing up hexagon (6 sides) and octagon (8 sides).')
+card('▭', 'Special quadrilaterals', 'Look at the sides and the corners.',
+     'A square has 4 equal sides and 4 right angles. A rectangle has 4 right angles and opposite sides equal. A rhombus has 4 equal sides but need not have right angles.',
+     'Is a square a rectangle?\nA square has 4 right angles and its opposite sides are equal\nSo yes: a square is a special rectangle',
+     'thinking a shape cannot be a square and a rectangle at the same time.')
+card('🛤️', 'Parallel sides', 'Parallel lines go the same way and never meet.',
+     'Two sides are parallel when they point the same way and stay the same distance apart, like the rails of a train track.',
+     f'How many pairs of parallel sides has a rectangle?\ntop and bottom; left and right\n= {2} pairs',
+     'thinking sides must be the same length to be parallel.')
+card('🦋', 'Lines of symmetry', 'Fold along the line: the two halves match exactly.',
+     'A line of symmetry cuts a shape into two halves that match when you fold. A square has 4 lines of symmetry; a rectangle that is not a square has 2.',
+     f'A regular hexagon:\n3 lines through opposite corners + 3 lines through the middles of opposite sides\n= {3 + 3} lines of symmetry',
+     'counting the diagonals of a rectangle as lines of symmetry.')
+Q('L1', 'What is a shape with 5 straight sides called?', 'pentagon', 'word', accept=['pentagon', 'a pentagon', 'pentagons'], wrong=['hexagon', 'octagon'],
+  strat='List systematically', h='A shape with 5 straight sides is a pentagon.')
+Q('L1', 'How many sides does an octagon have?', 8, strat='List systematically', noun=('side', 'sides'), h='Octo means 8.\nAn octagon has 8 sides.')
+Q('L1', 'How many corners does a hexagon have?', 6, strat='List systematically', noun=('corner', 'corners', 'vertex', 'vertices'),
+  h='A hexagon has 6 sides.\nA shape has as many corners as sides, so it has 6 corners.')
+Q('L1', 'Which shape has 4 equal sides and 4 right angles?', 'square', 'word', accept=['square', 'a square', 'squares'], wrong=['rectangle', 'rhombus'],
+  strat='Spot the structure', h='4 equal sides and 4 right angles: that is a square.')
+Q('L1', 'How many lines of symmetry does a rectangle that is not a square have?', 2, strat='Count in layers / Visualise', noun=('line', 'lines', 'line of symmetry', 'lines of symmetry'),
+  h='Fold it top to bottom: the halves match. Fold it left to right: they match.\nFolding along a diagonal does not match.\nSo it has 2 lines of symmetry.')
+Q('L1', 'How many lines of symmetry does a square have?', 4, strat='Count in layers / Visualise', noun=('line', 'lines', 'line of symmetry', 'lines of symmetry'),
+  h='Up and down, across, and along both diagonals.\nSo a square has 4 lines of symmetry.')
+Q('L1', 'What is a shape with 4 straight sides called?', 'quadrilateral', 'word', accept=['quadrilateral', 'a quadrilateral', 'quadrilaterals'], wrong=['pentagon', 'triangle'],
+  strat='List systematically', h='Quad means 4.\nA shape with 4 straight sides is a quadrilateral.')
+sy = ['......', '.####.', '..##..', '..##..', '......']
+Q('L1', 'Is the dashed line a line of symmetry of the shaded shape?', 'yes', 'word', accept=['yes'], wrong=['no'], strat='Count in layers / Visualise',
+  fig=SQ(6, 5, [sy], line={'x': 3}), h='Fold along the dashed line.\nEach row has the same number of shaded squares on each side.\nThe halves match, so yes.')
+Q('L2', 'I have 4 sides. My opposite sides are equal and parallel, and all my angles are right angles, but my sides are not all equal. What am I?', 'rectangle', 'word',
+  accept=['rectangle', 'a rectangle', 'rectangles'], wrong=['square', 'rhombus'], strat='Spot the structure',
+  h='4 right angles and opposite sides equal: a rectangle or a square.\nThe sides are not all equal, so it is not a square.\nIt is a rectangle.')
+Q('L2', 'How many more sides does a hexagon have than a pentagon?', 6 - 5, strat='List systematically', noun=('side', 'sides'),
+  h='A hexagon has 6 sides and a pentagon has 5.\n6 − 5 = 1 more side.')
+Q('L2', 'Jack draws 2 triangles and 3 squares. How many corners do his shapes have altogether?', 2 * 3 + 3 * 4, strat='Work step by step', noun=('corner', 'corners'),
+  h='2 triangles: 2 × 3 = 6 corners.\n3 squares: 3 × 4 = 12 corners.\n6 + 12 = 18 corners.')
+Q('L2', 'How many pairs of parallel sides does a regular hexagon have?', 6 // 2, strat='Count in layers / Visualise', noun=('pair', 'pairs'),
+  fig={'t': 'polygon', 'need': 'H', 'regular': 6}, h='Each side of a regular hexagon is parallel to the side opposite it.\n6 sides make 6 ÷ 2 = 3 pairs.')
+Q('L2', 'How many lines of symmetry does a regular pentagon have?', 5, strat='Count in layers / Visualise', noun=('line', 'lines', 'line of symmetry', 'lines of symmetry'),
+  h='Each line goes from a corner to the middle of the opposite side.\nThere are 5 corners, so there are 5 lines of symmetry.')
+Q('L2', 'How many of these capital letters have a line of symmetry: A, F, H, J?', 2, strat='List systematically', noun=('letter', 'letters'),
+  h='A folds down the middle. H folds down the middle and across.\nF and J do not fold onto themselves.\nSo 2 letters: A and H.')
+Q('L2', 'A shape has 4 sides. Only 2 of its sides are parallel. Could it be a rectangle?', 'no', 'word', accept=['no'], wrong=['yes'], strat='Spot the structure',
+  h='A rectangle has 2 pairs of parallel sides: all 4 sides are in a pair.\nThis shape has only 2 parallel sides, so it is not a rectangle.')
+Q('L2', 'Which has more lines of symmetry: a square or a rectangle that is not a square?', 'square', 'word', accept=['square', 'a square', 'the square'],
+  wrong=['rectangle', 'a rectangle'], strat='Count in layers / Visualise', h='A square has 4 lines of symmetry.\nA rectangle that is not a square has 2.\nSo the square has more.')
+MC('I have 4 sides. I have exactly 2 lines of symmetry and no right angles. What am I?', True,
+   [('a square', False, 'a square has 4 lines of symmetry and 4 right angles'), ('a rectangle', False, 'a rectangle has right angles'), ('a rhombus', True, None),
+    ('a kite', False, 'a kite has only 1 line of symmetry'), ('a parallelogram', False, 'a parallelogram (not a rhombus or rectangle) has no line of symmetry')],
+   'No right angles: not a square or a rectangle.\nA kite has 1 line of symmetry and a parallelogram has none.\nA rhombus folds along both diagonals: 2 lines.', 'Spot the structure')
+MC('How many lines of symmetry does a regular hexagon have?', 6,
+   [(R(6), None), (R(3), 'counted only the lines through opposite corners'), (R(2), 'counted only the up-and-down and across lines'),
+    (R(12), 'counted each line twice, once at each end'), (R(1), 'counted only the up-and-down line')],
+   '3 lines go through opposite corners.\n3 lines go through the middles of opposite sides.\n3 + 3 = 6 lines of symmetry.', 'Count in layers / Visualise')
+sd = 3 * 3 + 2 * 4 + 5
+MC('Hana draws 3 triangles, 2 squares and 1 pentagon. How many sides do her shapes have altogether?', sd,
+   [(R(sd), None), (R(3 + 2 + 1), 'counted the shapes, not the sides'), (R(3 * 3 + 2 * 4 + 4), 'thought a pentagon has 4 sides'),
+    (R(3 * 3 + 2 * 4 + 6), 'thought a pentagon has 6 sides'), (R(3 + 4 + 5), 'counted the sides of one of each shape')],
+   '3 triangles: 3 × 3 = 9 sides.\n2 squares: 2 × 4 = 8 sides.\n1 pentagon: 5 sides.\n9 + 8 + 5 = 22 sides.', 'Work step by step')
+plus = ['.....', '..#..', '.###.', '..#..', '.....']
+MC('How many lines of symmetry does the shaded shape have?', 4,
+   [(R(4), None), (R(1), 'found only the up-and-down line'), (R(2), 'found only the up-and-down and across lines'), (R(3), 'missed one of the slanting lines'),
+    (R(8), 'counted each line twice, once at each end')],
+   'Fold up and down, and across: the halves match.\nFold along each slanting line through the corners of the middle square: they match too.\nSo there are 4 lines of symmetry.',
+   'Count in layers / Visualise', fig=SQ(5, 5, [plus]))
+MC('Which of these is true?', True,
+   [('A square is a special rectangle.', True, None), ('A rectangle always has 4 equal sides.', False, 'mixed up a rectangle and a square'),
+    ('A triangle can have 2 parallel sides.', False, 'thought any 2 sides can be parallel'), ('A hexagon has 8 corners.', False, 'mixed up a hexagon and an octagon'),
+    ('Every quadrilateral has a line of symmetry.', False, 'thought every 4-sided shape folds in half exactly')],
+   'A square has 4 right angles and opposite sides equal, so it is a rectangle.\nIt is a special one because all 4 sides are equal.', 'Spot the structure')
+MC('How many pairs of parallel sides does a regular octagon have?', 8 // 2,
+   [(R(4), None), (R(8), 'counted the sides, not the pairs'), (R(2), 'found only the top-and-bottom and left-and-right pairs'), (R(3), 'missed one of the slanting pairs'),
+    (R(0), 'thought slanting sides cannot be parallel')],
+   'Each side of a regular octagon is parallel to the side opposite it.\n8 sides make 8 ÷ 2 = 4 pairs.', 'Count in layers / Visualise',
+   fig={'t': 'polygon', 'need': 'H', 'regular': 8})
+
+# ============================================================================ Unit 15 Combining, splitting and moving shapes (Years 3-4)
+unit(15)
+card('🧩', 'Combining shapes', 'Join shapes along matching sides to make new shapes.',
+     'Two equal squares joined side to side make a rectangle. Two equal right-angled triangles can make a square, a larger triangle or a parallelogram.',
+     'Join 2 equal squares along one side.\n2 squares side by side: 2 long, 1 wide\nThey make a rectangle',
+     'joining shapes with a gap or an overlap.')
+card('✂️', 'Splitting shapes', 'Cut a shape into parts; the parts together are the whole shape.',
+     'A cut along a diagonal splits a square into 2 equal triangles. Cutting along both diagonals makes 4 equal triangles.',
+     f'Cut a square into 4 equal smaller squares.\none cut down the middle, one cut across\n= {2} cuts',
+     'thinking every cut makes only one new piece.')
+card('↔️', 'Slides, flips and turns', 'A slide moves, a flip mirrors, a turn spins.',
+     'A slide moves a shape without turning it. A flip turns it over, like a mirror image. A turn spins it about a point, like a clock hand.',
+     'The letter F slides 3 squares to the right.\nIt still faces the same way\nIt is a slide, not a flip',
+     'calling a flip a turn because the shape looks different.')
+card('🔁', 'Half turns and quarter turns', 'Some shapes look the same after a half turn.',
+     'A half turn is two quarter turns. Letters like S, Z and N look the same after a half turn; letters like F and L do not.',
+     f'Make 3 quarter turns clockwise.\nTo get back to the start you need 4 quarter turns\n= {4 - 3} more quarter turn clockwise',
+     'thinking a turn and a flip always give the same shape.')
+Q('L1', 'You cut a square into 4 equal smaller squares with straight cuts. How many cuts do you need?', 2, strat='Draw a diagram', noun=('cut', 'cuts'),
+  h='One cut down the middle makes 2 rectangles.\nOne cut across the middle splits each of them in two.\nSo 2 cuts.')
+Q('L1', 'When you slide a shape, does it change its size?', 'no', 'word', accept=['no'], wrong=['yes'], strat='Count in layers / Visualise',
+  h='A slide only moves the shape.\nIts size and shape stay the same.')
+Q('L1', 'A shape is turned over like a page in a book. Is that a slide, a flip or a turn?', 'flip', 'word', accept=['flip', 'a flip'], wrong=['slide', 'turn'],
+  strat='Count in layers / Visualise', h='Turning a shape over makes its mirror image.\nThat is a flip.')
+Q('L1', 'A square is cut along both of its diagonals. How many triangles do you get?', 4, strat='Draw a diagram', noun=('triangle', 'triangles'),
+  h='The two diagonals cross in the middle.\nThey cut the square into 4 equal triangles.')
+Q('L1', 'A shape spins about a point, like the hands of a clock. Is that a slide, a flip or a turn?', 'turn', 'word', accept=['turn', 'a turn'], wrong=['slide', 'flip'],
+  strat='Count in layers / Visualise', h='Spinning about a point is a turn.')
+Q('L1', 'A rectangle is 3 squares long and 2 squares wide. How many small squares make it?', 3 * 2, strat='Spot the structure', noun=('square', 'squares'),
+  h='There are 2 rows of 3 squares.\n2 × 3 = 6 squares.')
+Q('L1', 'Which letter looks the same after a half turn: Z, E or K?', 'Z', 'word', accept=['Z'], wrong=['E', 'K'], strat='Count in layers / Visualise',
+  h='Turn the page upside down.\nZ still looks like Z. E and K do not.')
+la = {(0, 0), (1, 0), (2, 0), (2, 1)}
+Q('L1', 'Shape A moves to shape B. Is that a slide, a flip or a turn?', 'slide', 'word', accept=['slide', 'a slide'], wrong=['flip', 'turn'],
+  strat='Count in layers / Visualise', fig=SQ(8, 4, [(sq_rows(la, 8, 4, 1, 1), 'A'), (sq_rows(la, 8, 4, 1, 5), 'B')]),
+  h='Shape B is the same as shape A, facing the same way.\nIt has only moved to the right.\nSo it is a slide.')
+Q('L2', 'A rectangle 4 squares long and 2 squares wide is cut into 2 equal squares. How many small squares are in each piece?', R(4 * 2, 2), strat='Draw a diagram',
+  noun=('square', 'squares'), h='The rectangle has 4 × 2 = 8 small squares.\nCut into 2 equal pieces: 8 ÷ 2 = 4 small squares in each.')
+Q('L2', 'Which letter looks the same after a flip from left to right: B, A or R?', 'A', 'word', accept=['A'], wrong=['B', 'R'], strat='Count in layers / Visualise',
+  h='A flip from left to right is a mirror image.\nA looks the same in a mirror held beside it. B and R face the other way.')
+Q('L2', 'You make a quarter turn and then another quarter turn the same way. Which single turn is that the same as?', 'half turn', 'word',
+  accept=['half turn', 'a half turn', 'half a turn', 'half'], wrong=['quarter turn', 'full turn'], strat='Count in layers / Visualise',
+  h='2 quarter turns make a half turn.')
+sa, sb = {(0, 0), (0, 1), (1, 1)}, {(0, 0), (1, 0), (1, 1), (1, 2)}
+Q('L2', 'Shapes A and B are put together. How many squares do they cover altogether?', len(sa) + len(sb), strat='Work step by step', noun=('square', 'squares'),
+  fig=SQ(8, 4, [(sq_rows(sa, 8, 4, 1, 1), 'A'), (sq_rows(sb, 8, 4, 1, 4), 'B')]), h='Shape A covers 3 squares.\nShape B covers 4 squares.\n3 + 4 = 7 squares.')
+Q('L2', 'Two equal squares are joined side to side. What shape do they make?', 'rectangle', 'word', accept=['rectangle', 'a rectangle'], wrong=['square', 'triangle'],
+  strat='Draw a diagram', h='The new shape is 2 squares long and 1 square wide.\nIt has 4 right angles but not 4 equal sides: a rectangle.')
+Q('L2', 'One corner is cut off a square with one straight cut. How many corners does the new shape have?', 4 - 1 + 2, strat='Draw a diagram', noun=('corner', 'corners'),
+  h='The cut removes 1 corner of the square.\nIt makes 2 new corners where it meets the sides.\n4 − 1 + 2 = 5 corners.')
+Q('L2', 'A shape makes a half turn, and then another half turn. Does it look the same as it did at the start?', 'yes', 'word', accept=['yes'], wrong=['no'],
+  strat='Count in layers / Visualise', h='Two half turns make a full turn.\nAfter a full turn a shape is back where it started.')
+Q('L2', 'How many different shapes can you make by joining 3 equal squares edge to edge? Flips and turns count as the same shape.', 2, strat='List systematically',
+  noun=('shape', 'shapes'), h='All 3 in a row: a straight line.\nTwo in a row and one on the side at an end: an L.\nEvery other way is a flip or turn of these, so 2 shapes.')
+lt = sq_rot(la)
+MC('What move takes shape A to shape B?', True,
+   [('a slide', False, 'looked only at the new place, not which way it faces'), ('a flip', False, 'mixed up a flip and a turn'),
+    ('a quarter turn', True, None), ('a half turn', False, 'turned twice as far'), ('no move: they are different shapes', False, 'did not see that the shape has turned')],
+   'Shape B faces a different way, so it is not a slide.\nTurn shape A a quarter turn clockwise: its long side lies flat and its foot points down.\nThat is shape B, so it is a quarter turn.',
+   'Count in layers / Visualise', fig=SQ(8, 4, [(sq_rows(la, 8, 4, 1, 1), 'A'), (sq_rows(lt, 8, 4, 1, 4), 'B')]))
+MC('Two equal right-angled triangles are each half of a square. They are joined along a full side. Which shape can they NOT make?', True,
+   [('a square', False, 'joined along their longest sides they make a square'), ('a larger triangle', False, 'did not try joining two short sides to make one straight side'),
+    ('a parallelogram', False, 'joined along a short side, turned, they make a parallelogram'), ('a pentagon', True, None),
+    ('a quadrilateral', False, 'a square and a parallelogram are both quadrilaterals')],
+   'Two triangles joined along a full side make a shape with 3 or 4 corners.\nA pentagon has 5 corners, so they cannot make one.', 'Count in layers / Visualise')
+hl = [L_ for L_ in 'HNSZXT' if L_ != 'T']
+MC('How many of these capital letters look the same after a half turn: H, N, S, Z, X, T?', len(hl),
+   [(R(len(hl)), None), (R(len(hl) + 1), 'thought T looks the same'), (R(2), 'counted only H and X, which also fold both ways'),
+    (R(len(hl) - 1), 'missed N, which looks the same after a half turn'), (R(1), 'counted only X')],
+   'Turn each letter upside down.\nH, N, S, Z and X look the same; T does not.\nSo 5 letters.', 'List systematically')
+d15 = cell_move('C5', 3, -2)
+MC('A shape slides 3 squares to the right and 2 squares down on a grid map. The corner of the shape in C5 moves to which square?', d15,
+   [(d15, d15, None), (cell_move('C5', 3, 2), cell_move('C5', 3, 2), 'moved up instead of down'), (cell_move('C5', 2, -3), cell_move('C5', 2, -3), 'swapped the moves right and down'),
+    (cell_move('C5', -2, -2), cell_move('C5', -2, -2), 'moved left instead of right'), (cell_move('C5', 3, 0), cell_move('C5', 3, 0), 'forgot the move down')],
+   '3 right: C → D → E → F.\n2 down: 5 → 4 → 3.\nSo it moves to F3.', 'Draw a diagram')
+MC('A shape makes a quarter turn clockwise 3 times. Which single turn takes it back to where it started?', True,
+   [('a quarter turn clockwise', True, None), ('a quarter turn anticlockwise', False, 'turned back one quarter: that leaves a half turn'),
+    ('a half turn', False, 'thought 3 quarter turns make a half turn'), ('a full turn', False, 'a full turn changes nothing, so it stays 3 quarters round'),
+    ('no turn is needed', False, 'thought 3 quarter turns make a full turn')],
+   'A full turn is 4 quarter turns.\nIt has made 3, so 1 more quarter turn clockwise takes it back to the start.', 'Count in layers / Visualise')
+pa, pb = {(0, 0), (0, 1), (0, 2), (1, 0), (1, 1)}, {(0, 1), (1, 0), (1, 1)}
+assert len(pa | {(r_, c + 2) for r_, c in pb}) == 8 and (pa | {(r_, c + 2) for r_, c in pb}) == {(r_, c) for r_ in range(2) for c in range(4)}
+rl = R(len(pa) + len(pb), 2)
+MC('Shapes A and B fit together, with no gaps, to make a rectangle 2 squares tall. How many squares long is the rectangle?', rl,
+   [(rl, None), (R(len(pa) + len(pb)), 'gave the number of squares, not the length'), (R(len(pa)), 'counted only shape A'), (R(len(pb)), 'counted only shape B'),
+    (R(2 * (len(pa) + len(pb))), 'multiplied the squares by 2')],
+   'A covers 5 squares and B covers 3: 8 squares in all.\nThe rectangle is 2 squares tall, so it is 8 ÷ 2 = 4 squares long.', 'Spot the structure',
+   fig=SQ(9, 5, [(sq_rows(pa, 9, 5, 1, 1), 'A'), (sq_rows(pb, 9, 5, 1, 5), 'B')]))
+
+# ============================================================================ Unit 16 Area (Years 3-4)
+unit(16)
+card('🟩', 'Area is the space inside', 'Count the squares that cover a shape.',
+     'Area is how much surface a shape covers. Cover the shape with equal squares, with no gaps or overlaps, and count them.',
+     f'A rectangle is covered by 2 rows of 5 squares.\n5 + 5 = {5 + 5}\nIts area is 10 squares',
+     'counting the squares around the edge only.')
+card('🧮', 'Rows of squares', 'Rows × squares in each row gives the area.',
+     'Instead of counting one by one, count the squares in one row and multiply by the number of rows.',
+     f'3 rows of 6 squares:\n3 × 6 = {3 * 6}\nArea = 18 squares',
+     'adding the rows and the squares in a row (3 + 6) instead of multiplying.')
+card('📐', 'Square centimetres and square metres', '1 cm² is a square 1 cm by 1 cm.',
+     'Small areas, like a stamp, are measured in square centimetres (cm²). Large areas, like a floor, are measured in square metres (m²).',
+     f'A rug is 2 m long and 1 m wide.\nIt is covered by 2 squares of 1 m by 1 m\nArea = {2 * 1} m²',
+     'writing the area of a floor in cm, not m².')
+card('◩', 'Half squares', 'Two half squares make one whole square.',
+     'When a shape has half squares, count the whole squares, then add one whole square for every two halves.',
+     f'4 whole squares and 2 half squares:\n2 halves make 1 whole\n4 + 1 = {4 + 1} squares',
+     'counting each half square as a whole square.')
+r16 = ['.......', '.#####.', '.#####.', '.......']
+Q('L1', 'Each square is 1 cm². What is the area of the shaded rectangle?', sq_area(r16), 'area', unit='cm²', strat='Spot the structure',
+  fig=SQ(7, 4, [r16], unit='cm²'), h='There are 2 rows of 5 squares.\n2 × 5 = 10.\nThe area is 10 cm².')
+Q('L1', 'A rectangle has 3 rows of 6 squares. How many squares cover it?', 3 * 6, 'area', unit='squares', strat='Spot the structure',
+  h='3 rows of 6 squares.\n3 × 6 = 18 squares.')
+Q('L1', 'Which unit would you use for the area of a classroom floor: cm² or m²?', 'm²', 'word', accept=['m²', 'm2', 'square metres', 'square metre'], wrong=['cm²', 'cm2'],
+  strat='Convert units first', h='A floor is large.\nUse square metres (m²).')
+hs = ['......', '.##a..', '.##b..', '......']
+Q('L1', 'Each square is 1 cm². What is the area of the shaded shape?', sq_area(hs), 'area', unit='cm²', strat='Spot the structure',
+  fig=SQ(6, 4, [hs], unit='cm²'), h='Count the whole squares: 4.\nThere are 2 half squares, which make 1 whole.\n4 + 1 = 5 cm².')
+Q('L1', 'A square has sides 3 cm long. How many 1 cm squares cover it?', 3 * 3, 'area', unit='squares', strat='Spot the structure',
+  h='It is 3 rows of 3 squares.\n3 × 3 = 9 squares.')
+cb_rows = ['........', '.....###', '.....#..', '........']
+ca_rows = ['........', '.##.....', '.##.....', '.##.....']
+assert sq_area(ca_rows) > sq_area(cb_rows)
+Q('L1', 'Which shape has the larger area, A or B?', 'A', 'word', accept=['A', 'shape A'], wrong=['B', 'shape B'], strat='Spot the structure',
+  fig=SQ(8, 4, [(ca_rows, 'A'), (cb_rows, 'B')]), h='Count the squares.\nA covers 6 squares and B covers 4.\nSo A has the larger area.')
+Q('L1', 'A rug is 2 m long and 1 m wide. What is its area?', 2 * 1, 'area', unit='m²', strat='Spot the structure',
+  h='It is covered by 2 squares of 1 m by 1 m.\nThe area is 2 m².')
+Q('L1', 'How many half squares make 4 whole squares?', 4 * 2, strat='Spot the structure', noun=('half square', 'half squares', 'half', 'halves'),
+  h='Each whole square is 2 half squares.\n4 × 2 = 8 half squares.')
+Q('L2', 'Rectangle P is 7 squares long and 3 squares wide. Rectangle Q is 5 squares long and 4 squares wide. Which rectangle has the larger area, P or Q?',
+  'P' if 7 * 3 > 5 * 4 else 'Q', 'word', accept=['P', 'rectangle P'], wrong=['Q', 'rectangle Q'], strat='Spot the structure',
+  h='P: 3 rows of 7 = 21 squares.\nQ: 4 rows of 5 = 20 squares.\n21 is more than 20, so P has the larger area.')
+lsh = ['......', '.####.', '.####.', '.##...', '.##...', '......']
+Q('L2', 'Each square is 1 m². What is the area of the shaded L-shape?', sq_area(lsh), 'area', unit='m²', strat='Work step by step',
+  fig=SQ(6, 6, [lsh], unit='m²'), h='Split it: the top part is 2 rows of 4 = 8 squares.\nThe bottom part is 2 rows of 2 = 4 squares.\n8 + 4 = 12 m².')
+Q('L2', 'A garden bed is 5 m long and 3 m wide. Kai covers it with paving squares that are 1 m by 1 m. How many paving squares does he need?', 5 * 3,
+  strat='Spot the structure', noun=('paving square', 'paving squares', 'square', 'squares'), h='3 rows of 5 paving squares.\n3 × 5 = 15 paving squares.')
+Q('L2', 'A rectangle has an area of 24 cm². It is 6 cm long. How wide is it?', R(24, 6), 'len', unit='cm', strat='Working backwards',
+  h='Length × width = area.\n6 × ☐ = 24.\n6 × 4 = 24, so it is 4 cm wide.')
+Q('L2', 'A square is cut in half. Each half has an area of 8 cm². What is the area of the whole square?', 2 * 8, 'area', unit='cm²', strat='Working backwards',
+  h='The square is 2 equal halves.\n2 × 8 = 16 cm².')
+Q('L2', 'A wall has 4 rows of tiles with 7 tiles in each row. 5 of the tiles are broken. How many tiles are not broken?', 4 * 7 - 5, strat='Work step by step',
+  noun=('tile', 'tiles'), h='4 × 7 = 28 tiles in all.\n28 − 5 = 23 tiles are not broken.')
+tri = ['a...', '#a..', '##a.', '###a']
+Q('L2', 'Each square is 1 cm². What is the area of the shaded triangle?', sq_area(tri), 'area', unit='cm²', strat='Spot the structure',
+  fig=SQ(4, 4, [tri], unit='cm²'), h='Count the whole squares: 1 + 2 + 3 = 6.\nThere are 4 half squares, which make 2 wholes.\n6 + 2 = 8 cm².')
+Q('L2', 'Do a rectangle 2 squares by 6 squares and a rectangle 3 squares by 4 squares have the same area?', 'yes' if 2 * 6 == 3 * 4 else 'no', 'word',
+  accept=['yes'], wrong=['no'], strat='Spot the structure', h='2 × 6 = 12 squares.\n3 × 4 = 12 squares.\nYes, they have the same area.')
+nt = 12; rects = [(a_, nt // a_) for a_ in range(1, nt + 1) if nt % a_ == 0 and a_ <= nt // a_]
+MC('Ella has 12 square tiles. She uses all of them to make a rectangle. How many different rectangles can she make? (A 2 by 6 and a 6 by 2 count as the same.)', len(rects),
+   [(R(len(rects)), None), (R(2 * len(rects)), 'counted 2 by 6 and 6 by 2 as different'), (R(len(rects) - 1), 'forgot the 1 by 12 row'),
+    (R(len(rects) + 1), 'also counted 2 by 3, which uses only 6 tiles'), (R(nt), 'gave the number of tiles')],
+   'List the pairs that multiply to 12: 1 × 12, 2 × 6, 3 × 4.\nSo she can make 3 different rectangles.', 'List systematically')
+sha = ['.........', '.###b....', '.###a....', '.........']
+shb = ['.........', '.......#.', '......##.', '.......a.']
+dA, dB = sq_area(sha), sq_area(shb)
+fullA, fullB = sum(r_.count('#') for r_ in sha), sum(r_.count('#') for r_ in shb)
+allA, allB = sum(len(r_) - r_.count('.') for r_ in sha), sum(len(r_) - r_.count('.') for r_ in shb)
+MC('Each square is 1 cm². How much larger is the area of shape A than the area of shape B?', dA - dB,
+   [(dA - dB, None), (R(fullA - fullB), 'counted only the whole squares'), (R(allA - allB), 'counted each half square as a whole square'),
+    (dA + dB, 'added the two areas'), (dA, 'gave the area of shape A')],
+   f'A: {fullA} whole squares and {allA - fullA} half squares = {G(dA)} cm².\nB: {fullB} whole squares and {allB - fullB} half square = {G(dB)} cm².\n{G(dA)} − {G(dB)} = {G(dA - dB)} cm².', 'Work step by step',
+   fig=SQ(9, 4, [(sha, 'A'), (shb, 'B')], unit='cm²'), fmt='cm²')
+fl16 = 4 * 3 * 5
+MC('A floor is 4 m long and 3 m wide. It is covered with tiles that are 1 m by 1 m. Each tile costs $5. How much do the tiles cost?', fl16,
+   [(R(fl16), None), (R((4 + 3) * 5), 'added 4 and 3 instead of multiplying'), (R(4 * 3), 'gave the number of tiles, not the cost'),
+    (R((4 + 3 + 4 + 3) * 5), 'used the distance around the floor'), (R(4 * 3 + 5), 'added $5 instead of multiplying')],
+   '4 × 3 = 12 tiles.\n12 × $5 = $60.', 'Work step by step', fmt='money')
+cut = (6 // 2) * (4 // 2)
+MC('A rectangle 6 cm long and 4 cm wide is cut into squares that are 2 cm by 2 cm. How many squares are there?', cut,
+   [(R(cut), None), (R(6 * 4), 'gave the area of the rectangle in cm²'), (R(6 * 4, 2), 'divided the area by 2, not by the area of one square (4 cm²)'),
+    (R(6 // 2 + 4 // 2), 'added 3 and 2 instead of multiplying'), (R(6 + 4), 'added the length and the width')],
+   'Along the length: 6 ÷ 2 = 3 squares.\nAlong the width: 4 ÷ 2 = 2 squares.\n3 rows... 2 rows of 3 = 6 squares.', 'Draw a diagram')
+dbl = 20 * 2
+MC('A rectangle has an area of 20 squares. Its length is doubled and its width stays the same. What is its new area?', dbl,
+   [(R(dbl), None), (R(20 * 4), 'doubled the length and the width'), (R(20 + 5), 'added 5 to the area'), (R(20), 'thought the area stays the same'),
+    (R(20 + 10), 'added 10 to the area')],
+   'Doubling the length makes 2 copies of the rectangle side by side.\nSo the area doubles: 2 × 20 = 40 squares.', 'Scaling')
+sz = [(5, 5), (6, 4), (9, 2), (12, 1), (4, 4)]
+big = max(sz, key=lambda p_: p_[0] * p_[1])
+MC('Which has the largest area?', True,
+   [('a square 5 cm by 5 cm', True, None), ('a rectangle 6 cm by 4 cm', False, 'thought it is larger because 6 cm is longer than 5 cm'),
+    ('a rectangle 9 cm by 2 cm', False, 'added the sides: 9 + 2 is the most'), ('a rectangle 12 cm by 1 cm', False, 'chose the longest side'),
+    ('a square 4 cm by 4 cm', False, 'picked a square without checking its size')],
+   'Work out each area: 5 × 5 = 25, 6 × 4 = 24, 9 × 2 = 18, 12 × 1 = 12, 4 × 4 = 16 (cm²).\n25 cm² is the largest: the 5 cm by 5 cm square.', 'Spot the structure')
+assert big == (5, 5)
+
 # ============================================================================ key placement
-def place_keys(bank):
+def place_keys(bank, base=None):
     """Put the options of every multiple-choice question in order and set its key. Numeric options go smallest first or
     largest first; text options keep their order with the right one moved to a chosen letter. The choices are made so the
     keys spread over A-E as evenly as possible (a greedy pass, then single changes while they make the spread more even).
-    Deterministic: the same bank gives the same keys."""
+    Deterministic: the same bank gives the same keys. base: the key counts already placed (Phase 3a-2 places units 9-16
+    on top of the keys of units 1-8, which are placed first on their own and so are exactly as in Phase 3a-1).
+    Returns the counts."""
     mcs = [e for e in bank if e['kind'] == 'mc']
     def orders(e):
         right = next(o for o in e['opts'] if o['why'] is None)
@@ -758,10 +1528,10 @@ def place_keys(bank):
         return [rest[:k_] + [right] + rest[k_:] for k_ in range(5)]
     choices = [orders(e) for e in mcs]
     keyof = lambda e, o: 'ABCDE'[[z['why'] for z in o].index(None)]
-    cnt = {L_: 0 for L_ in 'ABCDE'}; pick = []
+    cnt = dict(base) if base else {L_: 0 for L_ in 'ABCDE'}; pick = []; total = len(mcs) + (sum(base.values()) if base else 0)
     for e, ch in zip(mcs, choices):
         j = min(range(len(ch)), key=lambda j_: (cnt[keyof(e, ch[j_])], j_)); pick.append(j); cnt[keyof(e, ch[j])] += 1
-    cost = lambda c: sum((v_ * 5 - len(mcs)) ** 2 for v_ in c.values())
+    cost = lambda c: sum((v_ * 5 - total) ** 2 for v_ in c.values())
     better = True
     while better:
         better = False
@@ -775,17 +1545,37 @@ def place_keys(bank):
         e['opts'] = order; e['a'] = keyof(e, order)
         e['mc'] = [o['text'] for o in order]; e['alts'] = []; e['w'] = []
         e['h_full'] = e['h'].rstrip('.') + f'.\nSo the answer is {e["a"]}: {right["text"]}.'
-place_keys(BANK)
+    return cnt
+KEYS_1_8 = place_keys([e for e in BANK if e['unit'] <= 8])
+place_keys([e for e in BANK if e['unit'] > 8], KEYS_1_8)
 
 # ============================================================================ checks
 def parse_num(s):
     t = str(s).replace(TS, '').replace(' ', '').replace(',', '').replace('$', '').replace('−', '-')
     return R(t)
 
+UNIT_RE = re.compile(r'\s*(square centimetres|square metres|square units|squares|centimetres?|millimetres?|metres?|cm²|cm2|m²|m2|cm|mm|m)$')
+def parse_any(s):
+    """A typed number with a unit, a fraction or a mixed number, parsed (Phase 3a-2): "35 cm", "12 cm²", "1 3/4", "3/8",
+    ".5 m"; "2 m 45 cm" in metres."""
+    t = str(s).replace(TS, '').strip()
+    m_ = re.fullmatch(r'(\d+)\s*m\s+(\d+)\s*cm', t)
+    if m_: return R(m_.group(1)) + R(int(m_.group(2)), 100)
+    t = UNIT_RE.sub('', t).strip()
+    m_ = re.fullmatch(r'(\d+)\s+(\d+)/(\d+)', t)
+    if m_: return R(m_.group(1)) + R(int(m_.group(2)), int(m_.group(3)))
+    return parse_num(t)
+
 def same_value(e, s):
     """Parse a typed answer or alt back and compare it with the computed value."""
     try:
         if e['kind'] == 'word': return s.strip().lower() in [z.lower() for z in [e['val']] + e['accept']]
+        if e['kind'] == 'cell': return s.replace(' ', '').upper() == e['val']
+        if e['kind'] == 'frac' and s in e['accept']: return True
+        if e['kind'] in ('frac', 'mixed', 'len', 'area'):
+            for nn in e.get('noun') or ():
+                if s.endswith(' ' + nn): s = s[:-len(nn) - 1]; break
+            return parse_any(s) == R(e['val'])
         for nn in e.get('noun') or ():           # "<answer> <noun>": the noun must be the question's own, then the number
             if s.endswith(' ' + nn): s = s[:-len(nn) - 1]; break
         return parse_num(s) == R(e['val'])
@@ -795,7 +1585,7 @@ def same_value(e, s):
 def opt_value_ok(e, o):
     """An option's text parsed back equals its computed value (numbers and money); text options are checked by value."""
     if not e['numeric']: return True
-    try: return parse_num(o['text']) == R(o['v'])
+    try: return parse_any(o['text']) == R(o['v'])
     except Exception: return False
 
 def qid(e): return 's2-' + hash_id('s2|' + (e.get('idq') or e['q']))
@@ -805,6 +1595,8 @@ def item(e):
     o = {'s': e['s'], 'q': e['q']}
     if e['kind'] == 'mc': o['mc'] = e['mc']; o['a'] = e['a']
     else: o['a'] = e['a']; o['alts'] = e['alts']
+    if e.get('mixed'): o['mixed'] = True
+    if e.get('form'): o['form'] = e['form']
     o['h'] = hint(e).replace('\n', '<br>')
     if e['kind'] == 'word': o['kind'] = 'word'; o['accept'] = [e['a']] + e['alts']
     o['strategy'] = e['strategy']
@@ -830,21 +1622,40 @@ def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 def fig_summary(f):
     if not f: return ''
     if f['t'] == 'numberline':
-        s = f"number line {G(R(str(f['from'])))} to {G(R(str(f['to'])))}, step {f['step']}"
-        if f.get('ask'): s += ', "?" at ' + ', '.join(G(R(str(z))) for z in f['ask'])
-        if f.get('pts'): s += ', ' + ', '.join(f"{p_['l']} at {G(R(str(p_['v'])))}" for p_ in f['pts'])
+        nv = lambda z: {'frac': F, 'mixed': MX}.get(f.get('fmt'), G)(R(str(z)))   # fractions as fractions (Phase 3a-2)
+        s = f"number line {nv(f['from'])} to {nv(f['to'])}, step {f['step']}"
+        if f.get('ask'): s += ', "?" at ' + ', '.join(nv(z) for z in f['ask'])
+        if f.get('pts'): s += ', ' + ', '.join(f"{p_['l']} at {nv(p_['v'])}" for p_ in f['pts'])
         return s + f" ({'REQUIRED' if f['need'] == 'R' else 'HELPFUL'})"
-    return f"{f['t']} ({f['need']})"
+    nd = f" ({'REQUIRED' if f['need'] == 'R' else 'HELPFUL'})"
+    if f['t'] == 'fraction': return f"fraction {f['model']}, {f['parts']} equal parts, {f['shade']} shaded" + nd
+    if f['t'] == 'gridmap':
+        s = f"grid map, columns A–{COLS[f['cols'] - 1]}, rows 1–{f['rows']}"
+        if f.get('marks'): s += '; ' + ', '.join(f"{m_['l']} in {m_['at']}" for m_ in f['marks'])
+        if f.get('route'): s += '; route ' + ' → '.join(f['route'])
+        if f.get('compass'): s += '; compass'
+        return s + nd
+    if f['t'] == 'clock': return f"clock, hands at {f['h']}:{f['m']:02d}" + nd
+    if f['t'] == 'angpoint':
+        return 'angles at a point, rays at ' + ', '.join(f'{r_}°' for r_ in f['rays']) + '; labels ' + ', '.join(l_ for l_ in f['labels'] if l_) + (', a straight line' if f.get('lines') else '') + nd
+    if f['t'] == 'polygon': return (f"regular polygon, {f['regular']} sides, no labels" if f.get('regular') else f"polygon, {len(f['pts'])} sides") + nd
+    if f['t'] == 'squares':
+        s = f"squares grid {f['w']} × {f['h']}, " + ', '.join((f"shape {sh['l']}" if sh.get('l') else 'a shape') + f" of {G(sq_area(sh['rows']))} squares" for sh in f['shapes'])
+        if f.get('line'): s += ', a dashed line ' + ', '.join(f'{k_} = {v_}' for k_, v_ in f['line'].items())
+        if f.get('unit'): s += f", key \"Each square is 1 {f['unit']}\""
+        return s + nd
+    return f"{f['t']}" + nd
 def review_part():
-    md = [MARKER, '', '## Units', '', '| Unit | Title | Outcome | Part | Year | In this PR |', '|---|---|---|---|---|---|']
+    md = [MARKER, '', '## Units', '', '| Unit | Title | Outcome | Part | Year | Phase | Built |', '|---|---|---|---|---|---|---|']
     for i_, (t_, o_, s_, p_) in enumerate(UNITS_SPEC, 1):
-        md.append(f'| {i_} | {t_} | {o_} | {p_} | {YEAR_OF[p_]} | {"yes" if i_ in BUILT else ("3a-2" if i_ <= 16 else "3a-3")} |')
+        md.append(f'| {i_} | {t_} | {o_} | {p_} | {YEAR_OF[p_]} | {PHASE_OF(i_)} | {"yes" if i_ in BUILT else "no"} |')
     keys = {L_: sum(1 for e in BANK if e['kind'] == 'mc' and e['a'] == L_) for L_ in 'ABCDE'}
+    kp = lambda lo, hi: ', '.join(f"{L_} {sum(1 for e in BANK if e['kind'] == 'mc' and e['a'] == L_ and lo <= e['unit'] <= hi)}" for L_ in 'ABCDE')
     md += ['', '## Questions', '',
            f'{len(BANK)} questions in {len(UNITS)} units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the',
            "question's numbers in tests/sympy_s2_bank.py and parsed back to the same value. Every L3 question is multiple choice;",
            'the key is in bold and each wrong option shows the mistake it comes from.', '',
-           'L3 keys: ' + ', '.join(f'{L_} {n_}' for L_, n_ in keys.items()) + '.', '']
+           'L3 keys: ' + ', '.join(f'{L_} {n_}' for L_, n_ in keys.items()) + f' (units 1–8: {kp(1, 8)}; units 9–16: {kp(9, 16)}).', '']
     for u in UNITS:
         md += [f"### {u['num']} {u['title']} ({u['outcome']}, Part {u['part']}, {u['year']})", '',
                'Summary cards: ' + '; '.join(c_['title'] for c_ in u['concepts']) + '.', '']
@@ -886,6 +1697,22 @@ def student_forms(e):
         v = R(v); out += [(M(v), True), (M(v)[1:], True), (f'{float(v):.2f}', True), ('$' + f'{float(v):.2f}', True), (M(v + R(1, 10)), False)]
     elif e['kind'] == 'word':
         out += [(z, True) for z in [e['val']] + e['accept']] + [(z.upper(), True) for z in [e['val']]] + [(z, False) for z in e['wrong']]
+    elif e['kind'] == 'frac':
+        v = R(v); out += [(F(v), True), (F(v).replace('/', ' / '), True), (F(v + R(1, v.q)), False)] + [(z, True) for z in e['accept']]
+    elif e['kind'] == 'mixed':                    # 1 3/4, 1 and 3/4; 7/4 gets the "mixed number" reply (not right, not a mistake)
+        v = R(v); out += [(MX(v), True), (MX(v).replace(' ', ' and ', 1), True), (F(v), False), (MX(v + 1), False)]
+    elif e['kind'] == 'len':                      # 35 cm, 35cm, 35, 35 centimetres; .5 m; 2 m 45 cm
+        v = R(v); u = e['u']; g_ = G(v)
+        out += [(f'{g_} {u}', True), (f'{g_}{u}', True), (g_, True), (f'{g_} {UNIT_WORD[u][0 if v == 1 else 1]}', True), (f'{G(v + 1)} {u}', False)]
+        if 0 < v < 1: out += [(g_[1:], True), (f'{g_[1:]} {u}', True)]
+        if e['mcm']: m_, c_ = divmod(v * 100, 100); out += [(f'{m_} m {c_} cm', True), (f'{m_}m{c_}cm', True)]
+    elif e['kind'] == 'area':                     # 12, 12 squares, 12 square units, 12 cm², 12 cm2, 12 square centimetres
+        v = R(v); g_ = G(v); u = e['u']
+        out += [(g_, True), (f'{g_} squares', True), (f'{g_} square units', True), (f'{G(v + 1)} squares', False)]
+        if u == 'cm²': out += [(f'{g_} cm²', True), (f'{g_} cm2', True), (f'{g_}cm2', True), (f'{g_} square centimetres', True)]
+        if u == 'm²': out += [(f'{g_} m²', True), (f'{g_} m2', True), (f'{g_} square metres', True)]
+    elif e['kind'] == 'cell':                     # C4, c4, C 4
+        out += [(v, True), (v.lower(), True), (v[0] + ' ' + v[1:], True), (v[0].lower() + ' ' + v[1:], True), (cell_move(v, 0, 1), False)]
     return out
 
 def run_checks(bank, units, content_text, html_text, doc_text):
@@ -895,7 +1722,7 @@ def run_checks(bank, units, content_text, html_text, doc_text):
     for e in bank: by.setdefault(e['unit'], {}).setdefault(e['s'], []).append(e)
     chk(f'counts: {N_UNITS} units × (8 L1 + 8 L2 + 6 L3) = {N_Q} questions', len(bank) == N_Q and len(units) == N_UNITS and all(len(by.get(u['id'], {}).get(l_, [])) == c_ for u in units for l_, c_ in LEVELS.items()),
         json.dumps({u['id']: {l_: len(by.get(u['id'], {}).get(l_, [])) for l_ in LEVELS} for u in units}))
-    chk('units: units 1–8 in order, with the content map\'s titles, outcomes, strands and parts; year from the part (A Year 3, B Year 4, A/B Years 3–4); 23 units in the spec',
+    chk(f'units: units 1–{BUILT[-1]} in order, with the content map\'s titles, outcomes, strands and parts; year from the part (A Year 3, B Year 4, A/B Years 3–4); 23 units in the spec',
         len(UNITS_SPEC) == 23 and [(u['id'], u['num'], u['title'], u['outcome'], u['strand'], u['part'], u['year']) for u in units]
         == [(i_, f'Unit {i_}', *UNITS_SPEC[i_ - 1][:3], UNITS_SPEC[i_ - 1][3], YEAR_OF[UNITS_SPEC[i_ - 1][3]]) for i_ in BUILT])
     typed = [e for e in bank if e['kind'] != 'mc']; mcs = [e for e in bank if e['kind'] == 'mc']
@@ -912,8 +1739,13 @@ def run_checks(bank, units, content_text, html_text, doc_text):
         if not all(opt_value_ok(e, o) for o in e['opts']): mbad.append(f"{qid(e)} an option text is not its value")
     chk('multiple choice: 5 different options, a key A–E, exactly one option equal to the computed answer (the key), every wrong option from a named mistake', not mbad, '; '.join(mbad[:5]))
     keys = {L_: sum(1 for e in mcs if e['a'] == L_) for L_ in 'ABCDE'}
-    chk(f'key spread: each of A–E is the key 5 to 12 times across the {len(mcs)} L3 questions ({", ".join(f"{k_} {v_}" for k_, v_ in keys.items())})',
-        len(mcs) == 6 * N_UNITS and all(5 <= v_ <= 12 for v_ in keys.values()), json.dumps(keys))
+    chk(f'key spread: each of A–E is the key 12 to 26 times across the {len(mcs)} L3 questions of units 1–16 ({", ".join(f"{k_} {v_}" for k_, v_ in keys.items())})',
+        len(mcs) == 6 * N_UNITS and all(12 <= v_ <= 26 for v_ in keys.values()), json.dumps(keys))
+    old = unit_lines(BASE_S2) if BASE_S2 else {}
+    new = unit_lines(content_js(units))
+    gone = [i_ for i_ in range(1, 9) if old.get(i_) != new.get(i_)]
+    chk('units 1–8 unchanged: every unit 1–8 line of content/s2.js (questions, answers, alts, options, keys, hints, cards) is byte-identical to origin/main\'s'
+        + ('' if BASE_S2 else ' (origin/main has no content/s2.js: skipped)'), not BASE_S2 or (len(old) >= 8 and not gone), f'changed: units {gone}')
     chk('every question has a hint; every multiple-choice hint names the right option and says why', all(str(e['h']).strip() for e in bank)
         and all(f"answer is {e['a']}:" in hint(e) for e in mcs), '; '.join(e['q'][:40] for e in bank if not str(e['h']).strip()))
     chk(f'strategy tags: every question has one from the {len(STRATEGIES)} tags of the content map', all(e['strategy'] in STRATEGIES for e in bank),
@@ -938,13 +1770,19 @@ def run_checks(bank, units, content_text, html_text, doc_text):
     for e in bank:
         f = e['fig']
         if not f: continue
-        if f['t'] != 'numberline' or f.get('need') not in ('R', 'H'): fbad.append(f"{qid(e)} type {f['t']} {f.get('need')}")
-        if f['t'] == 'numberline':
+        if f['t'] not in FIG_TYPES or f.get('need') not in ('R', 'H'): fbad.append(f"{qid(e)} type {f['t']} {f.get('need')}")
+        at_ = ans_text(e).lower()
+        given = at_ and re.search(r'(?<![\w])' + re.escape(ans_text(e)) + r'(?![\w])', e['q'])   # a labelled choice the question names ("a or b?")
+        if at_ and not given and any(t_.strip().lower() == at_ for t_ in fig_texts(f)): fbad.append(f"{qid(e)} the answer {ans_text(e)} is a label in the figure")
+        if f['t'] == 'gridmap' and e['kind'] in ('cell', 'mc'):
+            cells = [m_['at'] for m_ in f.get('marks', [])] + f.get('route', [])
+            if ans_text(e) in cells and ans_text(e) not in e['q']: fbad.append(f"{qid(e)} the answer cell {ans_text(e)} is marked on the map")
+        if f['t'] == 'numberline' and not isinstance(e['val'], (str, bool, tuple)):
             lo, hi, st = R(str(f['from'])), R(str(f['to'])), R(str(f['step'])); n_ = int((hi - lo) / st) + 1; ev = f.get('every', 1)
             shown = [lo + st * i_ for i_ in range(n_) if i_ % ev == 0 and fl(lo + st * i_) not in [fl(z) for z in f.get('ask', []) + f.get('hide', [])]]
             ans = R(e['val']) if e['kind'] != 'mc' else R(e['val'])
-            if ans in shown or any(p_['l'] == G(ans) for p_ in f.get('pts', [])): fbad.append(f"{qid(e)} the answer {G(ans)} is printed on the line")
-    chk('figures: existing types only (number line), R or H, the answer never printed in the figure', not fbad, '; '.join(fbad[:5]))
+            if ans in shown or any(p_['l'] == ans_text(e) for p_ in f.get('pts', [])): fbad.append(f"{qid(e)} the answer {ans_text(e)} is printed on the line")
+    chk(f'figures: existing types only ({", ".join(sorted(FIG_TYPES))}), R or H, the answer never printed in the figure (a label, a tick number, a marked cell)', not fbad, '; '.join(fbad[:5]))
     payload = json.dumps([dict(item(e), unit=e['unit'], w=e['w'], alts=e['alts']) for e in bank], ensure_ascii=False)
     pr_ = subprocess.run(['node', '-e', NODE_MARK, MARK_HTML[0]], input=payload, capture_output=True, text=True, encoding='utf-8')
     try: mk = json.loads(pr_.stdout)
@@ -974,16 +1812,45 @@ def run_checks(bank, units, content_text, html_text, doc_text):
     if gm is not None:
         for e, g_ in zip(bank, gm):
             if e['fig']:
-                ans = G(R(e['val'])) if not isinstance(e['val'], (str, bool, tuple)) else ''
+                ans = ans_text(e) if e['fig']['t'] != 'clock' else ''   # a clock's numbers are its scale (docs/figures-2b2.md 3.6)
+                if ans and re.search(r'(?<![\w])' + re.escape(ans) + r'(?![\w])', e['q']): ans = ''   # a labelled choice the question names
                 if not g_['fig']['ok']: gbad.append(f"{qid(e)} figure not drawn")
-                elif ans and re.search(r'(?<![\d.])' + re.escape(ans) + r'(?![\d])', g_['fig']['alt']): gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
+                elif ans and re.search(r'(?<![\w.])' + re.escape(ans) + r'(?![\w/])', g_['fig']['alt'], re.I): gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
     chk('figures: every figure is drawn by renderFig, and the answer is not in its alt text', not gbad, '; '.join(gbad[:4]))
     chk('content/s2.js equals the --write output', content_text == content_js(units))
     mm = S2_RE.search(html_text)
     chk('index.html: the s2 version in COURSES = sha256(content/s2.js)[:10]', bool(mm) and mm.group(2) == version_of(content_text), mm.group(2) if mm else 'no s2 entry')
     chk('docs/s2-questions-review.md: the generated part is up to date', MARKER in doc_text and doc_text.split(MARKER, 1)[1] == review_part().split(MARKER, 1)[1])
     return res
-COMMON_WORDS = {'Make', 'Start', 'For', 'He', 'She', 'Who', 'What', 'Write', 'Which', 'How', 'Use', 'Put', 'In', 'Is', 'Each', 'The', 'Ten', 'Four', 'Three', 'Two', 'One', 'Five', 'Six', 'Seven',
+FIG_TYPES = {'numberline', 'fraction', 'gridmap', 'angpoint', 'clock', 'polygon', 'squares', 'rectilinear', 'circle'}
+def fig_texts(f):
+    """Every text a figure draws (labels, names, side and angle labels), for the answer check."""
+    out = []
+    def walk(x, key=None):
+        if isinstance(x, dict):
+            for k_, v_ in x.items():
+                if k_ in ('l', 'labels', 'sides', 'angles', 'names', 'centre') or isinstance(v_, (dict, list)): walk(v_, k_)
+        elif isinstance(x, list):
+            for v_ in x: walk(v_, key)
+        elif isinstance(x, str) and key in ('l', 'labels', 'sides', 'angles', 'names', 'centre'): out.append(x)
+    walk(f); return out
+def ans_text(e):
+    """The answer as a student reads it, without its unit: the right option of a multiple-choice question."""
+    if e['kind'] == 'mc':
+        t_ = next(o['text'] for o in e['opts'] if o['why'] is None)
+        return re.sub(r'\s*(cm²|m²|cm|mm|m)$', '', t_.lstrip('$'))
+    v = e['val']
+    if e['kind'] in ('word', 'cell'): return str(v)
+    if e['kind'] == 'frac': return F(v)
+    if e['kind'] == 'mixed': return MX(v)
+    return G(R(v))
+def unit_lines(text):
+    """content/s2.js: {unit id: its line}."""
+    return {int(m_.group(1)): m_.group(0).rstrip(',') for m_ in re.finditer(r'^    \{"id":(\d+),.*$', text, re.M)}   # the last unit has no comma
+try: BASE_S2 = subprocess.run(['git', 'show', 'origin/main:content/s2.js'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8').stdout or ''
+except Exception: BASE_S2 = ''
+COMMON_WORDS = {'Angles', 'Can', 'Could', 'Do', 'Does', 'Flips', 'Follow', 'Give', 'It', 'On', 'Only', 'Posts', 'Rectangle', 'Shapes', 'They', 'When',
+                'You', 'Make', 'Start', 'For', 'He', 'She', 'Who', 'What', 'Write', 'Which', 'How', 'Use', 'Put', 'In', 'Is', 'Each', 'The', 'Ten', 'Four', 'Three', 'Two', 'One', 'Five', 'Six', 'Seven',
                 'Eight', 'Nine', 'Then', 'Point', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Together', 'Shape', 'Cinema', 'At', 'Pens', 'Eggs',
                 'Muffins', 'Apples', 'Stickers', 'There', 'If', 'Every', 'All', 'My', 'Its', 'Mei', 'Jun', 'Max', 'Lucas', 'Leo', 'Count', 'Ten'}
 
@@ -1030,12 +1897,15 @@ if __name__ == '__main__':
                 k_ = 'ABCDE'.index(e['a']); e['opts'][0], e['opts'][k_] = e['opts'][k_], e['opts'][0]; e['mc'] = [o['text'] for o in e['opts']]; e['a'] = 'A'
                 e['h_full'] = e['h'] + f".\nSo the answer is A: {e['opts'][0]['text']}."
     def ungrouped(B, U): e = next(z for z in B if TS in z['q']); e['q'] = e['q'].replace(TS, '', 1)
+    def unit1_changed(B, U): e = next(z for z in B if z['unit'] == 2 and z['kind'] == 'mc'); e['h_full'] = e['h_full'].replace('So the answer', 'So, the answer')
+    def drawn_answer(B, U): e = next(z for z in B if z['fig'] and z['fig']['t'] == 'numberline' and z['fig'].get('ask') and z['unit'] > 8); e['fig'] = dict(e['fig'], every=1); e['fig'].pop('ask')   # every tick numbered, no '?': the answer is printed
     names = [r_[0] for r_ in results]
     pick = lambda pre_: next(n_ for n_ in names if n_.startswith(pre_))
     FAULTS = [('a wrong answer', wrong_answer, pick('sympy:')), ('a missing hint', missing_hint, pick('every question has a hint')),
               ('a wrong level count', level_count, pick('counts:')), ('a wrong multiple-choice key', wrong_key, pick('multiple choice:')),
               ('a stale version', stale_version, pick('index.html: the s2 version')), ('two equal options', equal_options, pick('multiple choice:')),
-              ('every key moved to A', key_spread, pick('key spread')), ('a 4-digit number without its thin space', ungrouped, pick('numbers:'))]
+              ('every key moved to A', key_spread, pick('key spread')), ('a 4-digit number without its thin space', ungrouped, pick('numbers:')),
+              ('a changed hint in unit 2', unit1_changed, pick('units 1–8 unchanged')), ('the answer printed on a number line', drawn_answer, pick('figures: existing types'))]
     fres = []
     for name, mut, expect in FAULTS:
         got = faulty(mut); stem = expect.split(' (')[0]

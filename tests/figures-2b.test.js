@@ -1,5 +1,5 @@
 // Phase 2b-1 (docs/figures-2b.md): the eight data and graph figure types (dotplot, column, picture, sector, line, tree,
-// twoway, venn). For every such figure in Year 9, Stage 4, the assessment bank and the fixture course
+// twoway, venn). For every such figure in Year 9, Stage 4, Stage 2, the assessment bank and the fixture course
 // tests/fixtures/fx-figures-2b.js, it checks the data rules and the drawn SVG (its coordinates):
 //   - dot plot, column, picture, line: every value on a tick, a grid line or a half symbol; column and picture start at 0;
 //     every line-graph point on a grid line crossing;
@@ -276,6 +276,7 @@ function allFigures(A, fixture) {  // [where, question or null, fig]
   A.CHAPTERS.forEach(ch => { ch.questionPool.forEach(q => add(`Year 9 ${q.id || ch.num}`, q, q.fig)); (ch.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`Year 9 card ${c.title}`, null, f))); });
   (A.ASSESSMENT || []).forEach(q => add(`bank ${q.id}`, q, q.fig));
   content("content/s4.js").forEach(u => { u.questionPool.forEach(q => add(`s4 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s4 card ${c.title}`, null, f))); });
+  content("content/s2.js").forEach(u => { u.questionPool.forEach(q => add(`s2 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s2 card ${c.title}`, null, f))); });  // Stage 2 (Phase 3a-2)
   fixture.forEach((q, i) => add(`fixture ${i + 1}`, q, q.fig));
   return out;
 }

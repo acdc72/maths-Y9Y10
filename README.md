@@ -159,9 +159,11 @@ and escaped before it is shown. It is read only and shows:
 - Stage 4 content (`content/s4.js`) is written only by `python tests/sympy_s4_bank.py --write`, which computes every
   answer with sympy; the review list is `docs/s4-questions-review.md` (its "Phase 2c changes" section lists every
   question that got a Phase 2b figure or a new answer type, and every ID change).
-- A Stage 2 course, "Years 3–4 Review" (`s2`, `content/s2.js`), is being built: units 1–8 of 23 so far (176
-  questions, every Level 3 question multiple choice). It is hidden (`ready: false`) until Phase 3a-3. Its content is
-  written only by `python tests/sympy_s2_bank.py --write`; the review list is `docs/s2-questions-review.md`.
+- A Stage 2 course, "Years 3–4 Review" (`s2`, `content/s2.js`), is being built: units 1–16 of 23 so far (352
+  questions, every Level 3 question multiple choice; units 9–16 add fractions, length, grid maps, angles, shapes and
+  area, with 32 figures of existing types). It is hidden (`ready: false`) until Phase 3a-3. Its content is written only
+  by `python tests/sympy_s2_bank.py --write`; the review list is `docs/s2-questions-review.md` (with the "Figure gaps
+  (3a-2)" list of figures that do not exist yet).
 
 ## Run locally
 

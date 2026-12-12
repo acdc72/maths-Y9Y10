@@ -1,12 +1,15 @@
-// Stage 2 course bank (Phase 3a-1: units 1-8) as the app sees it: content/s2.js loaded through registerCourseContent
-// (docs/courses-design.md section 3, docs/s2-questions-review.md). Registry (s2 not ready: never offered, opened at
-// start-up, or shown in the Parent view), counts, units, parts and years, IDs (unique, "s2-" + hashId("s2|" + q), no Year 9
-// or s4 ID, equal to the review list, unchanged from the base ref's content/s2.js), multiple choice (every L3, 5 different
-// options, key A-E, keys spread 5-12 per letter, never marked from typed text), every answer and alt accepted, the
-// student forms of a sample of questions per unit (4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words with and without
-// "and" and hyphens), cross-check collisions within each unit and level = 0, hints, strategy tags, Summary cards, the
-// practice set (6 L1 + 5 L2 + 4 L3), every figure drawn with no error and the answer not in its alt text. Deliberate
-// faults: a duplicate ID, a wrong key, two equal options, a wrong level count, a changed ID, s2 made ready (offered).
+// Stage 2 course bank (Phase 3a-1: units 1-8; Phase 3a-2: units 9-16) as the app sees it: content/s2.js loaded through
+// registerCourseContent (docs/courses-design.md section 3, docs/s2-questions-review.md). Registry (s2 not ready: never
+// offered, opened at start-up, or shown in the Parent view), counts, units, parts and years, IDs (unique, "s2-" +
+// hashId("s2|" + q), no Year 9 or s4 ID, equal to the review list, unchanged from the base ref's content/s2.js), units 1-8
+// exactly as in the base ref (questions, answers, options, keys, hints, cards), multiple choice (every L3, 5 different
+// options, key A-E, keys spread 12-26 per letter over the 96, never marked from typed text), every answer and alt
+// accepted, the student forms of a sample of questions per unit (4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words with and
+// without "and" and hyphens; 3/4, 3 / 4; 1 3/4, 1 and 3/4, and 7/4 not right for a mixed number; 35 cm, 35cm, 35; c4, C 4;
+// 12 cm2, 12 squares), cross-check collisions within each unit and level = 0, hints, strategy tags, Summary cards, the
+// practice set (6 L1 + 5 L2 + 4 L3), every figure of an existing type drawn with no error and the answer not in its alt
+// text. Deliberate faults: a duplicate ID, a wrong key, two equal options, a wrong level count, a changed ID, a changed
+// unit 1-8 question, s2 made ready (offered).
 // The base ref: S2_BASE_REF if set, else origin/main; when it has no content/s2.js (before the merge) the ID-stability
 // check is skipped with a note. The sympy side (every answer, alt and option recomputed, the version, the generated
 // files) is tests/sympy_s2_bank.py.
@@ -64,14 +67,17 @@ setTimeout(() => {
     "Count in layers / Visualise", "Count the opposite", "Write an equation", "Use a formula", "Use the complement",
   "Number line", "Think about the remainder", "Scaling", "Work step by step"];
   const TITLES = ["Whole numbers to 9 999", "Larger numbers; 10, 100, 1000 times as large", "Decimals to hundredths", "Strategies to 3 digits; equality",
-    "Regrouping to 1000+; money", "Patterns; facts of 2, 4, 5, 10", "All facts to 10 × 10; division", "Related multiples; missing values"];
-  const PART = ["A", "B", "B", "A", "B", "A", "B", "B"], YEAR = { A: "Year 3", B: "Year 4", "A/B": "Years 3–4" };
+    "Regrouping to 1000+; money", "Patterns; facts of 2, 4, 5, 10", "All facts to 10 × 10; division", "Related multiples; missing values",
+    "Unit fractions on a number line", "Equivalent fractions; fractions above 1", "Length", "Position on grid maps", "Angles", "Shapes and their features",
+    "Combining, splitting and moving shapes", "Area"];
+  const PART = ["A", "B", "B", "A", "B", "A", "B", "B", "A", "B", "A/B", "B", "A/B", "A", "A/B", "A/B"], YEAR = { A: "Year 3", B: "Year 4", "A/B": "Years 3–4" };
+  const STRAND = i => i < 10 ? "Number and algebra" : "Measurement and space";
   const NU = TITLES.length, NQ = NU * 22;
   const countsOk = units => units.length === NU && units.every(u => ["L1", "L2", "L3"].every((l, i) => u.questionPool.filter(q => q.s === l).length === [8, 8, 6][i]));
   ok(countsOk(U) && Q.length === NQ, `counts: ${NU} units × (8 L1 + 8 L2 + 6 L3) = ${NQ} questions (${Q.length})`);
-  ok(U.map(u => u.title).join("|") === TITLES.join("|") && U.map(u => u.part).join() === PART.join() && U.every(u => u.year === YEAR[u.part]) && U.map(u => u.id).join() === "1,2,3,4,5,6,7,8"
-    && U.every((u, i) => u.num === "Unit " + (i + 1)) && U.every(u => /^MA2-/.test(u.outcome) && u.strand === "Number and algebra"),
-    "units: units 1–8 in order with their titles, outcomes, strand, part (A, B) and year (Year 3, Year 4)");
+  ok(U.map(u => u.title).join("|") === TITLES.join("|") && U.map(u => u.part).join() === PART.join() && U.every(u => u.year === YEAR[u.part]) && U.map(u => u.id).join() === TITLES.map((t, i) => i + 1).join()
+    && U.every((u, i) => u.num === "Unit " + (i + 1)) && U.every((u, i) => /^MA2-/.test(u.outcome) && u.strand === STRAND(i)),
+    `units: units 1–${NU} in order with their titles, outcomes, strand (Number and algebra 1–10, Measurement and space 11–16), part (A, B, A/B) and year (Year 3, Year 4, Years 3–4)`);
   ok(C.pick && C.pick.L1 === 6 && C.pick.L2 === 5 && C.pick.L3 === 4 && C.levelNames.L1 === "Level 1 — School level" && C.levelNames.L2 === "Level 2 — Two-step" && C.levelNames.L3 === "Level 3 — OC level",
     "levels: practice set 6 L1 + 5 L2 + 4 L3; level names School level, Two-step, OC level");
   // IDs
@@ -87,6 +93,11 @@ setTimeout(() => {
     const have = new Set(now); return { n: old.length, gone: old.filter(i => !have.has(i)) }; };
   if (base === null) ok(true, `IDs: ${ref} has no content/s2.js yet (before the merge of Phase 3a-1): the ID-stability check is skipped`);
   else { const st = stable(ids, base); ok(!st.gone.length, `IDs: every ID in ${ref}'s content/s2.js (${st.n}) is still here` + (st.gone.length ? " — gone: " + st.gone.slice(0, 3).join(", ") : "")); }
+  // Phase 3a-2: units 1-8 are unchanged (every field of every question and card, in order)
+  const unitsOf = text => { let us = []; new Function("registerCourseContent", text)(x => { us = x.units; }); return us; };
+  const sameOld = (nowText, baseText) => { const a = unitsOf(nowText), b = unitsOf(baseText); return [1, 2, 3, 4, 5, 6, 7, 8].filter(i => JSON.stringify(a.find(u => u.id === i)) !== JSON.stringify(b.find(u => u.id === i))); };
+  if (base === null) ok(true, `units 1–8 unchanged: ${ref} has no content/s2.js: skipped`);
+  else { const ch = sameOld(CONTENT, base); ok(!ch.length && unitsOf(base).length >= 8, `units 1–8 unchanged: every question (text, answer, alts, options, key, hint, strategy, figure) and Summary card of units 1–8 is exactly as in ${ref}'s content/s2.js` + (ch.length ? " — changed: units " + ch.join(", ") : "")); }
   // multiple choice
   const MCL = ["A", "B", "C", "D", "E"];
   const mcBad = qs => qs.flatMap(q => {
@@ -98,20 +109,31 @@ setTimeout(() => {
     return out; });
   ok(!mcBad(Q).length, "multiple choice: every L3 question and no other; 5 different options; a key A–E; the hint names the keyed option" + (mcBad(Q).length ? " — " + mcBad(Q).slice(0, 3).join("; ") : ""));
   const keys = Object.fromEntries(MCL.map(L => [L, Q.filter(q => q.mc && q.a === L).length]));
-  ok(Object.values(keys).every(n => n >= 5 && n <= 12), "key spread: each of A–E is the key 5 to 12 times across the 48 L3 questions (" + MCL.map(L => L + " " + keys[L]).join(", ") + ")");
+  const nmc = Q.filter(q => q.mc).length;
+  ok(nmc === NU * 6 && Object.values(keys).every(n => n >= 12 && n <= 26), `key spread: each of A–E is the key 12 to 26 times across the ${nmc} L3 questions of units 1–${NU} (` + MCL.map(L => L + " " + keys[L]).join(", ") + ")");
   ok(Q.filter(q => q.mc).every(q => [q.a, ...q.mc, "A", "B"].every(t => app.markAnswer(t, q) === "wrong")), "multiple choice: typed text is never marked right (an option, its letter or the key)");
   // marking
   const typed = Q.filter(q => !q.mc);
   const notAcc = typed.flatMap(q => [q.a, ...(q.alts || [])].filter(z => app.markAnswer(z, q) !== "right").map(z => `${q.id} "${z}"`));
   ok(!notAcc.length, `marking: every typed answer and alt is right (${typed.length} questions, ${typed.reduce((n, q) => n + 1 + (q.alts || []).length, 0)} forms)` + (notAcc.length ? " — not: " + notAcc.slice(0, 4).join(", ") : ""));
   const forms = q => { const a = String(q.a), out = [];
-    if (q.kind === "word") { for (const w of q.accept) out.push([w, true], [w.toUpperCase(), true], [w.replace(/-/g, " "), true]); out.push([a + "s", false]); return out; }
+    if (q.kind === "word") { for (const w of q.accept) out.push([w, true], [w.toUpperCase(), true], [w.replace(/-/g, " "), true]);
+      if (!q.accept.some(w => w.toLowerCase() === (a + "s").toLowerCase())) out.push([a + "s", false]); return out; }   // plural shape names are accepted (Phase 3a-2)
+    // Phase 3a-2: a mixed number, a fraction, a length, an area, a grid map cell
+    if (q.form === "mixed") { const [w, f] = a.split(" "), [n, d] = f.split("/").map(Number);
+      return [[a, true], [`${w} and ${f}`, true], [`${+w * d + n}/${d}`, false], [`${+w + 1} ${f}`, false]]; }
+    if (/^\d+\/\d+$/.test(a)) { const [n, d] = a.split("/").map(Number); return [[a, true], [`${n} / ${d}`, true], [`${n + 1}/${d}`, false]]; }
+    let m = a.match(/^([\d.]+) (cm|mm|m)$/);
+    if (m) { const v = m[1]; out.push([a, true], [v + m[2], true], [v, true], [String(+v + 1) + " " + m[2], false]); if (/^0\./.test(v)) out.push([v.slice(1), true]); return out; }
+    m = a.match(/^([\d.]+) (cm|m)²$/);
+    if (m) { const v = m[1]; return [[a, true], [`${v} ${m[2]}2`, true], [v, true], [`${v} squares`, true], [`${v} square units`, true], [`${+v + 1} ${m[2]}²`, false]]; }
+    if (/^[A-H]\d$/.test(a)) return [[a, true], [a.toLowerCase(), true], [a[0] + " " + a[1], true], [a[0] + (+a[1] + 1), false]];
     if (/^\$/.test(a)) { const v = a.slice(1).replace(/\u202f/g, ""); const d = (+v).toFixed(2); return [[a, true], [v, true], ["$" + d, true], [d, true], ["$" + (+v + 1).toFixed(2), false]]; }
     const v = a.replace(/\u202f/g, "");
     if (/^\d{4,}$/.test(v)) out.push([v, true], [v.replace(/\B(?=(\d{3})+$)/g, " "), true], [v.replace(/\B(?=(\d{3})+$)/g, ","), true], [a, true]);
     if (/^0\.\d+$/.test(v)) out.push([v, true], [v.slice(1), true]);
     out.push([String(+v + 1), false]); return out; };
-  const sample = U.flatMap(u => { const t = u.questionPool.filter(q => !q.mc); return [...t.filter(q => q.kind === "word" || /^\$|^0\.|\d\u202f\d/.test(q.a)), ...t.slice(0, 3)]; });
+  const sample = U.flatMap(u => { const t = u.questionPool.filter(q => !q.mc); return [...t.filter(q => q.kind === "word" || q.form === "mixed" || /^\$|^0\.|\d\u202f\d|^\d+\/\d+$| (cm|mm|m)²?$|^[A-H]\d$/.test(q.a)), ...t.slice(0, 3)]; });
   const fbad = [...new Set(sample)].flatMap(q => forms(q).filter(([f, w]) => (app.markAnswer(f, q) === "right") !== w).map(([f, w]) => `${q.id} "${f}" ${w ? "not right" : "right"}`));
   // PR #31 review: a comma after "thousand" (every word answer with more words after it), and "<answer> <noun>" (the
   // question's own noun, singular and plural) on a sample of count questions; a wrong number or another noun stays wrong
@@ -126,7 +148,7 @@ setTimeout(() => {
   const nounF = NOUN.flatMap(([t, yes, no]) => { const q = typed.find(z => z.q.startsWith(t) || z.q.includes(t)); return q ? [...yes.map(f => [q, f, true]), ...no.map(f => [q, f, false])] : [[null, t, true]]; });
   const nbad = [...comma, ...nounF].filter(([q, f, w]) => !q || (app.markAnswer(f, q) === "right") !== w).map(([q, f, w]) => `${q ? q.id : "missing"} "${f}" ${w ? "not right" : "right"}`);
   ok(comma.length >= 8 && nounF.length >= 20 && !nbad.length, `student forms (PR #31 review): ${comma.length} comma forms ("twenty-three thousand, nine hundred and six") and ${nounF.length} noun forms ("1 marble", "1 marbles", "20 hundreds", "6 rows"; "1 apples" and "2 marbles" wrong)` + (nbad.length ? " — " + nbad.slice(0, 4).join(", ") : ""));
-  ok(!fbad.length, `student forms: ${[...new Set(sample)].length} sample questions (every word, money, decimal and 4+ digit answer, and the first 3 of each unit): 4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words in capitals and without hyphens; one more is wrong` + (fbad.length ? " — " + fbad.slice(0, 4).join(", ") : ""));
+  ok(!fbad.length, `student forms: ${[...new Set(sample)].length} sample questions (every word, money, decimal, 4+ digit, fraction, mixed number, length, area and grid answer, and the first 3 of each unit): 4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words in capitals and without hyphens; 3 / 4; 1 and 3/4 (7/4 not right); 35cm, 35; 12 cm2, 12 squares; c4, C 4; one more is wrong` + (fbad.length ? " — " + fbad.slice(0, 4).join(", ") : ""));
   const col = [];
   for (const u of U) for (const l of ["L1", "L2"]) { const g = u.questionPool.filter(q => q.s === l);
     for (const q of g) for (const o of g) { if (q === o || !app.isCorrect(o.a, q)) continue;
@@ -146,10 +168,13 @@ setTimeout(() => {
   const figs = Q.filter(q => q.fig);
   const figBad = figs.flatMap(q => { try { const s = app.renderFig(q.fig), alt = app.figAlt(q.fig) || "", ans = q.mc ? q.mc[MCL.indexOf(q.a)] : q.a;
       const out = []; if (!/<svg/.test(s) || /NaN|undefined/.test(s)) out.push(`${q.id}: not drawn`);
-      if (new RegExp("(^|[^\\d.])" + ans.replace(/[.$]/g, "\\$&") + "(?![\\d])").test(alt)) out.push(`${q.id}: the answer ${ans} is in the alt text`);
+      const named = new RegExp("(^|[^\\w])" + ans.replace(/[.$/]/g, "\\$&") + "(?![\\w])").test(q.q);   // a labelled choice the question names ("a or b?")
+      if (q.fig.t !== "clock" && !named && new RegExp("(^|[^\\d.])" + ans.replace(/[.$/]/g, "\\$&") + "(?![\\d])").test(alt)) out.push(`${q.id}: the answer ${ans} is in the alt text`);
       if (!/^(R|H)$/.test(q.fig.need)) out.push(`${q.id}: need ${q.fig.need}`);
       return out; } catch (e) { return [`${q.id}: ${e.message}`]; } });
-  ok(figs.length >= 3 && figs.every(q => q.fig.t === "numberline") && !figBad.length, `figures: ${figs.length} number lines, each drawn with no error, R or H, the answer not in its alt text` + (figBad.length ? " — " + figBad.join("; ") : ""));
+  const FT = ["numberline", "fraction", "gridmap", "angpoint", "clock", "polygon", "squares", "rectilinear", "circle"];
+  const byT = FT.map(t => [t, figs.filter(q => q.fig.t === t).length]).filter(([, n]) => n);
+  ok(figs.length >= 30 && figs.every(q => FT.includes(q.fig.t)) && !figBad.length, `figures: ${figs.length} figures of existing types only (${byT.map(([t, n]) => t + " " + n).join(", ")}), each drawn with no error, R or H, the answer not in its alt text (a clock's numbers are its scale; a labelled choice the question names, like "a or b", may be in it)` + (figBad.length ? " — " + figBad.join("; ") : ""));
   // ---------- deliberate faults
   const clone = () => JSON.parse(JSON.stringify(U));
   const f1 = clone(); f1[0].questionPool[1].q = f1[0].questionPool[0].q; f1[0].questionPool[1].id = f1[0].questionPool[0].id;
@@ -162,6 +187,8 @@ setTimeout(() => {
   ok(!countsOk(f4), "deliberate fault: a wrong level count is caught");
   if (base !== null) { const st = stable(ids.slice(1).concat(["s2-0000000"]), base); ok(st.gone.length === 1, "deliberate fault: a changed ID is caught by the stability check"); }
   else ok(stable(ids.slice(1), CONTENT).gone.length === 1, "deliberate fault: a changed ID is caught by the stability check (run against this branch's own content/s2.js)");
+  if (base !== null) ok(sameOld(CONTENT.replace('"Whole numbers to 9 999"', '"Whole numbers to 9999"'), base).join() === "1", "deliberate fault: a changed unit 1 is caught by the units 1–8 check");
+  else ok(true, "deliberate fault: a changed unit 1 (skipped: no base content/s2.js)");
   const { A: open } = boot(code.replace(/(\{id:'s2',[^}]*?)ready:false/, "$1ready:true"));
   ok(hiddenBad(open).length === 3, "deliberate fault: s2 made ready is caught (it would be in readyCourses, the picker and the Parent view)");
   done();
