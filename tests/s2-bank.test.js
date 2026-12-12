@@ -65,7 +65,8 @@ setTimeout(() => {
   const U = app.CHAPTERS, Q = U.flatMap(u => u.questionPool);
   const STRAT = ["Working backwards", "Bar model", "List systematically", "Spot the structure", "Draw a diagram", "Guess and check", "Convert units first",
     "Count in layers / Visualise", "Count the opposite", "Write an equation", "Use a formula", "Use the complement",
-  "Number line", "Think about the remainder", "Scaling", "Work step by step"];
+  "Number line", "Think about the remainder", "Scaling", "Work step by step",
+  "Use the same-size whole", "Visualise", "Count systematically"];   // PR #32 review: the map's unit strategies of units 10, 13, 14
   const TITLES = ["Whole numbers to 9 999", "Larger numbers; 10, 100, 1000 times as large", "Decimals to hundredths", "Strategies to 3 digits; equality",
     "Regrouping to 1000+; money", "Patterns; facts of 2, 4, 5, 10", "All facts to 10 × 10; division", "Related multiples; missing values",
     "Unit fractions on a number line", "Equivalent fractions; fractions above 1", "Length", "Position on grid maps", "Angles", "Shapes and their features",
@@ -116,17 +117,26 @@ setTimeout(() => {
   const typed = Q.filter(q => !q.mc);
   const notAcc = typed.flatMap(q => [q.a, ...(q.alts || [])].filter(z => app.markAnswer(z, q) !== "right").map(z => `${q.id} "${z}"`));
   ok(!notAcc.length, `marking: every typed answer and alt is right (${typed.length} questions, ${typed.reduce((n, q) => n + 1 + (q.alts || []).length, 0)} forms)` + (notAcc.length ? " — not: " + notAcc.slice(0, 4).join(", ") : ""));
+  const NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
+  const DEN = { 2: ["half", "halves"], 3: ["third", "thirds"], 4: ["quarter", "quarters"], 5: ["fifth", "fifths"], 8: ["eighth", "eighths"], 10: ["tenth", "tenths"] };
   const forms = q => { const a = String(q.a), out = [];
     if (q.kind === "word") { for (const w of q.accept) out.push([w, true], [w.toUpperCase(), true], [w.replace(/-/g, " "), true]);
       if (!q.accept.some(w => w.toLowerCase() === (a + "s").toLowerCase())) out.push([a + "s", false]); return out; }   // plural shape names are accepted (Phase 3a-2)
     // Phase 3a-2: a mixed number, a fraction, a length, an area, a grid map cell
     if (q.form === "mixed") { const [w, f] = a.split(" "), [n, d] = f.split("/").map(Number);
       return [[a, true], [`${w} and ${f}`, true], [`${+w * d + n}/${d}`, false], [`${+w + 1} ${f}`, false]]; }
-    if (/^\d+\/\d+$/.test(a)) { const [n, d] = a.split("/").map(Number); return [[a, true], [`${n} / ${d}`, true], [`${n + 1}/${d}`, false]]; }
+    if (/^\d+\/\d+$/.test(a)) { const [n, d] = a.split("/").map(Number); out.push([a, true], [`${n} / ${d}`, true], [`${n + 1}/${d}`, false]);
+      if (q.ch <= 10 && DEN[d]) { const w = DEN[d][n === 1 ? 0 : 1], nw = NUMW[n]; out.push([`${nw} ${w}`, true], [`${nw}-${w}`, true], [`${NUMW[n + 1]} ${DEN[d][1]}`, false]); if (n === 1) out.push([`a ${w}`, true]); }
+      return out; }
     let m = a.match(/^([\d.]+) (cm|mm|m)$/);
-    if (m) { const v = m[1]; out.push([a, true], [v + m[2], true], [v, true], [String(+v + 1) + " " + m[2], false]); if (/^0\./.test(v)) out.push([v.slice(1), true]); return out; }
+    if (m) { const v = m[1], u = m[2], o = { cm: "mm", mm: "cm", m: "cm" }[u], us = { cm: "centimeter", mm: "millimeter", m: "meter" }[u] + (+v === 1 ? "" : "s");
+      out.push([a, true], [v + u, true], [v, true], [`${v} ${us}`, true], [String(+v + 1) + " " + u, false], [`${v} ${o}`, false], [`${v}${o}`, false], [`${v} ${u}²`, false]);
+      if (/^0\./.test(v)) out.push([v.slice(1), true]); return out; }
     m = a.match(/^([\d.]+) (cm|m)²$/);
-    if (m) { const v = m[1]; return [[a, true], [`${v} ${m[2]}2`, true], [v, true], [`${v} squares`, true], [`${v} square units`, true], [`${+v + 1} ${m[2]}²`, false]]; }
+    if (m) { const v = m[1], u = m[2], o = u === "cm" ? "m" : "cm";
+      return [[a, true], [`${v} ${u}2`, true], [v, true], [`${v} squares`, true], [`${v} square units`, true], [`${+v + 1} ${u}²`, false],
+        [`${v} ${u} squared`, true], [`${v} square ${u}`, true], [`${v} sq ${u}`, true], [`${v} square ${u === "cm" ? "centimeters" : "meters"}`, true],
+        [`${v} ${u}`, false], [`${v} ${o}²`, false], [`${v} ${o}2`, false]]; }
     if (/^[A-H]\d$/.test(a)) return [[a, true], [a.toLowerCase(), true], [a[0] + " " + a[1], true], [a[0] + (+a[1] + 1), false]];
     if (/^\$/.test(a)) { const v = a.slice(1).replace(/\u202f/g, ""); const d = (+v).toFixed(2); return [[a, true], [v, true], ["$" + d, true], [d, true], ["$" + (+v + 1).toFixed(2), false]]; }
     const v = a.replace(/\u202f/g, "");
@@ -144,11 +154,35 @@ setTimeout(() => {
     ["How many rows are there?", ["6 rows", "6 row"], ["9 rows", "6 chairs"]],
     ["How many people are on the bus now?", ["60 people", "60 person"], ["61 people"]],
     ["How many points does she have now?", ["3 480 points", "3480 points", "3,480 points"], ["3 450 points"]],
-    ["How many 5c coins make $1?", ["20 coins", "20 coin"], ["20 cents"]]];
+    ["How many 5c coins make $1?", ["20 coins", "20 coin"], ["20 cents"]],
+    // PR #32 review: half forms, turn forms, a straight line, the long and US forms of "2 m 45 cm"
+    ["What is each piece called?", ["1/2", "one half", "one-half", "a half"], ["1/4", "halves"]],
+    ["The minute hand turns from 12 to 6.", ["half turn", "half-turn", "1/2 turn", "a 1/2 turn", "a half"], ["quarter turn", "1/4"]],
+    ["Which single turn is that the same as?", ["half-turn", "1/2 turn", "a 1/2 turn"], ["quarter turn", "full turn"]],
+    ["At 6 o'clock, what kind of angle", ["straight line", "a straight line"], ["right angle"]],
+    ["Write 245 cm in metres.", ["2 metres 45 centimetres", "2 meters 45 centimeters", "2 m 45 cm", "2.45 meters"], ["2 m 45 mm", "2.45 cm"]],
+    ["Which angle is acute: a, b or c?", ["c", "angle c"], ["a", "b"]]];
   const nounF = NOUN.flatMap(([t, yes, no]) => { const q = typed.find(z => z.q.startsWith(t) || z.q.includes(t)); return q ? [...yes.map(f => [q, f, true]), ...no.map(f => [q, f, false])] : [[null, t, true]]; });
   const nbad = [...comma, ...nounF].filter(([q, f, w]) => !q || (app.markAnswer(f, q) === "right") !== w).map(([q, f, w]) => `${q ? q.id : "missing"} "${f}" ${w ? "not right" : "right"}`);
   ok(comma.length >= 8 && nounF.length >= 20 && !nbad.length, `student forms (PR #31 review): ${comma.length} comma forms ("twenty-three thousand, nine hundred and six") and ${nounF.length} noun forms ("1 marble", "1 marbles", "20 hundreds", "6 rows"; "1 apples" and "2 marbles" wrong)` + (nbad.length ? " — " + nbad.slice(0, 4).join(", ") : ""));
   ok(!fbad.length, `student forms: ${[...new Set(sample)].length} sample questions (every word, money, decimal, 4+ digit, fraction, mixed number, length, area and grid answer, and the first 3 of each unit): 4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words in capitals and without hyphens; 3 / 4; 1 and 3/4 (7/4 not right); 35cm, 35; 12 cm2, 12 squares; c4, C 4; one more is wrong` + (fbad.length ? " — " + fbad.slice(0, 4).join(", ") : ""));
+  // strictUnits (PR #32 review, docs/marking-3a2.md): in s2 a typed length or area unit must be the answer's; Year 9 and s4 unchanged
+  const byQ = t => typed.find(z => z.q === t);
+  const { A: loose } = boot(code.replace("strictUnits:true,", ""));   // the marker without the rule: what Year 9 and s4 get
+  const STRICT = [["Write 40 mm in centimetres.", ["4 cm", "4cm", "4", "4 centimetres", "4 centimeters"], ["4 mm", "4 cm²", "4 m"]],
+    ["Write 3 m in centimetres.", ["300 cm", "300"], ["300 m", "300 mm"]], ["Write 700 cm in metres.", ["7 m", "7 metres", "7"], ["7 cm", "7 m²"]],
+    ["Each square is 1 cm². What is the area of the shaded rectangle?", ["10 cm²", "10 cm2", "10", "10 squares", "10 square cm", "10 sq cm"], ["10 cm", "10 m²"]],
+    ["Write 245 cm in metres.", ["2.45 m", "2 m 45 cm", "2 metres 45 centimetres", "2.45"], ["2.45 cm", "2.45 mm"]],
+    ["A path is 9 m long. Each tile is 50 cm long. How many tiles fit along the path, end to end?", ["18", "18 tiles"], ["18 m", "18 cm"]]];
+  const sBad = STRICT.flatMap(([t, yes, no]) => { const q = byQ(t); if (!q) return [`missing: ${t}`];
+    return [...yes.filter(f => app.markAnswer(f, q) !== "right").map(f => `${q.id} "${f}" not right`), ...no.filter(f => app.markAnswer(f, q) !== "unit").map(f => `${q.id} "${f}" ${app.markAnswer(f, q)}, not "unit"`)]; });
+  const other = STRICT.flatMap(([t, yes, no]) => { const q = byQ(t); return q ? ["s4-0000000", "1-0000000"].flatMap(id => { const c = Object.assign({}, q, { id });
+    return [...yes, ...no].filter(f => app.markAnswer(f, c) !== loose.markAnswer(f, q)).map(f => `${id} "${f}"`); }) : []; });
+  ok(C.strictUnits === true && !app.courseById("s4").strictUnits && !app.courseById("y9").strictUnits && !sBad.length && !other.length,
+    `strict units (s2 only): ${STRICT.reduce((n, x) => n + x[1].length + x[2].length, 0)} forms; "4 mm", "300 m", "7 cm", "10 cm", "10 m²", "4 cm²" are "unit" (wrong, "Check the unit."); "4 cm", "4cm", "4", "4 centimetres", "2 m 45 cm" right; the same questions as s4 or Year 9 are marked exactly as without the rule` +
+    (sBad.length || other.length ? " — " + [...sBad, ...other].slice(0, 4).join(", ") : ""));
+  const qs4 = byQ("Write 40 mm in centimetres.");
+  ok(qs4 && loose.markAnswer("4 mm", qs4) === "right", "deliberate fault: s2 without strictUnits would accept \"4 mm\" for 4 cm (the strict check above catches it)");
   const col = [];
   for (const u of U) for (const l of ["L1", "L2"]) { const g = u.questionPool.filter(q => q.s === l);
     for (const q of g) for (const o of g) { if (q === o || !app.isCorrect(o.a, q)) continue;
@@ -157,7 +191,7 @@ setTimeout(() => {
   ok(!col.length, `cross-check: within each unit and level no typed question accepts another's answer (${col.length} collisions)`);
   // hints, strategies, cards
   ok(Q.every(q => typeof q.h === "string" && q.h.trim().length > 10), "hints: every question has a worked hint");
-  ok(Q.every(q => STRAT.includes(q.strategy)), "strategy tags: every question has one of the 16 tags (the content map's 12, its 3 unit strategies, Work step by step)");
+  ok(Q.every(q => STRAT.includes(q.strategy)), "strategy tags: every question has one of the 19 tags (the content map's 12, its 6 unit strategies, Work step by step)");
   ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 4 && u.concepts.every(c => /class="worked"/.test(c.detail) && /class="tip"/.test(c.detail))), "Summary cards: 3 or 4 per unit, each with a worked example and a common mistake");
   // practice set
   let pickOk = true;

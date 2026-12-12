@@ -14,21 +14,35 @@ before the branch workflow in `CLAUDE.md` was adopted.
   spread: A 18, B 21, C 19, D 21, E 17 across the 96 (units 9–16: A 11, B 10, C 8, D 9, E 10); rule 12–26 per letter.
 - **New answer kinds in the generator**: fractions (3/4, 3 / 4), mixed numbers (only when the question asks; 7/4 gets
   "Give it as a mixed number."), lengths (35 cm, 35cm, 35, 35 centimetres, 2 m 45 cm), areas (12 cm², 12 cm2, 12
-  squares, 12 square units, 12 square centimetres), grid cells (C4, c4, C 4), angle and shape words. **No marking
-  change** (no `docs/marking-3a2.md`).
-- **Figures**: 32 new, existing types only: 4 number lines (fractions, mixed numbers), 2 fraction models, 6 grid maps,
-  3 angle figures, 3 clocks, 2 regular polygons, 12 squares grids. The figure-type suites (2b, 2b-2, 2b-3) now check
+  squares, 12 square units, 12 square centimetres), grid cells (C4, c4, C 4), angle and shape words.
+- **PR #32 review fixes** (all 176 new answers checked by hand by the owner):
+  - **Strict units for s2** (marker change, opt-in, `docs/marking-3a2.md` for review): course setting
+    `strictUnits: true`, s2 only. A typed length or area unit must be the answer's or an alt's, or the answer is wrong
+    with "Check the unit." ("4 mm" for 4 cm, "300 m" for 300 cm, "10 m²" for 10 cm²); a bare number is marked as before.
+    It turns 21 right-but-wrong-unit cases wrong, and a typed unit on any of 171 unitless answers. Year 9 and s4
+    unchanged (marking-diff 5/5, the approved list unchanged).
+  - Unit 13 L2 "A triangle has one right angle. Can it also have an obtuse angle?" (needs the triangle angle sum) is
+    replaced by "Which angle is acute: a, b or c?" (answer c, an angle figure). No other question changed.
+  - 82 new alts: fraction words in units 9–10 ("three quarters", "three-quarters", "a third"; 1/2 and "one-half" for
+    "What is each piece called?"), US spellings of lengths and areas, "cm squared", "square cm", "sq cm" (and m), "2
+    metres 45 centimetres", "half-turn" and "1/2 turn", "straight line". Cross-check collisions 0.
+  - Strategy tags "Use the same-size whole", "Visualise" and "Count systematically" added (19 tags); 30 questions of
+    units 10, 13 and 14 retagged from their stand-ins (the list is in `docs/s2-questions-review.md`).
+- **Figures**: 33 new, existing types only: 4 number lines (fractions, mixed numbers), 2 fraction models, 6 grid maps,
+  4 angle figures, 3 clocks, 2 regular polygons, 12 squares grids. The figure-type suites (2b, 2b-2, 2b-3) now check
   every s2 figure too. Questions that would need a ruler, lines of symmetry on a polygon, letters as shapes or two
   polygons in one figure are written without one and listed under "Figure gaps (3a-2)".
 - `s2` stays `ready: false` and `keypad: false`. `content/s4.js`, the s4 version and Year 9 are unchanged.
-- **Tests**: `sympy_s2_bank.py` 31/31 (2 new faults: a changed unit 2 hint, the answer printed on a number line);
-  `s2-bank.test.js` 31/31; `s2_ui.py` 160/160 (16 cards, all 35 figures, new typed forms, the mixed-number reply,
-  screenshots of every s2 figure at 320 px light and dark); `figures-2b2.test.js` 299/299 and `figures-2b3.test.js`
-  168/168 with s2; `figure_labels_ui.py` 77/77 (35 s2 figures, both fonts).
-- **Test results**: local 67/67 suites. Baseline on main b0e398c after the PR #31 merge: local 67/67, live 68/68 (the
+- **Tests**: `sympy_s2_bank.py` 31/31 (2 new faults: a changed unit 2 hint, the answer printed on a number line;
+  student forms with US spellings and a wrong unit); `s2-bank.test.js` 33/33 (strict units on both sides, fault: s2
+  without the setting; new student forms); `s2_ui.py` 168/168 (16 cards, all 36 figures, new typed forms, the
+  mixed-number reply, "Check the unit.", screenshots of every s2 figure at 320 px light and dark);
+  `figures-2b2.test.js` 299/299 and `figures-2b3.test.js` 168/168 with s2; `figure_labels_ui.py` 77/77 (36 s2
+  figures, both fonts); `marking-diff.test.js` 5/5.
+- **Test results**: local 67/67 suites (after the review fixes too). Baseline on main b0e398c after the PR #31 merge: local 67/67, live 68/68 (the
   three s2 suites testing s2: 29/29, 28/28, 152/152).
-- Docs: `docs/s2-questions-review.md` (units 9–16, figure gaps), `docs/courses-design.md` 3.2, README, CLAUDE.md,
-  tests/README.
+- Docs: `docs/s2-questions-review.md` (units 9–16, figure gaps, the replaced question, retags), `docs/marking-3a2.md`
+  (new), `docs/courses-design.md` 3.2 (strictUnits), README, CLAUDE.md (strictUnits rule), tests/README.
 
 ## 2026-12-13 — Phase 3a-1: Stage 2 course, units 1–8 — PR #31, branch `feature/stage2-3a1`
 - **New course `s2`, "Years 3–4 Review"** (`docs/courses-design.md` Part 3), from the owner's Stage 2 content map

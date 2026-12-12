@@ -151,6 +151,9 @@
   a field is marked as before. Any change to Year 9 marking must be in
   tests/marking-changes-2a.json (`node tests/marking-diff.test.js --write`,
   reviewed by the repo owner); a change from right to wrong is never allowed.
+  A course may set `strictUnits: true` (s2 only, docs/marking-3a2.md): there a typed length or area unit must
+  be the answer's or an alt's, or the answer is wrong ("Check the unit."); the course is found from the
+  question's ID prefix, so Year 9 and s4 are not affected.
 
 ## Course rules (docs/courses-design.md)
 - Year 9 question IDs never change: tests/ids-y9.json is the snapshot

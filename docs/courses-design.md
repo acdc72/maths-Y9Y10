@@ -628,16 +628,24 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   with `mixed: true` and `form: "mixed"`, only where the question says "Write it as a mixed number"), `len` (35 cm, with
   35cm, 35, 35 centimetres, .5 m and "2 m 45 cm" where natural), `area` (12 cm², with 12 cm2, 12, 12 squares, 12 square
   units, 12 square centimetres) and `cell` (C4; c4 and C 4 are right in the marking already). Angle and shape words
-  are `kind: "word"` with `accept`. No marking change, so there is no `docs/marking-3a2.md`.
-- **Figures.** Only existing types: 32 new figures (4 number lines in fractions and mixed numbers, 2 fraction models,
-  6 grid maps, 3 angle figures, 3 clocks, 2 regular polygons, 12 squares grids). The figure-type suites
+  are `kind: "word"` with `accept`. PR #32 review: US spellings, "cm squared", "sq m", fraction words in units 9–10
+  ("three quarters", "a third"), "1/2 turn" and "straight line" are alts too.
+- **Strict units (PR #32 review, `docs/marking-3a2.md`).** A course setting `strictUnits: true`, set for s2 only: a
+  typed length or area unit must be the answer's or an alt's, or the answer is wrong with "Check the unit." ("4 mm" for
+  4 cm, "10 m²" for 10 cm²). A bare number is marked as before. The marker finds a question's course from its ID
+  prefix, so Year 9 and s4 marking do not change (marking-diff unchanged).
+- **Figures.** Only existing types: 33 new figures (4 number lines in fractions and mixed numbers, 2 fraction models,
+  6 grid maps, 4 angle figures, 3 clocks, 2 regular polygons, 12 squares grids). The figure-type suites
   (`figures-2b.test.js`, `figures-2b2.test.js`, `figures-2b3.test.js`) now include `content/s2.js`, so every s2 figure
   meets the same data and drawing rules as the fixtures, and `figure_labels_ui.py` checks them in both fonts. The
   questions that would need a figure the engine does not have (a ruler, lines of symmetry on a polygon, letters as
   shapes, two polygons in one figure) are written without one and listed under "Figure gaps (3a-2)" in
   `docs/s2-questions-review.md`.
-- **Strategies.** The map's unit strategies "Use the same-size whole", "Visualise" and "Count systematically" are not new
-  tags: they are tagged "Draw a diagram" or "Bar model", "Count in layers / Visualise" and "List systematically".
+- **Strategies.** The map's unit strategies "Use the same-size whole" (unit 10), "Visualise" (unit 13) and "Count
+  systematically" (unit 14) are tags of their own (PR #32 review: 19 tags; 30 questions retagged from their stand-ins
+  "Draw a diagram" or "Bar model", "Count in layers / Visualise" and "List systematically").
+- **PR #32 review.** Unit 13 L2 "A triangle has one right angle. Can it also have an obtuse angle?" (it needs the angle
+  sum of a triangle) is replaced by "Which angle is acute: a, b or c?" with an angle figure.
 
 ### 3.3 Plan
 

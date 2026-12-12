@@ -329,12 +329,12 @@ let CHBYID=new Map(CHAPTERS.map(ch=>[ch.id,ch]));
 // picker and nothing changes on screen); where its content is (inline: Year 9, in this file; file: content/<id>.js,
 // loaded only when the course is chosen, ?v=<version> = the first 10 hex of the file's sha256, checked by
 // tests/course-layer.test.js); its practice set (questions per level) and level names; the features it has.
-// s2 (Years 3–4) is not ready until Phase 3a-3: it is never offered, opened or synced; only tests open it (docs/courses-design.md 3). keypad:false hides the maths keypad and its tip (young students).
+// s2 (Years 3–4) is not ready until Phase 3a-3: it is never offered, opened or synced; only tests open it (docs/courses-design.md 3). keypad:false hides the maths keypad and its tip (young students). strictUnits:true: a typed length or area unit must be the answer's (unitClash).
 const COURSES=[
   {id:'y9',title:'Year 9 Maths Review',navTitle:'Year 9 Review',short:'Year 9',ready:true,inline:true,ability:true,unitWord:'chapters',
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
-  {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:false,keypad:false,file:'content/s2.js',version:'3aa75205eb',unitWord:'units'}];
+  {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:false,keypad:false,strictUnits:true,file:'content/s2.js',version:'d7329e4112',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -2263,7 +2263,8 @@ function formNudge(val,q){if(q.form!=='fraction'&&!(q.form==='mixed'&&q.mixed))r
 // but for its am/pm), 'fraction' or 'mixed' (the right value in the wrong form, see form above). 'simplest', 'ampm',
 // 'fraction' and 'mixed' are not mistakes; they use up the first try.
 // A multiple-choice question is answered only by tapping a choice (checkChoice), never by typed text.
-function markAnswer(val,q){
+function markAnswer(val,q){const r=markPlain(val,q);return r==='right'&&unitClash(val,q)?'unit':r;}
+function markPlain(val,q){
   if(!q||q.mc)return 'wrong';
   if(q.kind==='word')return wordMatch(val,q)?'right':'wrong';
   if(q.kind==='time')return timeMark(val,q);
@@ -2272,9 +2273,18 @@ function markAnswer(val,q){
   if(q.simplest&&notSimplest(val,q))return 'simplest';
   return markTyped(val,q)?'right':'wrong';}
 function isCorrect(val,q){return markAnswer(val,q)==='right';}
+// strictUnits (a course setting; s2 only, docs/marking-3a2.md): the marker strips units, so "4 mm" equals 4 cm. In such a
+// course a length or area unit the student types (mm, cm, m, km, their squares, the words, US spellings, "sq cm", "cm
+// squared") must be one the answer or an alt has, or the answer is wrong ('unit': "Check the unit."). A bare number is
+// marked as before. A question's course is its ID prefix ("s2-…"); Year 9 IDs start with a digit or T<digit>.
+const LEN_UNIT='(millimet(?:re|er)s?|centimet(?:re|er)s?|kilomet(?:re|er)s?|met(?:re|er)s?|mm|cm|km|m)';
+const UNIT_TOK=new RegExp('\\d\\s*(sq(?:uare)?\\.?\\s*)?'+LEN_UNIT+'(²|\\^2|2(?![\\d.])|\\s*squared)?(?![a-z])','g');
+function unitsIn(s){return [...String(s).toLowerCase().matchAll(UNIT_TOK)].map(m=>{const w=m[2];const b=/^millim|^mm$/.test(w)?'mm':/^centim|^cm$/.test(w)?'cm':/^kilom|^km$/.test(w)?'km':'m';return b+(m[1]||m[3]?'²':'');}).sort().join(' ');}
+function unitClash(val,q){const k=q&&typeof q.id==='string'&&/^([a-z][a-z0-9]*)-/.exec(q.id),c=k&&courseById(k[1]);if(!c||!c.strictUnits||q.mc)return false;
+  const got=unitsIn(val);return !!got&&![q.a,...(q.alts||[]),...(q.accept||[])].some(z=>unitsIn(z)===got);}
 // the replies for the right value in the wrong form (not mistakes: no mistakes book, no dispute link; the first try is used)
 const NUDGE={simplest:'Correct value, but give it in simplest form.',ampm:'Add am or pm.',fraction:'Give it as a fraction.',mixed:'Give it as a mixed number.'};
-function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(NUDGE[res]){fb.className='q-feedback show near';fb.textContent=NUDGE[res];card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — check your working, or tap the hint.<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
+function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right',why=res==='unit'?'Check the unit.':'check your working, or tap the hint.';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(NUDGE[res]){fb.className='q-feedback show near';fb.textContent=NUDGE[res];card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — ${why}<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
 // Multiple choice (mc: five options, a: "A"–"E"): five tap buttons. The first tap is the answer: the same goal and
 // mistakes-book rules as a typed answer (first try, no hint); no "I think my answer is right". Keys A–E pick a choice.
 const MC_L=['A','B','C','D','E'];

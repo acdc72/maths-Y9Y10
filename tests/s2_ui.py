@@ -7,7 +7,8 @@ iPad and laptop, light and dark, signed out:
   - a practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3"; every L3 card has 5 tap buttons A–E (at least 44 px
     tall) and no text box; the first tap answers and locks all five buttons (a right tap, a wrong tap, a second tap that
     changes nothing); the keys A–E answer; a typed answer as a student types it (4,307 for 4 307; .7 for 0.7; Phase 3a-2:
-    3 / 4, 1 and 3/4, 35cm, 12 cm2, c4), and 7/4 for a mixed number gets the "Give it as a mixed number" reply;
+    3 / 4, 1 and 3/4, 35cm, 12 cm2, c4), and 7/4 for a mixed number gets the "Give it as a mixed number" reply; PR #32
+    review: "100 mm" for 100 cm is wrong with "Check the unit." (strictUnits);
   - no maths keypad and no "Tip: you can also type …" line (keypad: false) in Practice and in Review mistakes, where the
     answer box and Check still work (PR #31 review);
   - the hint opens with its worked steps on separate lines; the Summary cards (worked example, common mistake);
@@ -91,7 +92,7 @@ with sync_playwright() as p:
             # typed answers as a student types them
             tq = pg.evaluate("""(()=>{const t=CHAPTERS.flatMap(u=>u.questionPool);const big=t.find(q=>/\\d\\u202f\\d{3}$/.test(q.a)&&!q.mc),dec=t.find(q=>/^0\\.\\d+$/.test(q.a)),mon=t.find(q=>/^\\$\\d+\\.\\d\\d$/.test(q.a));
               const fr=t.find(q=>/^\\d+\\/\\d+$/.test(q.a)&&!q.mc),mx=t.find(q=>q.form==='mixed'),ln=t.find(q=>/^\\d+ cm$/.test(q.a)),ar=t.find(q=>/ cm²$/.test(q.a)),ce=t.find(q=>/^[A-H]\\d$/.test(q.a)&&!q.mc);
-              currentQuestions=[big,dec,mon,fr,mx,ln,ar,ce,mx];buildQuestions();return [big.a,dec.a,mon.a,fr.a,mx.a,ln.a,ar.a,ce.a]})()"""); pg.wait_for_timeout(120)
+              currentQuestions=[big,dec,mon,fr,mx,ln,ar,ce,mx,ln];buildQuestions();return [big.a,dec.a,mon.a,fr.a,mx.a,ln.a,ar.a,ce.a]})()"""); pg.wait_for_timeout(120)
             mw, mf = tq[4].split(' '); mn, md = map(int, mf.split('/'))
             forms = [tq[0].replace('\u202f', ','), tq[1][1:], tq[2][1:], tq[3].replace('/', ' / '), f'{mw} and {mf}', tq[5].replace(' ', ''),
                      tq[6].replace('²', '2'), tq[7].lower()]
@@ -102,12 +103,17 @@ with sync_playwright() as p:
             imp = f'{int(mw) * md + mn}/{md}'; pg.fill('#qi_8', imp); pg.press('#qi_8', 'Enter'); pg.wait_for_timeout(60)
             nd = pg.evaluate("(()=>({fb:document.getElementById('qf_8').textContent,cls:document.getElementById('qc_8').className,mis:Object.keys(mistakes).length}))()")
             ok('mixed number' in nd['fb'] and 'correct' not in nd['cls'] and 'wrong' not in nd['cls'], f'{tag}: "{imp}" for a mixed number gets the reply "{nd["fb"]}" (not right, not a mistake)')
+            # PR #32 review: strictUnits: the right number with the wrong unit is wrong, with "Check the unit."
+            wu = tq[5].replace(' cm', ' mm'); pg.fill('#qi_9', wu); pg.press('#qi_9', 'Enter'); pg.wait_for_timeout(60)
+            nu = pg.evaluate("(()=>({fb:document.getElementById('qf_9').textContent,cls:document.getElementById('qc_9').className,mis:!!mistakes[currentQuestions[9].id]}))()")
+            ok('Check the unit.' in nu['fb'] and 'wrong' in nu['cls'] and nu['mis'], f'{tag}: "{wu}" for {tq[5]} is wrong with the reply "{nu["fb"][:40]}" and goes in the mistakes book')
+            if dev == 'phone320': pg.locator('#qc_9').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-check-unit.png'))
             # PR #31 review: no maths keypad and no "Tip: …" line in s2 (keypad: false); the answer box and Check still work,
             # in Practice and in Review mistakes
             KP = "(()=>{const t=document.getElementById('tabPractice');return{bar:t.querySelectorAll('.sym-bar,.sym-btn').length,tip:[...t.querySelectorAll('.sym-tip')].filter(e=>/you can also type/.test(e.textContent)).length,tipText:/you can also type/.test(t.textContent),inputs:t.querySelectorAll('.q-input').length,checks:t.querySelectorAll('.q-submit').length}})()"
             kp = pg.evaluate(KP)
-            ok(kp['bar'] == 0 and kp['tip'] == 0 and not kp['tipText'] and kp['inputs'] == 9 and kp['checks'] == 9 and all(got),
-               f'{tag}: Practice: no maths keypad and no "Tip: you can also type …" line; the 9 answer boxes and Check buttons work (typed answers marked right)')
+            ok(kp['bar'] == 0 and kp['tip'] == 0 and not kp['tipText'] and kp['inputs'] == 10 and kp['checks'] == 10 and all(got),
+               f'{tag}: Practice: no maths keypad and no "Tip: you can also type …" line; the 10 answer boxes and Check buttons work (typed answers marked right)')
             if dev == 'phone320': pg.locator('#qc_0').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-no-keypad.png'))
             pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(120)
             ti = pg.evaluate("currentQuestions.findIndex(q=>!q.mc)")

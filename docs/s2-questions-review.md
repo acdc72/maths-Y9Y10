@@ -48,12 +48,12 @@ written by `python tests/sympy_s2_bank.py --write`; edit the generator, never th
 - **Key spread:** each letter is the key 12 to 26 times across the 96 L3 questions of units 1–16. The keys of units 1–8
   are placed first, on their own, exactly as in 3a-1 (A 7, B 11, C 11, D 12, E 7); units 9–16 are then balanced on top
   of them, so no unit 1–8 key moved. The counts are in the generated part below.
-- **Strategies:** every question has one of 16 tags: the 12 of the map's "Levels and strategies" sheet, the map's three
+- **Strategies:** every question has one of 19 tags: the 12 of the map's "Levels and strategies" sheet, the map's three
   unit strategies "Number line" (unit 3 number lines and decimal ordering; unit 9 and 10 fraction lines), "Think about
   the remainder" (sharing with a remainder) and "Scaling" ("$3 for 4" rates; unit 16 doubling a side), and "Work step by
-  step" (a forward two-step question). Three unit strategies of units 9–16 are not tags of their own: "Use the same-size
-  whole" (unit 10) is tagged "Draw a diagram" or "Bar model", "Visualise" (unit 13) "Count in layers / Visualise", and
-  "Count systematically" (unit 14) "List systematically".
+  step" (a forward two-step question), and (PR #32 review) the map's unit strategies of units 10, 13 and 14: "Use the
+  same-size whole", "Visualise" and "Count systematically". Before that review these questions had stand-in tags; the
+  30 retags are in the table "PR #32 review: retags" below.
 
 ## Answers students type
 
@@ -79,18 +79,26 @@ Checked with the app's `markAnswer` for every question (`python tests/sympy_s2_b
 - **lengths (3a-2):** with and without the unit and the space, and the unit in words: 35 cm, 35cm, 35, 35 centimetres;
   a length in metres also 2.45m, 2.45 and "2 m 45 cm" where that is natural (245 cm in metres); decimals with and
   without the leading zero. A centimetre answer is never an alt of a metre question (it would make the bare number
-  right);
+  right). PR #32 review: the US spellings (35 centimeters, 2.45 meters, 10 millimeters) and, for "2 m 45 cm", the long
+  forms "2 metres 45 centimetres" and "2 meters 45 centimeters";
 - **grid references (3a-2):** C4, c4, C 4 (accepted by the marking as it is);
 - **angle and shape words (3a-2):** `kind: "word"` with `accept`: "right angle", "a right angle"; "acute", "an acute
-  angle"; "obtuse"; "straight angle", "straight"; shape names in the singular and the plural ("pentagon", "a pentagon",
+  angle"; "obtuse"; "straight angle", "straight", "straight line", "a straight line" (PR #32 review); shape names in the singular and the plural ("pentagon", "a pentagon",
   "pentagons"); directions as words or letters ("south", "S");
 - **areas (3a-2):** 12, 12 squares, 12 square units, 12 cm², 12 cm2, 12 square centimetres (and m², m2, square metres
-  for an area in m²).
+  for an area in m²); PR #32 review: 12 square centimeters, 12 cm squared, 12 square cm, 12 sq cm (and the m² forms);
+- **fraction words (PR #32 review):** a fraction answer of units 9 and 10 in halves, thirds, quarters, fifths, eighths or
+  tenths also in words: "three quarters", "three-quarters", "two fifths"; a unit fraction also "a third", "a quarter".
+  "What is each piece called?" also takes 1/2, "one half" and "one-half";
+- **turns (PR #32 review):** "half turn", "half-turn", "1/2 turn" and "a 1/2 turn" for a half turn (unit 15 L2) and
+  for the minute hand's 1/2 of a full turn (unit 13 L1).
 
-No marking change was needed (no `docs/marking-3a1.md`, no `docs/marking-3a2.md`): every form above is accepted by the
-marking on main, through alts where the marking does not read it alone (".7", "12 cm2", "12 squares", "2 m 45 cm",
-"35 centimetres"). Noted, not changed: the marking takes the unit off before it compares, so "35 m" is right for an
-answer of 35 cm. It has always done so for every course.
+Every form above is accepted through alts where the marking does not read it alone (".7", "12 cm2", "12 squares",
+"2 m 45 cm", "35 centimetres"). **One marking change (PR #32 review): strict units for s2.** The marking takes the unit
+off before it compares, so "35 m" was right for an answer of 35 cm. The course setting `strictUnits: true` (s2 only)
+now makes a typed length or area unit count: it must be the answer's or an alt's unit, or the answer is wrong with
+"Check the unit.". A bare number is marked as before; Year 9 and s4 are unchanged. The rule, the 21 questions whose
+wrong unit was right before, and the before/after examples are in `docs/marking-3a2.md`.
 
 ## Screen
 
@@ -99,9 +107,9 @@ s2 has `keypad: false` in `COURSES`: its Practice and Review mistakes cards show
 
 ## Figures
 
-Only existing figure types (docs/figures-2b2.md, docs/figures-2b3.md): 35 figures in all, 3 from 3a-1 and 32 from 3a-2:
+Only existing figure types (docs/figures-2b2.md, docs/figures-2b3.md): 36 figures in all, 3 from 3a-1 and 33 from 3a-2:
 7 number lines (3 in unit 3; 4 in units 9 and 10, in fractions and mixed numbers), 2 fraction models, 6 grid maps,
-3 angle figures, 3 clocks, 2 regular polygons and 12 squares grids. The answer is never a printed tick number, a label,
+4 angle figures, 3 clocks, 2 regular polygons and 12 squares grids. The answer is never a printed tick number, a label,
 a marked cell or in the alt text. Two exceptions are by design: a clock's numbers are its scale (docs/figures-2b2.md
 decision 6), and a question that names labelled choices ("Which angle is a right angle, a or b?", "Which shape has the
 larger area, A or B?") shows those labels. The figure suites (`figures-2b.test.js`, `figures-2b2.test.js`,
@@ -111,6 +119,47 @@ them at 320 px in the page's font and in DejaVu Sans.
 Two figures were left out because their alt text would give the answer: the square in "How many lines of symmetry does
 a square have?" (the alt text says "4 sides") and the regular hexagon in the L3 "How many lines of symmetry does a
 regular hexagon have?" ("6 sides"). Both questions read fully without a figure.
+
+## PR #32 review: replaced question
+
+Unit 13 L2 "A triangle has one right angle. Can it also have an obtuse angle?" needed the angle sum of a triangle, which
+is not Stage 2. It is replaced by "Which angle is acute: a, b or c?" (answer c; an angle figure with a right angle a,
+an obtuse angle b and an acute angle c, each compared with the corner of a page in the hint). No other question changed.
+
+## PR #32 review: retags
+
+| Unit | Level | Question | Old tag | New tag |
+|---|---|---|---|---|
+| 10 | L1 | Mia has 5 quarters of an orange. Write this as a mixed number of oranges. | Draw a diagram | Use the same-size whole |
+| 10 | L2 | A cake is cut into 10 equal pieces. Ruby eats 3/10 of it and Jack eats 2/10. What fraction of the cake is left? | Bar model | Use the same-size whole |
+| 10 | L2 | Which is larger, 3/4 or 5/8? | Draw a diagram | Use the same-size whole |
+| 10 | L2 | Hana has 11 quarters of a pizza. How many whole pizzas and quarters is that? Write it as a mixed number. | Draw a diagram | Use the same-size whole |
+| 10 | L3 | Kai and Lena have pizzas of the same size. Kai cuts his into 8 equal slices and eats 3 of them. Lena cuts hers into 4 equal slices and eats 1. How much more pizza does Kai eat than Lena? | Draw a diagram | Use the same-size whole |
+| 10 | L3 | A rope is 3 m long. It is cut into pieces that are each 1/4 m long. How many pieces are there? | Draw a diagram | Use the same-size whole |
+| 10 | L3 | Jun has 2 1/2 pizzas. He cuts every pizza into quarters. How many quarters does he have? | Draw a diagram | Use the same-size whole |
+| 13 | L1 | What is an angle smaller than a right angle called? | Count in layers / Visualise | Visualise |
+| 13 | L1 | How many right angles make a half turn? | Count in layers / Visualise | Visualise |
+| 13 | L1 | What do we call the angle of a quarter turn? | Count in layers / Visualise | Visualise |
+| 13 | L1 | At 6 o'clock, what kind of angle do the clock hands make? | Count in layers / Visualise | Visualise |
+| 13 | L1 | Is angle a smaller or larger than a right angle? | Count in layers / Visualise | Visualise |
+| 13 | L1 | What is an angle that is larger than a right angle but smaller than a straight angle called? | Count in layers / Visualise | Visualise |
+| 13 | L1 | The minute hand turns from 12 to 6. What fraction of a full turn is that? | Count in layers / Visualise | Visualise |
+| 13 | L2 | At 2 o'clock, is the smaller angle between the clock hands acute, a right angle or obtuse? | Count in layers / Visualise | Visualise |
+| 13 | L2 | At 5 o'clock, is the smaller angle between the clock hands acute, a right angle or obtuse? | Count in layers / Visualise | Visualise |
+| 13 | L2 | The minute hand turns clockwise from 12 to 9. How many right angles does it turn? | Count in layers / Visualise | Visualise |
+| 13 | L2 | Which angle is a right angle, a or b? | Count in layers / Visualise | Visualise |
+| 13 | L2 | How many right angles does the minute hand turn from 3:00 to 4:00? | Count in layers / Visualise | Visualise |
+| 13 | L2 | Which is larger: an obtuse angle or a straight angle? | Count in layers / Visualise | Visualise |
+| 13 | L3 | How many right angles does the minute hand turn from 6:45 to 8:00? | Count in layers / Visualise | Visualise |
+| 13 | L3 | At which time do the clock hands make an obtuse angle? | Count in layers / Visualise | Visualise |
+| 13 | L3 | Lena faces north. She turns clockwise until she faces west. Then she turns clockwise again until she faces south. How many right angles has she turned altogether? | Count in layers / Visualise | Visualise |
+| 13 | L3 | Angles a and b are side by side. What kind of angle do a and b make together? | Count in layers / Visualise | Visualise |
+| 14 | L1 | What is a shape with 5 straight sides called? | List systematically | Count systematically |
+| 14 | L1 | How many sides does an octagon have? | List systematically | Count systematically |
+| 14 | L1 | How many corners does a hexagon have? | List systematically | Count systematically |
+| 14 | L1 | What is a shape with 4 straight sides called? | List systematically | Count systematically |
+| 14 | L2 | How many more sides does a hexagon have than a pentagon? | List systematically | Count systematically |
+| 14 | L2 | How many of these capital letters have a line of symmetry: A, F, H, J? | List systematically | Count systematically |
 
 ## Figure gaps (3a-2)
 
@@ -1444,7 +1493,7 @@ Summary cards: Unit fractions; Comparing unit fractions; Fractions on a number l
 
 - **Question:** A pizza is cut into 5 equal slices. What fraction of the pizza is one slice?
 - **Answer:** 1/5
-- **Alts:** (none)
+- **Alts:** one fifth, one-fifth, a fifth
 - **Figure:** fraction circle, 5 equal parts, 1 shaded (HELPFUL)
 - **Hint:** There are 5 equal slices. One slice is 1 of 5 equal parts. So it is 1/5 of the pizza.
 
@@ -1452,7 +1501,7 @@ Summary cards: Unit fractions; Comparing unit fractions; Fractions on a number l
 
 - **Question:** The number line goes from 0 to 1 in quarters. What fraction is at the question mark?
 - **Answer:** 3/4
-- **Alts:** (none)
+- **Alts:** three quarters, three-quarters
 - **Figure:** number line 0 to 1, step 1/4, "?" at 3/4 (REQUIRED)
 - **Hint:** From 0 to 1 there are 4 equal gaps, so each gap is 1/4. The question mark is 3 gaps from 0. So it is 3/4.
 
@@ -1460,14 +1509,14 @@ Summary cards: Unit fractions; Comparing unit fractions; Fractions on a number l
 
 - **Question:** Which is larger, 1/2 or 1/4?
 - **Answer:** 1/2
-- **Alts:** (none)
+- **Alts:** one half, one-half, a half
 - **Hint:** Halves: 2 equal parts. Quarters: 4 equal parts of the same whole. Fewer parts are bigger parts. So 1/2 is larger.
 
 #### `s2-0dpotap` · L1 · Draw a diagram
 
 - **Question:** A ribbon is cut into 2 equal pieces. What is each piece called?
 - **Answer:** a half
-- **Alts:** half, one half
+- **Alts:** half, one half, 1/2, one-half
 - **Hint:** One whole cut into 2 equal parts gives 2 halves. So each piece is a half.
 
 #### `s2-1p1lu74` · L1 · Spot the structure
@@ -1481,14 +1530,14 @@ Summary cards: Unit fractions; Comparing unit fractions; Fractions on a number l
 
 - **Question:** A cake is cut into 3 equal pieces. Ben eats 1 piece. What fraction of the cake does he eat?
 - **Answer:** 1/3
-- **Alts:** (none)
+- **Alts:** one third, one-third, a third
 - **Hint:** There are 3 equal pieces. Ben eats 1 of the 3 pieces. So he eats 1/3 of the cake.
 
 #### `s2-0p0qlhh` · L1 · Draw a diagram
 
 - **Question:** The bar is cut into equal parts. What fraction of the bar is shaded?
 - **Answer:** 2/5
-- **Alts:** (none)
+- **Alts:** two fifths, two-fifths
 - **Figure:** fraction bar, 5 equal parts, 2 shaded (REQUIRED)
 - **Hint:** Count the equal parts: there are 5, so each part is 1/5. 2 parts are shaded. So 2/5 of the bar is shaded.
 
@@ -1496,14 +1545,14 @@ Summary cards: Unit fractions; Comparing unit fractions; Fractions on a number l
 
 - **Question:** Which is smaller, 1/3 or 1/4?
 - **Answer:** 1/4
-- **Alts:** (none)
+- **Alts:** one quarter, one-quarter, a quarter
 - **Hint:** Thirds: 3 equal parts. Quarters: 4 equal parts of the same whole. More parts are smaller parts. So 1/4 is smaller.
 
 #### `s2-0c9mwqg` · L2 · Bar model
 
 - **Question:** A rope is 20 m long. It is cut into 4 equal pieces. How long is each piece?
 - **Answer:** 5 m
-- **Alts:** 5m, 5, 5 metres
+- **Alts:** 5m, 5, 5 metres, 5 meters
 - **Hint:** Each piece is 1/4 of the rope. 20 ÷ 4 = 5. So each piece is 5 m long.
 
 #### `s2-0wjtwr3` · L2 · Bar model
@@ -1517,14 +1566,14 @@ Summary cards: Unit fractions; Comparing unit fractions; Fractions on a number l
 
 - **Question:** Put 1/2, 1/5 and 1/3 in order from smallest to largest. Which fraction is in the middle?
 - **Answer:** 1/3
-- **Alts:** (none)
+- **Alts:** one third, one-third, a third
 - **Hint:** More parts are smaller parts. Fifths are smallest, then thirds, then halves: 1/5, 1/3, 1/2. The middle one is 1/3.
 
 #### `s2-19jueqi` · L2 · Number line
 
 - **Question:** The number line from 0 to 1 is cut into fifths. What fraction is at point P?
 - **Answer:** 3/5
-- **Alts:** (none)
+- **Alts:** three fifths, three-fifths
 - **Figure:** number line 0 to 1, step 1/5, P at 3/5 (REQUIRED)
 - **Hint:** From 0 to 1 there are 5 equal gaps, so each gap is 1/5. P is 3 gaps from 0. So P is at 3/5.
 
@@ -1532,7 +1581,7 @@ Summary cards: Unit fractions; Comparing unit fractions; Fractions on a number l
 
 - **Question:** Sam eats 1/4 of a pie. What fraction of the pie is left?
 - **Answer:** 3/4
-- **Alts:** (none)
+- **Alts:** three quarters, three-quarters
 - **Hint:** The whole pie is 4 quarters. Sam eats 1 quarter. 4 − 1 = 3, so 3/4 of the pie is left.
 
 #### `s2-1t2oaed` · L2 · Spot the structure
@@ -1609,7 +1658,7 @@ Summary cards: Equivalent fractions; Fractions above 1; Fractions past 1 on a nu
 - **Alts:** 8 eighth, 8 eighths
 - **Hint:** One whole cut into 8 equal parts gives 8 eighths.
 
-#### `s2-1r1htd5` · L1 · Draw a diagram
+#### `s2-1r1htd5` · L1 · Use the same-size whole
 
 - **Question:** Mia has 5 quarters of an orange. Write this as a mixed number of oranges.
 - **Answer:** 1 1/4
@@ -1620,7 +1669,7 @@ Summary cards: Equivalent fractions; Fractions above 1; Fractions past 1 on a nu
 
 - **Question:** Which is larger, 3/10 or 7/10?
 - **Answer:** 7/10
-- **Alts:** (none)
+- **Alts:** seven tenths, seven-tenths
 - **Hint:** Both are tenths. 7 tenths is more than 3 tenths. So 7/10 is larger.
 
 #### `s2-1ofmstk` · L1 · Spot the structure
@@ -1652,21 +1701,21 @@ Summary cards: Equivalent fractions; Fractions above 1; Fractions past 1 on a nu
 - **Alts:** (none)
 - **Hint:** 1 whole is 3 thirds. So 2 wholes are 2 × 3 = 6 thirds: 2 = 6/3. The box is 6.
 
-#### `s2-1yixxrm` · L2 · Bar model
+#### `s2-1yixxrm` · L2 · Use the same-size whole
 
 - **Question:** A cake is cut into 10 equal pieces. Ruby eats 3/10 of it and Jack eats 2/10. What fraction of the cake is left?
 - **Answer:** 1/2
-- **Alts:** (none)
+- **Alts:** one half, one-half, a half
 - **Hint:** The whole cake is 10/10. They eat 3/10 + 2/10 = 5/10. 10/10 − 5/10 = 5/10 left, which is the same as 1/2.
 
-#### `s2-11jiqqy` · L2 · Draw a diagram
+#### `s2-11jiqqy` · L2 · Use the same-size whole
 
 - **Question:** Which is larger, 3/4 or 5/8?
 - **Answer:** 3/4
-- **Alts:** (none)
+- **Alts:** three quarters, three-quarters
 - **Hint:** Change the quarters into eighths: 3/4 = 6/8. 6/8 is more than 5/8. So 3/4 is larger.
 
-#### `s2-042d0mj` · L2 · Draw a diagram
+#### `s2-042d0mj` · L2 · Use the same-size whole
 
 - **Question:** Hana has 11 quarters of a pizza. How many whole pizzas and quarters is that? Write it as a mixed number.
 - **Answer:** 2 3/4
@@ -1709,7 +1758,7 @@ Summary cards: Equivalent fractions; Fractions above 1; Fractions past 1 on a nu
 - **Alts:** 23 tenth, 23 tenths
 - **Hint:** Each whole is 10 tenths, so 2 wholes are 20 tenths. Add 3 tenths: 20 + 3 = 23 tenths.
 
-#### `s2-0w9vmhw` · L3 · Draw a diagram
+#### `s2-0w9vmhw` · L3 · Use the same-size whole
 
 - **Question:** Kai and Lena have pizzas of the same size. Kai cuts his into 8 equal slices and eats 3 of them. Lena cuts hers into 4 equal slices and eats 1. How much more pizza does Kai eat than Lena?
 - **Options:** A 2/4 (took the top and bottom numbers away: (3 − 1)/(8 − 4)) · B 1/4 (gave how much Lena ate) · C 2 slices (compared slices of different sizes: 3 − 1) · D 5/8 (added the two amounts) · **E 1/8** (right)
@@ -1723,7 +1772,7 @@ Summary cards: Equivalent fractions; Fractions above 1; Fractions past 1 on a nu
 - **Answer:** A
 - **Hint:** A fraction is the same as 1/2 when its top number is half of its bottom number. 2/4, 3/6, 4/8 and 5/10 all are. 3 is not half of 5, so 3/5 is not the same as 1/2. So the answer is A: 3/5.
 
-#### `s2-0w6cq3d` · L3 · Draw a diagram
+#### `s2-0w6cq3d` · L3 · Use the same-size whole
 
 - **Question:** A rope is 3 m long. It is cut into pieces that are each 1/4 m long. How many pieces are there?
 - **Options:** A 3/4 (found 1/4 of 3) · B 4 (counted the pieces in 1 m only) · C 7 (added 3 and 4) · D 11 (counted the cuts, not the pieces) · **E 12** (right)
@@ -1737,7 +1786,7 @@ Summary cards: Equivalent fractions; Fractions above 1; Fractions past 1 on a nu
 - **Answer:** D
 - **Hint:** In quarters: 1 1/4, then 1 2/4, then 1 3/4. 1 2/4 is the same as 1 1/2. So 1 1/2 is between them. So the answer is D: 1 1/2.
 
-#### `s2-04iw3hf` · L3 · Draw a diagram
+#### `s2-04iw3hf` · L3 · Use the same-size whole
 
 - **Question:** Jun has 2 1/2 pizzas. He cuts every pizza into quarters. How many quarters does he have?
 - **Options:** A 12 (counted 3 whole pizzas) · **B 10** (right) · C 9 (counted the half pizza as 1 quarter) · D 8 (forgot the half pizza) · E 5 (counted halves, not quarters)
@@ -1759,35 +1808,35 @@ Summary cards: Metres, centimetres and millimetres; Changing metres to centimetr
 
 - **Question:** How many centimetres are in 1 metre?
 - **Answer:** 100 cm
-- **Alts:** 100cm, 100, 100 centimetres
+- **Alts:** 100cm, 100, 100 centimetres, 100 centimeters
 - **Hint:** 1 metre is 100 centimetres. So 1 m = 100 cm.
 
 #### `s2-1xqqlbj` · L1 · Convert units first
 
 - **Question:** How many millimetres are in 1 centimetre?
 - **Answer:** 10 mm
-- **Alts:** 10mm, 10, 10 millimetres
+- **Alts:** 10mm, 10, 10 millimetres, 10 millimeters
 - **Hint:** 1 centimetre is 10 millimetres. So 1 cm = 10 mm.
 
 #### `s2-0g79z91` · L1 · Convert units first
 
 - **Question:** Write 3 m in centimetres.
 - **Answer:** 300 cm
-- **Alts:** 300cm, 300, 300 centimetres
+- **Alts:** 300cm, 300, 300 centimetres, 300 centimeters
 - **Hint:** 1 m = 100 cm. 3 m = 3 × 100 = 300 cm.
 
 #### `s2-0vb1dfb` · L1 · Convert units first
 
 - **Question:** Write 2.5 m in centimetres.
 - **Answer:** 250 cm
-- **Alts:** 250cm, 250, 250 centimetres
+- **Alts:** 250cm, 250, 250 centimetres, 250 centimeters
 - **Hint:** 2 m = 200 cm and half a metre = 50 cm. 200 + 50 = 250 cm.
 
 #### `s2-1mmxhmx` · L1 · Convert units first
 
 - **Question:** Write 40 mm in centimetres.
 - **Answer:** 4 cm
-- **Alts:** 4cm, 4, 4 centimetres
+- **Alts:** 4cm, 4, 4 centimetres, 4 centimeters
 - **Hint:** 10 mm = 1 cm. 40 ÷ 10 = 4, so 40 mm = 4 cm.
 
 #### `s2-1fyf3s6` · L1 · Convert units first
@@ -1801,14 +1850,14 @@ Summary cards: Metres, centimetres and millimetres; Changing metres to centimetr
 
 - **Question:** A pencil is 15 cm long. A crayon is 9 cm long. How much longer is the pencil?
 - **Answer:** 6 cm
-- **Alts:** 6cm, 6, 6 centimetres
+- **Alts:** 6cm, 6, 6 centimetres, 6 centimeters
 - **Hint:** Find the difference. 15 − 9 = 6. The pencil is 6 cm longer.
 
 #### `s2-1eqgo4b` · L1 · Convert units first
 
 - **Question:** Write 700 cm in metres.
 - **Answer:** 7 m
-- **Alts:** 7m, 7, 7 metres
+- **Alts:** 7m, 7, 7 metres, 7 meters
 - **Hint:** 100 cm = 1 m. 700 ÷ 100 = 7, so 700 cm = 7 m.
 
 #### `s2-058mgp2` · L2 · Convert units first
@@ -1822,42 +1871,42 @@ Summary cards: Metres, centimetres and millimetres; Changing metres to centimetr
 
 - **Question:** A rope is 2 m long. Sam cuts off 65 cm. How much rope is left, in centimetres?
 - **Answer:** 135 cm
-- **Alts:** 135cm, 135, 135 centimetres
+- **Alts:** 135cm, 135, 135 centimetres, 135 centimeters
 - **Hint:** 2 m = 200 cm. 200 − 65 = 135. So 135 cm is left.
 
 #### `s2-0s4kgao` · L2 · Convert units first
 
 - **Question:** Mia's ribbon is 1 m 20 cm long. Ravi's ribbon is 85 cm long. How much longer is Mia's ribbon, in centimetres?
 - **Answer:** 35 cm
-- **Alts:** 35cm, 35, 35 centimetres
+- **Alts:** 35cm, 35, 35 centimetres, 35 centimeters
 - **Hint:** 1 m 20 cm = 120 cm. 120 − 85 = 35. Mia's ribbon is 35 cm longer.
 
 #### `s2-01cz5hr` · L2 · Convert units first
 
 - **Question:** Write 1 m 6 cm in centimetres.
 - **Answer:** 106 cm
-- **Alts:** 106cm, 106, 106 centimetres
+- **Alts:** 106cm, 106, 106 centimetres, 106 centimeters
 - **Hint:** 1 m = 100 cm. 100 + 6 = 106, so 1 m 6 cm = 106 cm. It is not 160 cm: 6 cm is not 60 cm.
 
 #### `s2-01fb989` · L2 · Convert units first
 
 - **Question:** A snail crawls 8 mm every minute. How far does it crawl in 5 minutes? Give your answer in centimetres.
 - **Answer:** 4 cm
-- **Alts:** 4cm, 4, 4 centimetres
+- **Alts:** 4cm, 4, 4 centimetres, 4 centimeters
 - **Hint:** 8 × 5 = 40 mm. 10 mm = 1 cm, so 40 mm = 4 cm.
 
 #### `s2-1hwg8ef` · L2 · Convert units first
 
 - **Question:** Write 245 cm in metres.
 - **Answer:** 2.45 m
-- **Alts:** 2.45m, 2.45, 2.45 metres, 2 m 45 cm, 2m 45cm
+- **Alts:** 2.45m, 2.45, 2.45 metres, 2.45 meters, 2 m 45 cm, 2m 45cm, 2 metres 45 centimetres, 2 meters 45 centimeters
 - **Hint:** 200 cm = 2 m and 45 cm = 0.45 m. So 245 cm = 2.45 m.
 
 #### `s2-0tgfeai` · L2 · Convert units first
 
 - **Question:** Three pieces of wood are 45 cm, 30 cm and 25 cm long. They are put end to end. How long are they altogether, in metres?
 - **Answer:** 1 m
-- **Alts:** 1m, 1, 1 metre
+- **Alts:** 1m, 1, 1 metre, 1 meter
 - **Hint:** 45 + 30 + 25 = 100 cm. 100 cm = 1 m.
 
 #### `s2-0268hjs` · L2 · Convert units first
@@ -2077,32 +2126,32 @@ Summary cards: Grid references; Directions; Quarter and half turns; Routes.
 
 Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns on a clock.
 
-#### `s2-1wm1gvx` · L1 · Count in layers / Visualise
+#### `s2-1wm1gvx` · L1 · Visualise
 
 - **Question:** What is an angle smaller than a right angle called?
 - **Answer:** acute
 - **Alts:** acute angle, an acute angle
 - **Hint:** An angle smaller than a right angle is acute.
 
-#### `s2-0hsitnj` · L1 · Count in layers / Visualise
+#### `s2-0hsitnj` · L1 · Visualise
 
 - **Question:** How many right angles make a half turn?
 - **Answer:** 2
 - **Alts:** 2 right angle, 2 right angles
 - **Hint:** A quarter turn is 1 right angle. A half turn is 2 quarter turns, so it is 2 right angles.
 
-#### `s2-0hz0tjr` · L1 · Count in layers / Visualise
+#### `s2-0hz0tjr` · L1 · Visualise
 
 - **Question:** What do we call the angle of a quarter turn?
 - **Answer:** right angle
 - **Alts:** a right angle, right angles
 - **Hint:** A quarter turn is a right angle, like the corner of a page.
 
-#### `s2-07weoze` · L1 · Count in layers / Visualise
+#### `s2-07weoze` · L1 · Visualise
 
 - **Question:** At 6 o'clock, what kind of angle do the clock hands make?
 - **Answer:** straight angle
-- **Alts:** a straight angle, straight
+- **Alts:** a straight angle, straight, straight line, a straight line
 - **Figure:** clock, hands at 6:00 (HELPFUL)
 - **Hint:** At 6 o'clock the hands point to 12 and 6. They make one straight line: a half turn. So it is a straight angle.
 
@@ -2113,7 +2162,7 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 - **Alts:** 4 right angle, 4 right angles
 - **Hint:** Every corner of a square is a right angle. A square has 4 corners, so it has 4 right angles.
 
-#### `s2-0c4gkba` · L1 · Count in layers / Visualise
+#### `s2-0c4gkba` · L1 · Visualise
 
 - **Question:** Is angle a smaller or larger than a right angle?
 - **Answer:** larger
@@ -2121,21 +2170,21 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 - **Figure:** angles at a point, rays at 0°, 130°; labels a (REQUIRED)
 - **Hint:** Picture a square corner at the point. The arm of angle a turns further than the square corner. So angle a is larger than a right angle.
 
-#### `s2-1kw66hx` · L1 · Count in layers / Visualise
+#### `s2-1kw66hx` · L1 · Visualise
 
 - **Question:** What is an angle that is larger than a right angle but smaller than a straight angle called?
 - **Answer:** obtuse
 - **Alts:** obtuse angle, an obtuse angle
 - **Hint:** Between a right angle and a straight angle is an obtuse angle.
 
-#### `s2-0rqolny` · L1 · Count in layers / Visualise
+#### `s2-0rqolny` · L1 · Visualise
 
 - **Question:** The minute hand turns from 12 to 6. What fraction of a full turn is that?
 - **Answer:** 1/2
-- **Alts:** a half, half, a half turn, half a turn
+- **Alts:** a half, half, a half turn, half a turn, half turn, half-turn, 1/2 turn, a 1/2 turn
 - **Hint:** A full turn goes all the way round, from 12 back to 12. 12 to 6 is half of the way round. So it is 1/2 of a full turn.
 
-#### `s2-0ww4amo` · L2 · Count in layers / Visualise
+#### `s2-0ww4amo` · L2 · Visualise
 
 - **Question:** At 2 o'clock, is the smaller angle between the clock hands acute, a right angle or obtuse?
 - **Answer:** acute
@@ -2143,7 +2192,7 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 - **Figure:** clock, hands at 2:00 (HELPFUL)
 - **Hint:** At 3 o'clock the hands make a right angle. At 2 o'clock the hour hand is closer to 12. So the angle is smaller than a right angle: acute.
 
-#### `s2-1c6nmd5` · L2 · Count in layers / Visualise
+#### `s2-1c6nmd5` · L2 · Visualise
 
 - **Question:** At 5 o'clock, is the smaller angle between the clock hands acute, a right angle or obtuse?
 - **Answer:** obtuse
@@ -2151,14 +2200,14 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 - **Figure:** clock, hands at 5:00 (HELPFUL)
 - **Hint:** At 3 o'clock the hands make a right angle; at 6 o'clock a straight angle. 5 o'clock is between them. So the angle is obtuse.
 
-#### `s2-0kcfosc` · L2 · Count in layers / Visualise
+#### `s2-0kcfosc` · L2 · Visualise
 
 - **Question:** The minute hand turns clockwise from 12 to 9. How many right angles does it turn?
 - **Answer:** 3
 - **Alts:** 3 right angle, 3 right angles
 - **Hint:** 12 to 3 is 1 right angle, 3 to 6 is another, 6 to 9 is a third. So it turns 3 right angles.
 
-#### `s2-1m72rqv` · L2 · Count in layers / Visualise
+#### `s2-1m72rqv` · L2 · Visualise
 
 - **Question:** Which angle is a right angle, a or b?
 - **Answer:** b
@@ -2166,14 +2215,14 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 - **Figure:** angles at a point, rays at 0°, 50°, 140°; labels a, b (REQUIRED)
 - **Hint:** Picture the corner of a page at the point. Angle a is smaller than the corner. Angle b fits the corner exactly, so b is the right angle.
 
-#### `s2-1h3ahm4` · L2 · Count in layers / Visualise
+#### `s2-1h3ahm4` · L2 · Visualise
 
 - **Question:** How many right angles does the minute hand turn from 3:00 to 4:00?
 - **Answer:** 4
 - **Alts:** 4 right angle, 4 right angles
 - **Hint:** In one hour the minute hand goes all the way round. A full turn is 4 right angles.
 
-#### `s2-1oq9hgc` · L2 · Count in layers / Visualise
+#### `s2-1oq9hgc` · L2 · Visualise
 
 - **Question:** Which is larger: an obtuse angle or a straight angle?
 - **Answer:** straight angle
@@ -2187,28 +2236,29 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 - **Alts:** 8 right angle, 8 right angles
 - **Hint:** One full turn is 4 right angles. Two full turns are 2 × 4 = 8 right angles.
 
-#### `s2-055kjnn` · L2 · Count in layers / Visualise
+#### `s2-10ixs3m` · L2 · Visualise
 
-- **Question:** A triangle has one right angle. Can it also have an obtuse angle?
-- **Answer:** no
-- **Alts:** (none)
-- **Hint:** A right angle and an obtuse angle together are more than a straight angle. The three angles of a triangle together make only a straight angle. So no, it cannot.
+- **Question:** Which angle is acute: a, b or c?
+- **Answer:** c
+- **Alts:** angle c
+- **Figure:** angles at a point, rays at 0°, 90°, 210°, 260°; labels a, b, c (REQUIRED)
+- **Hint:** Picture the corner of a page at the point. Angle a fits the corner exactly: it is a right angle. Angle b is larger than the corner: it is obtuse. Angle c is smaller than the corner, so c is acute.
 
-#### `s2-0kc9bae` · L3 · Count in layers / Visualise
+#### `s2-0kc9bae` · L3 · Visualise
 
 - **Question:** How many right angles does the minute hand turn from 6:45 to 8:00?
 - **Options:** A 1 (counted only to 7:00) · B 4 (counted one full turn only) · **C 5** (right) · D 6 (counted the start quarter as well) · E 75 (gave the minutes, not the right angles)
 - **Answer:** C
 - **Hint:** From 6:45 to 7:00 the minute hand turns from 9 to 12: 1 right angle. From 7:00 to 8:00 it makes a full turn: 4 right angles. 1 + 4 = 5 right angles. So the answer is C: 5.
 
-#### `s2-06mv9cq` · L3 · Count in layers / Visualise
+#### `s2-06mv9cq` · L3 · Visualise
 
 - **Question:** At which time do the clock hands make an obtuse angle?
 - **Options:** A 3 o'clock (3 o'clock makes a right angle, not an obtuse angle) · B 1 o'clock (1 o'clock makes an acute angle) · C 6 o'clock (6 o'clock makes a straight angle) · D 12 o'clock (at 12 o'clock both hands point the same way) · **E 4 o'clock** (right)
 - **Answer:** E
 - **Hint:** At 3 o'clock the hands make a right angle, and at 6 o'clock a straight angle. 4 o'clock is between them. So the angle at 4 o'clock is obtuse. So the answer is E: 4 o'clock.
 
-#### `s2-0xlpzfv` · L3 · Count in layers / Visualise
+#### `s2-0xlpzfv` · L3 · Visualise
 
 - **Question:** Lena faces north. She turns clockwise until she faces west. Then she turns clockwise again until she faces south. How many right angles has she turned altogether?
 - **Options:** A 2 (turned anticlockwise both times) · B 3 (counted only the first turn) · C 4 (went the short way from west to south) · D 5 (thought west and south are opposite) · **E 6** (right)
@@ -2229,7 +2279,7 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 - **Answer:** C
 - **Hint:** Each square has 4 right angles: 3 × 4 = 12. Each right-angled triangle has 1: 2 × 1 = 2. 12 + 2 = 14 right angles. So the answer is C: 14.
 
-#### `s2-1sikvjv` · L3 · Count in layers / Visualise
+#### `s2-1sikvjv` · L3 · Visualise
 
 - **Question:** Angles a and b are side by side. What kind of angle do a and b make together?
 - **Options:** **A a straight angle** (right) · B an obtuse angle (looked only at angle b) · C an acute angle (looked only at angle a) · D a right angle (thought an acute and an obtuse angle make a right angle) · E a full turn (also counted the angle below the line)
@@ -2241,21 +2291,21 @@ Summary cards: Angles and turns; Right angles; Acute, obtuse and straight; Turns
 
 Summary cards: Naming shapes by their sides; Special quadrilaterals; Parallel sides; Lines of symmetry.
 
-#### `s2-1mqndu1` · L1 · List systematically
+#### `s2-1mqndu1` · L1 · Count systematically
 
 - **Question:** What is a shape with 5 straight sides called?
 - **Answer:** pentagon
 - **Alts:** a pentagon, pentagons
 - **Hint:** A shape with 5 straight sides is a pentagon.
 
-#### `s2-0jh94bh` · L1 · List systematically
+#### `s2-0jh94bh` · L1 · Count systematically
 
 - **Question:** How many sides does an octagon have?
 - **Answer:** 8
 - **Alts:** 8 side, 8 sides
 - **Hint:** Octo means 8. An octagon has 8 sides.
 
-#### `s2-0y6p9bc` · L1 · List systematically
+#### `s2-0y6p9bc` · L1 · Count systematically
 
 - **Question:** How many corners does a hexagon have?
 - **Answer:** 6
@@ -2283,7 +2333,7 @@ Summary cards: Naming shapes by their sides; Special quadrilaterals; Parallel si
 - **Alts:** 4 line, 4 lines, 4 line of symmetry, 4 lines of symmetry
 - **Hint:** Up and down, across, and along both diagonals. So a square has 4 lines of symmetry.
 
-#### `s2-1xu2s80` · L1 · List systematically
+#### `s2-1xu2s80` · L1 · Count systematically
 
 - **Question:** What is a shape with 4 straight sides called?
 - **Answer:** quadrilateral
@@ -2305,7 +2355,7 @@ Summary cards: Naming shapes by their sides; Special quadrilaterals; Parallel si
 - **Alts:** a rectangle, rectangles
 - **Hint:** 4 right angles and opposite sides equal: a rectangle or a square. The sides are not all equal, so it is not a square. It is a rectangle.
 
-#### `s2-124qk3v` · L2 · List systematically
+#### `s2-124qk3v` · L2 · Count systematically
 
 - **Question:** How many more sides does a hexagon have than a pentagon?
 - **Answer:** 1
@@ -2334,7 +2384,7 @@ Summary cards: Naming shapes by their sides; Special quadrilaterals; Parallel si
 - **Alts:** 5 line, 5 lines, 5 line of symmetry, 5 lines of symmetry
 - **Hint:** Each line goes from a corner to the middle of the opposite side. There are 5 corners, so there are 5 lines of symmetry.
 
-#### `s2-0f11emc` · L2 · List systematically
+#### `s2-0f11emc` · L2 · Count systematically
 
 - **Question:** How many of these capital letters have a line of symmetry: A, F, H, J?
 - **Answer:** 2
@@ -2478,7 +2528,7 @@ Summary cards: Combining shapes; Splitting shapes; Slides, flips and turns; Half
 
 - **Question:** You make a quarter turn and then another quarter turn the same way. Which single turn is that the same as?
 - **Answer:** half turn
-- **Alts:** a half turn, half a turn, half
+- **Alts:** a half turn, half a turn, half, half-turn, 1/2 turn, a 1/2 turn
 - **Hint:** 2 quarter turns make a half turn.
 
 #### `s2-0vrn2fc` · L2 · Work step by step
@@ -2569,7 +2619,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** Each square is 1 cm². What is the area of the shaded rectangle?
 - **Answer:** 10 cm²
-- **Alts:** 10 cm2, 10, 10 square centimetres, 10 squares, 10 square units
+- **Alts:** 10 cm2, 10, 10 square centimetres, 10 squares, 10 square units, 10 square centimeters, 10 cm squared, 10 square cm, 10 sq cm
 - **Figure:** squares grid 7 × 4, a shape of 10 squares, key "Each square is 1 cm²" (REQUIRED)
 - **Hint:** There are 2 rows of 5 squares. 2 × 5 = 10. The area is 10 cm².
 
@@ -2591,7 +2641,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** Each square is 1 cm². What is the area of the shaded shape?
 - **Answer:** 5 cm²
-- **Alts:** 5 cm2, 5, 5 square centimetres, 5 squares, 5 square units
+- **Alts:** 5 cm2, 5, 5 square centimetres, 5 squares, 5 square units, 5 square centimeters, 5 cm squared, 5 square cm, 5 sq cm
 - **Figure:** squares grid 6 × 4, a shape of 5 squares, key "Each square is 1 cm²" (REQUIRED)
 - **Hint:** Count the whole squares: 4. There are 2 half squares, which make 1 whole. 4 + 1 = 5 cm².
 
@@ -2614,7 +2664,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** A rug is 2 m long and 1 m wide. What is its area?
 - **Answer:** 2 m²
-- **Alts:** 2 m2, 2, 2 square metres, 2 squares, 2 square units
+- **Alts:** 2 m2, 2, 2 square metres, 2 squares, 2 square units, 2 square meters, 2 m squared, 2 square m, 2 sq m
 - **Hint:** It is covered by 2 squares of 1 m by 1 m. The area is 2 m².
 
 #### `s2-10clphs` · L1 · Spot the structure
@@ -2635,7 +2685,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** Each square is 1 m². What is the area of the shaded L-shape?
 - **Answer:** 12 m²
-- **Alts:** 12 m2, 12, 12 square metres, 12 squares, 12 square units
+- **Alts:** 12 m2, 12, 12 square metres, 12 squares, 12 square units, 12 square meters, 12 m squared, 12 square m, 12 sq m
 - **Figure:** squares grid 6 × 6, a shape of 12 squares, key "Each square is 1 m²" (REQUIRED)
 - **Hint:** Split it: the top part is 2 rows of 4 = 8 squares. The bottom part is 2 rows of 2 = 4 squares. 8 + 4 = 12 m².
 
@@ -2650,14 +2700,14 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** A rectangle has an area of 24 cm². It is 6 cm long. How wide is it?
 - **Answer:** 4 cm
-- **Alts:** 4cm, 4, 4 centimetres
+- **Alts:** 4cm, 4, 4 centimetres, 4 centimeters
 - **Hint:** Length × width = area. 6 × ☐ = 24. 6 × 4 = 24, so it is 4 cm wide.
 
 #### `s2-09rwie2` · L2 · Working backwards
 
 - **Question:** A square is cut in half. Each half has an area of 8 cm². What is the area of the whole square?
 - **Answer:** 16 cm²
-- **Alts:** 16 cm2, 16, 16 square centimetres, 16 squares, 16 square units
+- **Alts:** 16 cm2, 16, 16 square centimetres, 16 squares, 16 square units, 16 square centimeters, 16 cm squared, 16 square cm, 16 sq cm
 - **Hint:** The square is 2 equal halves. 2 × 8 = 16 cm².
 
 #### `s2-1j4v0mu` · L2 · Work step by step
@@ -2671,7 +2721,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** Each square is 1 cm². What is the area of the shaded triangle?
 - **Answer:** 8 cm²
-- **Alts:** 8 cm2, 8, 8 square centimetres, 8 squares, 8 square units
+- **Alts:** 8 cm2, 8, 8 square centimetres, 8 squares, 8 square units, 8 square centimeters, 8 cm squared, 8 square cm, 8 sq cm
 - **Figure:** squares grid 4 × 4, a shape of 8 squares, key "Each square is 1 cm²" (REQUIRED)
 - **Hint:** Count the whole squares: 1 + 2 + 3 = 6. There are 4 half squares, which make 2 wholes. 6 + 2 = 8 cm².
 
