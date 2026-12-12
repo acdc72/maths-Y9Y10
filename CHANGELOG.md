@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 3a-1: Stage 2 course, units 1–8 — branch `feature/stage2-3a1`
+## 2026-12-13 — Phase 3a-1: Stage 2 course, units 1–8 — PR #31, branch `feature/stage2-3a1`
 - **New course `s2`, "Years 3–4 Review"** (`docs/courses-design.md` Part 3), from the owner's Stage 2 content map
   (kept out of the repo). All 23 units are in the spec; units 1–8 (Number and algebra) are built: 176 questions
   (8 L1 + 8 L2 + 6 L3 a unit), 3–4 Summary cards a unit with a worked example and a common mistake. A practice set is
