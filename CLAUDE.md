@@ -116,7 +116,8 @@
   `python tests/sympy_s2_bank.py --write` (it also writes the s2 version and docs/s2-questions-review.md). Every L3
   question is multiple choice: 5 different options from real mistakes, `a` "A"–"E", each letter 5 to 12 times across
   the L3 questions, and the hint names the right option. Numbers of 4+ digits use U+202F as the thousands separator.
-  s2 stays `ready: false` (never offered, opened or synced) until Phase 3a-3.
+  s2 stays `ready: false` (never offered, opened or synced) until Phase 3a-3, and has `keypad: false` (no maths
+  keypad or "Tip" line on its cards); a course without the field keeps both.
 - Grid and square figures (docs/figures-2b3.md): `gridmap` and `squares`. A grid map names cells: columns A, B, C…
   from the left along the bottom, rows 1, 2, 3… from the bottom up; every mark and route vertex at its cell centre, every
   route step horizontal or vertical, the compass outside the grid. `squares` rows are `.` empty, `#` full, and a half

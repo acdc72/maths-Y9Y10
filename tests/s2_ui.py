@@ -7,6 +7,8 @@ laptop, light and dark, signed out:
   - a practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3"; every L3 card has 5 tap buttons A–E (at least 44 px
     tall) and no text box; the first tap answers and locks all five buttons (a right tap, a wrong tap, a second tap that
     changes nothing); the keys A–E answer; a typed answer as a student types it (4,307 for 4 307; .7 for 0.7);
+  - no maths keypad and no "Tip: you can also type …" line (keypad: false) in Practice and in Review mistakes, where the
+    answer box and Check still work (PR #31 review);
   - the hint opens with its worked steps on separate lines; the Summary cards (worked example, common mistake);
   - the number lines of unit 3 inside the screen with alt text; the gallery shows every s2 figure;
   - no sideways scroll, no page errors; switching back to Year 9 changes nothing.
@@ -91,6 +93,24 @@ with sync_playwright() as p:
             for i_, f_ in enumerate(forms):
                 pg.fill(f'#qi_{i_}', f_); pg.press(f'#qi_{i_}', 'Enter'); pg.wait_for_timeout(60); got.append('correct' in pg.evaluate(f"document.getElementById('qc_{i_}').className"))
             ok(all(got), f'{tag}: typed forms are right: "{forms[0]}" for {tq[0]}, "{forms[1]}" for {tq[1]}, "{forms[2]}" for {tq[2]}')
+            # PR #31 review: no maths keypad and no "Tip: …" line in s2 (keypad: false); the answer box and Check still work,
+            # in Practice and in Review mistakes
+            KP = "(()=>{const t=document.getElementById('tabPractice');return{bar:t.querySelectorAll('.sym-bar,.sym-btn').length,tip:[...t.querySelectorAll('.sym-tip')].filter(e=>/you can also type/.test(e.textContent)).length,tipText:/you can also type/.test(t.textContent),inputs:t.querySelectorAll('.q-input').length,checks:t.querySelectorAll('.q-submit').length}})()"
+            kp = pg.evaluate(KP)
+            ok(kp['bar'] == 0 and kp['tip'] == 0 and not kp['tipText'] and kp['inputs'] == 3 and kp['checks'] == 3 and all(got),
+               f'{tag}: Practice: no maths keypad and no "Tip: you can also type …" line; the 3 answer boxes and Check buttons work (typed answers marked right)')
+            if dev == 'phone320': pg.locator('#qc_0').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-no-keypad.png'))
+            pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(120)
+            ti = pg.evaluate("currentQuestions.findIndex(q=>!q.mc)")
+            pg.fill(f'#qi_{ti}', '99999'); pg.click(f'#qc_{ti} .q-submit'); pg.wait_for_timeout(80)
+            pg.evaluate("goHome();openReview(null)"); pg.wait_for_timeout(200)
+            kr = pg.evaluate(KP); ri = pg.evaluate("currentQuestions.findIndex(q=>!q.mc)"); ra = pg.evaluate(f"currentQuestions[{ri}].a") if ri >= 0 else ''
+            if ri >= 0: pg.fill(f'#qi_{ri}', ra); pg.click(f'#qc_{ri} .q-submit'); pg.wait_for_timeout(80)
+            rc = pg.evaluate(f"document.getElementById('qc_{ri}').className") if ri >= 0 else ''
+            ok(pg.inner_text('#lessonTitle') == 'Review mistakes' and ri >= 0 and kr['bar'] == 0 and kr['tip'] == 0 and not kr['tipText'] and kr['inputs'] >= 1 and 'correct' in rc and pg.evaluate(NOSCROLL),
+               f'{tag}: Review mistakes: no maths keypad and no tip line; the answer box and Check work (the right answer is marked right)')
+            if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-review-no-keypad.png'))
+            pg.evaluate('goHome()'); pg.wait_for_timeout(80)
             # hint
             pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(150)
             pg.click('#hb_11'); pg.wait_for_timeout(100)

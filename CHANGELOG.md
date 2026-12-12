@@ -23,6 +23,18 @@ before the branch workflow in `CLAUDE.md` was adopted.
   origin/main's copy with `--live`, like s4 (against today's live page each prints "nothing to check").
 - **Test results**: local 67/67 suites (64 + 3 new). Baseline on main d16f799: local 64/64, live 65/65. `sympy_s4_bank.py` 31/31 with `content/s4.js` and `docs/s4-questions-review.md` unchanged.
 - Docs: `docs/s2-questions-review.md` (new), `docs/courses-design.md` Part 3, README, tests/README, CLAUDE.md.
+- **PR #31 review fixes** (no question text, answer, option or key changed; every ID unchanged):
+  - `keypad: false` for s2: no maths keypad and no "Tip: you can also type …" line on its Practice and Review mistakes
+    cards. Year 9 and s4 unchanged (`y9_pixels_ui.py`; new `s4_ui.py` check that the keypad is still there).
+  - 8 comma forms for the two word answers with "thousand" ("twenty-three thousand, nine hundred and six").
+  - 60 noun alts on 26 typed count questions ("1 marble", "1 marbles", "20 hundreds", "6 rows"). Cross-check
+    collisions 0.
+  - Strategy tags: "Number line", "Think about the remainder", "Scaling" and "Work step by step" added; 17 questions
+    retagged (listed in the PR).
+  - Unit 8 card "Scaling up": the mistake line now reads "Adding instead of multiplying: 12 apples are 3 groups of 4,
+    so the cost is 3 × $3 = $9, not $3 + $8 = $11."
+  - Tests: `s2-bank.test.js` 29 (comma and noun forms), `s2_ui.py` 152 (no keypad in Practice and Review mistakes),
+    `s4_ui.py` 257 (the keypad is still there). Local run 67/67 suites; Year 9 pixels 25/25.
 
 ## 2026-12-12 — Phase 2b-3: grid maps, squares and side-by-side columns (engine only) — PR #30, branch `feature/figures-2b3`
 - **Two new figure types and one column addition** for `renderFig` in `index.html`, for Stages 2 and 3

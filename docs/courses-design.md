@@ -592,9 +592,6 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   from real mistakes computed in the generator (each with its reason in the review list), all 5 differ, and the hint
   ends "So the answer is C: …". The key letters are spread so each is used 5 to 12 times across the 48 (A 7, B 11,
   C 11, D 12, E 7).
-- **Strategies.** Every question has one of the content map's 12 strategy tags. The map's unit strategies "Number
-  line", "Think about the remainder" and "Scaling" are not on that list: they are tagged Draw a diagram, Spot the
-  structure and Bar model.
 - **Numbers.** Every number of 4 or more digits is written with a narrow no-break space (U+202F) as the thousands
   separator (4 307, 36 450), in questions, hints, answers, options and cards. A plain thin space (U+2009) let
   the browser break "2 850" over two lines at 320 px. The marking strips any space and the comma, so 4307, 4 307 and
@@ -602,6 +599,15 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   No marking change was needed, so there is no `docs/marking-3a1.md`.
 - **Figures.** Only existing types: three number lines in unit 3 (two REQUIRED, one HELPFUL). No question was written
   without a figure it needs, and no figure type is missing for units 1–8.
+- **No maths keypad** (PR #31 review): a course entry may have `keypad: false`; s2 has it. Its Practice and Review
+  mistakes cards then show no symbol keypad and no "Tip: you can also type x^2, sqrt(5), pi" line; the answer box and
+  Check button are unchanged. A course without the field (Year 9, s4) shows both as before (`y9_pixels_ui.py`,
+  `s4_ui.py`). The Year 9 ability test keeps its keypad.
+- **Typed-answer alts** (PR #31 review): a word answer with "thousand" and more words also takes a comma after
+  "thousand", in every variant; a count of a thing the question names also takes "<number> <noun>", singular and
+  plural (the noun given per question in the generator). No marking change.
+- **Strategy tags** (PR #31 review): 16 tags: the map's 12, its three unit strategies "Number line", "Think about the
+  remainder" and "Scaling", and "Work step by step" for a forward two-step question.
 - **Hidden.** `ready: false`: no picker chip, `switchCourse('s2')` refuses, a saved `courseCurrent` of s2 opens
   Year 9, the parent view lists only ready courses, and nothing of s2 is synced or counted in the daily goal. No app
   code changed for this: every route already checks `ready`. Only the tests (and the gallery, from a test) open it,

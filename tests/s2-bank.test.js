@@ -61,7 +61,8 @@ setTimeout(() => {
   app.useCourse(C);
   const U = app.CHAPTERS, Q = U.flatMap(u => u.questionPool);
   const STRAT = ["Working backwards", "Bar model", "List systematically", "Spot the structure", "Draw a diagram", "Guess and check", "Convert units first",
-    "Count in layers / Visualise", "Count the opposite", "Write an equation", "Use a formula", "Use the complement"];
+    "Count in layers / Visualise", "Count the opposite", "Write an equation", "Use a formula", "Use the complement",
+  "Number line", "Think about the remainder", "Scaling", "Work step by step"];
   const TITLES = ["Whole numbers to 9 999", "Larger numbers; 10, 100, 1000 times as large", "Decimals to hundredths", "Strategies to 3 digits; equality",
     "Regrouping to 1000+; money", "Patterns; facts of 2, 4, 5, 10", "All facts to 10 × 10; division", "Related multiples; missing values"];
   const PART = ["A", "B", "B", "A", "B", "A", "B", "B"], YEAR = { A: "Year 3", B: "Year 4", "A/B": "Years 3–4" };
@@ -112,6 +113,19 @@ setTimeout(() => {
     out.push([String(+v + 1), false]); return out; };
   const sample = U.flatMap(u => { const t = u.questionPool.filter(q => !q.mc); return [...t.filter(q => q.kind === "word" || /^\$|^0\.|\d\u202f\d/.test(q.a)), ...t.slice(0, 3)]; });
   const fbad = [...new Set(sample)].flatMap(q => forms(q).filter(([f, w]) => (app.markAnswer(f, q) === "right") !== w).map(([f, w]) => `${q.id} "${f}" ${w ? "not right" : "right"}`));
+  // PR #31 review: a comma after "thousand" (every word answer with more words after it), and "<answer> <noun>" (the
+  // question's own noun, singular and plural) on a sample of count questions; a wrong number or another noun stays wrong
+  const comma = typed.filter(q => q.kind === "word" && /thousand /.test(q.a)).flatMap(q => q.accept.filter(w => /thousand /.test(w))
+    .flatMap(w => [[q, w.replace("thousand ", "thousand, "), true], [q, w.replace("thousand ", "thousand, ").toUpperCase(), true]]));
+  const NOUN = [["How many marbles are left over?", ["1 marble", "1 marbles"], ["2 marbles", "1 apples"]],
+    ["How many hundreds are in 2", ["20 hundreds", "20 hundred"], ["200 hundreds", "20 tens"]],
+    ["How many rows are there?", ["6 rows", "6 row"], ["9 rows", "6 chairs"]],
+    ["How many people are on the bus now?", ["60 people", "60 person"], ["61 people"]],
+    ["How many points does she have now?", ["3 480 points", "3480 points", "3,480 points"], ["3 450 points"]],
+    ["How many 5c coins make $1?", ["20 coins", "20 coin"], ["20 cents"]]];
+  const nounF = NOUN.flatMap(([t, yes, no]) => { const q = typed.find(z => z.q.startsWith(t) || z.q.includes(t)); return q ? [...yes.map(f => [q, f, true]), ...no.map(f => [q, f, false])] : [[null, t, true]]; });
+  const nbad = [...comma, ...nounF].filter(([q, f, w]) => !q || (app.markAnswer(f, q) === "right") !== w).map(([q, f, w]) => `${q ? q.id : "missing"} "${f}" ${w ? "not right" : "right"}`);
+  ok(comma.length >= 8 && nounF.length >= 20 && !nbad.length, `student forms (PR #31 review): ${comma.length} comma forms ("twenty-three thousand, nine hundred and six") and ${nounF.length} noun forms ("1 marble", "1 marbles", "20 hundreds", "6 rows"; "1 apples" and "2 marbles" wrong)` + (nbad.length ? " — " + nbad.slice(0, 4).join(", ") : ""));
   ok(!fbad.length, `student forms: ${[...new Set(sample)].length} sample questions (every word, money, decimal and 4+ digit answer, and the first 3 of each unit): 4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words in capitals and without hyphens; one more is wrong` + (fbad.length ? " — " + fbad.slice(0, 4).join(", ") : ""));
   const col = [];
   for (const u of U) for (const l of ["L1", "L2"]) { const g = u.questionPool.filter(q => q.s === l);
@@ -121,7 +135,7 @@ setTimeout(() => {
   ok(!col.length, `cross-check: within each unit and level no typed question accepts another's answer (${col.length} collisions)`);
   // hints, strategies, cards
   ok(Q.every(q => typeof q.h === "string" && q.h.trim().length > 10), "hints: every question has a worked hint");
-  ok(Q.every(q => STRAT.includes(q.strategy)), "strategy tags: every question has one of the 12 tags of the content map");
+  ok(Q.every(q => STRAT.includes(q.strategy)), "strategy tags: every question has one of the 16 tags (the content map's 12, its 3 unit strategies, Work step by step)");
   ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 4 && u.concepts.every(c => /class="worked"/.test(c.detail) && /class="tip"/.test(c.detail))), "Summary cards: 3 or 4 per unit, each with a worked example and a common mistake");
   // practice set
   let pickOk = true;

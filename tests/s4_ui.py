@@ -1,7 +1,7 @@
 """Browser checks for the Stage 4 course, Phases 1a and 1b (docs/courses-design.md 2.12), on 320 px, iPhone, iPad and
 laptop, light and dark. Signed out: the picker shows Year 9 and Years 7–8; switching loads s4 (the "Year 7" and "Year 8"
 headings, 18 unit cards); a practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3", in a Year 7 and a Year 8 unit; a
-Year 8 figure; the Summary cards; every s4 figure in the gallery; a right and a wrong answer; switching back to Year 9
+Year 8 figure; the Summary cards; every s4 figure in the gallery; the maths keypad and its tip under every typed card (s2 hides them: PR #31 review); a right and a wrong answer; switching back to Year 9
 changes nothing. The study plan (decision 7): a made-up ability test result with Weak and Developing chapters shows one
 "Practise in Years 7–8: Unit N Title" button per mapped unit (and keeps the Year 8 pointer); tapping one switches to s4
 and opens that unit; switching back shows Year 9 and the same study plan; a content file that fails to load shows the
@@ -111,6 +111,9 @@ with sync_playwright() as p:
             ok('Q1 · Level 1' in txt and 'Level 2' in txt and 'Level 3' in txt and 'Section' not in txt and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
                f'{tag}: the questions are labelled "Level 1/2/3" (no "Section"), no sideways scroll')
             if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-practice.png'))
+            # PR #31 review (s2 hides the keypad with keypad: false): s4 keeps the maths keypad and the tip under every typed card
+            kp = pg.evaluate("(()=>{const cs=[...document.querySelectorAll('#tabPractice .q-card')].filter(c=>c.querySelector('.q-input'));return{n:cs.length,bar:cs.filter(c=>c.querySelectorAll('.sym-bar .sym-btn').length>=10).length,tip:cs.filter(c=>/Tip: you can also type x\\^2, sqrt\\(5\\), pi/.test(c.textContent)).length}})()")
+            ok(kp['n'] > 0 and kp['bar'] == kp['n'] and kp['tip'] == kp['n'], f'{tag}: s4 keeps the maths keypad and the "Tip: you can also type …" line under every typed card ({kp["bar"]}/{kp["n"]})')
             qa = pg.evaluate("currentQuestions.map(q=>q.a)")
             ok('correct' in answer(pg, 0, qa[0]), f'{tag}: a right answer is marked right ({qa[0]})')
             wrong = '12345'

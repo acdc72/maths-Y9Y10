@@ -28,9 +28,10 @@ generator, never this part.
   computed from a real mistake (shown in brackets below), and all 5 are different. Numeric options are listed in order
   (smallest first or largest first); the generator picks the order so the right letter is spread over A–E: each letter
   is the key 5 to 12 times across the 48 L3 questions. The hint is a worked solution that ends with the right letter.
-- **Strategies:** every question has one tag from the map's "Levels and strategies" sheet. The map's unit strategies
-  "Number line", "Think about the remainder" and "Scaling" are not on that list, so those questions use "Draw a
-  diagram" (number lines, sharing pictures), "Spot the structure" or "Bar model".
+- **Strategies:** every question has one of 16 tags: the 12 of the map's "Levels and strategies" sheet, the map's three
+  unit strategies "Number line" (unit 3 number lines and decimal ordering), "Think about the remainder" (sharing with
+  a remainder: how many full, how many needed, how many left) and "Scaling" ("$3 for 4" rates), and "Work step by step"
+  (a forward two-step question). The retags of the PR #31 review are listed in the PR.
 
 ## Answers students type
 
@@ -40,12 +41,21 @@ Checked with the app's `markAnswer` for every question (`python tests/sympy_s2_b
 - money with or without $: $5.75, 5.75 (and $12, 12, $12.00 for whole dollars);
 - decimals with or without the leading zero: 0.7, .7 ("`.7`" is an alt, because the marking reads a number only with a
   digit before the point);
-- word answers (`kind: "word"`): with and without "and", with a hyphen or a space ("six thousand and fifty-eight",
-  "six thousand fifty eight");
+- word answers (`kind: "word"`): with and without "and", with a hyphen or a space, and with a comma after "thousand"
+  when more words follow ("six thousand and fifty-eight", "six thousand fifty eight", "twenty-three thousand, nine
+  hundred and six");
+- a count of a thing the question names: the number alone, or the number and the noun in the singular or the plural
+  ("1", "1 marble", "1 marbles"; "20 hundreds"; "6 rows"). The noun is given per question in the generator and added
+  as alts; money answers and multiple-choice questions have none;
 - a missing-value question is answered with the number only.
 
 No marking change was needed (no `docs/marking-3a1.md`): every form above is accepted by the marking on main, the
-leading-zero form through its alt.
+leading-zero, comma and noun forms through their alts.
+
+## Screen
+
+s2 has `keypad: false` in `COURSES`: its Practice and Review mistakes cards show no maths keypad (x², x³, ^, √, π, ±,
+°, ≤, ≥, ( )) and no "Tip: you can also type x^2, sqrt(5), pi" line. Every other course is unchanged.
 
 ## Figures
 
@@ -98,7 +108,7 @@ Summary cards: Thousands, hundreds, tens and ones; Numbers in words; Ordering nu
 
 - **Question:** How do you write 6 058 in words?
 - **Answer:** six thousand and fifty-eight
-- **Alts:** six thousand and fifty eight, six thousand fifty-eight, six thousand fifty eight
+- **Alts:** six thousand and fifty eight, six thousand fifty-eight, six thousand fifty eight, six thousand, and fifty-eight, six thousand, and fifty eight, six thousand, fifty-eight, six thousand, fifty eight
 - **Hint:** 6 058 is 6 thousands, 0 hundreds and 58. Say the thousands: six thousand. Then the rest: and fifty-eight. So it is six thousand and fifty-eight.
 
 #### `s2-1dl6bg4` · L1 · Spot the structure
@@ -147,7 +157,7 @@ Summary cards: Thousands, hundreds, tens and ones; Numbers in words; Ordering nu
 
 - **Question:** How many hundreds are in 2 000?
 - **Answer:** 20
-- **Alts:** (none)
+- **Alts:** 20 hundred, 20 hundreds
 - **Hint:** 1 thousand is 10 hundreds. So 2 thousands is 2 × 10 = 20 hundreds.
 
 #### `s2-1dhd78v` · L2 · Spot the structure
@@ -189,14 +199,14 @@ Summary cards: Thousands, hundreds, tens and ones; Numbers in words; Ordering nu
 
 - **Question:** 4 300 = 3 000 + ☐ hundreds. How many hundreds go in the box?
 - **Answer:** 13
-- **Alts:** (none)
+- **Alts:** 13 hundred, 13 hundreds
 - **Hint:** 4 300 − 3 000 = 1 300. 1 300 is 13 hundreds. So the box is 13.
 
 #### `s2-0wtb3r4` · L2 · Spot the structure
 
 - **Question:** Aisha has 2 450 points in a game. She wins 1 000 more points and then 30 more. How many points does she have now?
 - **Answer:** 3 480
-- **Alts:** 3480
+- **Alts:** 3480, 3 480 point, 3480 point, 3 480 points, 3480 points
 - **Hint:** 2 450 + 1 000 = 3 450. 3 450 + 30 = 3 480.
 
 #### `s2-0c9gtjw` · L2 · Spot the structure
@@ -284,7 +294,7 @@ Summary cards: 10, 100 and 1 000 times as large; Place value to tens of thousa
 
 - **Question:** How do you write 23 906 in words?
 - **Answer:** twenty-three thousand nine hundred and six
-- **Alts:** twenty three thousand nine hundred and six, twenty-three thousand nine hundred six, twenty three thousand nine hundred six
+- **Alts:** twenty three thousand nine hundred and six, twenty-three thousand nine hundred six, twenty three thousand nine hundred six, twenty-three thousand, nine hundred and six, twenty three thousand, nine hundred and six, twenty-three thousand, nine hundred six, twenty three thousand, nine hundred six
 - **Hint:** 23 906 is 23 thousands and 906. Say: twenty-three thousand, then nine hundred and six. So it is twenty-three thousand nine hundred and six.
 
 #### `s2-0016jwp` · L1 · Spot the structure
@@ -298,7 +308,7 @@ Summary cards: 10, 100 and 1 000 times as large; Place value to tens of thousa
 
 - **Question:** How many hundreds are in 3 600?
 - **Answer:** 36
-- **Alts:** (none)
+- **Alts:** 36 hundred, 36 hundreds
 - **Hint:** 3 600 is 3 thousands and 6 hundreds. 3 thousands is 30 hundreds. 30 + 6 = 36 hundreds.
 
 #### `s2-0lialdh` · L1 · Spot the structure
@@ -312,7 +322,7 @@ Summary cards: 10, 100 and 1 000 times as large; Place value to tens of thousa
 
 - **Question:** How many groups of 100 can you make from 52 780?
 - **Answer:** 527
-- **Alts:** (none)
+- **Alts:** 527 group, 527 groups
 - **Hint:** Cover the tens and ones of 52 780: you see 527. So there are 527 whole hundreds (and 80 left over).
 
 #### `s2-0uiur0w` · L2 · Spot the structure
@@ -340,7 +350,7 @@ Summary cards: 10, 100 and 1 000 times as large; Place value to tens of thousa
 
 - **Question:** A shop has 38 boxes of 100 pencils and 6 loose pencils. How many pencils does it have?
 - **Answer:** 3 806
-- **Alts:** 3806
+- **Alts:** 3806, 3 806 pencil, 3806 pencil, 3 806 pencils, 3806 pencils
 - **Hint:** 38 × 100 = 3 800. 3 800 + 6 = 3 806.
 
 #### `s2-19ej6s3` · L2 · Spot the structure
@@ -361,10 +371,10 @@ Summary cards: 10, 100 and 1 000 times as large; Place value to tens of thousa
 
 - **Question:** Omar counts his money. He has 4 bundles of $1 000, 7 bundles of $100 and 15 loose $1 coins. How many dollars does he have?
 - **Answer:** 4 715
-- **Alts:** 4715
+- **Alts:** 4715, 4 715 dollar, 4715 dollar, 4 715 dollars, 4715 dollars
 - **Hint:** 4 × $1 000 = $4 000. 7 × $100 = $700. 15 ones is 1 ten and 5 ones. 4 000 + 700 + 15 = 4 715.
 
-#### `s2-1kea1v7` · L3 · Working backwards
+#### `s2-1kea1v7` · L3 · Work step by step
 
 - **Question:** Start with 36. Make it 100 times as large, then take away 25. What number do you get?
 - **Options:** A 335 (used 10 times as large) · **B 3 575** (right) · C 3 600 (forgot to take away 25) · D 3 625 (added 25 instead of taking it away) · E 35 975 (used 1000 times as large)
@@ -438,14 +448,14 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 - **Alts:** (none)
 - **Hint:** In 6.28: 6 ones, 2 tenths, 8 hundredths. The hundredths digit is 8.
 
-#### `s2-0k5totb` · L1 · Spot the structure
+#### `s2-0k5totb` · L1 · Number line
 
 - **Question:** Which is larger, 0.6 or 0.58?
 - **Answer:** 0.6
 - **Alts:** .6
 - **Hint:** Compare the tenths: 0.6 has 6 tenths and 0.58 has 5 tenths. 6 tenths is more, so 0.6 is larger.
 
-#### `s2-0sajv78` · L1 · Draw a diagram
+#### `s2-0sajv78` · L1 · Number line
 
 - **Question:** The number line goes from 0 to 1 in tenths. What number is at the question mark?
 - **Answer:** 0.7
@@ -457,7 +467,7 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 
 - **Question:** One whole is cut into tenths. How many tenths are there?
 - **Answer:** 10
-- **Alts:** (none)
+- **Alts:** 10 tenth, 10 tenths
 - **Hint:** One whole cut into 10 equal parts gives 10 tenths.
 
 #### `s2-1f8lsfi` · L1 · Spot the structure
@@ -467,7 +477,7 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 - **Alts:** (none)
 - **Hint:** 2 ones and 5 tenths = 2.5.
 
-#### `s2-1t4hmbe` · L2 · Draw a diagram
+#### `s2-1t4hmbe` · L2 · Number line
 
 - **Question:** Put 0.4, 0.38 and 0.08 in order from smallest to largest. Which number is in the middle?
 - **Answer:** 0.38
@@ -481,7 +491,7 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 - **Alts:** (none)
 - **Hint:** 0.1 is one tenth. 2.95 has 9 tenths. One more tenth makes 10 tenths, which is 1 more whole. 2.95 + 0.1 = 3.05.
 
-#### `s2-1nupxje` · L2 · Draw a diagram
+#### `s2-1nupxje` · L2 · Number line
 
 - **Question:** What number is halfway between 1.3 and 1.4?
 - **Answer:** 1.35
@@ -503,7 +513,7 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 - **Alts:** .63
 - **Hint:** 23/100 = 0.23 and 4/10 = 0.4 = 0.40. 0.23 + 0.40 = 0.63.
 
-#### `s2-148x6sj` · L2 · Draw a diagram
+#### `s2-148x6sj` · L2 · Number line
 
 - **Question:** Zara ran 1.8 km. Kai ran 1.75 km. Who ran further?
 - **Answer:** Zara
@@ -514,7 +524,7 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 
 - **Question:** How many hundredths are in 0.6?
 - **Answer:** 60
-- **Alts:** (none)
+- **Alts:** 60 hundredth, 60 hundredths
 - **Hint:** 1 tenth = 10 hundredths. 0.6 is 6 tenths = 6 × 10 = 60 hundredths.
 
 #### `s2-0yqhbc0` · L2 · Spot the structure
@@ -524,14 +534,14 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 - **Alts:** .42
 - **Hint:** 12 hundredths = 1 tenth and 2 hundredths. So there are 4 tenths and 2 hundredths: 0.42.
 
-#### `s2-0j77ch9` · L3 · Draw a diagram
+#### `s2-0j77ch9` · L3 · Number line
 
 - **Question:** Which number is closest to 2?
 - **Options:** A 1.9 (1 tenth from 2) · **B 1.98** (right) · C 2.05 (5 hundredths from 2: further than 1.98) · D 2.12 (more than 1 tenth from 2) · E 2.2 (only looked at the ones digit)
 - **Answer:** B
 - **Hint:** Find how far each is from 2. 1.98 is 0.02 away, 2.05 is 0.05 away, 1.9 is 0.10 away. 2.12 and 2.2 are further. So 1.98 is closest. So the answer is B: 1.98.
 
-#### `s2-188r88b` · L3 · Draw a diagram
+#### `s2-188r88b` · L3 · Number line
 
 - **Question:** Which list is in order from smallest to largest?
 - **Options:** A 0.3, 0.4, 0.05, 0.32 (ordered the digits after the point as whole numbers: 3, 4, 5, 32) · B 0.4, 0.32, 0.3, 0.05 (largest to smallest) · C 0.05, 0.3, 0.4, 0.32 (thought a longer decimal is always larger) · D 0.3, 0.32, 0.4, 0.05 (read 0.05 as 5 tenths) · **E 0.05, 0.3, 0.32, 0.4** (right)
@@ -552,7 +562,7 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 - **Answer:** B
 - **Hint:** One whole is 100 hundredths. One quarter of 100 is 25. So one quarter = 0.25, and three quarters = 3 × 25 = 75 hundredths. That is 0.75. So the answer is B: 0.75.
 
-#### `s2-1i4srd6` · L3 · Draw a diagram
+#### `s2-1i4srd6` · L3 · Number line
 
 - **Question:** The number line goes from 0 to 1 in tenths. Point P is halfway between two ticks. What number is at P?
 - **Options:** A 0.56 (swapped the tenths and hundredths) · B 0.6 (gave the tick just before P) · **C 0.65** (right) · D 0.7 (gave the tick just after P) · E 6.5 (forgot the line only goes up to 1)
@@ -560,7 +570,7 @@ Summary cards: Tenths and hundredths; Comparing decimals; Decimals on a number l
 - **Figure:** number line 0 to 1, step 0.1, P at 0.65 (REQUIRED)
 - **Hint:** Each gap is one tenth. P is between 0.6 and 0.7. Halfway between 0.60 and 0.70 is 0.65. So the answer is C: 0.65.
 
-#### `s2-0yksk3y` · L3 · Draw a diagram
+#### `s2-0yksk3y` · L3 · Number line
 
 - **Question:** What number is 1 hundredth less than 3.4?
 - **Options:** A 2.4 (took away 1 whole) · B 3.03 (took the 0.01 from the 4 tenths as if they were hundredths) · C 3.3 (took away 1 tenth) · **D 3.39** (right) · E 3.41 (added 1 hundredth)
@@ -645,14 +655,14 @@ Summary cards: Split the numbers; The equals sign; Bar models; Counting on to su
 
 - **Question:** Tom has 245 marbles. He gives 68 marbles to Ben. How many marbles does Tom have left?
 - **Answer:** 177
-- **Alts:** (none)
+- **Alts:** 177 marble, 177 marbles
 - **Hint:** 245 − 68: take away 70, then add 2 back. 245 − 70 = 175. 175 + 2 = 177.
 
 #### `s2-1ask71e` · L2 · Bar model
 
 - **Question:** A bus has 47 people on it. At a stop, 15 people get off and 28 get on. How many people are on the bus now?
 - **Answer:** 60
-- **Alts:** (none)
+- **Alts:** 60 person, 60 people
 - **Hint:** 47 − 15 = 32. 32 + 28 = 60.
 
 #### `s2-0i62v0j` · L2 · Spot the structure
@@ -673,7 +683,7 @@ Summary cards: Split the numbers; The equals sign; Bar models; Counting on to su
 
 - **Question:** Priya read 126 pages on Saturday and 89 pages on Sunday. How many more pages did she read on Saturday?
 - **Answer:** 37
-- **Alts:** (none)
+- **Alts:** 37 page, 37 pages
 - **Hint:** Count on from 89 to 126. 89 + 1 = 90. 90 + 36 = 126. 1 + 36 = 37.
 
 #### `s2-04ag8c6` · L2 · Working backwards
@@ -754,7 +764,7 @@ Summary cards: Regrouping to subtract; Adding large numbers; Money and change; F
 
 - **Question:** How many 5c coins make $1?
 - **Answer:** 20
-- **Alts:** (none)
+- **Alts:** 20 coin, 20 coins
 - **Hint:** $1 = 100 cents. 100 ÷ 5 = 20 coins.
 
 #### `s2-0ky6594` · L1 · Bar model
@@ -803,7 +813,7 @@ Summary cards: Regrouping to subtract; Adding large numbers; Money and change; F
 
 - **Question:** A school has 1 250 students. 386 go on an excursion. How many students stay at school?
 - **Answer:** 864
-- **Alts:** (none)
+- **Alts:** 864 student, 864 students
 - **Hint:** Count on from 386: + 14 = 400, + 600 = 1 000, + 250 = 1 250. 14 + 600 + 250 = 864.
 
 #### `s2-04vda1z` · L2 · Bar model
@@ -824,7 +834,7 @@ Summary cards: Regrouping to subtract; Adding large numbers; Money and change; F
 
 - **Question:** A bakery sold 1 478 pies on Saturday and 965 pies on Sunday. How many pies did it sell in the two days?
 - **Answer:** 2 443
-- **Alts:** 2443
+- **Alts:** 2443, 2 443 pie, 2443 pie, 2 443 pies, 2443 pies
 - **Hint:** 1 478 + 1 000 = 2 478. 965 is 35 less than 1 000: 2 478 − 35 = 2 443.
 
 #### `s2-1ajfhg8` · L2 · Spot the structure
@@ -954,14 +964,14 @@ Summary cards: Facts of 2, 4, 5 and 10; Number patterns; Sharing and remainders.
 
 - **Question:** Each bike has 2 wheels. How many wheels are on 7 bikes?
 - **Answer:** 14
-- **Alts:** (none)
+- **Alts:** 14 wheel, 14 wheels
 - **Hint:** 7 bikes × 2 wheels. Double 7 = 14.
 
 #### `s2-0gsmecb` · L2 · Draw a diagram
 
 - **Question:** 50 stickers are shared equally among 5 children. How many stickers does each child get?
 - **Answer:** 10
-- **Alts:** (none)
+- **Alts:** 10 sticker, 10 stickers
 - **Hint:** 50 ÷ 5: think 5 × ☐ = 50. 5 × 10 = 50, so each child gets 10.
 
 #### `s2-0krth29` · L2 · Spot the structure
@@ -975,7 +985,7 @@ Summary cards: Facts of 2, 4, 5 and 10; Number patterns; Sharing and remainders.
 
 - **Question:** Pens come in packs of 4. How many packs make 32 pens?
 - **Answer:** 8
-- **Alts:** (none)
+- **Alts:** 8 pack, 8 packs
 - **Hint:** 32 ÷ 4: think 4 × ☐ = 32. 4 × 8 = 32, so 8 packs.
 
 #### `s2-1c7216g` · L2 · Working backwards
@@ -996,17 +1006,17 @@ Summary cards: Facts of 2, 4, 5 and 10; Number patterns; Sharing and remainders.
 
 - **Question:** How many 10c coins make $4?
 - **Answer:** 40
-- **Alts:** (none)
+- **Alts:** 40 coin, 40 coins
 - **Hint:** $1 is ten 10c coins. $4 is 4 × 10 = 40 coins.
 
-#### `s2-0jyo9rs` · L3 · Draw a diagram
+#### `s2-0jyo9rs` · L3 · Think about the remainder
 
 - **Question:** Each car can take 5 children. 27 children go on an excursion. What is the smallest number of cars they need?
 - **Options:** A 2 (gave the remainder) · B 5 (left out the remainder: 2 children have no car) · **C 6** (right) · D 22 (took away instead of dividing) · E 135 (multiplied instead of dividing)
 - **Answer:** C
 - **Hint:** 27 ÷ 5 = 5 remainder 2. 5 cars take 25 children. The 2 children left need one more car. So they need 6 cars. So the answer is C: 6.
 
-#### `s2-12c8p58` · L3 · Draw a diagram
+#### `s2-12c8p58` · L3 · Think about the remainder
 
 - **Question:** A box holds 4 cupcakes. Jack has 35 cupcakes. How many boxes can he fill completely?
 - **Options:** A 3 (gave the remainder) · **B 8** (right) · C 9 (counted a box that is not full) · D 31 (took away instead of dividing) · E 140 (multiplied instead of dividing)
@@ -1105,14 +1115,14 @@ Summary cards: Using facts you know; Multiplication and division go together; Wo
 
 - **Question:** There are 54 chairs in rows of 9. How many rows are there?
 - **Answer:** 6
-- **Alts:** (none)
+- **Alts:** 6 row, 6 rows
 - **Hint:** 54 ÷ 9: think 9 × ☐ = 54. 9 × 6 = 54, so there are 6 rows.
 
 #### `s2-1hed5wz` · L2 · Draw a diagram
 
 - **Question:** A box has 8 rows of 7 chocolates. Liam eats 5 chocolates. How many are left?
 - **Answer:** 51
-- **Alts:** (none)
+- **Alts:** 51 chocolate, 51 chocolates
 - **Hint:** 8 × 7 = 56. 56 − 5 = 51.
 
 #### `s2-1fkij8s` · L2 · Working backwards
@@ -1126,7 +1136,7 @@ Summary cards: Using facts you know; Multiplication and division go together; Wo
 
 - **Question:** Arjun has 3 bags of 9 apples and 4 loose apples. How many apples does he have?
 - **Answer:** 31
-- **Alts:** (none)
+- **Alts:** 31 apple, 31 apples
 - **Hint:** 3 × 9 = 27. 27 + 4 = 31.
 
 #### `s2-19xf8az` · L2 · Spot the structure
@@ -1140,21 +1150,21 @@ Summary cards: Using facts you know; Multiplication and division go together; Wo
 
 - **Question:** Muffins cost $4 each. How many muffins can you buy with $32?
 - **Answer:** 8
-- **Alts:** (none)
+- **Alts:** 8 muffin, 8 muffins
 - **Hint:** 32 ÷ 4: think 4 × ☐ = 32. 4 × 8 = 32, so you can buy 8 muffins.
 
 #### `s2-09cyacr` · L2 · Spot the structure
 
 - **Question:** A garden has 7 rows of 6 plants and 2 more rows of 6 plants. How many plants are there?
 - **Answer:** 54
-- **Alts:** (none)
+- **Alts:** 54 plant, 54 plants
 - **Hint:** 7 rows + 2 rows = 9 rows of 6. 9 × 6 = 54.
 
-#### `s2-0s9hwii` · L2 · Draw a diagram
+#### `s2-0s9hwii` · L2 · Think about the remainder
 
 - **Question:** 50 marbles are shared equally among 7 children. How many marbles are left over?
 - **Answer:** 1
-- **Alts:** (none)
+- **Alts:** 1 marble, 1 marbles
 - **Hint:** 7 × 7 = 49, and 7 × 8 = 56 is too many. Each child gets 7, using 49 marbles. 50 − 49 = 1 left over.
 
 #### `s2-1h70i08` · L3 · Working backwards
@@ -1192,7 +1202,7 @@ Summary cards: Using facts you know; Multiplication and division go together; Wo
 - **Answer:** A
 - **Hint:** Seats: 9 × 8 = 72. Empty: 72 − 65 = 7. So the answer is A: 7.
 
-#### `s2-0f292mw` · L3 · Draw a diagram
+#### `s2-0f292mw` · L3 · Think about the remainder
 
 - **Question:** Eggs come in cartons of 6. A café needs 50 eggs. How many cartons must it buy?
 - **Options:** A 2 (gave the remainder) · B 8 (left out the remainder: 2 eggs short) · **C 9** (right) · D 44 (took away instead of dividing) · E 300 (multiplied instead of dividing)
@@ -1273,7 +1283,7 @@ Summary cards: 3s and 6s; Missing numbers; Scaling up.
 - **Alts:** (none)
 - **Hint:** 12 is double 6, so 12 × 9 is double 54. 54 + 54 = 108.
 
-#### `s2-133ribg` · L2 · Spot the structure
+#### `s2-133ribg` · L2 · Scaling
 
 - **Question:** Apples cost $3 for 4. How much do 16 apples cost?
 - **Answer:** $12
@@ -1294,11 +1304,11 @@ Summary cards: 3s and 6s; Missing numbers; Scaling up.
 - **Alts:** (none)
 - **Hint:** Right side: 4 × 2 = 8. 48 ÷ ☐ = 8, so ☐ = 48 ÷ 8 = 6.
 
-#### `s2-1bi6kr0` · L2 · Spot the structure
+#### `s2-1bi6kr0` · L2 · Scaling
 
 - **Question:** A recipe uses 3 eggs for 1 cake. How many eggs are needed for 7 cakes?
 - **Answer:** 21
-- **Alts:** (none)
+- **Alts:** 21 egg, 21 eggs
 - **Hint:** 7 cakes × 3 eggs. 7 × 3 = 21.
 
 #### `s2-0qk4ees` · L2 · List systematically
@@ -1315,7 +1325,7 @@ Summary cards: 3s and 6s; Missing numbers; Scaling up.
 - **Alts:** (none)
 - **Hint:** Right side: 3 × 8 = 24. ☐ − 9 = 24, so ☐ = 24 + 9 = 33.
 
-#### `s2-0n3t1h4` · L3 · Spot the structure
+#### `s2-0n3t1h4` · L3 · Scaling
 
 - **Question:** Stickers cost $3 for 5. How much do 20 stickers cost?
 - **Options:** A $4 (found the number of packs, not the cost) · **B $12** (right) · C $15 (multiplied 5 by 3) · D $23 (added 20 and 3) · E $60 (paid $3 for each sticker)

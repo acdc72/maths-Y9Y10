@@ -34,7 +34,9 @@ TS = '\u202f'   # narrow no-break space (a thin space that never breaks a line):
 # Strategy tags: the list in the content map's "Levels and strategies" sheet (every question has one)
 STRATEGIES = ['Working backwards', 'Bar model', 'List systematically', 'Spot the structure', 'Draw a diagram', 'Guess and check',
               'Convert units first', 'Count in layers / Visualise', 'Count the opposite', 'Write an equation', 'Use a formula',
-              'Use the complement']
+              'Use the complement',
+              # the content map's unit strategies that are not in that list (PR #31 review), and a forward two-step one
+              'Number line', 'Think about the remainder', 'Scaling', 'Work step by step']
 LEVELS = {'L1': 8, 'L2': 8, 'L3': 6}
 PICK = {'L1': 6, 'L2': 5, 'L3': 4}
 LEVEL_NAMES = {'L1': 'Level 1 — School level', 'L2': 'Level 2 — Two-step', 'L3': 'Level 3 — OC level'}
@@ -111,7 +113,11 @@ def words(n, and_=True, hy=True):
         if th and r < 100 and and_: out.append('and')
         out.append(three(r))
     return ' '.join(out)
-def word_forms(n): return list(dict.fromkeys(words(n, a_, h_) for a_ in (True, False) for h_ in (True, False)))
+def word_forms(n):
+    """Every written form: with and without "and", hyphen or space; and each with a comma after "thousand" when more
+    words follow ("twenty-three thousand, nine hundred and six")."""
+    fs = list(dict.fromkeys(words(n, a_, h_) for a_ in (True, False) for h_ in (True, False)))
+    return fs + [f.replace('thousand ', 'thousand, ', 1) for f in fs if 'thousand ' in f]
 
 # ============================================================================ the bank
 UNITS = []; BANK = []; CUR = None
@@ -127,10 +133,11 @@ def card(icon, title, summary, idea, worked, mistake):
     CUR['concepts'].append(dict(icon=icon, title=title, summary=summary,
         detail=f'<p>{idea}</p><div class="worked">{worked}</div><div class="tip">{mistake[0].upper() + mistake[1:]}</div>'))
 
-def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None):
+def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None):
     """A typed question. kind: num (a whole number or a decimal) | money | word (val is the answer word; accept: the
-    other correct forms; wrong: typical wrong forms)."""
-    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, accept=accept or [], wrong=wrong or [], mc=None)
+    other correct forms; wrong: typical wrong forms). noun: (singular, plural) of the thing the answer counts, named in
+    the question: "<answer> <noun>" is an alt in both forms ("1 marble", "1 marbles")."""
+    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, accept=accept or [], wrong=wrong or [], mc=None, noun=noun)
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
     BANK.append(e); CUR['questionPool'].append(e)
 
@@ -157,6 +164,9 @@ def answer_forms(e):
         v = R(v); a_ = G(v); alts = []
         if TS in a_: alts.append(plain(v))
         if 0 < v < 1: alts.append(a_[1:])         # ".7" (no leading zero): the marking reads it only as an alt
+        if e.get('noun'):                          # "6 rows", "1 marble", "1 marbles" (PR #31 review)
+            for nn in e['noun']:
+                alts += [f'{a_} {nn}'] + ([f'{plain(v)} {nn}'] if TS in a_ else [])
         return a_, alts
     if kd == 'money':
         v = R(v); a_ = M(v); alts = [a_[1:]]
@@ -219,7 +229,7 @@ Q('L1', f'What number is 100 more than {G(2960)}?', 2960 + 100, strat='Spot the 
 Q('L1', f'What number is 1 less than {G(8000)}?', 8000 - 1, strat='Spot the structure',
   h=f'Count back 1 from {G(8000)}.\nThe number just before {G(8000)} is {G(7999)}.')
 Q('L1', f'How many hundreds are in {G(2000)}?', R(2000, 100), strat='Spot the structure',
-  h=f'1 thousand is 10 hundreds.\nSo 2 thousands is 2 × 10 = 20 hundreds.')
+  h=f'1 thousand is 10 hundreds.\nSo 2 thousands is 2 × 10 = 20 hundreds.', noun=('hundred', 'hundreds'))
 Q('L2', 'What number is 3 thousands, 15 hundreds and 6 ones?', 3000 + 1500 + 6, strat='Spot the structure',
   h=f'15 hundreds = 1 thousand and 5 hundreds.\nSo there are 4 thousands, 5 hundreds and 6 ones.\n{G(4000)} + 500 + 6 = {G(4506)}.')
 Q('L2', 'Mia makes a number from 5 thousands, 12 tens and 4 ones. What is her number?', 5000 + 120 + 4, strat='Spot the structure',
@@ -232,9 +242,9 @@ Q('L2', 'A number has 7 thousands, 0 hundreds, 4 tens and 2 ones. Ravi adds 300 
 Q('L2', f'{G(6205)} = {G(6000)} + ☐ + 5. What number goes in the box?', 6205 - 6000 - 5, strat='Spot the structure',
   h=f'{G(6205)} has 6 thousands, 2 hundreds, 0 tens and 5 ones.\nThe missing part is the 2 hundreds.\nSo the box is 200.')
 Q('L2', f'{G(4300)} = {G(3000)} + ☐ hundreds. How many hundreds go in the box?', R(4300 - 3000, 100), strat='Spot the structure',
-  h=f'{G(4300)} − {G(3000)} = {G(1300)}.\n{G(1300)} is 13 hundreds.\nSo the box is 13.')
+  h=f'{G(4300)} − {G(3000)} = {G(1300)}.\n{G(1300)} is 13 hundreds.\nSo the box is 13.', noun=('hundred', 'hundreds'))
 Q('L2', f'Aisha has {G(2450)} points in a game. She wins {G(1000)} more points and then 30 more. How many points does she have now?', 2450 + 1000 + 30, strat='Spot the structure',
-  h=f'{G(2450)} + {G(1000)} = {G(3450)}.\n{G(3450)} + 30 = {G(3480)}.')
+  h=f'{G(2450)} + {G(1000)} = {G(3450)}.\n{G(3450)} + 30 = {G(3480)}.', noun=('point', 'points'))
 Q('L2', f'In {G(3438)}, how much more is the first 3 worth than the second 3?', 3000 - 30, strat='Spot the structure',
   h=f'The first 3 is in the thousands place: it is worth {G(3000)}.\nThe second 3 is in the tens place: it is worth 30.\n{G(3000)} − 30 = {G(2970)}.')
 dg = [4, 0, 8, 1]
@@ -297,27 +307,27 @@ n2 = 23906
 Q('L1', f'How do you write {G(n2)} in words?', words(n2), 'word', accept=word_forms(n2), wrong=[words(n2 + 90), words(23960)], strat='Spot the structure',
   h=f'{G(n2)} is 23 thousands and 906.\nSay: twenty-three thousand, then nine hundred and six.\nSo it is {words(n2)}.')
 Q('L1', f'What is {G(1000)} × 9?', 1000 * 9, strat='Spot the structure', h=f'1\u202f000 times as large: the 9 moves three places left.\n9 becomes {G(9000)}.')
-Q('L1', f'How many hundreds are in {G(3600)}?', R(3600, 100), strat='Spot the structure', h=f'{G(3600)} is 3 thousands and 6 hundreds.\n3 thousands is 30 hundreds.\n30 + 6 = 36 hundreds.')
+Q('L1', f'How many hundreds are in {G(3600)}?', R(3600, 100), strat='Spot the structure', h=f'{G(3600)} is 3 thousands and 6 hundreds.\n3 thousands is 30 hundreds.\n30 + 6 = 36 hundreds.', noun=('hundred', 'hundreds'))
 Q('L1', f'What number is {G(10000)} more than {G(42518)}?', 42518 + 10000, strat='Spot the structure',
   h=f'Add 1 to the ten thousands digit: 4 becomes 5.\n{G(42518)} + {G(10000)} = {G(52518)}.')
 Q('L2', f'How many groups of 100 can you make from {G(52780)}?', int(R(52780, 100)), strat='Spot the structure',
-  h=f'Cover the tens and ones of {G(52780)}: you see 527.\nSo there are 527 whole hundreds (and 80 left over).')
+  h=f'Cover the tens and ones of {G(52780)}: you see 527.\nSo there are 527 whole hundreds (and 80 left over).', noun=('group', 'groups'))
 Q('L2', '64 × 100 = ☐ × 10. What number goes in the box?', R(64 * 100, 10), strat='Spot the structure',
   h=f'64 × 100 = {G(6400)}.\nWhat times 10 is {G(6400)}? {G(6400)} ÷ 10 = 640.\nSo the box is 640.')
 Q('L2', 'What number is 1\u202f000 times as large as 34?', 1000 * 34, strat='Spot the structure', h=f'1\u202f000 times as large: each digit moves three places left.\n34 becomes {G(34000)}.')
 Q('L2', f'Ten times a number is {G(7200)}. What is the number?', R(7200, 10), strat='Working backwards',
   h=f'Undo "times 10" by dividing by 10.\n{G(7200)} ÷ 10 = 720.')
 Q('L2', 'A shop has 38 boxes of 100 pencils and 6 loose pencils. How many pencils does it have?', 38 * 100 + 6, strat='Spot the structure',
-  h=f'38 × 100 = {G(3800)}.\n{G(3800)} + 6 = {G(3806)}.')
+  h=f'38 × 100 = {G(3800)}.\n{G(3800)} + 6 = {G(3806)}.', noun=('pencil', 'pencils'))
 Q('L2', 'What number is 100 times as large as 405?', 100 * 405, strat='Spot the structure', h=f'100 times as large: each digit moves two places left.\n405 becomes {G(40500)}.')
 Q('L2', f'{G(60284)} = {G(60000)} + 200 + ☐. What number goes in the box?', 60284 - 60000 - 200, strat='Spot the structure',
   h=f'{G(60284)} − {G(60000)} = 284.\n284 − 200 = 84.\nSo the box is 84.')
 Q('L2', 'Omar counts his money. He has 4 bundles of $1\u202f000, 7 bundles of $100 and 15 loose $1 coins. How many dollars does he have?', 4 * 1000 + 7 * 100 + 15, strat='Spot the structure',
-  h=f'4 × $1\u202f000 = ${G(4000)}. 7 × $100 = $700.\n15 ones is 1 ten and 5 ones.\n{G(4000)} + 700 + 15 = {G(4715)}.')
+  h=f'4 × $1\u202f000 = ${G(4000)}. 7 × $100 = $700.\n15 ones is 1 ten and 5 ones.\n{G(4000)} + 700 + 15 = {G(4715)}.', noun=('dollar', 'dollars'))
 MC('Start with 36. Make it 100 times as large, then take away 25. What number do you get?', 100 * 36 - 25,
    [(100 * 36 - 25, None), (10 * 36 - 25, 'used 10 times as large'), (1000 * 36 - 25, 'used 1000 times as large'),
     (100 * 36 + 25, 'added 25 instead of taking it away'), (100 * 36, 'forgot to take away 25')],
-   f'100 × 36 = {G(3600)}.\n{G(3600)} − 25 = {G(3575)}.', 'Working backwards')
+   f'100 × 36 = {G(3600)}.\n{G(3600)} − 25 = {G(3575)}.', 'Work step by step')
 MC('Which number is the same as 46 thousands, 13 hundreds and 2 tens?', 46000 + 1300 + 20,
    [(46000 + 1300 + 20, None), (46132, 'wrote the numbers 46, 13 and 2 one after another'), (46000 + 300 + 20, 'used 3 hundreds, not 13 hundreds'),
     (46000 + 13000 + 20, 'read 13 hundreds as 13 thousands'), (46000 + 1300 + 2, 'read 2 tens as 2 ones')],
@@ -361,25 +371,25 @@ Q('L1', 'How do you write three tenths as a decimal?', R(3, 10), strat='Spot the
 Q('L1', 'Write 47 hundredths as a decimal.', R(47, 100), strat='Spot the structure', h='47 hundredths is 4 tenths and 7 hundredths.\nSo it is 0.47.')
 Q('L1', 'Write 9/100 as a decimal.', R(9, 100), strat='Spot the structure', h='9/100 is 9 hundredths and 0 tenths.\nThe tenths place holds a 0: 0.09.')
 Q('L1', f'What digit is in the hundredths place of {G(R("6.28"))}?', 8, strat='Spot the structure', h='In 6.28: 6 ones, 2 tenths, 8 hundredths.\nThe hundredths digit is 8.')
-Q('L1', 'Which is larger, 0.6 or 0.58?', max(R('0.6'), R('0.58')), strat='Spot the structure', h='Compare the tenths: 0.6 has 6 tenths and 0.58 has 5 tenths.\n6 tenths is more, so 0.6 is larger.')
-Q('L1', 'The number line goes from 0 to 1 in tenths. What number is at the question mark?', R(7, 10), strat='Draw a diagram',
+Q('L1', 'Which is larger, 0.6 or 0.58?', max(R('0.6'), R('0.58')), strat='Number line', h='Compare the tenths: 0.6 has 6 tenths and 0.58 has 5 tenths.\n6 tenths is more, so 0.6 is larger.')
+Q('L1', 'The number line goes from 0 to 1 in tenths. What number is at the question mark?', R(7, 10), strat='Number line',
   fig=NL(0, 1, 0.1, every=5, ask=[0.7]), h='Each gap is one tenth.\nThe question mark is 7 gaps from 0.\nSo it is 0.7.')
-Q('L1', 'One whole is cut into tenths. How many tenths are there?', 10, strat='Spot the structure', h='One whole cut into 10 equal parts gives 10 tenths.')
+Q('L1', 'One whole is cut into tenths. How many tenths are there?', 10, strat='Spot the structure', h='One whole cut into 10 equal parts gives 10 tenths.', noun=('tenth', 'tenths'))
 Q('L1', 'Write 2 ones and 5 tenths as a decimal.', R(25, 10), strat='Spot the structure', h='2 ones and 5 tenths = 2.5.')
 o3 = [R('0.4'), R('0.38'), R('0.08')]
-Q('L2', 'Put 0.4, 0.38 and 0.08 in order from smallest to largest. Which number is in the middle?', sorted(o3)[1], strat='Draw a diagram',
+Q('L2', 'Put 0.4, 0.38 and 0.08 in order from smallest to largest. Which number is in the middle?', sorted(o3)[1], strat='Number line',
   h='Write them with 2 places: 0.40, 0.38, 0.08.\nIn order: 0.08, 0.38, 0.40.\nThe middle number is 0.38.')
 Q('L2', 'What number is 0.1 more than 2.95?', R('2.95') + R('0.1'), strat='Spot the structure',
   h='0.1 is one tenth. 2.95 has 9 tenths.\nOne more tenth makes 10 tenths, which is 1 more whole.\n2.95 + 0.1 = 3.05.')
-Q('L2', 'What number is halfway between 1.3 and 1.4?', (R('1.3') + R('1.4')) / 2, strat='Draw a diagram',
+Q('L2', 'What number is halfway between 1.3 and 1.4?', (R('1.3') + R('1.4')) / 2, strat='Number line',
   fig=NL(1.3, 1.4, 0.01, every=10, need='H', ask=[1.35]),
   h='1.3 = 1.30 and 1.4 = 1.40.\nThere are 10 hundredths between them; halfway is 5 hundredths on.\n1.30 + 0.05 = 1.35.')
 Q('L2', 'What is 3 tenths and 7 hundredths as a decimal?', R(3, 10) + R(7, 100), strat='Spot the structure', h='3 tenths go in the first place after the point, 7 hundredths in the second.\nSo it is 0.37.')
 Q('L2', 'Write 23/100 + 4/10 as a decimal.', R(23, 100) + R(4, 10), strat='Spot the structure',
   h='23/100 = 0.23 and 4/10 = 0.4 = 0.40.\n0.23 + 0.40 = 0.63.')
-Q('L2', 'Zara ran 1.8 km. Kai ran 1.75 km. Who ran further?', 'Zara', 'word', accept=['Zara', 'Zara ran further'], wrong=['Kai'], strat='Draw a diagram',
+Q('L2', 'Zara ran 1.8 km. Kai ran 1.75 km. Who ran further?', 'Zara', 'word', accept=['Zara', 'Zara ran further'], wrong=['Kai'], strat='Number line',
   h='Write 1.8 as 1.80.\n1.80 has 8 tenths; 1.75 has 7 tenths.\nSo 1.8 km is further: Zara ran further.')
-Q('L2', 'How many hundredths are in 0.6?', 60, strat='Spot the structure', h='1 tenth = 10 hundredths.\n0.6 is 6 tenths = 6 × 10 = 60 hundredths.')
+Q('L2', 'How many hundredths are in 0.6?', 60, strat='Spot the structure', h='1 tenth = 10 hundredths.\n0.6 is 6 tenths = 6 × 10 = 60 hundredths.', noun=('hundredth', 'hundredths'))
 Q('L2', 'What decimal is 3 tenths and 12 hundredths?', R(3, 10) + R(12, 100), strat='Spot the structure',
   h='12 hundredths = 1 tenth and 2 hundredths.\nSo there are 4 tenths and 2 hundredths: 0.42.')
 c1 = [R('1.9'), R('2.12'), R('1.98'), R('2.2'), R('2.05')]
@@ -387,7 +397,7 @@ best = min(c1, key=lambda z: abs(z - 2))
 MC('Which number is closest to 2?', best,
    [(best, None), (R('2.05'), '5 hundredths from 2: further than 1.98'), (R('1.9'), '1 tenth from 2'), (R('2.12'), 'more than 1 tenth from 2'),
     (R('2.2'), 'only looked at the ones digit')],
-   f'Find how far each is from 2.\n1.98 is 0.02 away, 2.05 is 0.05 away, 1.9 is 0.10 away.\n2.12 and 2.2 are further.\nSo 1.98 is closest.', 'Draw a diagram')
+   f'Find how far each is from 2.\n1.98 is 0.02 away, 2.05 is 0.05 away, 1.9 is 0.10 away.\n2.12 and 2.2 are further.\nSo 1.98 is closest.', 'Number line')
 dv = [R('0.3'), R('0.05'), R('0.32'), R('0.4')]
 srt = tuple(sorted(dv)); lst = lambda t: ', '.join(G(z) for z in t)
 MC('Which list is in order from smallest to largest?', srt,
@@ -395,7 +405,7 @@ MC('Which list is in order from smallest to largest?', srt,
     (lst(tuple(sorted(dv, reverse=True))), tuple(sorted(dv, reverse=True)), 'largest to smallest'),
     (lst((R('0.05'), R('0.3'), R('0.4'), R('0.32'))), (R('0.05'), R('0.3'), R('0.4'), R('0.32')), 'thought a longer decimal is always larger'),
     (lst((R('0.3'), R('0.32'), R('0.4'), R('0.05'))), (R('0.3'), R('0.32'), R('0.4'), R('0.05')), 'read 0.05 as 5 tenths')],
-   'Write each with 2 places: 0.30, 0.05, 0.32, 0.40.\nNow compare: 0.05 < 0.30 < 0.32 < 0.40.\nSo the order is 0.05, 0.3, 0.32, 0.4.', 'Draw a diagram')
+   'Write each with 2 places: 0.30, 0.05, 0.32, 0.40.\nNow compare: 0.05 < 0.30 < 0.32 < 0.40.\nSo the order is 0.05, 0.3, 0.32, 0.4.', 'Number line')
 v3 = R(4, 10) + R(15, 100)
 MC("Mei's number has 4 tenths and 15 hundredths. What is her number?", v3,
    [(v3, None), (R('4.15'), 'put the tenths in the ones place'), (R('0.415'), 'wrote the digits 4, 1 and 5 one after another'),
@@ -408,11 +418,11 @@ MC('Which decimal is the same as three quarters?', R(3, 4),
 MC('The number line goes from 0 to 1 in tenths. Point P is halfway between two ticks. What number is at P?', R('0.65'),
    [(R('0.65'), None), (R('0.6'), 'gave the tick just before P'), (R('0.7'), 'gave the tick just after P'),
     (R('6.5'), 'forgot the line only goes up to 1'), (R('0.56'), 'swapped the tenths and hundredths')],
-   'Each gap is one tenth. P is between 0.6 and 0.7.\nHalfway between 0.60 and 0.70 is 0.65.', 'Draw a diagram', fig=NL(0, 1, 0.1, every=5, pts=[{'v': 0.65, 'l': 'P'}]))
+   'Each gap is one tenth. P is between 0.6 and 0.7.\nHalfway between 0.60 and 0.70 is 0.65.', 'Number line', fig=NL(0, 1, 0.1, every=5, pts=[{'v': 0.65, 'l': 'P'}]))
 MC('What number is 1 hundredth less than 3.4?', R('3.4') - R('0.01'),
    [(R('3.4') - R('0.01'), None), (R('3.3'), 'took away 1 tenth'), (R('3.41'), 'added 1 hundredth'), (R('2.4'), 'took away 1 whole'),
     (R('3.03'), 'took the 0.01 from the 4 tenths as if they were hundredths')],
-   '3.4 = 3.40, which is 340 hundredths.\n340 − 1 = 339 hundredths = 3.39.', 'Draw a diagram')
+   '3.4 = 3.40, which is 340 hundredths.\n340 − 1 = 339 hundredths = 3.39.', 'Number line')
 
 # ============================================================================ Unit 4 Strategies to 3 digits; equality (Year 3)
 unit(4)
@@ -446,13 +456,13 @@ Q('L2', '36 + 28 = ☐ + 30. What number goes in the box?', 36 + 28 - 30, strat=
 Q('L2', '83 − 47 = 90 − ☐. What number goes in the box?', 90 - (83 - 47), strat='Spot the structure',
   h='Left side: 83 − 47 = 36.\nSo 90 − ☐ = 36.\n☐ = 90 − 36 = 54.')
 Q('L2', 'Tom has 245 marbles. He gives 68 marbles to Ben. How many marbles does Tom have left?', 245 - 68, strat='Bar model',
-  h='245 − 68: take away 70, then add 2 back.\n245 − 70 = 175. 175 + 2 = 177.')
+  h='245 − 68: take away 70, then add 2 back.\n245 − 70 = 175. 175 + 2 = 177.', noun=('marble', 'marbles'))
 Q('L2', 'A bus has 47 people on it. At a stop, 15 people get off and 28 get on. How many people are on the bus now?', 47 - 15 + 28, strat='Bar model',
-  h='47 − 15 = 32.\n32 + 28 = 60.')
+  h='47 − 15 = 32.\n32 + 28 = 60.', noun=('person', 'people'))
 Q('L2', 'What is 198 + 247?', 198 + 247, strat='Spot the structure', h='198 is 2 less than 200.\n200 + 247 = 447. 447 − 2 = 445.')
 Q('L2', 'What number added to 173 makes 400?', 400 - 173, strat='Bar model', h='Count on from 173.\n173 + 7 = 180. 180 + 20 = 200. 200 + 200 = 400.\n7 + 20 + 200 = 227.')
 Q('L2', 'Priya read 126 pages on Saturday and 89 pages on Sunday. How many more pages did she read on Saturday?', 126 - 89, strat='Bar model',
-  h='Count on from 89 to 126.\n89 + 1 = 90. 90 + 36 = 126.\n1 + 36 = 37.')
+  h='Count on from 89 to 126.\n89 + 1 = 90. 90 + 36 = 126.\n1 + 36 = 37.', noun=('page', 'pages'))
 Q('L2', '☐ − 45 = 38. What number goes in the box?', 38 + 45, strat='Working backwards', h='Undo "take away 45" by adding 45.\n38 + 45 = 83.')
 kt, kd = 124, 18
 MC("Kai and Lily have 124 cards between them. Kai has 18 cards more than Lily. How many of the cards are Kai's?", (kt + kd) // 2,
@@ -505,7 +515,7 @@ Q('L1', 'What is 604 − 279?', 604 - 279, strat='Spot the structure', h='Take a
 Q('L1', f'What is {G(1465)} + {G(2378)}?', 1465 + 2378, strat='Spot the structure',
   h=f'Ones: 5 + 8 = 13, carry 1. Tens: 6 + 7 + 1 = 14, carry 1.\nHundreds: 4 + 3 + 1 = 8. Thousands: 1 + 2 = 3.\nSo it is {G(3843)}.')
 Q('L1', 'What is $4.50 + $3.25?', R('4.50') + R('3.25'), 'money', strat='Spot the structure', h='$4 + $3 = $7. 50c + 25c = 75c.\nSo it is $7.75.')
-Q('L1', 'How many 5c coins make $1?', R(100, 5), strat='Spot the structure', h='$1 = 100 cents.\n100 ÷ 5 = 20 coins.')
+Q('L1', 'How many 5c coins make $1?', R(100, 5), strat='Spot the structure', h='$1 = 100 cents.\n100 ÷ 5 = 20 coins.', noun=('coin', 'coins'))
 Q('L1', f'What is {G(2000)} − {G(1345)}?', 2000 - 1345, strat='Bar model',
   h=f'Count on from {G(1345)}: + 5 = {G(1350)}, + 50 = {G(1400)}, + 600 = {G(2000)}.\n5 + 50 + 600 = 655.')
 Q('L1', 'Jack pays $10 for a toy that costs $6.40. How much change does he get?', 10 - R('6.40'), 'money', strat='Bar model',
@@ -517,13 +527,13 @@ Q('L2', 'Hana has $20. She buys a book for $8.95 and a pen for $2.30. How much c
 Q('L2', f'What is {G(3456)} + {G(1299)}?', 3456 + 1299, strat='Spot the structure',
   h=f'{G(1299)} is 1 less than {G(1300)}.\n{G(3456)} + {G(1300)} = {G(4756)}. {G(4756)} − 1 = {G(4755)}.')
 Q('L2', f'A school has {G(1250)} students. 386 go on an excursion. How many students stay at school?', 1250 - 386, strat='Bar model',
-  h=f'Count on from 386: + 14 = 400, + 600 = {G(1000)}, + 250 = {G(1250)}.\n14 + 600 + 250 = 864.')
+  h=f'Count on from 386: + 14 = 400, + 600 = {G(1000)}, + 250 = {G(1250)}.\n14 + 600 + 250 = 864.', noun=('student', 'students'))
 Q('L2', 'Yusuf has $15. He wants a game that costs $23.50. How much more money does he need?', R('23.50') - 15, 'money', strat='Bar model',
   h='Count up from $15: + $5 = $20, + $3.50 = $23.50.\n$5 + $3.50 = $8.50.')
 Q('L2', f'What is {G(5000)} − {G(2763)}?', 5000 - 2763, strat='Bar model',
   h=f'Count on from {G(2763)}: + 7 = {G(2770)}, + 30 = {G(2800)}, + 200 = {G(3000)}, + {G(2000)} = {G(5000)}.\n7 + 30 + 200 + {G(2000)} = {G(2237)}.')
 Q('L2', f'A bakery sold {G(1478)} pies on Saturday and 965 pies on Sunday. How many pies did it sell in the two days?', 1478 + 965, strat='Spot the structure',
-  h=f'{G(1478)} + {G(1000)} = {G(2478)}.\n965 is 35 less than {G(1000)}: {G(2478)} − 35 = {G(2443)}.')
+  h=f'{G(1478)} + {G(1000)} = {G(2478)}.\n965 is 35 less than {G(1000)}: {G(2478)} − 35 = {G(2443)}.', noun=('pie', 'pies'))
 Q('L2', 'Ella buys a sandwich for $5.60 and a juice for $2.85. How much does she spend?', R('5.60') + R('2.85'), 'money', strat='Spot the structure',
   h='$5 + $2 = $7. 60c + 85c = 145c = $1.45.\n$7 + $1.45 = $8.45.')
 Q('L2', f'☐ + {G(2750)} = {G(4000)}. What number goes in the box?', 4000 - 2750, strat='Bar model',
@@ -582,23 +592,23 @@ Q('L1', 'What is 24 ÷ 4?', R(24, 4), strat='Spot the structure', h='Think: 4 ×
 Q('L1', 'What number comes next: 4, 8, 12, 16, ☐?', 16 + 4, strat='Spot the structure', h='The rule is "add 4".\n16 + 4 = 20.')
 Q('L1', 'What is 20 ÷ 2?', R(20, 2), strat='Spot the structure', h='Half of 20 is 10.\nSo 20 ÷ 2 = 10.')
 Q('L2', 'What number comes next: 3, 7, 11, 15, ☐?', 15 + 4, strat='Spot the structure', h='Each number is 4 more than the one before.\n15 + 4 = 19.')
-Q('L2', 'Each bike has 2 wheels. How many wheels are on 7 bikes?', 2 * 7, strat='Draw a diagram', h='7 bikes × 2 wheels.\nDouble 7 = 14.')
-Q('L2', '50 stickers are shared equally among 5 children. How many stickers does each child get?', R(50, 5), strat='Draw a diagram', h='50 ÷ 5: think 5 × ☐ = 50.\n5 × 10 = 50, so each child gets 10.')
+Q('L2', 'Each bike has 2 wheels. How many wheels are on 7 bikes?', 2 * 7, strat='Draw a diagram', h='7 bikes × 2 wheels.\nDouble 7 = 14.', noun=('wheel', 'wheels'))
+Q('L2', '50 stickers are shared equally among 5 children. How many stickers does each child get?', R(50, 5), strat='Draw a diagram', h='50 ÷ 5: think 5 × ☐ = 50.\n5 × 10 = 50, so each child gets 10.', noun=('sticker', 'stickers'))
 Q('L2', 'What number comes next: 60, 55, 50, ☐?', 50 - 5, strat='Spot the structure', h='The rule is "take away 5".\n50 − 5 = 45.')
-Q('L2', 'Pens come in packs of 4. How many packs make 32 pens?', R(32, 4), strat='Draw a diagram', h='32 ÷ 4: think 4 × ☐ = 32.\n4 × 8 = 32, so 8 packs.')
+Q('L2', 'Pens come in packs of 4. How many packs make 32 pens?', R(32, 4), strat='Draw a diagram', h='32 ÷ 4: think 4 × ☐ = 32.\n4 × 8 = 32, so 8 packs.', noun=('pack', 'packs'))
 Q('L2', '4 × ☐ = 36. What number goes in the box?', R(36, 4), strat='Working backwards', h='36 ÷ 4: double 9 = 18, double 18 = 36.\nSo 4 × 9 = 36 and the box is 9.')
 Q('L2', 'The rule is "double the number". The pattern starts 3, 6, 12. What number comes next?', 12 * 2, strat='Spot the structure', h='Double 12 = 24.')
-Q('L2', 'How many 10c coins make $4?', R(400, 10), strat='Spot the structure', h='$1 is ten 10c coins.\n$4 is 4 × 10 = 40 coins.')
+Q('L2', 'How many 10c coins make $4?', R(400, 10), strat='Spot the structure', h='$1 is ten 10c coins.\n$4 is 4 × 10 = 40 coins.', noun=('coin', 'coins'))
 ch, per = 27, 5
 MC('Each car can take 5 children. 27 children go on an excursion. What is the smallest number of cars they need?', -(-ch // per),
    [(-(-ch // per), None), (ch // per, 'left out the remainder: 2 children have no car'), (ch % per, 'gave the remainder'),
     (ch * per, 'multiplied instead of dividing'), (ch - per, 'took away instead of dividing')],
-   f'27 ÷ 5 = 5 remainder 2.\n5 cars take 25 children. The 2 children left need one more car.\nSo they need {-(-ch // per)} cars.', 'Draw a diagram')
+   f'27 ÷ 5 = 5 remainder 2.\n5 cars take 25 children. The 2 children left need one more car.\nSo they need {-(-ch // per)} cars.', 'Think about the remainder')
 cc, bx = 35, 4
 MC('A box holds 4 cupcakes. Jack has 35 cupcakes. How many boxes can he fill completely?', cc // bx,
    [(cc // bx, None), (-(-cc // bx), 'counted a box that is not full'), (cc % bx, 'gave the remainder'), (cc * bx, 'multiplied instead of dividing'),
     (cc - bx, 'took away instead of dividing')],
-   f'35 ÷ 4 = 8 remainder 3.\n8 boxes are full and 3 cupcakes are left over.\nSo he fills {cc // bx} boxes.', 'Draw a diagram')
+   f'35 ÷ 4 = 8 remainder 3.\n8 boxes are full and 3 cupcakes are left over.\nSo he fills {cc // bx} boxes.', 'Think about the remainder')
 t10 = 5 + 9 * 4
 MC('A pattern goes 5, 9, 13, 17, … What is the 10th number in the pattern?', t10,
    [(t10, None), (10 * 4 + 5, 'added 4 ten times instead of nine times'), (10 * 4, 'used 10 × 4 and forgot the start'), (5 + 8 * 4, 'stopped at the 9th number'),
@@ -639,16 +649,16 @@ Q('L1', 'What is 81 ÷ 9?', R(81, 9), strat='Spot the structure', h='Think: 9 ×
 Q('L1', 'What is 7 × 3?', 7 * 3, strat='Spot the structure', h='3 × 7 = 7 + 7 + 7 = 21.')
 Q('L1', 'What is 42 ÷ 6?', R(42, 6), strat='Spot the structure', h='Think: 6 × ☐ = 42.\n6 × 7 = 42, so 42 ÷ 6 = 7.')
 Q('L1', 'What is 9 × 7?', 9 * 7, strat='Spot the structure', h='10 × 7 = 70, take away one 7.\n70 − 7 = 63.')
-Q('L2', 'There are 54 chairs in rows of 9. How many rows are there?', R(54, 9), strat='Draw a diagram', h='54 ÷ 9: think 9 × ☐ = 54.\n9 × 6 = 54, so there are 6 rows.')
-Q('L2', 'A box has 8 rows of 7 chocolates. Liam eats 5 chocolates. How many are left?', 8 * 7 - 5, strat='Draw a diagram', h='8 × 7 = 56.\n56 − 5 = 51.')
+Q('L2', 'There are 54 chairs in rows of 9. How many rows are there?', R(54, 9), strat='Draw a diagram', h='54 ÷ 9: think 9 × ☐ = 54.\n9 × 6 = 54, so there are 6 rows.', noun=('row', 'rows'))
+Q('L2', 'A box has 8 rows of 7 chocolates. Liam eats 5 chocolates. How many are left?', 8 * 7 - 5, strat='Draw a diagram', h='8 × 7 = 56.\n56 − 5 = 51.', noun=('chocolate', 'chocolates'))
 Q('L2', '☐ × 8 = 72. What number goes in the box?', R(72, 8), strat='Working backwards', h='72 ÷ 8: think 8 × ☐ = 72.\n8 × 9 = 72, so the box is 9.')
-Q('L2', 'Arjun has 3 bags of 9 apples and 4 loose apples. How many apples does he have?', 3 * 9 + 4, strat='Draw a diagram', h='3 × 9 = 27.\n27 + 4 = 31.')
+Q('L2', 'Arjun has 3 bags of 9 apples and 4 loose apples. How many apples does he have?', 3 * 9 + 4, strat='Draw a diagram', h='3 × 9 = 27.\n27 + 4 = 31.', noun=('apple', 'apples'))
 Q('L2', '7 × 9 = 63. Use this fact to find 63 ÷ 9.', R(63, 9), strat='Spot the structure', h='63 ÷ 9 asks: 9 times what is 63?\n7 × 9 = 63, so 63 ÷ 9 = 7.')
-Q('L2', 'Muffins cost $4 each. How many muffins can you buy with $32?', R(32, 4), strat='Draw a diagram', h='32 ÷ 4: think 4 × ☐ = 32.\n4 × 8 = 32, so you can buy 8 muffins.')
+Q('L2', 'Muffins cost $4 each. How many muffins can you buy with $32?', R(32, 4), strat='Draw a diagram', h='32 ÷ 4: think 4 × ☐ = 32.\n4 × 8 = 32, so you can buy 8 muffins.', noun=('muffin', 'muffins'))
 Q('L2', 'A garden has 7 rows of 6 plants and 2 more rows of 6 plants. How many plants are there?', 7 * 6 + 2 * 6, strat='Spot the structure',
-  h='7 rows + 2 rows = 9 rows of 6.\n9 × 6 = 54.')
-Q('L2', '50 marbles are shared equally among 7 children. How many marbles are left over?', 50 % 7, strat='Draw a diagram',
-  h='7 × 7 = 49, and 7 × 8 = 56 is too many.\nEach child gets 7, using 49 marbles.\n50 − 49 = 1 left over.')
+  h='7 rows + 2 rows = 9 rows of 6.\n9 × 6 = 54.', noun=('plant', 'plants'))
+Q('L2', '50 marbles are shared equally among 7 children. How many marbles are left over?', 50 % 7, strat='Think about the remainder',
+  h='7 × 7 = 49, and 7 × 8 = 56 is too many.\nEach child gets 7, using 49 marbles.\n50 − 49 = 1 left over.', noun=('marble', 'marbles'))
 w7 = (51 + 5) // 7
 MC("Ella thinks of a number. She multiplies it by 7 and then subtracts 5. The result is 51. What was Ella's number?", w7,
    [(w7, None), (51 + 5, 'undid "take away 5" but forgot to divide by 7'), (51 * 7 - 5, 'did the steps forwards again'),
@@ -674,7 +684,7 @@ MC('A theatre has 9 rows of 8 seats. 65 people sit down. How many seats are empt
 eg = -(-50 // 6)
 MC('Eggs come in cartons of 6. A café needs 50 eggs. How many cartons must it buy?', eg,
    [(eg, None), (50 // 6, 'left out the remainder: 2 eggs short'), (50 % 6, 'gave the remainder'), (50 * 6, 'multiplied instead of dividing'), (50 - 6, 'took away instead of dividing')],
-   f'50 ÷ 6 = 8 remainder 2.\n8 cartons hold 48 eggs, which is 2 short.\nSo the café must buy {eg} cartons.', 'Draw a diagram')
+   f'50 ÷ 6 = 8 remainder 2.\n8 cartons hold 48 eggs, which is 2 short.\nSo the café must buy {eg} cartons.', 'Think about the remainder')
 
 # ============================================================================ Unit 8 Related multiples; missing values (Year 4)
 unit(8)
@@ -689,7 +699,7 @@ card('☐', 'Missing numbers', 'Use the opposite operation to find the box.',
 card('📈', 'Scaling up', 'If you have 3 times as many, you pay 3 times as much.',
      'When things come in groups, find how many groups you need, then times the price of one group.',
      f'4 apples cost $3. How much for 12 apples?\n12 is 3 groups of 4, so 3 × $3 = {M(3 * 3)}',
-     'adding instead: 12 apples do not cost $3 + 8.')
+     f'adding instead of multiplying: 12 apples are {12 // 4} groups of 4, so the cost is {12 // 4} × $3 = {M(12 // 4 * 3)}, not $3 + ${12 - 4} = {M(3 + 12 - 4)}.')
 Q('L1', '☐ × 3 = 27. What number goes in the box?', R(27, 3), strat='Working backwards', h='27 ÷ 3: think 3 × ☐ = 27.\n3 × 9 = 27, so the box is 9.')
 Q('L1', '6 × ☐ = 48. What number goes in the box?', R(48, 6), strat='Working backwards', h='48 ÷ 6: think 6 × ☐ = 48.\n6 × 8 = 48, so the box is 8.')
 Q('L1', 'What number comes next: 3, 6, 9, 12, ☐?', 12 + 3, strat='Spot the structure', h='Count by 3s: 12 + 3 = 15.')
@@ -700,10 +710,10 @@ Q('L1', '☐ ÷ 3 = 6. What number goes in the box?', 3 * 6, strat='Working back
 Q('L1', 'What is the 5th number when you count by 6s: 6, 12, …?', 5 * 6, strat='Spot the structure', h='The 5th number is 5 × 6 = 30.')
 Q('L2', '3 × 7 = 21. Use this fact to find 6 × 7.', 6 * 7, strat='Spot the structure', h='6 is double 3, so 6 × 7 is double 21.\n21 + 21 = 42.')
 Q('L2', '6 × 9 = 54. Use this fact to find 12 × 9.', 12 * 9, strat='Spot the structure', h='12 is double 6, so 12 × 9 is double 54.\n54 + 54 = 108.')
-Q('L2', 'Apples cost $3 for 4. How much do 16 apples cost?', R(16, 4) * 3, 'money', strat='Spot the structure', h='16 apples is 4 groups of 4.\n4 × $3 = $12.')
+Q('L2', 'Apples cost $3 for 4. How much do 16 apples cost?', R(16, 4) * 3, 'money', strat='Scaling', h='16 apples is 4 groups of 4.\n4 × $3 = $12.')
 Q('L2', '☐ × 4 = 6 × 6. What number goes in the box?', R(36, 4), strat='Spot the structure', h='Right side: 6 × 6 = 36.\n☐ × 4 = 36, so ☐ = 36 ÷ 4 = 9.')
 Q('L2', '48 ÷ ☐ = 4 × 2. What number goes in the box?', R(48, 8), strat='Spot the structure', h='Right side: 4 × 2 = 8.\n48 ÷ ☐ = 8, so ☐ = 48 ÷ 8 = 6.')
-Q('L2', 'A recipe uses 3 eggs for 1 cake. How many eggs are needed for 7 cakes?', 3 * 7, strat='Spot the structure', h='7 cakes × 3 eggs.\n7 × 3 = 21.')
+Q('L2', 'A recipe uses 3 eggs for 1 cake. How many eggs are needed for 7 cakes?', 3 * 7, strat='Scaling', h='7 cakes × 3 eggs.\n7 × 3 = 21.', noun=('egg', 'eggs'))
 m36 = [z for z in range(51, 60) if z % 3 == 0 and z % 6 == 0]
 Q('L2', 'Which number between 50 and 60 is a multiple of both 3 and 6?', m36[0], strat='List systematically', h='Multiples of 6 between 50 and 60: 54.\nEvery multiple of 6 is a multiple of 3 too.\nSo the number is 54.')
 Q('L2', '☐ − 9 = 3 × 8. What number goes in the box?', 3 * 8 + 9, strat='Working backwards', h='Right side: 3 × 8 = 24.\n☐ − 9 = 24, so ☐ = 24 + 9 = 33.')
@@ -711,7 +721,7 @@ sk = R(20, 5) * 3
 MC('Stickers cost $3 for 5. How much do 20 stickers cost?', sk,
    [(sk, None), (20 * 3, 'paid $3 for each sticker'), (R(20, 5), 'found the number of packs, not the cost'), (5 * 3, 'multiplied 5 by 3'),
     (20 + 3, 'added 20 and 3')],
-   f'20 stickers is 4 packs of 5 (20 ÷ 5 = 4).\n4 × $3 = {M(sk)}.', 'Spot the structure', fmt='money')
+   f'20 stickers is 4 packs of 5 (20 ÷ 5 = 4).\n4 × $3 = {M(sk)}.', 'Scaling', fmt='money')
 MC('6 × 7 = 42. Which of these is also equal to 42?', 42,
    [('3 × 14', 3 * 14, None), ('12 × 4', 12 * 4, 'doubled the 6 but did not halve the 7'), ('2 × 24', 2 * 24, 'this is 48'),
     ('3 × 12', 3 * 12, 'halved the 6 but did not double the 7'), ('6 × 6', 6 * 6, 'this is 36')],
@@ -776,6 +786,8 @@ def same_value(e, s):
     """Parse a typed answer or alt back and compare it with the computed value."""
     try:
         if e['kind'] == 'word': return s.strip().lower() in [z.lower() for z in [e['val']] + e['accept']]
+        for nn in e.get('noun') or ():           # "<answer> <noun>": the noun must be the question's own, then the number
+            if s.endswith(' ' + nn): s = s[:-len(nn) - 1]; break
         return parse_num(s) == R(e['val'])
     except Exception:
         return False
