@@ -2,7 +2,7 @@
 
 Status: **Phase 0b built** (branch `feature/course-layer`), then Phase 1a (Year 7 units) and Phase 1b (Year 8 units,
 the ability-test link): the owner's decisions are in 2.11, and what was built and how it differs from this design is
-in 2.12. No app code, rules, tests or tools changed in Phase 0a.
+in 2.12. No app code, rules, tests or tools changed in Phase 0a. The Stage 2 course (Phase 3a) is in Part 3.
 Line numbers refer to `main` at `ea80a27` (2026-12-09).
 
 The app will hold more than one course:
@@ -567,3 +567,48 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 4. **Index exemptions for `courses`** cover the seven map and array course fields, not `resetAt` (see above).
 5. **`tests/rules_emulator.py`** now takes the script to run (`migration.test.js <index.html>`); with no argument it
    runs the rules tests as before.
+
+---
+
+## Part 3 — Stage 2 course (`s2`, "Years 3–4 Review")
+
+### 3.1 Phase 3a-1 (branch `feature/stage2-3a1`): units 1–8, hidden
+
+- **Source.** The owner's Stage 2 content map (a spreadsheet kept out of the repo, under `tests/output/`): the 23
+  Stage 2 rows of its "Content map" sheet in sheet order are units 1–23. All 23 numbers, titles, strands, outcomes and
+  parts are in `UNITS_SPEC` in `tests/sympy_s2_bank.py`; Phase 3a-1 builds units 1–8 (Number and algebra). The map's
+  level examples only show style and level: none is copied; seven questions that came close were reworded.
+- **One source.** `content/s2.js` is written only by `python tests/sympy_s2_bank.py --write`, which also writes the
+  s2 `version` in `index.html` and the generated part of `docs/s2-questions-review.md`. It reuses the s4 helpers
+  (`hash_id`, the Node marking bridge, `version_of`) by import; `content/s4.js`, the s4 version and
+  `docs/s4-questions-review.md` are unchanged.
+- **Units** carry `part` (A = Year 3, B = Year 4, A/B = both) and `year` ("Year 3", "Year 4", "Years 3–4"). The home
+  card of a unit with `part` shows its year on a line under the strand; s4 keeps its "Year 7"/"Year 8" headings and
+  Year 9 shows neither (the Year 9 pixels suite checks it). Unit 7 is Part B: the map's check note says Part A has only
+  the facts of 2, 4, 5 and 10.
+- **Levels.** 8 L1, 8 L2 and 6 L3 a unit (176 questions); a practice set is 6 L1 + 5 L2 + 4 L3; the level names are
+  "Level 1 — School level", "Level 2 — Two-step", "Level 3 — OC level".
+- **Every L3 question is multiple choice** (`mc`, 5 options, `a` "A"–"E", exactly one right). The wrong options come
+  from real mistakes computed in the generator (each with its reason in the review list), all 5 differ, and the hint
+  ends "So the answer is C: …". The key letters are spread so each is used 5 to 12 times across the 48 (A 7, B 11,
+  C 11, D 12, E 7).
+- **Strategies.** Every question has one of the content map's 12 strategy tags. The map's unit strategies "Number
+  line", "Think about the remainder" and "Scaling" are not on that list: they are tagged Draw a diagram, Spot the
+  structure and Bar model.
+- **Numbers.** Every number of 4 or more digits is written with a narrow no-break space (U+202F) as the thousands
+  separator (4 307, 36 450), in questions, hints, answers, options and cards. A plain thin space (U+2009) let
+  the browser break "2 850" over two lines at 320 px. The marking strips any space and the comma, so 4307, 4 307 and
+  4,307 are all right; ".7" is an alt of 0.7, and money answers take $5.75 and 5.75 (whole dollars also $12.00).
+  No marking change was needed, so there is no `docs/marking-3a1.md`.
+- **Figures.** Only existing types: three number lines in unit 3 (two REQUIRED, one HELPFUL). No question was written
+  without a figure it needs, and no figure type is missing for units 1–8.
+- **Hidden.** `ready: false`: no picker chip, `switchCourse('s2')` refuses, a saved `courseCurrent` of s2 opens
+  Year 9, the parent view lists only ready courses, and nothing of s2 is synced or counted in the daily goal. No app
+  code changed for this: every route already checks `ready`. Only the tests (and the gallery, from a test) open it,
+  by setting `ready` in their own page.
+
+### 3.2 Plan
+
+- **3a-2:** units 9–16 (Number and algebra, then Measurement and space), the same generator and rules.
+- **3a-3:** units 17–23 (Measurement and space, Statistics and probability), the time answer fix ("3 o'clock" and
+  "3" both right for a whole-hour answer, for every course, through the marking diff), then `ready: true`.

@@ -39,7 +39,7 @@ else:
     url = f'http://localhost:{PORT}/'
 
 PY, NODE = sys.executable, 'node'
-MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py'}  # with --live: origin/main's copy of these suites
+MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py', 's2-bank.test.js', 'sympy_s2_bank.py', 's2_ui.py'}  # with --live: origin/main's copy of these suites
 MAIN_TREE = os.path.join(OUT, 'main-tree')
 shots = os.path.join(OUT, 'screenshots', mode)
 SUITES = [
@@ -81,6 +81,8 @@ SUITES = [
     ('Phase 2b-1 data and graph figures: data and drawing rules, fixture answers (deliberate faults)', [NODE, 'figures-2b.test.js', html]),
     ('Phase 2b-2 geometry and number figures: data and drawing rules, nets folded, fixture answers (deliberate faults)', [NODE, 'figures-2b2.test.js', html]),
     ('Phase 2b-3 grid maps, squares and side-by-side columns: data and drawing rules, bad input, fixture answers, column graphs = main (deliberate faults)', [NODE, 'figures-2b3.test.js', html]),
+    ('Stage 2 bank in the app (hidden course, IDs, multiple choice, key spread, marking, student forms, practice set, figures, faults)', [NODE, 's2-bank.test.js', html]),
+    ('sympy: every Stage 2 answer, alt and option (generated files, version, faults)', [PY, 'sympy_s2_bank.py', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -109,6 +111,7 @@ if not args.no_browser:
         ('Browser: Phase 2b-1 data and graph figures (fixture course, 4 devices, light and dark)', [PY, 'figures_2b_ui.py', url]),
         ('Browser: Phase 2b-2 geometry and number figures (fixture course, 4 devices, light and dark)', [PY, 'figures_2b2_ui.py', url]),
         ('Browser: Phase 2b-3 grid maps, squares and side-by-side columns (fixture course, 4 devices, light and dark)', [PY, 'figures_2b3_ui.py', url]),
+        ('Browser: Stage 2 course (hidden, opened directly: unit years, practice, multiple choice, hint, Summary, gallery)', [PY, 's2_ui.py', url, shots]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 
