@@ -21,10 +21,16 @@ Part 2, at 320 and 390 px in the real Summary and Practice cards: ticks and arcs
 Step 4 (5.12), solids and composite shapes: every dimension label (or its pointer's start) is nearer its own edge, radius line
 or dimension line than any other stroke of the figure, measured along the real strokes (ellipse arcs, rims, dashed hidden
 edges and the dashed height included); the radius label is nearer its radius line than the rim or the height.
+Wide fonts (PR #28 review): every s4 figure and every figure of both fixture courses: every text element inside the
+viewBox, tree end labels at least 4 units from the right edge, column category names at least 8 units apart, angle
+labels' clearance from a transversal (reported). The s4 and fixture checks run twice: in the page's own font, and with
+every figure label in "DejaVu Sans", "Liberation Sans", Arial, sans-serif (DejaVu Sans from the system or from
+tests/output/fonts/; the run checks that the font loaded and made the labels wider). Faults: s4-1xaaxtl's column names
+at the old spacing, the three-coin tree s4-1uo8xtq with the old viewBox.
 Font check (report only): python figure_labels_ui.py [url] --font Arial draws every figure label in Arial and lists the
 figures with problems; it always exits 0 (docs/diagram-audit.md 5.12).
 Usage: python figure_labels_ui.py [url] [--font NAME]"""
-import sys
+import os, sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from playwright.sync_api import sync_playwright
 FONT = sys.argv[sys.argv.index('--font') + 1] if '--font' in sys.argv else None
@@ -199,8 +205,164 @@ SIDES_2B2 = r"""()=>{const chk=""" + SIDES_JS + r""";return [...document.querySe
 SIDES_2B2_FAULT = r"""()=>{const chk=""" + SIDES_JS + r""";const svg=[...document.querySelectorAll('.gal-item figure[data-fig="rectilinear"] svg')].find(s=>(s.querySelector('polygon[data-rl]').getAttribute('points').match(/,/g)||[]).length===8);
   if(!svg)return{found:false,bad:[]};const c=svg.cloneNode(true);svg.parentNode.appendChild(c);const N=s=>s.match(/-?\d+(\.\d+)?/g).map(Number),xs=N(c.querySelector('polygon[data-rl]').getAttribute('points')).filter((v,i)=>i%2===0),x0=Math.min(...xs),x1=Math.max(...xs);
   [...c.querySelectorAll('text[data-own]')].forEach(t=>{const o=N(t.dataset.own);if(Math.abs(o[0]-o[2])<0.1&&o[0]>x0+0.1&&o[0]<x1-0.1)t.setAttribute('y',String((o[1]+o[3])/2));});const r=chk(c);c.remove();return{found:true,bad:r.bad};}"""
+# PR #28 review (wide fonts): the app draws labels in system fonts ('Segoe UI', system-ui), so a phone or tablet may use a
+# wider font than this PC. For every figure of one course's gallery (ink boxes from the browser's own font metrics):
+#   (a) every text element inside the viewBox (margin from its ink to the nearest viewBox edge; a tree's end labels too);
+#   (b) in every column graph, the labels of different categories at least 8 units apart;
+#   (c) in every parallel-lines figure, the clearance of each angle label's ink from the transversal (reported; a line
+#       through a label is failed by the line rule).
+INK_JS = r"""const cv=document.createElement('canvas').getContext('2d');const ink=t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
+    return [bb.x-m.actualBoundingBoxLeft,base-m.actualBoundingBoxAscent,bb.x+m.actualBoundingBoxRight,base+m.actualBoundingBoxDescent];};
+  const gap=(a,b)=>Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3]));
+  const inbox=svg=>{const v=svg.viewBox.baseVal;let m=1e9,w='',me=1e9;svg.querySelectorAll('text').forEach(t=>{if(!t.textContent.trim())return;const q=ink(t),d=Math.min(q[0]-v.x,q[1]-v.y,v.x+v.width-q[2],v.y+v.height-q[3]);
+      if(d<m){m=d;w=t.textContent;}if(t.dataset.role==='end')me=Math.min(me,v.x+v.width-q[2]);});return{m,w,me};};
+  const colgap=svg=>{const L=[...svg.querySelectorAll('text[data-role^="cat"]')].map(t=>({c:t.dataset.role,s:t.textContent,q:ink(t)}));let g=1e9,pr='';
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(L[i].c!==L[j].c){const d=gap(L[i].q,L[j].q);if(d<g){g=d;pr=L[i].s+' / '+L[j].s;}}return{g,pr};};
+  const trclear=svg=>{const tr=svg.querySelector('line[data-tr]');if(!tr)return null;const n=tr.getTotalLength();let c=1e9,w='';
+    svg.querySelectorAll('text[data-role^="ang-"]').forEach(t=>{const q=ink(t);for(let d=0;d<=n;d+=0.5){const p=tr.getPointAtLength(d),e=Math.hypot(Math.max(q[0]-p.x,0,p.x-q[2]),Math.max(q[1]-p.y,0,p.y-q[3]));if(e<c){c=e;w=t.textContent;}}});return{c,w};};"""
+GEO = r"""((pre)=>{""" + INK_JS + r"""
+  return [...document.querySelectorAll('.gal-item')].filter(s=>s.id.startsWith('g_'+pre)).map(sec=>{const svg=sec.querySelector('figure.fig-svg svg');if(!svg)return null;const k=svg.closest('figure').dataset.fig||'';
+    return Object.assign({id:sec.id.slice(2),kind:k},inbox(svg),k==='column'?{col:colgap(svg)}:{},k==='parallel'?{tr:trclear(svg)}:{});}).filter(Boolean);})"""
+# deliberate faults, on copies of the fixed figures: the column graph's category labels at the old spacing (slots of
+# min(56, ...) units, one row), and the three-coin tree with the old viewBox (end labels counted 0.56 of the font size per
+# character, plus the 6-unit pad)
+FAULT_COL = r"""((id)=>{""" + INK_JS + r"""const svg=document.querySelector('#g_'+id+' figure[data-fig="column"] svg');if(!svg)return null;const c=svg.cloneNode(true);svg.parentNode.appendChild(c);
+  const q=CHAPTERS.flatMap(u=>u.questionPool).find(x=>x.id===id).fig,n=q.cats.length,st=+q.step||1,mx=+q.max||Math.ceil(Math.max(st,...q.vals)/st)*st,ns=Math.round(mx/st),
+    tw=Math.max(...Array.from({length:ns+1},(_,k)=>figTW(f2n(k*st),F2T))),sl=Math.min(n*56,GRID_W-tw-20)/n;
+  c.querySelectorAll('text[data-role^="cat"]').forEach(t=>{const i=+t.dataset.role.slice(3);t.setAttribute('x',String((i+0.5)*sl));t.setAttribute('y','8');});const r=colgap(c);c.remove();return r;})"""
+FAULT_TREE = r"""((id)=>{""" + INK_JS + r"""const svg=document.querySelector('#g_'+id+' figure[data-fig="tree"] svg');if(!svg)return null;const c=svg.cloneNode(true);svg.parentNode.appendChild(c);
+  const v=c.viewBox.baseVal,r=Math.max(...[...c.querySelectorAll('text[data-role="end"]')].map(t=>+t.getAttribute('x')+t.textContent.length*16*0.56))+6;
+  c.setAttribute('viewBox',`${v.x} ${v.y} ${r-v.x} ${v.height}`);const o=inbox(c);c.remove();return o;})"""
 FXG = "{id:'fxg',title:'Fixture Figures 2',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b2.js',version:'test',unitWord:'units'}"
 FXF = "{id:'fxf',title:'Fixture Figures',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b.js',version:'test',unitWord:'units'}"
+
+MEAS = {}
+def geo_checks(pg, pre, okt, what):
+    """(a) to (c) above for the gallery figures whose IDs start with pre; returns the measures for the report."""
+    g = pg.evaluate(GEO, pre)
+    out = [f for f in g if f['m'] < 1]
+    for f in out: print(f'  {f["id"]}: "{f["w"]}" is {f["m"]:.1f} from the viewBox edge (at least 1 inside)')
+    okt(g and not out, f'{what}: every text element of {len(g)} figures inside the viewBox (closest {min(f["m"] for f in g):.1f} units from an edge)' + (f' — {len(out)} figures with text outside' if out else ''))
+    ends = [f['me'] for f in g if f['me'] < 1e8]
+    if ends: okt(min(ends) >= 4, f'{what}: tree end labels at least 4 units from the right edge of the viewBox (closest {min(ends):.1f}; {len(ends)} trees with end labels)')
+    cols = [f for f in g if 'col' in f]
+    for f in cols:
+        if f['col']['g'] < 8: print(f'  {f["id"]}: category labels {f["col"]["pr"]} are {f["col"]["g"]:.1f} apart (at least 8)')
+    if cols: okt(min(f['col']['g'] for f in cols) >= 8, f'{what}: column graph category labels at least 8 units apart ({len(cols)} graphs, closest {min(f["col"]["g"] for f in cols):.1f}: ' + ', '.join(f'{f["id"]} {f["col"]["g"]:.1f}' for f in cols) + ')')
+    pars = [f for f in g if f.get('tr')]
+    if pars: print(f'  {what}: angle label clearance from the transversal: ' + ', '.join(f'{f["id"]} {f["tr"]["c"]:.1f} ("{f["tr"]["w"]}")' for f in pars))
+    return g
+
+def course_checks(pg, tag=''):
+    """The Stage 4 and fixture-course checks; tag names the font run (empty for the page's own font)."""
+    okt = lambda c, m: ok(c, m + tag)
+    # Stage 4 (Phases 1a and 1b): every s4 SVG figure, Year 7 and Year 8 units, under the same label rules (overlaps,
+    # lines through labels, labels nearest their own part, grid point labels by their own point, solids and composite
+    # shapes 5.12). The s4 gallery is the gallery with s4 as the current course.
+    if pg.evaluate("!!(courseById('s4')||{}).ready"):
+        pg.evaluate("switchCourse('s4')"); pg.wait_for_function("ACTIVE.id==='s4'", timeout=15000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_s4 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&!['stemleaf','freqtable'].includes(q.fig.t)).length")
+        s4m = [f for f in pg.evaluate(MEASURE) if f['id'].startswith('s4-')]; s4o = [f for f in pg.evaluate(OWN) if f['id'].startswith('s4-')]
+        s4bad = [(f['id'], m) for f in s4m + s4o for m in f['bad']]
+        for i, m in s4bad: print(f'  {i}: {m}')
+        okt(n_s4 >= 22 and len(s4m) == n_s4 and len(s4o) == n_s4 and not s4bad,
+           f'Stage 4: every s4 SVG figure ({len(s4m)} of {n_s4}, {sum(f["n"] for f in s4m)} labels) passes the overlap, line, ownership, grid point-label and solid rules' + (f' — {len(s4bad)} problems' if s4bad else ''))
+        n4p = sum(f['pto14'] for f in s4o); n4s = sum(f['sol'] for f in s4o)
+        okt(n4p >= 10 and n4s >= 12 or n_s4 < 40, f'Stage 4: grid point labels ({n4p}) and solid or composite dimension labels ({n4s}) are among them')
+        MEAS['s4' + tag] = geo_checks(pg, 's4-', okt, 'Stage 4')
+        fc = pg.evaluate(FAULT_COL, 's4-1xaaxtl')
+        # the old spacing passes in Segoe UI (this PC's font), so the fault is expected to be caught in the wide-font run only
+        if tag: okt(fc is not None and fc['g'] < 8, 'deliberate fault (s4-1xaaxtl category labels at the old column spacing): caught' + (f' ({fc["pr"]} {fc["g"]:.1f} apart)' if fc else ' — figure not found'))
+        else: print(f'  (the old column spacing in this font: {fc["pr"]} {fc["g"]:.1f} apart; the fault is checked in the wide-font run)' if fc else '  s4-1xaaxtl not found')
+        ft = pg.evaluate(FAULT_TREE, 's4-1uo8xtq')
+        okt(ft is not None and ft['me'] < 1, 'deliberate fault (s4-1uo8xtq, the three-coin tree, with the old viewBox): caught' + (f' (an end label {ft["me"]:.1f} from the edge)' if ft else ' — figure not found'))
+        back_to_y9(pg)
+    # Phase 2b-1 (docs/figures-2b.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b.js (the eight data
+    # and graph types) under the same overlap and line rules, with dots, picture symbols, bars and sector outlines counted
+    # as strokes (a label may sit inside a sector or a shaded region, never on its outline), and tree branch labels under
+    # the ownership rule (each nearer its own branch). On --live before Phase 2b-1 there is nothing to check.
+    if pg.evaluate("typeof FIG2B!=='undefined'"):
+        pg.evaluate(f"COURSES.push({FXF});switchCourse('fxf')"); pg.wait_for_function("ACTIVE.id==='fxf'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m2b = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxf-')]; o2b = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxf-')]
+        bad2b = [(f['id'], m) for f in m2b + o2b for m in f['bad']]
+        for i, m in bad2b: print(f'  {i}: {m}')
+        okt(n_2b >= 16 and len(m2b) == n_2b and len(o2b) == n_2b and not bad2b,
+           f'Phase 2b-1: every fixture data and graph figure ({len(m2b)} of {n_2b}, {sum(f["n"] for f in m2b)} labels) has no label on another label, a line, a bar, a dot or a symbol, and every branch label nearer its own branch' + (f' — {len(bad2b)} problems' if bad2b else ''))
+        okt(sum(f['own'] for f in o2b) >= 30, f'Phase 2b-1: tree branch labels checked for ownership ({sum(f["own"] for f in o2b)})')
+        # owner's review of PR #25: in every tree, the ink boxes of any two branch labels at least 8 units apart (browser font metrics)
+        tg = pg.evaluate(r"""()=>{const cv=document.createElement('canvas').getContext('2d');return [...document.querySelectorAll('.gal-item figure[data-fig="tree"] svg')].map(svg=>{
+          const bx=[...svg.querySelectorAll('text[data-own]')].map(t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
+            return [bb.x-m.actualBoundingBoxLeft,base-m.actualBoundingBoxAscent,bb.x+m.actualBoundingBoxRight,base+m.actualBoundingBoxDescent];});let g=1e9;
+          for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const a=bx[i],b=bx[j];g=Math.min(g,Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3])));}return g;});}""")
+        okt(len(tg) >= 3 and min(tg) >= 8, f'Phase 2b-1: in every tree, any two branch labels are at least 8 units apart (closest {min(tg):.1f}; per tree ' + ', '.join(f'{g:.1f}' for g in tg) + ')')
+        MEAS['fxf' + tag] = geo_checks(pg, 'fxf-', okt, 'Phase 2b-1 fixture')
+        back_to_y9(pg)
+    else:
+        okt(True, 'Phase 2b-1: this page has no data and graph figures yet (main before Phase 2b-1): nothing to check')
+    # Phase 2b-2 (docs/figures-2b2.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b2.js under
+    # the same rules: no label on another label, a line, an arc, a tick mark, an arrow, a dot, a clock mark or a cube edge; every
+    # side label nearer its own side, every angle and vertex label nearer its own vertex. On --live before Phase 2b-2 there is
+    # nothing to check.
+    if pg.evaluate("typeof figNumline==='function'"):
+        pg.evaluate(f"COURSES.push({FXG});switchCourse('fxg')"); pg.wait_for_function("ACTIVE.id==='fxg'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b2 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m2 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxg-')]; o2 = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxg-')]
+        bad2 = [(f['id'], m) for f in m2 + o2 for m in f['bad']]
+        for i, m in bad2: print(f'  {i}: {m}')
+        okt(n_2b2 >= 20 and len(m2) == n_2b2 and len(o2) == n_2b2 and not bad2,
+           f'Phase 2b-2: every fixture geometry and number figure ({len(m2)} of {n_2b2}, {sum(f["n"] for f in m2)} labels) has no label on another label, a line, an arc, a mark or a dot, and every side, angle and vertex label nearer its own part' + (f' — {len(bad2)} problems' if bad2 else ''))
+        okt(sum(f['own'] for f in o2) >= 20 and sum(f['vtx'] for f in o2) >= 25, f'Phase 2b-2: labels tagged with what they label ({sum(f["own"] for f in o2)} side labels, {sum(f["vtx"] for f in o2)} angle and vertex labels)')
+        # owner's review of PR #27: side labels of polygons and rectilinear shapes (browser font metrics)
+        sl = pg.evaluate(SIDES_2B2)
+        for f in sl:
+            for m in f['bad']: print(f'  {f["kind"]} {f["i"]}: {m}')
+        okt(len(sl) >= 7 and sum(f['n'] for f in sl) >= 20 and not any(f['bad'] for f in sl),
+           f'Phase 2b-2: in every polygon and rectilinear shape ({len(sl)}, {sum(f["n"] for f in sl)} side labels) any two side labels are at least 8 units apart, each nearer its own side, and labels facing each other across a notch are at different heights' + (f' — {sum(len(f["bad"]) for f in sl)} problems' if any(f['bad'] for f in sl) else ''))
+        flt = pg.evaluate(SIDES_2B2_FAULT)
+        okt(flt['found'] and any('on one line' in m for m in flt['bad']), 'deliberate fault (the U-shape notch labels "?" and "4 cm" at the old placement, both at the middle height): caught' + (f' ({flt["bad"][0]})' if flt['bad'] else ' — not caught'))
+        MEAS['fxg' + tag] = geo_checks(pg, 'fxg-', okt, 'Phase 2b-2 fixture')
+        back_to_y9(pg)
+    else:
+        okt(True, 'Phase 2b-2: this page has no geometry and number figures yet (main before Phase 2b-2): nothing to check')
+
+def back_to_y9(pg):
+    pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
+
+# The wide-font run: the same Stage 4 and fixture checks with every figure label in a wider fallback font. DejaVu Sans
+# (the usual Linux system font, about as wide as any system UI font; up to 1.29 times the engine's width estimate) is
+# used when it is installed, or when its files are in tests/output/fonts/ (DejaVuSans.ttf, DejaVuSans-Bold.ttf; not
+# committed, see tests/README.md); otherwise the next font of the stack. The run checks that the font really loaded and
+# made the labels wider.
+WIDE_STACK = '"DejaVu Sans", "Liberation Sans", Arial, sans-serif'
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output', 'fonts')
+PROBE = r"""((fam)=>{const NS='http://www.w3.org/2000/svg',f=document.createElement('figure'),s=document.createElementNS(NS,'svg'),t=document.createElementNS(NS,'text');
+  f.className='fig fig-svg';f.appendChild(s);document.body.appendChild(f);t.textContent='Apples Bananas HHH (3x + 20)°';t.setAttribute('class','fl');t.style.fontSize='16px';
+  if(fam)t.style.setProperty('font-family',fam,'important');s.appendChild(t);const w=t.getBBox().width;f.remove();return w;})"""
+def wide_run(b):
+    errs2 = []
+    pg = b.new_page(viewport={'width': 390, 'height': 844}, color_scheme='light')
+    pg.on('pageerror', lambda e: errs2.append(str(e)))
+    files = [n for n in ('DejaVuSans.ttf', 'DejaVuSans-Bold.ttf') if os.path.exists(os.path.join(FONT_DIR, n))]
+    pg.route('**/__test-fonts/*', lambda r: r.fulfill(path=os.path.join(FONT_DIR, r.request.url.split('/')[-1]), content_type='font/ttf') if r.request.url.split('/')[-1] in files else r.abort())
+    pg.goto(base + '?gallery'); pg.wait_for_selector('.gal-item'); pg.wait_for_timeout(300)
+    w0 = pg.evaluate(PROBE, None)
+    pg.add_style_tag(content="@font-face{font-family:'DejaVu Sans';src:local('DejaVu Sans'),url(/__test-fonts/DejaVuSans.ttf);font-weight:400}"
+                     "@font-face{font-family:'DejaVu Sans';src:local('DejaVu Sans Bold'),url(/__test-fonts/DejaVuSans-Bold.ttf);font-weight:700}"
+                     f".fig-svg text{{font-family:{WIDE_STACK} !important}}")
+    pg.evaluate("""Promise.all(['16px','bold 16px'].map(w=>document.fonts.load(w+' "DejaVu Sans"').catch(()=>null))).then(()=>document.fonts.ready).then(()=>1)""")
+    pg.wait_for_timeout(200)
+    w1, wd, wl, wa = (pg.evaluate(PROBE, f) for f in (None, '"DejaVu Sans"', '"Liberation Sans"', 'Arial'))
+    dv = abs(wd - wa) > 0.5 and pg.evaluate("""document.fonts.check('16px "DejaVu Sans"')""")
+    used = 'DejaVu Sans' if dv and abs(w1 - wd) < 0.01 else 'Liberation Sans' if abs(wl - wa) > 0.5 and abs(w1 - wl) < 0.01 else 'Arial' if abs(w1 - wa) < 0.01 else 'another font'
+    WIDE['font'] = used; WIDE['w'] = (w0, w1)
+    ok(w1 > w0 * 1.05 and (used == 'DejaVu Sans' or not files),
+       f'wide-font run: labels drawn in {used} (font files {"in tests/output/fonts" if files else "not found, system fonts only"}); the probe text is {w1:.1f} units wide, {100 * (w1 / w0 - 1):.0f}% wider than in the page\'s own font ({w0:.1f})')
+    course_checks(pg, f' [{used}]')
+    ok(not errs2, f'wide-font run: no page errors' + (f' — {errs2[:2]}' if errs2 else ''))
+    pg.close()
+WIDE = {}
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -256,66 +418,8 @@ with sync_playwright() as p:
       const dl=Math.min(...[...svg.querySelectorAll('line.fdim')].map(l=>{const n=l.getTotalLength();let d=1e9;for(let s=0;s<=n;s+=1){const p=l.getPointAtLength(s);d=Math.min(d,Math.hypot(p.x-c[0],p.y-c[1]));}return d;}));
       return [dm,dl];})()""")
     ok(r[0] < 26 and r[1] > 2 * r[0], f'7-078n7h1: "13 cm" is beside a side\'s midpoint ({r[0]:.0f} units) and far from the dimension lines ({r[1]:.0f} units)')
-    # Stage 4 (Phases 1a and 1b): every s4 SVG figure, Year 7 and Year 8 units, under the same label rules (overlaps,
-    # lines through labels, labels nearest their own part, grid point labels by their own point, solids and composite
-    # shapes 5.12). The s4 gallery is the gallery with s4 as the current course.
-    if pg.evaluate("!!(courseById('s4')||{}).ready"):
-        pg.evaluate("switchCourse('s4')"); pg.wait_for_function("ACTIVE.id==='s4'", timeout=15000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
-        n_s4 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&!['stemleaf','freqtable'].includes(q.fig.t)).length")
-        s4m = [f for f in pg.evaluate(MEASURE) if f['id'].startswith('s4-')]; s4o = [f for f in pg.evaluate(OWN) if f['id'].startswith('s4-')]
-        s4bad = [(f['id'], m) for f in s4m + s4o for m in f['bad']]
-        for i, m in s4bad: print(f'  {i}: {m}')
-        ok(n_s4 >= 22 and len(s4m) == n_s4 and len(s4o) == n_s4 and not s4bad,
-           f'Stage 4: every s4 SVG figure ({len(s4m)} of {n_s4}, {sum(f["n"] for f in s4m)} labels) passes the overlap, line, ownership, grid point-label and solid rules' + (f' — {len(s4bad)} problems' if s4bad else ''))
-        n4p = sum(f['pto14'] for f in s4o); n4s = sum(f['sol'] for f in s4o)
-        ok(n4p >= 10 and n4s >= 12 or n_s4 < 40, f'Stage 4: grid point labels ({n4p}) and solid or composite dimension labels ({n4s}) are among them')
-        pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
-    # Phase 2b-1 (docs/figures-2b.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b.js (the eight data
-    # and graph types) under the same overlap and line rules, with dots, picture symbols, bars and sector outlines counted
-    # as strokes (a label may sit inside a sector or a shaded region, never on its outline), and tree branch labels under
-    # the ownership rule (each nearer its own branch). On --live before Phase 2b-1 there is nothing to check.
-    if pg.evaluate("typeof FIG2B!=='undefined'"):
-        pg.evaluate(f"COURSES.push({FXF});switchCourse('fxf')"); pg.wait_for_function("ACTIVE.id==='fxf'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
-        n_2b = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
-        m2b = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxf-')]; o2b = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxf-')]
-        bad2b = [(f['id'], m) for f in m2b + o2b for m in f['bad']]
-        for i, m in bad2b: print(f'  {i}: {m}')
-        ok(n_2b >= 16 and len(m2b) == n_2b and len(o2b) == n_2b and not bad2b,
-           f'Phase 2b-1: every fixture data and graph figure ({len(m2b)} of {n_2b}, {sum(f["n"] for f in m2b)} labels) has no label on another label, a line, a bar, a dot or a symbol, and every branch label nearer its own branch' + (f' — {len(bad2b)} problems' if bad2b else ''))
-        ok(sum(f['own'] for f in o2b) >= 30, f'Phase 2b-1: tree branch labels checked for ownership ({sum(f["own"] for f in o2b)})')
-        # owner's review of PR #25: in every tree, the ink boxes of any two branch labels at least 8 units apart (browser font metrics)
-        tg = pg.evaluate(r"""()=>{const cv=document.createElement('canvas').getContext('2d');return [...document.querySelectorAll('.gal-item figure[data-fig="tree"] svg')].map(svg=>{
-          const bx=[...svg.querySelectorAll('text[data-own]')].map(t=>{const bb=t.getBBox(),cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const m=cv.measureText(t.textContent),fa=m.fontBoundingBoxAscent,fd=m.fontBoundingBoxDescent,base=bb.y+fa*bb.height/(fa+fd);
-            return [bb.x-m.actualBoundingBoxLeft,base-m.actualBoundingBoxAscent,bb.x+m.actualBoundingBoxRight,base+m.actualBoundingBoxDescent];});let g=1e9;
-          for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const a=bx[i],b=bx[j];g=Math.min(g,Math.hypot(Math.max(0,a[0]-b[2],b[0]-a[2]),Math.max(0,a[1]-b[3],b[1]-a[3])));}return g;});}""")
-        ok(len(tg) >= 3 and min(tg) >= 8, f'Phase 2b-1: in every tree, any two branch labels are at least 8 units apart (closest {min(tg):.1f}; per tree ' + ', '.join(f'{g:.1f}' for g in tg) + ')')
-        pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
-    else:
-        ok(True, 'Phase 2b-1: this page has no data and graph figures yet (main before Phase 2b-1): nothing to check')
-    # Phase 2b-2 (docs/figures-2b2.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b2.js under
-    # the same rules: no label on another label, a line, an arc, a tick mark, an arrow, a dot, a clock mark or a cube edge; every
-    # side label nearer its own side, every angle and vertex label nearer its own vertex. On --live before Phase 2b-2 there is
-    # nothing to check.
-    if pg.evaluate("typeof figNumline==='function'"):
-        pg.evaluate(f"COURSES.push({FXG});switchCourse('fxg')"); pg.wait_for_function("ACTIVE.id==='fxg'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
-        n_2b2 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
-        m2 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxg-')]; o2 = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxg-')]
-        bad2 = [(f['id'], m) for f in m2 + o2 for m in f['bad']]
-        for i, m in bad2: print(f'  {i}: {m}')
-        ok(n_2b2 >= 20 and len(m2) == n_2b2 and len(o2) == n_2b2 and not bad2,
-           f'Phase 2b-2: every fixture geometry and number figure ({len(m2)} of {n_2b2}, {sum(f["n"] for f in m2)} labels) has no label on another label, a line, an arc, a mark or a dot, and every side, angle and vertex label nearer its own part' + (f' — {len(bad2)} problems' if bad2 else ''))
-        ok(sum(f['own'] for f in o2) >= 20 and sum(f['vtx'] for f in o2) >= 25, f'Phase 2b-2: labels tagged with what they label ({sum(f["own"] for f in o2)} side labels, {sum(f["vtx"] for f in o2)} angle and vertex labels)')
-        # owner's review of PR #27: side labels of polygons and rectilinear shapes (browser font metrics)
-        sl = pg.evaluate(SIDES_2B2)
-        for f in sl:
-            for m in f['bad']: print(f'  {f["kind"]} {f["i"]}: {m}')
-        ok(len(sl) >= 7 and sum(f['n'] for f in sl) >= 20 and not any(f['bad'] for f in sl),
-           f'Phase 2b-2: in every polygon and rectilinear shape ({len(sl)}, {sum(f["n"] for f in sl)} side labels) any two side labels are at least 8 units apart, each nearer its own side, and labels facing each other across a notch are at different heights' + (f' — {sum(len(f["bad"]) for f in sl)} problems' if any(f['bad'] for f in sl) else ''))
-        flt = pg.evaluate(SIDES_2B2_FAULT)
-        ok(flt['found'] and any('on one line' in m for m in flt['bad']), 'deliberate fault (the U-shape notch labels "?" and "4 cm" at the old placement, both at the middle height): caught' + (f' ({flt["bad"][0]})' if flt['bad'] else ' — not caught'))
-        pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)
-    else:
-        ok(True, 'Phase 2b-2: this page has no geometry and number figures yet (main before Phase 2b-2): nothing to check')
+    course_checks(pg)
+    wide_run(b)
 
     for W in (320, 390):
         pg = b.new_page(viewport={'width': W, 'height': 700}, color_scheme='light')

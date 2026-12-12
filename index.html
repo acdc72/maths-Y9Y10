@@ -331,7 +331,7 @@ let CHBYID=new Map(CHAPTERS.map(ch=>[ch.id,ch]));
 const COURSES=[
   {id:'y9',title:'Year 9 Maths Review',navTitle:'Year 9 Review',short:'Year 9',ready:true,inline:true,ability:true,unitWord:'chapters',
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
-  {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'4f0e8e837e',unitWord:'units'}];
+  {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -964,6 +964,10 @@ function figCanvas(){const items=[],boxes=[],segs=[],tbs=[],pls=[],ssegs=[],vts=
   const box=(x0,y0,x1,y1)=>boxes.push([Math.min(x0,x1),Math.min(y0,y1),Math.max(x0,x1),Math.max(y0,y1)]);
   const chain=(ps,close)=>{for(let i=0;i<ps.length-(close?0:1);i++)segs.push([ps[i],ps[(i+1)%ps.length]]);};
   return{items,segs,tbs,
+    // room for a label in a wide font (counts towards the drawing's size only)
+    room(x0,y0,x1,y1){box(x0,y0,x1,y1);},
+    // the drawing's width so far (without the pad)
+    width(){return boxes.length?Math.max(...boxes.map(b=>b[2]))-Math.min(...boxes.map(b=>b[0])):0;},
     line(a,b,cls,ex){items.push(`<line x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" class="${cls||'fs'}"${ex||''}/>`);box(a.x,a.y,b.x,b.y);segs.push([a,b]);
       if(cls!=='fa'&&glen(gsub(b,a))>12){ssegs.push([a,b]);if(!cls||cls==='fs'||cls==='fd')vts.push(a,b);}},
     poly(ps,cls,ex){items.push(`<polygon points="${ps.map(p=>f1(p.x)+','+f1(p.y)).join(' ')}" class="${cls||'fs'}"${ex||''}/>`);ps.forEach(p=>box(p.x,p.y,p.x,p.y));if(cls!=='fsh'){chain(ps,true);pls.push(ps);ps.forEach((q,i)=>{ssegs.push([q,ps[(i+1)%ps.length]]);vts.push(q);});}},
@@ -977,7 +981,7 @@ function figCanvas(){const items=[],boxes=[],segs=[],tbs=[],pls=[],ssegs=[],vts=
       const a1=Math.atan2(u1.y,u1.x);let da=Math.atan2(u2.y,u2.x)-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
       chain(Array.from({length:9},(_,i)=>gadd(v,gmul(gp(Math.cos(a1+da*i/8),Math.sin(a1+da*i/8)),r))));},
     // estimated ink box of a label: glyphs only, about 0.75 of the font size tall, more below for ( ) g j p q y
-    ink(p,str,o){const fs=o.fs||FIG_FS,w=figTW(str,fs)*(o.cls==='fp'?1.06:1),an=o.anchor||'middle',bl=o.base||'central',dn=/[(),gjpqy]/.test(str)?0.22*fs:0;
+    ink(p,str,o){const fs=o.fs||FIG_FS,w=figTW(str,fs)*(o.cls==='fp'?1.06:1)*(o.wk||(FIG_WIDE?(/^[−\-\d.,]+$/.test(String(str))?F2_WIDE_DIG:F2_WIDE):1)),an=o.anchor||'middle',bl=o.base||'central',dn=/[(),gjpqy]/.test(str)?0.22*fs:0;
       const x0=an==='start'?p.x:an==='end'?p.x-w:p.x-w/2,y0=bl==='hanging'?p.y:bl==='auto'?p.y-0.76*fs:p.y-0.4*fs;return[x0,y0,x0+w,y0+0.8*fs+dn];},
     // a box is clear when it stays 3.5 units (5 sideways, for side bearings) from every stroke, since its 2-unit halo would nick the line, and 3 from every other label
     clear(q){const e=[q[0]-5,q[1]-3.5,q[2]+5,q[3]+3.5];return !segs.some(s=>segBox(s[0],s[1],e))&&!tbs.some(t=>t[0]<q[2]+3&&q[0]<t[2]+3&&t[1]<q[3]+3&&q[1]<t[3]+3);},
@@ -1002,7 +1006,9 @@ function figCanvas(){const items=[],boxes=[],segs=[],tbs=[],pls=[],ssegs=[],vts=
         if(dist-sb<8||!this.clear(b)||pls.some(ps=>corners.some(q=>inPoly(q,ps)))||tbs.some(t=>segBox(st,end,[t[0]-3,t[1]-3,t[2]+3,t[3]+3])))continue;
         this.line(st,end,'fa');this.text(c,str,Object.assign(oo,{ptr:st}));return true;}return false;},
     text(p,str,o){o=o||{};const fs=o.fs||FIG_FS,w=String(str).length*fs*0.56,an=o.anchor||'middle',bl=o.base||'central';
-      const x0=an==='start'?p.x:an==='end'?p.x-w:p.x-w/2,y0=bl==='hanging'?p.y:bl==='auto'?p.y-fs:p.y-fs/2;box(x0,y0,x0+w,y0+fs);tbs.push(this.ink(p,str,o));
+      const x0=an==='start'?p.x:an==='end'?p.x-w:p.x-w/2,y0=bl==='hanging'?p.y:bl==='auto'?p.y-fs:p.y-fs/2;box(x0,y0,x0+w,y0+fs);const q=this.ink(p,str,o);tbs.push(q);
+      // a wide figure (FIG_WIDE): the viewBox (with its 6-unit pad) keeps the label's wide ink at least 2 units inside
+      if(FIG_WIDE)box(q[0]+4,Math.min(y0,q[1]-1),q[2]-4,y0+fs);
       const own=(o.own?` data-own="${o.own.map(q=>f1(q.x)+' '+f1(q.y)).join(' ')}"`:'')+(o.vtx?` data-vtx="${f1(o.vtx.x)} ${f1(o.vtx.y)}"`:'')+(o.ptr?` data-ptr="${f1(o.ptr.x)} ${f1(o.ptr.y)}"`:'')+(o.tri?` data-tri="${o.tri}"`:'')+(o.pto?` data-pto="${f1(o.pto.x)} ${f1(o.pto.y)}"`:'')+(o.crv?` data-crv="${o.crv}"`:'')+(o.role?` data-role="${o.role}"`:'')+(o.fb?' data-fb="1"':'');
       items.push(`<text x="${f1(p.x)}" y="${f1(p.y)}" class="${o.cls||'fl'}" text-anchor="${an}" dominant-baseline="${bl}"${o.fs?` style="font-size:${fs}px"`:''}${own}>${esc(str)}</text>`);},
     // a label beside a side, pushed out along the normal that points away from `inside`, further if a line is in the way
@@ -1549,6 +1555,8 @@ function compAlt(f,fit){const q=l=>l.l==='?'?'? (to find)':figU(l)?l.l+' (to fin
 // ---- data and graph figures (Phase 2b-1, docs/figures-2b.md): dot plot, column graph, picture graph, sector graph, line
 // graph, tree diagram, two-way table and Venn diagram. Fixed layouts on the figure canvas; labels 16 units, tick numbers 15.
 // Every data value is drawn on a tick, a grid line or a half symbol; the data checks are in tests/figures-2b.test.js.
+// F2_WIDE: how much wider than figTW a label may be in a wide fallback font (DejaVu Sans measures up to 1.29 times)
+const F2_WIDE=1.3,F2_WIDE_DIG=1.2;  // digits alone: DejaVu Sans digits measure 1.16 times
 const F2L=16,F2T=15,f2n=v=>{const x=+(+v).toFixed(6);return(x<0?'−':'')+Math.abs(x);},f2list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'',f2u=s=>String(s)==='?'?'? (to find)':String(s);
 const f2t=(C,p,s,o)=>C.text(p,String(s),Object.assign({cls:String(s)==='?'?'fu':'fl',fs:F2L},o||{}));
 // light grid lines, drawn first and cut around every label, so no line runs through a label (as on the coordinate grid)
@@ -1575,12 +1583,16 @@ function figDotplot(f){const C=figCanvas(),st=+f.step||1,n=Math.round((f.to-f.fr
 // b. column graph: y axis from 0 with a grid line and a number at every step; each bar's top on its own grid line
 function figColumn(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(Number),st=+f.step||1,mx=+f.max||Math.ceil(Math.max(st,...vals)/st)*st,ns=Math.round(mx/st);
   const tw=Math.max(...Array.from({length:ns+1},(_,k)=>figTW(f2n(k*st),F2T))),gh=Math.max(16,Math.min(24,Math.floor(180/ns))),Y=v=>-v/st*gh;
-  const PW=Math.min(cats.length*56,GRID_W-tw-20),sl=PW/cats.length,bw=Math.min(34,sl*0.6),gl=[];
+  // category labels at least 8 units apart in a wide font too (F2_WIDE): if the normal slots are too narrow, wider slots
+  // (up to the grid width), else every second label on a second row
+  const n=cats.length,PW0=Math.min(n*56,GRID_W-tw-20),cw=(s,w)=>Math.max(...f2wrapText(s,w-6,F2T).map(l=>figTW(l,F2T)))*F2_WIDE,need=(w,k)=>Math.max(0,...cats.slice(k).map((c,i)=>(cw(cats[i],w)+cw(c,w))/2+8))/k;
+  let PW=PW0,stag=false;if(n>1&&need(PW0/n,1)>PW0/n){const mw=GRID_W-tw-7;if(need(mw/n,1)*n<=mw)PW=Math.ceil(need(mw/n,1)*n);else{PW=Math.max(PW0,Math.min(mw,Math.ceil(need(mw/n,2)*n)));stag=true;}}
+  const sl=PW/n,bw=Math.min(34,sl*0.6),gl=[];
   C.line(gp(0,0),gp(PW,0),'fax',' data-gv="0"');C.line(gp(0,0),gp(0,Y(mx)-6),'fax');
   for(let k=0;k<=ns;k++){const v=+(k*st).toFixed(6);C.text(gp(-7,Y(v)),f2n(v),{cls:'ftk',anchor:'end',base:'central',fs:F2T});if(k)gl.push([gp(0,Y(v)),gp(PW,Y(v)),` data-gv="${v}"`]);}
-  let nl=1;
+  let nl=1;const r1=stag?Math.max(1,...cats.map((c,i)=>i%2?1:f2wrapText(c,2*sl-6,F2T).length)):0;
   vals.forEach((v,i)=>{const xc=(i+0.5)*sl;if(v>0)C.poly([gp(xc-bw/2,0),gp(xc-bw/2,Y(v)),gp(xc+bw/2,Y(v)),gp(xc+bw/2,0)],'fbar',` data-bar="${i}" data-v="${v}"`);
-    const ls=f2wrapText(cats[i],sl-6,F2T);nl=Math.max(nl,ls.length);ls.forEach((s,j)=>C.text(gp(xc,8+j*(F2T+2)),s,{cls:'fl',anchor:'middle',base:'hanging',fs:F2T,role:'cat'+i}));
+    const ls=f2wrapText(cats[i],(stag?2:1)*sl-6,F2T),y0=stag&&i%2?r1*(F2T+2)+8:0;nl=Math.max(nl,ls.length+y0/(F2T+2));ls.forEach((s,j)=>C.text(gp(xc,8+y0+j*(F2T+2)),s,{cls:'fl',anchor:'middle',base:'hanging',fs:F2T,role:'cat'+i}));
     if(f.show)C.text(gp(xc,Y(v)-5),f2n(v),{cls:'fl',anchor:'middle',base:'auto',fs:F2T,role:'val'+i});});
   if(f.x)C.text(gp(PW/2,8+nl*(F2T+2)+6),f.x,{cls:'fl',anchor:'middle',base:'hanging',fs:F2L});
   if(f.y)C.text(gp(-tw-7,Y(mx)-14),f.y,{cls:'fl',anchor:'start',base:'auto',fs:F2L});
@@ -1598,7 +1610,8 @@ function figPicture(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map
   return f2wrap(f,C,`Picture graph. Key: each circle stands for ${f2n(per)}${f.unit?' '+f.unit:''}. ${cats.map((c,i)=>`${c}: ${sy(vals[i])}`).join('; ')}.`,'picture');}
 
 // d. sector graph: from 12 o'clock, clockwise; each sector filled and named, inside it when the name fits, else on a pointer
-function figSector(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(Number),tot=vals.reduce((s,v)=>s+v,0),R=75,f1=v=>(+v).toFixed(1),P=(a,r)=>gp(r*Math.sin(a*D2R),-r*Math.cos(a*D2R));
+// a sector graph whose outside labels (wide font) would make it more than 300 units wide is drawn again with a smaller radius
+function figSector(f,R0){const R=R0||75,C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(Number),tot=vals.reduce((s,v)=>s+v,0),f1=v=>(+v).toFixed(1),P=(a,r)=>gp(r*Math.sin(a*D2R),-r*Math.cos(a*D2R));
   const segd=(p,a,b)=>{const d=gsub(b,a),t=Math.max(0,Math.min(1,((p.x-a.x)*d.x+(p.y-a.y)*d.y)/(d.x*d.x+d.y*d.y)));return glen(gsub(p,gadd(a,gmul(d,t))));},pc=v=>{const x=Math.round(1000*v/tot)/10;return(Number.isInteger(x)?x:x.toFixed(1))+'%';};let a0=0;const secs=[];
   vals.forEach((v,i)=>{const da=360*v/tot,a1=a0+da,p0=P(a0,R),p1=P(a1,R),arc=Array.from({length:13},(_,k)=>P(a0+da*k/12,R));
     C.pathB(`M0 0L${f1(p0.x)} ${f1(p0.y)}A${R} ${R} 0 ${da>180?1:0} 1 ${f1(p1.x)} ${f1(p1.y)}Z`,`fc${i%6+1}`,[gp(0,0),...arc,gp(0,0)],` data-sec="${i}"`);secs.push([a0,a1]);a0=a1;});
@@ -1608,6 +1621,7 @@ function figSector(f){const C=figCanvas(),cats=f.cats||[],vals=(f.vals||[]).map(
       if(pts.every(inSec))return C.text(q,str,o);}
     const u=gunit(P(m,1)),oo=Object.assign({},o,figDir(u)),st=P(m,R+2);for(const d of[16,20,24,30,36]){const q=P(m,R+d);if(C.clear(C.ink(q,str,oo))){C.line(st,P(m,R+d-5),'fa');return C.text(q,str,Object.assign(oo,{ptr:st}));}}
     C.line(st,P(m,R+11),'fa');C.text(P(m,R+16),str,Object.assign(oo,{ptr:st}));});
+  if(C.width()>300&&R>55)return figSector(f,R-5);
   return f2wrap(f,C,`Sector graph (pie chart) with ${cats.length} sectors, clockwise from the top, each sized by its value: ${cats.map((c,i)=>`${c} ${f2n(vals[i])}${f.pct?' ('+pc(vals[i])+')':''}`).join(', ')}.`,'sector');}
 
 // e. line graph (and distance-time graph): a grid line and a number at every step; points on grid crossings, joined by
@@ -1640,7 +1654,9 @@ function figTree(f){const C=figCanvas(),dep=n=>n.br&&n.br.length?1+Math.max(...n
   C.circle(gp(0,root.y),3,'fpt');const br=[];
   nodes.forEach(m=>{if(m.s)C.text(gp(xs[m.s],m.y),m.n.o||'',{cls:'fl',anchor:'start',base:'central',fs:F2L,role:'o'+m.s});
     (m.kids||[]).forEach((k,j)=>{const a=m.s?gp(xs[m.s]+figTW(m.n.o||'',F2L)+5,m.y):gp(3,m.y),b=gp(xs[k.s]-5,k.y);C.line(a,b,'fs',` data-br="${k.path.join('|')}"`);br.push([a,b,k,j,m.kids.length]);});});
-  if(f.ends!==false&&f.ends){const xe=xs[D]+W[D]+22;nodes.filter(m=>!m.kids&&m.s).forEach(m=>C.text(gp(xe,m.y),m.n.end!=null?m.n.end:m.path.join(f.sep!=null?f.sep:''),{cls:'fl',anchor:'start',base:'central',fs:F2L,role:'end'}));}
+  if(f.ends!==false&&f.ends){const xe=xs[D]+W[D]+22;nodes.filter(m=>!m.kids&&m.s).forEach(m=>{const s=String(m.n.end!=null?m.n.end:m.path.join(f.sep!=null?f.sep:''));C.text(gp(xe,m.y),s,{cls:'fl',anchor:'start',base:'central',fs:F2L,role:'end'});
+    // the viewBox holds every end label in a wide font, with room to spare
+    C.room(xe,m.y-F2L/2,xe+figTW(s,F2L)*F2_WIDE+6,m.y+F2L/2);});}
   br.forEach(([a,b,k,j,nk])=>{if(k.n.l==null||k.n.l==='')return;const up=j<(nk-1)/2||(nk===3&&j===1)||nk===1;const mid=nk===3&&j===1,lab=String(k.n.l),o={cls:lab==='?'?'fu':'fl',fs:F2L,own:[a,b]},d=gunit(gsub(b,a));let nn=gp(-d.y,d.x);if(nn.y>0===up)nn=gmul(nn,-1);
     // centred on the normal (its ink a few units clear of the branch, more than the canvas's estimate for "/"), nearer its own branch than any other line
     const reach=(Math.abs(nn.x)*figTW(lab,F2L)+Math.abs(nn.y)*0.8*F2L)/2;for(const strict of[true,false])for(const of of[7,9,11])for(const t of mid?[0.78,0.85,0.9,0.7]:[0.5,0.42,0.58,0.34,0.66]){const q=gadd(gadd(a,gmul(gsub(b,a),t)),gmul(nn,of+reach)),bx=C.ink(q,lab,o);if(C.clear(bx)&&C.ownNear(bx,[a,b],strict))return C.text(q,lab,o);}
@@ -1652,7 +1668,7 @@ function figTree(f){const C=figCanvas(),dep=n=>n.br&&n.br.length?1+Math.max(...n
 
 // g. two-way table: headings bold; the total row and column after a heavier line; "?" in the accent colour
 function figTwoway(f){const C=figCanvas(),R=f.rows||[],K=f.cols||[],cl=f.cells||[],RH=30,fs=F2L,f1=v=>(+v).toFixed(1);
-  const w0=Math.max(figTW(f.corner||'',fs)*1.06,...R.map(r=>figTW(r,fs)*1.06))+18,ws=K.map((c,j)=>Math.max(46,figTW(c,fs)*1.06+18,...cl.map(r=>figTW(String(r[j]),fs)+18))),xs=[0,w0];
+  const w0=Math.max(figTW(f.corner||'',fs)*1.06*F2_WIDE+12,...R.map(r=>figTW(r,fs)*1.06*F2_WIDE+12)),ws=K.map((c,j)=>Math.max(46,figTW(c,fs)*1.06*F2_WIDE+12,...cl.map(r=>figTW(String(r[j]),fs)+18))),xs=[0,w0];
   ws.forEach(w=>xs.push(xs[xs.length-1]+w));const W=xs[xs.length-1],H=(R.length+1)*RH;
   for(let i=0;i<=R.length+1;i++)C.line(gp(0,i*RH),gp(W,i*RH),i<=1||i>=R.length?'fax':'fg');
   for(let j=0;j<xs.length;j++)C.line(gp(xs[j],0),gp(xs[j],H),j<=1||j>=xs.length-2?'fax':'fg');
@@ -1696,7 +1712,7 @@ const f2U=s=>/^(\?|[a-zθα-ω]°?)$/.test(String(s)),f2cls=s=>f2U(s)?'fu':'fl';
 // nearer v than any other vertex (a pointer when there is no room)
 function f2arc(C,v,a0,s,lab,key,r){r=r||(s<38?34:s<60?27:22);const p0=gadd(v,gmul(f2dir(a0),r)),p1=gadd(v,gmul(f2dir(a0+s),r)),pts=Array.from({length:13},(_,i)=>gadd(v,gmul(f2dir(a0+s*i/12),r)));
   C.pathB(`M${f2f1(p0.x)} ${f2f1(p0.y)}A${r} ${r} 0 ${s>180?1:0} 0 ${f2f1(p1.x)} ${f2f1(p1.y)}`,'fa',pts,` data-arc="${key}" data-at="${f2f1(v.x)} ${f2f1(v.y)}"`);
-  if(lab==null||lab==='')return;const str=String(lab),bi=f2dir(a0+s/2),o={cls:f2cls(str),fs:F2L,vtx:v,role:'ang-'+key},reach=(Math.abs(bi.x)*figTW(str,F2L)+Math.abs(bi.y)*0.8*F2L)/2;
+  if(lab==null||lab==='')return;const str=String(lab),bi=f2dir(a0+s/2),o={cls:f2cls(str),fs:F2L,vtx:v,role:'ang-'+key},reach=(Math.abs(bi.x)*figTW(str,F2L)*(FIG_WIDE?F2_WIDE:1)+Math.abs(bi.y)*0.8*F2L)/2;
   for(let d=r+5+reach;d<=r+40+reach;d+=2){const q=gadd(v,gmul(bi,d)),bx=C.ink(q,str,o);if(C.clear(bx)&&C.vtxNear(gp((bx[0]+bx[2])/2,(bx[1]+bx[3])/2),v))return C.text(q,str,o);}
   if(!C.leader(gadd(v,gmul(bi,r)),[0,25,-25,50,-50,80,-80].map(e=>f2dir(a0+s/2+e)),str,o))C.text(gadd(v,gmul(bi,r+6+reach)),str,o);}
 function f2right(C,v,a0,key){const k=11,a=gadd(v,gmul(f2dir(a0),k)),c=gadd(v,gmul(f2dir(a0+90),k)),b=gadd(a,gmul(f2dir(a0+90),k));
@@ -1863,7 +1879,7 @@ function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=
 // vi. two parallel lines (arrow marks) cut by a transversal at theta degrees; angles at P (top) and Q (bottom), each
 // tl, tr, bl or br: tr = bl = theta, tl = br = 180 - theta
 function f2theta(f){if(f.theta!=null)return+f.theta;for(const k of Object.keys(f.angles||{})){const v=parseFloat(String(f.angles[k]).replace('−','-'));if(isFinite(v)&&/^\d/.test(String(f.angles[k])))return /tr|bl/.test(k)?v:180-v;}return 60;}
-function figParallel(f){const C=figCanvas(),th=f2theta(f),G=96,up=f2dir(th),dx=G/Math.tan(th*D2R),P=gp(130+dx/2,0),Q=gp(130-dx/2,G),A=f.angles||{},nm=f.names||{};
+function figParallel(f){const C=figCanvas(),th=f2theta(f),G=Math.max(96,...Object.values(f.angles||{}).map(l=>Math.round(figTW(String(l),F2L)*F2_WIDE)+48)),up=f2dir(th),dx=G/Math.tan(th*D2R),P=gp(130+dx/2,0),Q=gp(130-dx/2,G),A=f.angles||{},nm=f.names||{};
   C.line(gp(0,0),gp(260,0),'fs',' data-pl="0"');C.line(gp(0,G),gp(260,G),'fs',' data-pl="1"');
   C.line(gadd(Q,gmul(up,-52)),gadd(P,gmul(up,52)),'fs',' data-tr="1"');
   f2chev(C,gp(0,0),gp(260,0),1,'l0',0.9);f2chev(C,gp(0,G),gp(260,G),1,'l1',0.9);
@@ -1938,7 +1954,11 @@ const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&
 const FIG2B={dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
   numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
-function renderFig(f){if(!f)return '';if(FIG2B[f.t])return f2ok(f)?FIG2B[f.t](f):'';if(f.t==='solid')return figSolid(f);if(f.t==='comp')return figComp(f);if(f.t==='grid')return figGrid(f);if(f.t==='rtri')return figRtri(f);if(GEO_T.includes(f.t))return figGeo(f);if(f.t==='stemleaf')return `<figure class="fig"><table class="fig-table fig-stemleaf"><caption>${esc(f.caption||'Stem-and-leaf plot')}</caption><thead><tr><th scope="col">Stem</th><th scope="col">Leaf</th></tr></thead><tbody>${f.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>${f.key?`<figcaption>Key: ${esc(f.key)}</figcaption>`:''}</figure>`;if(f.t==='freqtable')return `<figure class="fig"><table class="fig-table fig-freq"><caption>${esc(f.caption||'Frequency table')}</caption><thead><tr>${f.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map((c,k)=>k?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></figure>`;return '';}
+// FIG_WIDE: labels may be drawn in a wide fallback font (a phone's or tablet's system font), so the canvas places and
+// sizes them for F2_WIDE times the estimated width. Every data, geometry and number figure (Phase 2b) and every figure of
+// a course other than Year 9; Year 9's figures stay as they are (tests/y9_pixels_ui.py).
+let FIG_WIDE=false;
+function renderFig(f){if(!f)return '';FIG_WIDE=!!FIG2B[f.t]||(typeof ACTIVE!=='undefined'&&!!ACTIVE&&!ACTIVE.inline);if(FIG2B[f.t])return f2ok(f)?FIG2B[f.t](f):'';if(f.t==='solid')return figSolid(f);if(f.t==='comp')return figComp(f);if(f.t==='grid')return figGrid(f);if(f.t==='rtri')return figRtri(f);if(GEO_T.includes(f.t))return figGeo(f);if(f.t==='stemleaf')return `<figure class="fig"><table class="fig-table fig-stemleaf"><caption>${esc(f.caption||'Stem-and-leaf plot')}</caption><thead><tr><th scope="col">Stem</th><th scope="col">Leaf</th></tr></thead><tbody>${f.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>${f.key?`<figcaption>Key: ${esc(f.key)}</figcaption>`:''}</figure>`;if(f.t==='freqtable')return `<figure class="fig"><table class="fig-table fig-freq"><caption>${esc(f.caption||'Frequency table')}</caption><thead><tr>${f.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map((c,k)=>k?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></figure>`;return '';}
 let galleryMode=false;const galleryAnswers=()=>typeof location!=='undefined'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 function renderGallery(){const el=document.getElementById('meView');if(!el)return;galleryMode=true;const ans=galleryAnswers();let h='<div class="me-wrap gallery"><section class="me-box"><h3>Diagram gallery</h3><p class="me-sub">Every figure in the app, for checking by eye. HELPFUL figures show here even when “Show diagrams” is off. '+(ans?'The answer is shown (only on this computer) so you can check that no figure gives it away.':'Answers are shown only when the app runs on this computer (localhost).')+'</p></section>';
   CHAPTERS.forEach(ch=>{const qs=ch.questionPool.filter(q=>q.fig),cs=ch.concepts.filter(c=>c.figs);if(!qs.length&&!cs.length)return;h+=`<h3 class="gal-ch">${esc(ch.num)} · ${esc(ch.title)}</h3>`;
@@ -2125,18 +2145,31 @@ function timeMark(val,q){const u=timeOf(val);if(!u)return 'wrong';let nudge=fals
     if(u.half||c.half){if(!AMPM_RE.test(plainText(q.q||''))&&u.t%720===c.t%720)return 'right';continue;}
     if(u.t===c.t)return 'right';}
   return nudge?'ampm':'wrong';}
-// Mark a typed answer: 'right', 'wrong', 'simplest' (the right value, not in simplest form) or 'ampm' (a time right
-// but for its am/pm). 'simplest' and 'ampm' are not mistakes; they use up the first try.
+// form: 'fraction'  a decimal of the right value ("0.45" for 9/20) gets 'fraction' ("Give it as a fraction.").
+// form: 'mixed' (with mixed: true)  an improper fraction or a decimal of the right value ("3/2", "1.5" for 1 1/2) gets
+// 'mixed' ("Give it as a mixed number."). A fraction (or a mixed number) is marked as before, simplest rules included.
+const fracVal=s=>{const t=mixedToFrac(s),r=ratioOf(t);return r&&r.sep==='/'&&r.p.length===2?(r.p[1]?r.p[0]/r.p[1]:null):singleNumber(t);};
+function formNudge(val,q){if(q.form!=='fraction'&&!(q.form==='mixed'&&q.mixed))return null;
+  const n=numInfo(val),dec=!!n&&n.d>0,r=mixedToFrac(val)===String(val)?ratioOf(val):null,imp=!!r&&r.sep==='/'&&r.p.length===2&&r.whole&&r.p[1]!==0&&Math.abs(r.p[0])>=Math.abs(r.p[1]);
+  if(!(dec||(q.form==='mixed'&&imp)))return null;const v=dec?n.v:r.p[0]/r.p[1];
+  // a decimal the normal marking would accept (it allows a close decimal for some fractions) gets the reply too, never 'right'
+  return [q.a,...(q.alts||[])].some(a=>{const x=fracVal(a);return x!=null&&Math.abs(x-v)<1e-9;})||(dec&&!q.mixed&&markTyped(val,q))?q.form:null;}
+// Mark a typed answer: 'right', 'wrong', 'simplest' (the right value, not in simplest form), 'ampm' (a time right
+// but for its am/pm), 'fraction' or 'mixed' (the right value in the wrong form, see form above). 'simplest', 'ampm',
+// 'fraction' and 'mixed' are not mistakes; they use up the first try.
 // A multiple-choice question is answered only by tapping a choice (checkChoice), never by typed text.
 function markAnswer(val,q){
   if(!q||q.mc)return 'wrong';
   if(q.kind==='word')return wordMatch(val,q)?'right':'wrong';
   if(q.kind==='time')return timeMark(val,q);
+  const fm=formNudge(val,q);if(fm)return fm;
   if(q.mixed){val=mixedToFrac(val);q=Object.assign({},q,{a:mixedToFrac(q.a),alts:(q.alts||[]).map(mixedToFrac)});}
   if(q.simplest&&notSimplest(val,q))return 'simplest';
   return markTyped(val,q)?'right':'wrong';}
 function isCorrect(val,q){return markAnswer(val,q)==='right';}
-function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(res==='simplest'||res==='ampm'){fb.className='q-feedback show near';fb.textContent=res==='ampm'?'Add am or pm.':'Correct value, but give it in simplest form.';card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — check your working, or tap the hint.<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
+// the replies for the right value in the wrong form (not mistakes: no mistakes book, no dispute link; the first try is used)
+const NUDGE={simplest:'Correct value, but give it in simplest form.',ampm:'Add am or pm.',fraction:'Give it as a fraction.',mixed:'Give it as a mixed number.'};
+function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(NUDGE[res]){fb.className='q-feedback show near';fb.textContent=NUDGE[res];card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — check your working, or tap the hint.<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}
 // Multiple choice (mc: five options, a: "A"–"E"): five tap buttons. The first tap is the answer: the same goal and
 // mistakes-book rules as a typed answer (first try, no hint); no "I think my answer is right". Keys A–E pick a choice.
 const MC_L=['A','B','C','D','E'];

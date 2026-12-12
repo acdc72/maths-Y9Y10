@@ -15,6 +15,8 @@ These are the 2b-1 rules (docs/figures-2b.md, section 1), plus what geometry fig
   most 300 units wide.
 - **Text.** Labels are 16 units and tick numbers 15, as in 2b-1. Nothing on a 320 px screen is smaller than the
   smallest Year 9 figure text there.
+- **Wide fonts** (PR #28 review): every type is drawn for labels 1.3 times their estimated width, as in 2b-1
+  (docs/figures-2b.md section 1); tests/figure_labels_ui.py checks every figure again in DejaVu Sans.
 - **Label rules** (docs/diagram-audit.md 5.9, 5.11 and 5.12, and 2b-1):
   - no label on another label, a line, an arc, a tick mark, an arrow, a dot, a clock mark or a cube edge;
   - labels at least 8 units apart where they could stack, such as tree branch labels in 2b-1;
@@ -189,9 +191,13 @@ fig: { t: "parallel", need: "R", names: { P: "P", Q: "Q" },
     the first numbered label gives (tr = bl = θ, tl = br = 180 − θ), else 60.
   - `names` names the two crossings.
 - **Drawing.**
-  - Two horizontal lines, 260 long and 96 apart, each with one arrow mark near its right end.
+  - Two horizontal lines, 260 long and 96 apart, each with one arrow mark near its right end. With a long label the
+    lines are further apart: 48 units more than the widest label at 1.3 times its estimated width (PR #28 review: the
+    co-interior labels "(x + 20)°" and "(2x + 10)°" of `s4-0fhl9rn`, both between the lines, are 137 apart).
   - The transversal runs 52 units past each crossing.
-  - Each labelled angle has an arc and its label, nearer its own crossing than the other.
+  - Each labelled angle has an arc and its label, nearer its own crossing than the other. The label is placed for a
+    wide font (1.3 times its estimated width, docs/figures-2b.md section 1), so the transversal never runs through a
+    wide label such as "(3x + 20)°" (PR #28 review).
 - **Accuracy.** The two lines are parallel (0.5°). Each numbered label is within 0.5° of its drawn angle. An unknown
   is drawn with its letter only, at its own position.
 

@@ -129,24 +129,29 @@ Phase 2c: each changed question is listed, with its old and new text, answer typ
 
 ## Phase 2c changes
 
-55 questions changed in Phase 2c: new figures (the Phase 2b types) and new answer types. A reworded question keeps
+60 questions changed in Phase 2c: new figures (the Phase 2b types) and new answer types. A reworded question keeps
 its ID (its old text is kept as `idq`); a question replaced by a different one has a new ID (old → new). The figure
 need is R (REQUIRED: the data are only in the figure, and the words do not repeat them) or H (HELPFUL).
 
 | Per unit | Unit 2 | Unit 3 | Unit 7 | Unit 8 | Unit 9 | Unit 10 | Unit 12 | Unit 14 | Unit 15 | Unit 18 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Changed | 6 | 1 | 2 | 2 | 12 | 10 | 8 | 2 | 8 | 4 |
+| Changed | 11 | 1 | 2 | 2 | 12 | 10 | 8 | 2 | 8 | 4 |
 
 | ID | Unit, level | Old text | New text | Answer | Alts | Answer type | Figure |
 |---|---|---|---|---|---|---|---|
+| `s4-0a9vmuk` | 2 L1 | (unchanged) | Work out 2/5 + 1/3. Give your answer as a fraction. | 11/15 |  | fraction (`form: "fraction"`) |  |
+| `s4-1qzd19i` | 2 L1 | (unchanged) | Work out 5/6 − 1/4. Give your answer as a fraction. | 7/12 |  | fraction (`form: "fraction"`) |  |
 | `s4-16l5gwg` | 2 L1 | (unchanged) | Work out 3/4 × 8/9. Give your answer in simplest form. | 2/3 |  | fraction, simplest form (`simplest: true`) |  |
-| `s4-14brblm` | 2 L1 | Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal. | Work out 2/3 ÷ 4/9. Give your answer as a mixed number. | 1 1/2 | 3/2, 1.5 | mixed number (`mixed: true`) |  |
-| `s4-1hzfahp` | 2 L1 | (unchanged) | Write 0.45 as a fraction in simplest form. | 9/20 | 0.45 | fraction, simplest form (`simplest: true`) |  |
-| `s4-1pl79ha` | 2 L2 | (unchanged) | Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form. | 7/11 |  | fraction, simplest form (`simplest: true`) |  |
+| `s4-14brblm` | 2 L1 | Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal. | Work out 2/3 ÷ 4/9. Give your answer as a mixed number. | 1 1/2 |  | mixed number (`mixed: true`, `form: "mixed"`) |  |
+| `s4-1hzfahp` | 2 L1 | (unchanged) | Write 0.45 as a fraction in simplest form. | 9/20 |  | fraction, simplest form (`simplest: true`, `form: "fraction"`) |  |
+| `s4-0784t2c` | 2 L2 | (unchanged) | A recipe needs 3/4 of a cup of milk. How much milk is needed for 2/3 of the recipe? Give your answer as a fraction of a cup. | 1/2 |  | fraction (`form: "fraction"`) |  |
+| `s4-1pl79ha` | 2 L2 | (unchanged) | Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form. | 7/11 |  | fraction, simplest form (`simplest: true`, `form: "fraction"`) |  |
+| `s4-0dktsjy` | 2 L2 | (unchanged) | Work out 1/2 + 2/3 × 3/8. Give your answer as a fraction. | 3/4 |  | fraction (`form: "fraction"`) |  |
 | `s4-0swycbt` | 2 L2 | (unchanged) | What fraction of an hour is 25 minutes? Give your answer in simplest form. | 5/12 |  | fraction, simplest form (`simplest: true`) |  |
-| `s4-0bh8y0y` | 2 L3 | (unchanged) | Write 0.2333… (only the 3 repeats) as a fraction in simplest form. | 7/30 |  | fraction, simplest form (`simplest: true`) |  |
-| `s4-15frhkw` | 3 L1 | (unchanged) | Write 45% as a fraction in simplest form. | 9/20 | 0.45 | fraction, simplest form (`simplest: true`) |  |
-| `s4-01nek3h` | 7 L2 | (unchanged) | An L-shaped room is a 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | 28 | 28 m | number | rectilinear H |
+| `s4-0bh8y0y` | 2 L3 | (unchanged) | Write 0.2333… (only the 3 repeats) as a fraction in simplest form. | 7/30 |  | fraction, simplest form (`simplest: true`, `form: "fraction"`) |  |
+| `s4-0zd94mc` | 2 L3 | (unchanged) | Work out (1 − 1/2) × (1 − 1/3) × (1 − 1/4) × … × (1 − 1/10). Give your answer as a fraction. | 1/10 |  | fraction (`form: "fraction"`) |  |
+| `s4-15frhkw` | 3 L1 | (unchanged) | Write 45% as a fraction in simplest form. | 9/20 |  | fraction, simplest form (`simplest: true`, `form: "fraction"`) |  |
+| `s4-01nek3h` | 7 L2 | An L-shaped room is a 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | An L-shaped room is an 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | 28 | 28 m | number | rectilinear H |
 | `s4-0p9o66d` | 7 L3 | (unchanged) | A 12 cm by 8 cm rectangle has a 3 cm by 3 cm square notch cut into the middle of one of its long sides. Find the perimeter of the new shape, in centimetres. | 46 | 46 cm | number | rectilinear H |
 | `s4-1inxybd` | 8 L1 | (unchanged) | A kite has diagonals of 9 cm and 12 cm. Find its area, in square centimetres. | 54 | 54 cm² | number | polygon H |
 | `s4-0hk6x5u` | 8 L2 | (unchanged) | A kite has diagonals of 30 cm and 0.5 m. Find its area, in square centimetres. | 750 | 750 cm² | number | polygon H |
@@ -238,16 +243,16 @@ Summary cards: Adding and subtracting fractions; Multiplying and dividing fracti
 | L1 | `s4-0a9vmuk` | Work out 2/5 + 1/3. Give your answer as a fraction. | 11/15 |  | 6/15 + 5/15 = 11/15 |  |  |
 | L1 | `s4-1qzd19i` | Work out 5/6 − 1/4. Give your answer as a fraction. | 7/12 |  | 10/12 − 3/12 = 7/12 |  |  |
 | L1 | `s4-16l5gwg` | Work out 3/4 × 8/9. Give your answer in simplest form. | 2/3 |  | 24/36 = 2/3 |  |  |
-| L1 | `s4-14brblm` | Work out 2/3 ÷ 4/9. Give your answer as a mixed number. | 1 1/2 | 3/2, 1.5 | 2/3 × 9/4 = 18/12 = 3/2 = 1 1/2 |  |  |
+| L1 | `s4-14brblm` | Work out 2/3 ÷ 4/9. Give your answer as a mixed number. | 1 1/2 |  | 2/3 × 9/4 = 18/12 = 3/2 = 1 1/2 |  |  |
 | L1 | `s4-0obh649` | Work out 3.27 + 14.8. | 18.07 | 1807/100 | Line up the points: 3.27 + 14.80 = 18.07 |  |  |
 | L1 | `s4-0q581e2` | Work out 0.3 × 0.9. | 0.27 | 27/100 | 3 × 9 = 27 with two decimal places: 0.27 |  |  |
 | L1 | `s4-12k6be1` | Write 7/20 as a decimal. | 0.35 | 7/20 | 7/20 = 35/100 = 0.35 |  |  |
-| L1 | `s4-1hzfahp` | Write 0.45 as a fraction in simplest form. | 9/20 | 0.45 | 0.45 = 45/100 = 9/20 |  |  |
-| L2 | `s4-0784t2c` | A recipe needs 3/4 of a cup of milk. How much milk is needed for 2/3 of the recipe? Give your answer as a fraction of a cup. | 1/2 | 0.5 | 2/3 of 3/4 = 2/3 × 3/4 = 6/12 = 1/2 | Bar model |  |
+| L1 | `s4-1hzfahp` | Write 0.45 as a fraction in simplest form. | 9/20 |  | 0.45 = 45/100 = 9/20 |  |  |
+| L2 | `s4-0784t2c` | A recipe needs 3/4 of a cup of milk. How much milk is needed for 2/3 of the recipe? Give your answer as a fraction of a cup. | 1/2 |  | 2/3 of 3/4 = 2/3 × 3/4 = 6/12 = 1/2 | Bar model |  |
 | L2 | `s4-0fyal4l` | Work out 1.2 ÷ 0.04. | 30 |  | Multiply both by 100: 120 ÷ 4 = 30 | Spot the structure |  |
 | L2 | `s4-1pl79ha` | Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form. | 7/11 |  | Two repeating digits: 0.6363… = 63/99 = 7/11 | Spot the structure |  |
 | L2 | `s4-1plh95t` | Only one of these fractions is a terminating decimal: 3/14, 9/24, 5/18. Write that one as a decimal. | 0.375 | 3/8 | In simplest form: 3/14, 3/8, 5/18. Only 8 = 2³ has no factor except 2, so 9/24 = 3/8 = 0.375 | Spot the structure |  |
-| L2 | `s4-0dktsjy` | Work out 1/2 + 2/3 × 3/8. Give your answer as a fraction. | 3/4 | 0.75 | Multiply first: 2/3 × 3/8 = 1/4. Then 1/2 + 1/4 = 3/4 | Work step by step |  |
+| L2 | `s4-0dktsjy` | Work out 1/2 + 2/3 × 3/8. Give your answer as a fraction. | 3/4 |  | Multiply first: 2/3 × 3/8 = 1/4. Then 1/2 + 1/4 = 3/4 | Work step by step |  |
 | L2 | `s4-0swycbt` | What fraction of an hour is 25 minutes? Give your answer in simplest form. | 5/12 |  | An hour is 60 minutes: 25/60 = 5/12 | Convert units first |  |
 | L2 | `s4-0jm5g3r` | A ribbon 4.5 m long is cut into pieces 0.3 m long. How many pieces are there? | 15 |  | 4.5 ÷ 0.3 = 45 ÷ 3 = 15 | Split into parts |  |
 | L2 | `s4-0ymjkab` | 0.25 times a number is 1.6. Find the number. | 6.4 | 32/5 | Undo × 0.25 by dividing: 1.6 ÷ 0.25 = 6.4 | Working backwards |  |
@@ -256,7 +261,7 @@ Summary cards: Adding and subtracting fractions; Multiplying and dividing fracti
 | L3 | `s4-0bh8y0y` | Write 0.2333… (only the 3 repeats) as a fraction in simplest form. | 7/30 |  | 0.2333… = 0.2 + 0.0333… = 2/10 + 1/30 = 6/30 + 1/30 = 7/30 | Spot the structure |  |
 | L3 | `s4-1654kei` | A tank is 3/8 full. After 45 L of water is added, it is 3/4 full. How many litres does the full tank hold? | 120 | 120 L | 3/4 − 3/8 = 3/8 of the tank is 45 L, so the tank holds 45 ÷ 3/8 = 120 L | Write an equation |  |
 | L3 | `s4-0kvmmhy` | What is the 25th digit after the decimal point in the decimal for 4/7? | 5 |  | 4/7 = 0.571428 571428 …: the block of 6 digits repeats. 25 = 4 × 6 + 1, so the 25th digit is the 1st of the block: 5 | Spot the structure |  |
-| L3 | `s4-0zd94mc` | Work out (1 − 1/2) × (1 − 1/3) × (1 − 1/4) × … × (1 − 1/10). Give your answer as a fraction. | 1/10 | 0.1 | 1/2 × 2/3 × 3/4 × … × 9/10: each numerator cancels the denominator before it, leaving 1/10 | Spot the structure |  |
+| L3 | `s4-0zd94mc` | Work out (1 − 1/2) × (1 − 1/3) × (1 − 1/4) × … × (1 − 1/10). Give your answer as a fraction. | 1/10 |  | 1/2 × 2/3 × 3/4 × … × 9/10: each numerator cancels the denominator before it, leaving 1/10 | Spot the structure |  |
 
 ### Unit 3 Percentages (MA4-FRC-C-01, Year 7)
 
@@ -265,7 +270,7 @@ Summary cards: Percentages, fractions and decimals; One quantity as a percentage
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
 | L1 | `s4-0sclqhu` | Write 0.6 as a percentage. | 60 | 60% | 0.6 × 100 = 60% |  |  |
-| L1 | `s4-15frhkw` | Write 45% as a fraction in simplest form. | 9/20 | 0.45 | 45/100 = 9/20 |  |  |
+| L1 | `s4-15frhkw` | Write 45% as a fraction in simplest form. | 9/20 |  | 45/100 = 9/20 |  |  |
 | L1 | `s4-05b2z6b` | Find 30% of 250. | 75 |  | 0.3 × 250 = 75 |  |  |
 | L1 | `s4-1vw268a` | Write 18 out of 40 as a percentage. | 45 | 45% | 18 ÷ 40 × 100 = 45% |  |  |
 | L1 | `s4-0qycio3` | Find 12.5% of $64. | 8 | $8 | 0.125 × 64 = 8 |  |  |
@@ -391,7 +396,7 @@ Summary cards: Perimeter; Perimeter of quadrilaterals; Composite shapes; Convert
 | L2 | `s4-08f5ztp` | A rectangle has a perimeter of 50 cm and a length of 16 cm. Find its width, in centimetres. | 9 | 9 cm | Two lengths use 32 cm; 50 − 32 = 18 cm for two widths, so the width is 9 cm | Working backwards |  |
 | L2 | `s4-18srg7c` | A square field has a perimeter of 2.4 km. Find its side length, in metres. | 600 | 600 m | 2.4 km = 2400 m; 2400 ÷ 4 = 600 m | Convert units first |  |
 | L2 | `s4-03rmgp1` | Find the perimeter, in centimetres, of a rectangle 1.2 m long and 45 cm wide. | 330 | 330 cm | 1.2 m = 120 cm; 2 × (120 + 45) = 330 cm | Convert units first |  |
-| L2 | `s4-01nek3h` | An L-shaped room is a 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | 28 | 28 m | Moving the two inner sides out to the corner gives the full 8 m by 6 m rectangle: 2 × (8 + 6) = 28 m | Spot the structure | rectilinear H |
+| L2 | `s4-01nek3h` | An L-shaped room is an 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres. | 28 | 28 m | Moving the two inner sides out to the corner gives the full 8 m by 6 m rectangle: 2 × (8 + 6) = 28 m | Spot the structure | rectilinear H |
 | L2 | `s4-13gkzf4` | A rectangle is twice as long as it is wide. Its perimeter is 42 cm. Find its length, in centimetres. | 14 | 14 cm | The perimeter is 6 widths: 42 ÷ 6 = 7, so the length is 2 × 7 = 14 cm | Bar model |  |
 | L2 | `s4-0hspy64` | Fencing costs $12 per metre. How much does it cost to fence a rectangular paddock 25 m by 18 m? | 1032 | $1032 | Perimeter = 2 × (25 + 18) = 86 m; 86 × 12 = $1032 | Work step by step |  |
 | L2 | `s4-0wmec1u` | A rhombus has a perimeter of 46 cm. Find its side length, in centimetres. | 11.5 | 23/2, 11.5 cm | 4 equal sides: 46 ÷ 4 = 11.5 cm | Working backwards |  |

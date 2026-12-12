@@ -57,8 +57,10 @@ FIGSET = """(()=>{const T=%s;currentQuestions=CHAPTERS.flatMap(u=>u.questionPool
   return currentQuestions.map(q=>q.fig.t)})()""" % P2B
 FIGCARDS = """[...document.querySelectorAll('#tabPractice .q-card')].map(c=>{const s=c.querySelector('figure svg,figure table');const r=s&&s.getBoundingClientRect();
   return s?{w:r.width,left:r.left,right:r.right,alt:s.tagName==='TABLE'||!!s.getAttribute('aria-label')}:null})"""
-# Phase 2c: the new answer types typed in the browser: (question start, typed, expected card class or the simplest-form reply)
-TYPED = [('Work out 2/3 ÷ 4/9.', '1 1/2', 'correct'), ('Work out 2/3 ÷ 4/9.', '3/2', 'correct'), ('Work out 3/4 × 8/9.', '24/36', 'simplest'),
+# Phase 2c: the new answer types typed in the browser: (question start, typed, expected card class or reply: simplest,
+# fraction = "Give it as a fraction.", mixed = "Give it as a mixed number."; PR #28 review: the form field)
+TYPED = [('Work out 2/3 ÷ 4/9.', '1 1/2', 'correct'), ('Work out 2/3 ÷ 4/9.', '3/2', 'mixed'), ('Work out 3/4 × 8/9.', '24/36', 'simplest'),
+         ('Write 0.45 as a fraction', '0.45', 'fraction'), ('Work out 2/3 ÷ 4/9.', '1.5', 'mixed'),
          ('A triangle has angles of 50°', 'Isosceles', 'correct'), ('A triangle has angles of 50°', 'isoceles', 'wrong'),
          ('The number of cars in a car park', 'discrete numerical', 'correct')]
 TYPESET = """(starts=>{currentQuestions=starts.map(s=>CHAPTERS.flatMap(u=>u.questionPool).find(q=>q.q.startsWith(s)));buildQuestions();return currentQuestions.map(q=>!!q)})(%s)"""
@@ -150,10 +152,17 @@ with sync_playwright() as p:
             if dev == 'phone320': pg.locator('#qc_0').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-2c-figure.png'))
             # Phase 2c: the new answer types as the student types them
             found = pg.evaluate(TYPESET % json.dumps([t_[0] for t_ in TYPED])); pg.wait_for_timeout(150); got = []
+            REPLY = {'Give it as a fraction.': 'fraction', 'Give it as a mixed number.': 'mixed'}; nudges = []
             for i_, (_, typed, _) in enumerate(TYPED):
-                cls = answer(pg, i_, typed); fb = pg.inner_text(f'#qf_{i_}')
-                got.append('simplest' if 'simplest form' in fb and 'correct' not in cls and 'wrong' not in cls else 'correct' if 'correct' in cls else 'wrong' if 'wrong' in cls else cls)
-            ok(all(found) and got == [t_[2] for t_ in TYPED], f'{tag}: Phase 2c answer types: "1 1/2" and "3/2" right for a mixed number, "24/36" gets the simplest-form reply, "Isosceles" right, "isoceles" wrong, "discrete numerical" right ({got})')
+                cls = answer(pg, i_, typed); fb = pg.inner_text(f'#qf_{i_}').strip()
+                near = 'correct' not in cls and 'wrong' not in cls
+                got.append('simplest' if 'simplest form' in fb and near else REPLY[fb] if fb in REPLY and near else 'correct' if 'correct' in cls else 'wrong' if 'wrong' in cls else cls)
+                if fb in REPLY:  # the reply on screen: inside the card at this width, no dispute link, not in the mistakes book
+                    r_ = pg.evaluate(f"""(()=>{{const f=document.getElementById('qf_{i_}'),b=f.getBoundingClientRect();return{{vis:b.width>0&&b.left>=-0.5&&b.right<=innerWidth+0.5,disp:!!f.querySelector('.dispute-link'),near:f.classList.contains('near'),mis:!!mistakes[currentQuestions[{i_}].id]}}}})()""")
+                    nudges.append(r_['vis'] and not r_['disp'] and r_['near'] and not r_['mis'])
+                    if dev == 'phone320': pg.locator(f'#qc_{i_}').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-2c-reply-{REPLY[fb]}-{typed.replace("/", "_")}.png'))
+            ok(all(found) and got == [t_[2] for t_ in TYPED], f'{tag}: Phase 2c answer types: "1 1/2" right and "3/2" and "1.5" get "Give it as a mixed number.", "0.45" gets "Give it as a fraction.", "24/36" gets the simplest-form reply, "Isosceles" right, "isoceles" wrong, "discrete numerical" right ({got})')
+            ok(len(nudges) == 3 and all(nudges), f'{tag}: the fraction and mixed-number replies show inside the card, with no dispute link, and add nothing to the mistakes book ({nudges})')
             pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(100)
             # back to Year 9
             pg.evaluate('goHome()'); pg.wait_for_timeout(100); pg.click('#coursePick [data-course="y9"]'); pg.wait_for_function("ACTIVE.id==='y9'", timeout=5000); pg.wait_for_timeout(150); s = pg.evaluate(STATE)

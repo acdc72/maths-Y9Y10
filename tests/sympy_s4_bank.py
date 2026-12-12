@@ -148,20 +148,23 @@ def card(icon, title, summary, idea, worked, mistake):
 FIG2B = ('dotplot', 'column', 'picture', 'sector', 'line', 'tree', 'twoway', 'venn',
          'numberline', 'clock', 'fraction', 'circle', 'polygon', 'parallel', 'angpoint', 'rectilinear', 'cubes', 'net')
 def Q(s, q, val, kind='num', h='', strat=None, fig=None, unit_=None, var=None, const_first=False, dp=None,
-      idq=None, replaces=None, mixed=False, simplest=False, accept=None, wrong=None):
+      idq=None, replaces=None, mixed=False, simplest=False, accept=None, wrong=None, form=None):
     """One question. kind: num | money | pct | deg | frac | expr | exprw (also the factored form) | factor | list | pm |
     pf (prime factors in index form) | power (one power, base^e) | pi (exact, in terms of π) | round (rounded to dp
     decimal places, as the question states) | ratio (a tuple of whole numbers) | word (val is the answer word; `accept`
     the other correct forms, `wrong` typical wrong forms). val is the sympy value the answer is made from.
     Phase 2c (docs/s4-questions-review.md, "Phase 2c changes"): `idq` is the old text of a reworded question, so its ID
     does not change; `replaces` is the old text of a question this one replaces (a new ID); `mixed` and `simplest` are
-    the app's answer-type fields (docs/marking-2a.md)."""
+    the app's answer-type fields (docs/marking-2a.md). `form` (PR #28 review): 'fraction' on a question that says "as a
+    fraction" (a decimal of the right value gets "Give it as a fraction."), 'mixed' on a mixed-number question (an
+    improper fraction or a decimal gets "Give it as a mixed number."); such a question has no decimal alt (and no improper
+    fraction alt for 'mixed')."""
     e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, unit_=unit_, var=var, const_first=const_first, dp=dp,
-             idq=idq, replaces=replaces, mixed=mixed, simplest=simplest, accept=accept or [], wrong=wrong or [])
+             idq=idq, replaces=replaces, mixed=mixed, simplest=simplest, accept=accept or [], wrong=wrong or [], form=form)
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
     e['extra'] = [z for z in dict.fromkeys(extra_alts(e)) if z != e['a'] and z not in e['alts']]
     e['alts'] = e['alts'] + e['extra']
-    e['c2'] = bool(idq or replaces or mixed or simplest or kind == 'word' or (fig and fig['t'] in FIG2B))
+    e['c2'] = bool(idq or replaces or mixed or simplest or form or kind == 'word' or (fig and fig['t'] in FIG2B))
     BANK.append(e); CUR['questionPool'].append(e)
 
 def mixedstr(v):
@@ -205,9 +208,10 @@ def answer_forms(e):
         return a_, alts
     if kd == 'frac':
         v = R(v); a_ = numstr(v, frac=True)
-        if e['mixed']:  # the mixed number is the answer; the improper fraction and the decimal are alts
-            a_ = mixedstr(v); alts.append(numstr(v, frac=True))
-        if v.q != 1 and terminating(v): alts.append(numstr(v))
+        if e['mixed']:  # the mixed number is the answer; the improper fraction and the decimal are alts (not with a form)
+            a_ = mixedstr(v)
+            if e.get('form') != 'mixed': alts.append(numstr(v, frac=True))
+        if v.q != 1 and terminating(v) and not e.get('form'): alts.append(numstr(v))
         if e['unit_']: alts.append(a_ + ' ' + e['unit_'])
         return a_, alts
     if kd == 'word':
@@ -452,25 +456,25 @@ card('🔁', 'Terminating and recurring decimals', 'Simplest form with only 2s a
      'Divide the numerator by the denominator. If the simplest denominator has no prime factor other than 2 and 5, the decimal stops (terminates); otherwise a block of digits repeats forever (recurring).',
      f'3/8 = {N(R(3, 8))} (8 = 2³, so it terminates)\n2/11 = 0.181818… (the block 18 repeats)',
      'deciding before simplifying: 3/12 looks like it recurs, but 3/12 = 1/4 = 0.25.')
-Q('L1', 'Work out 2/5 + 1/3. Give your answer as a fraction.', R(2, 5) + R(1, 3), 'frac', h=f'6/15 + 5/15 = {N(R(11, 15), frac=True)}')
-Q('L1', 'Work out 5/6 − 1/4. Give your answer as a fraction.', R(5, 6) - R(1, 4), 'frac', h=f'10/12 − 3/12 = {N(R(7, 12), frac=True)}')
+Q('L1', 'Work out 2/5 + 1/3. Give your answer as a fraction.', R(2, 5) + R(1, 3), 'frac', form='fraction', h=f'6/15 + 5/15 = {N(R(11, 15), frac=True)}')
+Q('L1', 'Work out 5/6 − 1/4. Give your answer as a fraction.', R(5, 6) - R(1, 4), 'frac', form='fraction', h=f'10/12 − 3/12 = {N(R(7, 12), frac=True)}')
 Q('L1', 'Work out 3/4 × 8/9. Give your answer in simplest form.', R(3, 4) * R(8, 9), 'frac', simplest=True, h=f'24/36 = {N(R(2, 3), frac=True)}')
-Q('L1', 'Work out 2/3 ÷ 4/9. Give your answer as a mixed number.', R(2, 3) / R(4, 9), 'frac', mixed=True,
+Q('L1', 'Work out 2/3 ÷ 4/9. Give your answer as a mixed number.', R(2, 3) / R(4, 9), 'frac', mixed=True, form='mixed',
   idq='Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal.', h=f'2/3 × 9/4 = 18/12 = {N(R(3, 2), frac=True)} = {mixedstr(R(3, 2))}')
 Q('L1', 'Work out 3.27 + 14.8.', R('3.27') + R('14.8'), h=f'Line up the points: 3.27 + 14.80 = {N(R("3.27") + R("14.8"))}')
 Q('L1', 'Work out 0.3 × 0.9.', R('0.3') * R('0.9'), h=f'3 × 9 = 27 with two decimal places: {N(R("0.3") * R("0.9"))}')
 Q('L1', 'Write 7/20 as a decimal.', R(7, 20), h=f'7/20 = 35/100 = {N(R(7, 20))}')
-Q('L1', 'Write 0.45 as a fraction in simplest form.', R('0.45'), 'frac', simplest=True, h=f'0.45 = 45/100 = {N(R(45, 100), frac=True)}')
-Q('L2', 'A recipe needs 3/4 of a cup of milk. How much milk is needed for 2/3 of the recipe? Give your answer as a fraction of a cup.', R(2, 3) * R(3, 4), 'frac',
+Q('L1', 'Write 0.45 as a fraction in simplest form.', R('0.45'), 'frac', form='fraction', simplest=True, h=f'0.45 = 45/100 = {N(R(45, 100), frac=True)}')
+Q('L2', 'A recipe needs 3/4 of a cup of milk. How much milk is needed for 2/3 of the recipe? Give your answer as a fraction of a cup.', R(2, 3) * R(3, 4), 'frac', form='fraction',
   strat='Bar model', h=f'2/3 of 3/4 = 2/3 × 3/4 = 6/12 = {N(R(1, 2), frac=True)}')
 Q('L2', 'Work out 1.2 ÷ 0.04.', R('1.2') / R('0.04'), strat='Spot the structure', h=f'Multiply both by 100: 120 ÷ 4 = {N(R(120, 4))}')
 rc = R(63, 99)
-Q('L2', 'Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form.', rc, 'frac', simplest=True, strat='Spot the structure',
+Q('L2', 'Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form.', rc, 'frac', form='fraction', simplest=True, strat='Spot the structure',
   h=f'Two repeating digits: 0.6363… = 63/99 = {N(rc, frac=True)}')
 fr = [R(3, 14), R(9, 24), R(5, 18)]; term = [f_ for f_ in fr if terminating(f_)]; assert len(term) == 1
 Q('L2', 'Only one of these fractions is a terminating decimal: 3/14, 9/24, 5/18. Write that one as a decimal.', term[0], strat='Spot the structure',
   h=f'In simplest form: 3/14, 3/8, 5/18. Only 8 = 2³ has no factor except 2, so 9/24 = 3/8 = {N(term[0])}')
-Q('L2', 'Work out 1/2 + 2/3 × 3/8. Give your answer as a fraction.', R(1, 2) + R(2, 3) * R(3, 8), 'frac', strat='Work step by step',
+Q('L2', 'Work out 1/2 + 2/3 × 3/8. Give your answer as a fraction.', R(1, 2) + R(2, 3) * R(3, 8), 'frac', form='fraction', strat='Work step by step',
   h=f'Multiply first: 2/3 × 3/8 = 1/4. Then 1/2 + 1/4 = {N(R(3, 4), frac=True)}')
 Q('L2', 'What fraction of an hour is 25 minutes? Give your answer in simplest form.', R(25, 60), 'frac', simplest=True, strat='Convert units first',
   h=f'An hour is 60 minutes: 25/60 = {N(R(25, 60), frac=True)}')
@@ -485,7 +489,7 @@ mid = (R(2, 3) + R(3, 4)) / 2
 Q('L3', 'Find the fraction exactly halfway between 2/3 and 3/4.', mid, 'frac', strat='Number line',
   h=f'2/3 = 16/24 and 3/4 = 18/24; halfway is {N(mid, frac=True)}')
 rc2 = R(2, 10) + R(3, 90)
-Q('L3', 'Write 0.2333… (only the 3 repeats) as a fraction in simplest form.', rc2, 'frac', simplest=True, strat='Spot the structure',
+Q('L3', 'Write 0.2333… (only the 3 repeats) as a fraction in simplest form.', rc2, 'frac', form='fraction', simplest=True, strat='Spot the structure',
   h=f'0.2333… = 0.2 + 0.0333… = 2/10 + 1/30 = 6/30 + 1/30 = {N(rc2, frac=True)}')
 cap = R(45) / (R(3, 4) - R(3, 8))
 Q('L3', 'A tank is 3/8 full. After 45 L of water is added, it is 3/4 full. How many litres does the full tank hold?', cap, unit_='L', strat='Write an equation',
@@ -495,7 +499,7 @@ Q('L3', 'What is the 25th digit after the decimal point in the decimal for 4/7?'
   h=f'4/7 = 0.571428 571428 …: the block of 6 digits repeats. 25 = 4 × 6 + 1, so the 25th digit is the 1st of the block: {dig}')
 tel = 1
 for i in range(2, 11): tel *= 1 - R(1, i)
-Q('L3', 'Work out (1 − 1/2) × (1 − 1/3) × (1 − 1/4) × … × (1 − 1/10). Give your answer as a fraction.', tel, 'frac', strat='Spot the structure',
+Q('L3', 'Work out (1 − 1/2) × (1 − 1/3) × (1 − 1/4) × … × (1 − 1/10). Give your answer as a fraction.', tel, 'frac', form='fraction', strat='Spot the structure',
   h=f'1/2 × 2/3 × 3/4 × … × 9/10: each numerator cancels the denominator before it, leaving {N(tel, frac=True)}')
 
 # ============================================================================ Unit 3 Percentages
@@ -517,7 +521,7 @@ card('📈', 'Percentage increase and decrease', 'Multiply by (1 + rate) or (1 �
      f'Increase $80 by 15%: 80 × 1.15 = ${money(80 * R("1.15"))}\nFrom $50 to $65: 15 ÷ 50 × 100 = {N(R(15, 50) * 100)}% increase',
      'thinking a 20% decrease followed by a 20% increase gets you back where you started. 100 × 0.8 × 1.2 = 96, not 100.')
 Q('L1', 'Write 0.6 as a percentage.', R('0.6') * 100, 'pct', h=f'0.6 × 100 = {N(60)}%')
-Q('L1', 'Write 45% as a fraction in simplest form.', R(45, 100), 'frac', simplest=True, h=f'45/100 = {N(R(45, 100), frac=True)}')
+Q('L1', 'Write 45% as a fraction in simplest form.', R(45, 100), 'frac', form='fraction', simplest=True, h=f'45/100 = {N(R(45, 100), frac=True)}')
 Q('L1', 'Find 30% of 250.', R(30, 100) * 250, h=f'0.3 × 250 = {N(75)}')
 Q('L1', 'Write 18 out of 40 as a percentage.', R(18, 40) * 100, 'pct', h=f'18 ÷ 40 × 100 = {N(45)}%')
 Q('L1', 'Find 12.5% of $64.', R('0.125') * 64, 'money', h=f'0.125 × 64 = {money(8)}')
@@ -740,7 +744,8 @@ Q('L2', 'A rectangle has a perimeter of 50 cm and a length of 16 cm. Find its wi
 Q('L2', 'A square field has a perimeter of 2.4 km. Find its side length, in metres.', R('2.4') * 1000 / 4, unit_='m', strat='Convert units first', h='2.4 km = 2400 m; 2400 ÷ 4 = 600 m')
 Q('L2', 'Find the perimeter, in centimetres, of a rectangle 1.2 m long and 45 cm wide.', 2 * (R('1.2') * 100 + 45), unit_='cm', strat='Convert units first', h='1.2 m = 120 cm; 2 × (120 + 45) = 330 cm')
 LW, LH, LX, LY = 8, 6, 3, 2  # the room: LW by LH, with an LX by LY corner removed (top right)
-Q('L2', f'An L-shaped room is a {LW} m by {LH} m rectangle with a {LX} m by {LY} m rectangle removed from one corner. Find the perimeter of the room, in metres.', R(2 * (LW + LH)), unit_='m', strat='Spot the structure',
+Q('L2', f'An L-shaped room is an {LW} m by {LH} m rectangle with a {LX} m by {LY} m rectangle removed from one corner. Find the perimeter of the room, in metres.', R(2 * (LW + LH)), unit_='m', strat='Spot the structure',
+  idq=f'An L-shaped room is a {LW} m by {LH} m rectangle with a {LX} m by {LY} m rectangle removed from one corner. Find the perimeter of the room, in metres.',
   fig=f_rectil([[0, 0], [LW, 0], [LW, LH - LY], [LW - LX, LH - LY], [LW - LX, LH], [0, LH]], [f'{LW} m', None, f'{LX} m', f'{LY} m', None, f'{LH} m']),
   h='Moving the two inner sides out to the corner gives the full 8 m by 6 m rectangle: 2 × (8 + 6) = 28 m')
 wq = solve(Eq(2 * (2 * w + w), 42), w)[0]
@@ -1679,6 +1684,7 @@ def item(e):
     if e.get('idq'): o['idq'] = e['idq']
     if e.get('mixed'): o['mixed'] = True
     if e.get('simplest'): o['simplest'] = True
+    if e.get('form'): o['form'] = e.get('form')
     if e['kind'] == 'word': o['kind'] = 'word'; o['accept'] = [e['a']] + e['alts']
     if e['strategy']: o['strategy'] = e['strategy']
     if e['fig']: o['fig'] = e['fig']
@@ -1713,8 +1719,9 @@ def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 def old_id(e): return 's4-' + hash_id('s4|' + e['replaces']) if e.get('replaces') else qid(e)
 def atype(e):
     if e['kind'] == 'word': return 'word (`kind: "word"`, accept list)'
-    if e['mixed']: return 'mixed number (`mixed: true`)'
-    if e['simplest']: return 'fraction, simplest form (`simplest: true`)'
+    if e['mixed']: return 'mixed number (`mixed: true`' + (', `form: "mixed"`' if e.get('form') == 'mixed' else '') + ')'
+    if e['simplest']: return 'fraction, simplest form (`simplest: true`' + (', `form: "fraction"`' if e.get('form') == 'fraction' else '') + ')'
+    if e.get('form') == 'fraction': return 'fraction (`form: "fraction"`)'
     return {'frac': 'fraction', 'deg': 'number (degrees)', 'pct': 'number (per cent)', 'pi': 'exact, in terms of π', 'round': 'rounded'}.get(e['kind'], 'number')
 def phase2c_part():
     ch = [e for e in BANK if e['c2']]
@@ -1755,7 +1762,8 @@ def review_part():
 
 # What students type, per question type: (start of the question, form, accepted?). The forms of the PR #22 follow-up,
 # Phase 2c: the answer types of docs/marking-2a.md (True = right, False = not right, 'simplest' = the "simplest form"
-# reply, which is not right and not a mistake).
+# reply, 'fraction' = "Give it as a fraction.", 'mixed' = "Give it as a mixed number."; the replies are not right and not
+# a mistake).
 STUDENT_FORMS = [
     ('Write 72 as a product', '3²×2³', True), ('Write 72 as a product', '3^2*2^3', True), ('Write 72 as a product', '2³·3²', True),
     ('Write 72 as a product', '3^2·2^3', True), ('Write 72 as a product', '2×2×2×3×3', False),
@@ -1768,7 +1776,7 @@ STUDENT_FORMS = [
     ('Adult tickets cost', '100−(2x+3y)', True), ('Adult tickets cost', '100-(2x+3y)', True), ('Adult tickets cost', '-(2x+3y)+100', True),
     ('Adult tickets cost', '100-2x-3y', True), ('Adult tickets cost', '100-(2x-3y)', False),
     ('A pen costs p dollars', '3(p+6)', True), ('A pen costs p dollars', '3(6+p)', True), ('A pen costs p dollars', '3p+18', True),
-    ('Work out 2/3 ÷ 4/9.', '3/2', True), ('Work out 2/3 ÷ 4/9.', '1.5', True), ('Work out 2/3 ÷ 4/9.', '1 1/2', True),
+    ('Work out 2/3 ÷ 4/9.', '3/2', 'mixed'), ('Work out 2/3 ÷ 4/9.', '1.5', 'mixed'), ('Work out 2/3 ÷ 4/9.', '1 1/2', True),
     ('Expand 4(x + 6).', '4(x+6)', False),
     # Phase 1b: π, rounding, ratios and probability (docs/s4-questions-review.md, inventory)
     ('A circle has a radius of 5 cm. Find its circumference', '10π', True), ('A circle has a radius of 5 cm. Find its circumference', '10pi', True),
@@ -1789,11 +1797,14 @@ STUDENT_FORMS = [
     ('A shape is a rectangle 10 cm long and 6 cm wide', '60+9π', False),
     # Phase 2c: mixed numbers (mixed: true)
     ('Work out 2/3 ÷ 4/9.', '1½', True), ('Work out 2/3 ÷ 4/9.', '2 1/2', False), ('Work out 2/3 ÷ 4/9.', '11/2', False),
-    ('Work out 2/3 ÷ 4/9.', '1 2/4', True), ('Work out 2/3 ÷ 4/9.', '6/4', True), ('Work out 2/3 ÷ 4/9.', '2/3', False),  # mixed: true does not ask for simplest form (docs/marking-2a.md)
+    ('Work out 2/3 ÷ 4/9.', '1 2/4', True), ('Work out 2/3 ÷ 4/9.', '6/4', 'mixed'), ('Work out 2/3 ÷ 4/9.', '2/3', False),  # mixed: true does not ask for simplest form (docs/marking-2a.md); form "mixed": an improper fraction gets the reply
+    ('Work out 2/3 ÷ 4/9.', '1 and 1/2', True), ('Work out 2/3 ÷ 4/9.', '1.6', False),
     # Phase 2c: simplest form (simplest: true): the right value not simplified gets the nudge; a decimal is still right
     ('Work out 3/4 × 8/9.', '2/3', True), ('Work out 3/4 × 8/9.', '24/36', 'simplest'), ('Work out 3/4 × 8/9.', '6/9', 'simplest'),
     ('Work out 3/4 × 8/9.', '3/2', False), ('Write 0.45 as a fraction', '9/20', True), ('Write 0.45 as a fraction', '45/100', 'simplest'),
-    ('Write 0.45 as a fraction', '0.45', True), ('Write 45% as a fraction', '9/20', True), ('Write 45% as a fraction', '45/100', 'simplest'),
+    ('Write 0.45 as a fraction', '0.45', 'fraction'), ('Write 45% as a fraction', '0.45', 'fraction'), ('Write 45% as a fraction', '9/20', True),
+    ('Work out 1/2 + 2/3 × 3/8.', '0.75', 'fraction'), ('Work out 1/2 + 2/3 × 3/8.', '3/4', True), ('Work out 1/2 + 2/3 × 3/8.', '0.7', False),
+    ('A recipe needs 3/4 of a cup', '0.5', 'fraction'), ('A recipe needs 3/4 of a cup', '1/2', True), ('Write 45% as a fraction', '45/100', 'simplest'),
     ('Write 45% as a fraction', '20/9', False), ('What fraction of an hour is 25 minutes?', '5/12', True),
     ('What fraction of an hour is 25 minutes?', '25/60', 'simplest'), ('What fraction of an hour is 25 minutes?', '10/24', 'simplest'),
     ('Write 0.636363…', '7/11', True), ('Write 0.636363…', '63/99', 'simplest'), ('Write 0.2333…', '7/30', True), ('Write 0.2333…', '21/90', 'simplest'),
@@ -1872,6 +1883,12 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False, link
     wbad = [qid(e) for e in bank if e['kind'] == 'word' and not (e['w'] and len(e['alts']) >= 1)]
     mbad = [qid(e) for e in bank if (e['mixed'] or e['simplest']) and e['kind'] != 'frac']
     chk('answer types (Phase 2c): every word answer has other correct forms and typical wrong forms; mixed and simplest only on fraction answers', not wbad and not mbad, '; '.join(wbad + mbad))
+    fbad = [qid(e) for e in bank if ('as a fraction' in e['q']) != (e.get('form') == 'fraction')]
+    fbad += [f"{qid(e)} decimal alt {z}" for e in bank if e.get('form') for z in e['alts'] if re.fullmatch(r'-?\d*\.\d+', z)]
+    fbad += [f"{qid(e)} form mixed: alt {z}" for e in bank if e.get('form') == 'mixed' for z in e['alts'] if re.fullmatch(r'-?\d+/\d+', z)]
+    fbad += [qid(e) for e in bank if e.get('form') == 'mixed' and not e['mixed']]
+    chk('answer types (PR #28 review): form "fraction" exactly on the questions that say "as a fraction", none with a decimal alt; form "mixed" only with mixed: true, with no improper fraction or decimal alt',
+        not fbad and sum(e.get('form') == 'fraction' for e in bank) >= 5 and any(e.get('form') == 'mixed' for e in bank), '; '.join(fbad[:6]))
     sbad = [qid(e) for e in bank if e['kind'] == 'frac' and ('simplest form' in e['q']) != bool(e['simplest'])]
     chk('answer types (Phase 2c): simplest: true exactly on the fraction questions that say "simplest form"', not sbad, '; '.join(sbad))
     # IDs: a reworded question keeps the ID of its old text; a replaced one gets a new ID (listed in the Phase 2c section)
@@ -1914,11 +1931,11 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False, link
                          capture_output=True, text=True, encoding='utf-8')
     try: got = json.loads(pf_.stdout)
     except Exception: got = None
-    # want: True = right, False = not right, 'simplest' = the "simplest form" reply (not right, not a mistake)
+    # want: True = right, False = not right, 'simplest', 'fraction' or 'mixed' = that reply (not right, not a mistake)
     exp_ = lambda want: 'right' if want is True else want
     bad = [] if got is None else [f"{e['q'][:30]}: {f_} -> {g_}, expected {exp_(want) if want is not False else 'not right'}" for (e, f_, want), g_ in zip(rows, got)
                                   if (g_ == 'right') != (want is True) or (isinstance(want, str) and g_ != want)]
-    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets, 10π, 10×π, 9π/2, 31.4, 3 : 4, 0.25 and 1/4 accepted; 31.42, 4:3 rejected; Phase 2c: "1 1/2", "1½", "3/2" and "1.5" right for a mixed number; "24/36" gets the simplest-form reply; "Isosceles" and "isosceles triangle" right, "isoceles" wrong)',
+    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets, 10π, 10×π, 9π/2, 31.4, 3 : 4, 0.25 and 1/4 accepted; 31.42, 4:3 rejected; Phase 2c: "1 1/2" and "1½" right for a mixed number, "3/2" and "1.5" get the mixed-number reply; "0.45" and "0.75" get the fraction reply; "24/36" gets the simplest-form reply; "Isosceles" and "isosceles triangle" right, "isoceles" wrong)',
         got is not None and not bad and not miss, f"{bad[:4]} {('not found: ' + ', '.join(miss)) if miss else ''} {(pf_.stderr or '')[-200:] if got is None else ''}")
     chk('content/s4.js equals the --write output', content_text == content_js(units, bank))
     mm = S4_RE.search(html_text)
