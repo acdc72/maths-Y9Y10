@@ -375,6 +375,21 @@ def course_checks(pg, tag=''):
         back_to_y9(pg)
     else:
         okt(True, 'Phase 2b-3: this page has no grid map or squares figures yet (main before Phase 2b-3): nothing to check')
+    # Phase 3a-1 (docs/courses-design.md 3): every figure of the Stage 2 course (s2, not ready: opened here as the tests open
+    # the fixture courses) under the same rules as the Phase 2b-2 number lines: no label on another label, a tick, a dot or
+    # the axis; every text inside the viewBox. On --live before Phase 3a-1 there is nothing to check.
+    if pg.evaluate("!!courseById('s2')"):
+        pg.evaluate("courseById('s2').ready=true;switchCourse('s2')"); pg.wait_for_function("ACTIVE.id==='s2'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_s2 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        ms2 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('s2-')]; os2 = [f for f in pg.evaluate(OWN) if f['id'].startswith('s2-')]
+        bads2 = [(f['id'], m) for f in ms2 + os2 for m in f['bad']]
+        for i, m in bads2: print(f'  {i}: {m}')
+        okt(n_s2 >= 3 and len(ms2) == n_s2 and len(os2) == n_s2 and not bads2,
+           f'Stage 2: every s2 figure ({len(ms2)} of {n_s2} number lines, {sum(f["n"] for f in ms2)} labels) has no label on another label, a tick, a dot or the axis' + (f' — {len(bads2)} problems' if bads2 else ''))
+        MEAS['s2' + tag] = geo_checks(pg, 's2-', okt, 'Stage 2')
+        pg.evaluate("courseById('s2').ready=false"); back_to_y9(pg)
+    else:
+        okt(True, 'Stage 2: this page has no s2 course yet (main before Phase 3a-1): nothing to check')
 
 def back_to_y9(pg):
     pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)

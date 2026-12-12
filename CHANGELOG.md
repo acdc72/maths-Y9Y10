@@ -3,6 +3,39 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-13 — Phase 3a-1: Stage 2 course, units 1–8 — PR #31, branch `feature/stage2-3a1`
+- **New course `s2`, "Years 3–4 Review"** (`docs/courses-design.md` Part 3), from the owner's Stage 2 content map
+  (kept out of the repo). All 23 units are in the spec; units 1–8 (Number and algebra) are built: 176 questions
+  (8 L1 + 8 L2 + 6 L3 a unit), 3–4 Summary cards a unit with a worked example and a common mistake. A practice set is
+  6 L1 + 5 L2 + 4 L3. No map example is copied.
+- **Every Level 3 question is multiple choice**: 5 different options built from real mistakes, one right, key A–E
+  spread A 7, B 11, C 11, D 12, E 7 across the 48; the hint is a worked solution that ends with the right option.
+- **Hidden** (`ready: false`): never offered, opened or synced; only the tests open it. The home card of a unit with a
+  `part` shows its year ("Year 3", "Year 4"); Year 9 and s4 screens are unchanged (Year 9 pixels suite).
+- **One source**: `tests/sympy_s2_bank.py --write` writes `content/s2.js`, its version in `COURSES` and the generated
+  part of `docs/s2-questions-review.md`. It reuses the s4 helpers; `content/s4.js`, the s4 version and
+  `docs/s4-questions-review.md` are byte-identical.
+- **Numbers** of 4+ digits use a narrow no-break space (U+202F) so they never break over two lines. Typed forms 4307,
+  4 307, 4,307, .7, $5.75 and 5.75 and the word variants are right. **No marking change** (no `docs/marking-3a1.md`).
+- **Figures**: three number lines in unit 3 (existing type). No question lacks a figure it needs; no figure type gap.
+- **Tests**: new `sympy_s2_bank.py` (28 checks, 8 deliberate faults), `s2-bank.test.js` (28 checks, 6 faults) and
+  `s2_ui.py` (136 checks); `figure_labels_ui.py` checks the s2 number lines in both fonts; the three s2 suites use
+  origin/main's copy with `--live`, like s4 (against today's live page each prints "nothing to check").
+- **Test results**: local 67/67 suites (64 + 3 new). Baseline on main d16f799: local 64/64, live 65/65. `sympy_s4_bank.py` 31/31 with `content/s4.js` and `docs/s4-questions-review.md` unchanged.
+- Docs: `docs/s2-questions-review.md` (new), `docs/courses-design.md` Part 3, README, tests/README, CLAUDE.md.
+- **PR #31 review fixes** (no question text, answer, option or key changed; every ID unchanged):
+  - `keypad: false` for s2: no maths keypad and no "Tip: you can also type …" line on its Practice and Review mistakes
+    cards. Year 9 and s4 unchanged (`y9_pixels_ui.py`; new `s4_ui.py` check that the keypad is still there).
+  - 8 comma forms for the two word answers with "thousand" ("twenty-three thousand, nine hundred and six").
+  - 60 noun alts on 26 typed count questions ("1 marble", "1 marbles", "20 hundreds", "6 rows"). Cross-check
+    collisions 0.
+  - Strategy tags: "Number line", "Think about the remainder", "Scaling" and "Work step by step" added; 17 questions
+    retagged (listed in the PR).
+  - Unit 8 card "Scaling up": the mistake line now reads "Adding instead of multiplying: 12 apples are 3 groups of 4,
+    so the cost is 3 × $3 = $9, not $3 + $8 = $11."
+  - Tests: `s2-bank.test.js` 29 (comma and noun forms), `s2_ui.py` 152 (no keypad in Practice and Review mistakes),
+    `s4_ui.py` 257 (the keypad is still there). Local run 67/67 suites; Year 9 pixels 25/25.
+
 ## 2026-12-12 — Phase 2b-3: grid maps, squares and side-by-side columns (engine only) — PR #30, branch `feature/figures-2b3`
 - **Two new figure types and one column addition** for `renderFig` in `index.html`, for Stages 2 and 3
   (`docs/figures-2b3.md`):

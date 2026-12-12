@@ -1,0 +1,168 @@
+// Stage 2 course bank (Phase 3a-1: units 1-8) as the app sees it: content/s2.js loaded through registerCourseContent
+// (docs/courses-design.md section 3, docs/s2-questions-review.md). Registry (s2 not ready: never offered, opened at
+// start-up, or shown in the Parent view), counts, units, parts and years, IDs (unique, "s2-" + hashId("s2|" + q), no Year 9
+// or s4 ID, equal to the review list, unchanged from the base ref's content/s2.js), multiple choice (every L3, 5 different
+// options, key A-E, keys spread 5-12 per letter, never marked from typed text), every answer and alt accepted, the
+// student forms of a sample of questions per unit (4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words with and without
+// "and" and hyphens), cross-check collisions within each unit and level = 0, hints, strategy tags, Summary cards, the
+// practice set (6 L1 + 5 L2 + 4 L3), every figure drawn with no error and the answer not in its alt text. Deliberate
+// faults: a duplicate ID, a wrong key, two equal options, a wrong level count, a changed ID, s2 made ready (offered).
+// The base ref: S2_BASE_REF if set, else origin/main; when it has no content/s2.js (before the merge) the ID-stability
+// check is skipped with a note. The sympy side (every answer, alt and option recomputed, the version, the generated
+// files) is tests/sympy_s2_bank.py.
+// Usage: [S2_BASE_REF=<ref>] node s2-bank.test.js [path/to/index.html]   (default: ../index.html)
+const fs = require("fs"), path = require("path"), { execSync } = require("child_process");
+const ROOT = path.join(__dirname, "..");
+const h = fs.readFileSync(process.argv[2] || path.join(ROOT, "index.html"), "utf8");
+const code = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/, "");
+let pass = 0, fail = 0;
+const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
+const done = () => { console.log(`RESULT ${pass}/${pass + fail}`); process.exit(fail ? 1 : 0); };
+if (!/\{id:'s2',/.test(code)) { ok(true, "this index.html has no s2 course yet (main before Phase 3a-1): nothing to check"); done(); }
+
+function boot(src, store = {}) {
+  const raw = {}, timers = [];
+  const el = id => raw[id] || (raw[id] = { id, style: {}, textContent: "", innerHTML: "", value: "", className: "", classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, append() {}, appendChild() {}, querySelectorAll: () => [] });
+  const document = { getElementById: el, querySelector: () => ({ style: {}, classList: { toggle() {}, add() {}, remove() {} } }), querySelectorAll: () => [],
+    createElement: t => ({ tag: t, style: {}, className: "", textContent: "", innerHTML: "", append() {}, classList: { add() {} }, appendChild() {}, setAttribute() {}, remove() {} }),
+    head: { appendChild() {} }, body: { appendChild() {}, classList: { toggle() {}, contains: () => false, add() {}, remove() {} } } };
+  const A = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", "setTimeout", src +
+    ";return {COURSES,courseById,readyCourses,coursePickHtml,switchCourse,parentCourses,registerCourseContent,useCourse,pickQuestions,markAnswer,isCorrect,normalise,singleNumber,renderFig,figAlt,hashId,get ACTIVE(){return ACTIVE},get CHAPTERS(){return CHAPTERS}};")(
+    document, { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, undefined, { scrollTo() {} }, {}, { log() {}, warn() {}, error() {} },
+    { hostname: "localhost", search: "" }, (f, ms) => { timers.push(f); return 0; });
+  return { A, timers };
+}
+const { A: app, timers } = boot(code, { courseCurrent: "s2" });
+const C = app.courseById("s2");
+const CONTENT = fs.readFileSync(path.join(ROOT, "content", "s2.js"), "utf8");
+
+// ---------- registry: s2 is in COURSES but not ready, so no student can reach it
+ok(C && C.ready === false && C.title === "Years 3–4 Review" && C.navTitle === "Years 3–4" && C.short === "Years 3–4" && C.file === "content/s2.js" && C.unitWord === "units"
+  && app.COURSES.map(c => c.id).join() === "y9,s4,s2", "registry: s2 after s4, \"Years 3–4 Review\" (short \"Years 3–4\"), from content/s2.js, ready: false");
+const hiddenBad = A => {
+  const out = [], c = A.courseById("s2");
+  if (A.readyCourses().includes(c)) out.push("in readyCourses");
+  if (/data-course="s2"/.test(A.coursePickHtml())) out.push("in the course picker");
+  if (A.parentCourses({ courses: { s2: { progress: { 1: true } } } }).includes(c)) out.push("in the Parent view's courses");
+  return out;
+};
+ok(!hiddenBad(app).length, "hidden: s2 is not in readyCourses, not in the course picker and not in the Parent view (even for a student whose courseIds has s2)");
+ok(timers.length === 0 && app.ACTIVE.id === "y9", "hidden: courseCurrent = s2 in localStorage does not open s2 at start-up (Year 9 stays open, no switch is scheduled)");
+let sw = null;
+app.switchCourse("s2").then(r => { sw = r; });
+setTimeout(() => {
+  ok(sw === false && app.ACTIVE.id === "y9", "hidden: switchCourse('s2') is refused (returns false) and Year 9 stays open");
+  // the student never syncs, saves or counts toward the daily goal in s2: every save and sync goes through ACTIVE, which can never be s2
+  ok(!/courseById\('s2'\)|ACTIVE\.id==='s2'/.test(code) && /if\(!c\|\|!c\.ready\|\|c===ACTIVE\|\|courseBusy\)return false;/.test(code)
+    && /const c=courseById\(localGet\('courseCurrent'\)\);if\(c&&c\.ready/.test(code) && /if\(!c\|\|!c\.ready\)continue;/.test(code),
+    "hidden: every route into a course checks ready (switchCourse, start-up, the Parent view's course documents); no code names s2, so saved progress, the daily goal and the dual write never see it");
+  // ---------- content
+  new Function("registerCourseContent", CONTENT)(app.registerCourseContent);
+  app.useCourse(C);
+  const U = app.CHAPTERS, Q = U.flatMap(u => u.questionPool);
+  const STRAT = ["Working backwards", "Bar model", "List systematically", "Spot the structure", "Draw a diagram", "Guess and check", "Convert units first",
+    "Count in layers / Visualise", "Count the opposite", "Write an equation", "Use a formula", "Use the complement",
+  "Number line", "Think about the remainder", "Scaling", "Work step by step"];
+  const TITLES = ["Whole numbers to 9 999", "Larger numbers; 10, 100, 1000 times as large", "Decimals to hundredths", "Strategies to 3 digits; equality",
+    "Regrouping to 1000+; money", "Patterns; facts of 2, 4, 5, 10", "All facts to 10 × 10; division", "Related multiples; missing values"];
+  const PART = ["A", "B", "B", "A", "B", "A", "B", "B"], YEAR = { A: "Year 3", B: "Year 4", "A/B": "Years 3–4" };
+  const NU = TITLES.length, NQ = NU * 22;
+  const countsOk = units => units.length === NU && units.every(u => ["L1", "L2", "L3"].every((l, i) => u.questionPool.filter(q => q.s === l).length === [8, 8, 6][i]));
+  ok(countsOk(U) && Q.length === NQ, `counts: ${NU} units × (8 L1 + 8 L2 + 6 L3) = ${NQ} questions (${Q.length})`);
+  ok(U.map(u => u.title).join("|") === TITLES.join("|") && U.map(u => u.part).join() === PART.join() && U.every(u => u.year === YEAR[u.part]) && U.map(u => u.id).join() === "1,2,3,4,5,6,7,8"
+    && U.every((u, i) => u.num === "Unit " + (i + 1)) && U.every(u => /^MA2-/.test(u.outcome) && u.strand === "Number and algebra"),
+    "units: units 1–8 in order with their titles, outcomes, strand, part (A, B) and year (Year 3, Year 4)");
+  ok(C.pick && C.pick.L1 === 6 && C.pick.L2 === 5 && C.pick.L3 === 4 && C.levelNames.L1 === "Level 1 — School level" && C.levelNames.L2 === "Level 2 — Two-step" && C.levelNames.L3 === "Level 3 — OC level",
+    "levels: practice set 6 L1 + 5 L2 + 4 L3; level names School level, Two-step, OC level");
+  // IDs
+  const ids = Q.map(q => q.id), y9 = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "ids-y9.json"), "utf8")).ids.map(x => x.id));
+  const idsOk = qs => { const s = qs.map(q => q.id); return new Set(s).size === s.length && qs.every(q => q.id === "s2-" + app.hashId("s2|" + (q.idq || q.q)) && /^s2-[0-9a-z]{7}$/.test(q.id)); };
+  ok(idsOk(Q) && !ids.some(i => y9.has(i)), `IDs: ${new Set(ids).size} unique, each "s2-" + hashId("s2|" + text), none is a Year 9 ID`);
+  const DOC = fs.readFileSync(path.join(ROOT, "docs", "s2-questions-review.md"), "utf8").split("<!-- generated by tests/sympy_s2_bank.py --write: everything below this line -->")[1] || "";
+  const docIds = [...DOC.matchAll(/^#### `(s2-[0-9a-z]{7})`/gm)].map(m => m[1]);
+  ok(docIds.join() === ids.join(), `IDs: the review list has the same ${docIds.length} IDs in the same order`);
+  const ref = process.env.S2_BASE_REF || "origin/main";
+  let base = null; try { base = execSync(`git show ${ref}:content/s2.js`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) {}
+  const stable = (now, baseText) => { let old = []; new Function("registerCourseContent", baseText)(x => { old = x.units.flatMap(u => u.questionPool.map(q => "s2-" + app.hashId("s2|" + (q.idq || q.q)))); });
+    const have = new Set(now); return { n: old.length, gone: old.filter(i => !have.has(i)) }; };
+  if (base === null) ok(true, `IDs: ${ref} has no content/s2.js yet (before the merge of Phase 3a-1): the ID-stability check is skipped`);
+  else { const st = stable(ids, base); ok(!st.gone.length, `IDs: every ID in ${ref}'s content/s2.js (${st.n}) is still here` + (st.gone.length ? " — gone: " + st.gone.slice(0, 3).join(", ") : "")); }
+  // multiple choice
+  const MCL = ["A", "B", "C", "D", "E"];
+  const mcBad = qs => qs.flatMap(q => {
+    const out = [];
+    if ((q.s === "L3") !== Array.isArray(q.mc)) out.push(`${q.id}: ${q.s} ${q.mc ? "is" : "is not"} multiple choice`);
+    if (q.mc && (q.mc.length !== 5 || new Set(q.mc).size !== 5)) out.push(`${q.id}: not 5 different options`);
+    if (q.mc && !MCL.includes(q.a)) out.push(`${q.id}: key ${q.a}`);
+    if (q.mc && !q.h.includes(`answer is ${q.a}: ${q.mc[MCL.indexOf(q.a)]}`)) out.push(`${q.id}: the hint does not name option ${q.a}`);
+    return out; });
+  ok(!mcBad(Q).length, "multiple choice: every L3 question and no other; 5 different options; a key A–E; the hint names the keyed option" + (mcBad(Q).length ? " — " + mcBad(Q).slice(0, 3).join("; ") : ""));
+  const keys = Object.fromEntries(MCL.map(L => [L, Q.filter(q => q.mc && q.a === L).length]));
+  ok(Object.values(keys).every(n => n >= 5 && n <= 12), "key spread: each of A–E is the key 5 to 12 times across the 48 L3 questions (" + MCL.map(L => L + " " + keys[L]).join(", ") + ")");
+  ok(Q.filter(q => q.mc).every(q => [q.a, ...q.mc, "A", "B"].every(t => app.markAnswer(t, q) === "wrong")), "multiple choice: typed text is never marked right (an option, its letter or the key)");
+  // marking
+  const typed = Q.filter(q => !q.mc);
+  const notAcc = typed.flatMap(q => [q.a, ...(q.alts || [])].filter(z => app.markAnswer(z, q) !== "right").map(z => `${q.id} "${z}"`));
+  ok(!notAcc.length, `marking: every typed answer and alt is right (${typed.length} questions, ${typed.reduce((n, q) => n + 1 + (q.alts || []).length, 0)} forms)` + (notAcc.length ? " — not: " + notAcc.slice(0, 4).join(", ") : ""));
+  const forms = q => { const a = String(q.a), out = [];
+    if (q.kind === "word") { for (const w of q.accept) out.push([w, true], [w.toUpperCase(), true], [w.replace(/-/g, " "), true]); out.push([a + "s", false]); return out; }
+    if (/^\$/.test(a)) { const v = a.slice(1).replace(/\u202f/g, ""); const d = (+v).toFixed(2); return [[a, true], [v, true], ["$" + d, true], [d, true], ["$" + (+v + 1).toFixed(2), false]]; }
+    const v = a.replace(/\u202f/g, "");
+    if (/^\d{4,}$/.test(v)) out.push([v, true], [v.replace(/\B(?=(\d{3})+$)/g, " "), true], [v.replace(/\B(?=(\d{3})+$)/g, ","), true], [a, true]);
+    if (/^0\.\d+$/.test(v)) out.push([v, true], [v.slice(1), true]);
+    out.push([String(+v + 1), false]); return out; };
+  const sample = U.flatMap(u => { const t = u.questionPool.filter(q => !q.mc); return [...t.filter(q => q.kind === "word" || /^\$|^0\.|\d\u202f\d/.test(q.a)), ...t.slice(0, 3)]; });
+  const fbad = [...new Set(sample)].flatMap(q => forms(q).filter(([f, w]) => (app.markAnswer(f, q) === "right") !== w).map(([f, w]) => `${q.id} "${f}" ${w ? "not right" : "right"}`));
+  // PR #31 review: a comma after "thousand" (every word answer with more words after it), and "<answer> <noun>" (the
+  // question's own noun, singular and plural) on a sample of count questions; a wrong number or another noun stays wrong
+  const comma = typed.filter(q => q.kind === "word" && /thousand /.test(q.a)).flatMap(q => q.accept.filter(w => /thousand /.test(w))
+    .flatMap(w => [[q, w.replace("thousand ", "thousand, "), true], [q, w.replace("thousand ", "thousand, ").toUpperCase(), true]]));
+  const NOUN = [["How many marbles are left over?", ["1 marble", "1 marbles"], ["2 marbles", "1 apples"]],
+    ["How many hundreds are in 2", ["20 hundreds", "20 hundred"], ["200 hundreds", "20 tens"]],
+    ["How many rows are there?", ["6 rows", "6 row"], ["9 rows", "6 chairs"]],
+    ["How many people are on the bus now?", ["60 people", "60 person"], ["61 people"]],
+    ["How many points does she have now?", ["3 480 points", "3480 points", "3,480 points"], ["3 450 points"]],
+    ["How many 5c coins make $1?", ["20 coins", "20 coin"], ["20 cents"]]];
+  const nounF = NOUN.flatMap(([t, yes, no]) => { const q = typed.find(z => z.q.startsWith(t) || z.q.includes(t)); return q ? [...yes.map(f => [q, f, true]), ...no.map(f => [q, f, false])] : [[null, t, true]]; });
+  const nbad = [...comma, ...nounF].filter(([q, f, w]) => !q || (app.markAnswer(f, q) === "right") !== w).map(([q, f, w]) => `${q ? q.id : "missing"} "${f}" ${w ? "not right" : "right"}`);
+  ok(comma.length >= 8 && nounF.length >= 20 && !nbad.length, `student forms (PR #31 review): ${comma.length} comma forms ("twenty-three thousand, nine hundred and six") and ${nounF.length} noun forms ("1 marble", "1 marbles", "20 hundreds", "6 rows"; "1 apples" and "2 marbles" wrong)` + (nbad.length ? " — " + nbad.slice(0, 4).join(", ") : ""));
+  ok(!fbad.length, `student forms: ${[...new Set(sample)].length} sample questions (every word, money, decimal and 4+ digit answer, and the first 3 of each unit): 4307, 4 307, 4,307; $5.75, 5.75; 0.7, .7; words in capitals and without hyphens; one more is wrong` + (fbad.length ? " — " + fbad.slice(0, 4).join(", ") : ""));
+  const col = [];
+  for (const u of U) for (const l of ["L1", "L2"]) { const g = u.questionPool.filter(q => q.s === l);
+    for (const q of g) for (const o of g) { if (q === o || !app.isCorrect(o.a, q)) continue;
+      const same = [q.a, ...(q.alts || [])].some(z => app.normalise(z) === app.normalise(o.a) || (app.singleNumber(z) !== null && app.singleNumber(z) === app.singleNumber(o.a)));
+      if (!same) col.push(`${u.num} ${l}: ${o.id} accepted for ${q.id}`); } }
+  ok(!col.length, `cross-check: within each unit and level no typed question accepts another's answer (${col.length} collisions)`);
+  // hints, strategies, cards
+  ok(Q.every(q => typeof q.h === "string" && q.h.trim().length > 10), "hints: every question has a worked hint");
+  ok(Q.every(q => STRAT.includes(q.strategy)), "strategy tags: every question has one of the 16 tags (the content map's 12, its 3 unit strategies, Work step by step)");
+  ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 4 && u.concepts.every(c => /class="worked"/.test(c.detail) && /class="tip"/.test(c.detail))), "Summary cards: 3 or 4 per unit, each with a worked example and a common mistake");
+  // practice set
+  let pickOk = true;
+  for (const u of U) for (let k = 0; k < 5; k++) { const s = app.pickQuestions(u.questionPool), n = l => s.filter(q => q.s === l).length;
+    if (s.length !== 15 || n("L1") !== 6 || n("L2") !== 5 || n("L3") !== 4 || new Set(s.map(q => q.id)).size !== 15) pickOk = false; }
+  ok(pickOk, "practice set: 15 different questions per unit, 6 L1 + 5 L2 + 4 L3 (5 draws per unit)");
+  // figures
+  const figs = Q.filter(q => q.fig);
+  const figBad = figs.flatMap(q => { try { const s = app.renderFig(q.fig), alt = app.figAlt(q.fig) || "", ans = q.mc ? q.mc[MCL.indexOf(q.a)] : q.a;
+      const out = []; if (!/<svg/.test(s) || /NaN|undefined/.test(s)) out.push(`${q.id}: not drawn`);
+      if (new RegExp("(^|[^\\d.])" + ans.replace(/[.$]/g, "\\$&") + "(?![\\d])").test(alt)) out.push(`${q.id}: the answer ${ans} is in the alt text`);
+      if (!/^(R|H)$/.test(q.fig.need)) out.push(`${q.id}: need ${q.fig.need}`);
+      return out; } catch (e) { return [`${q.id}: ${e.message}`]; } });
+  ok(figs.length >= 3 && figs.every(q => q.fig.t === "numberline") && !figBad.length, `figures: ${figs.length} number lines, each drawn with no error, R or H, the answer not in its alt text` + (figBad.length ? " — " + figBad.join("; ") : ""));
+  // ---------- deliberate faults
+  const clone = () => JSON.parse(JSON.stringify(U));
+  const f1 = clone(); f1[0].questionPool[1].q = f1[0].questionPool[0].q; f1[0].questionPool[1].id = f1[0].questionPool[0].id;
+  ok(!idsOk(f1.flatMap(u => u.questionPool)), "deliberate fault: a duplicate ID is caught");
+  const f2 = clone(), m2 = f2.flatMap(u => u.questionPool).find(q => q.mc); m2.a = m2.a === "A" ? "B" : "A";
+  ok(mcBad(f2.flatMap(u => u.questionPool)).length > 0, "deliberate fault: a wrong key (the hint names another option) is caught");
+  const f3 = clone(), m3 = f3.flatMap(u => u.questionPool).find(q => q.mc); m3.mc[1] = m3.mc[0];
+  ok(mcBad(f3.flatMap(u => u.questionPool)).length > 0, "deliberate fault: two equal options are caught");
+  const f4 = clone(); f4[2].questionPool = f4[2].questionPool.filter((q, i) => i !== 0);
+  ok(!countsOk(f4), "deliberate fault: a wrong level count is caught");
+  if (base !== null) { const st = stable(ids.slice(1).concat(["s2-0000000"]), base); ok(st.gone.length === 1, "deliberate fault: a changed ID is caught by the stability check"); }
+  else ok(stable(ids.slice(1), CONTENT).gone.length === 1, "deliberate fault: a changed ID is caught by the stability check (run against this branch's own content/s2.js)");
+  const { A: open } = boot(code.replace(/(\{id:'s2',[^}]*?)ready:false/, "$1ready:true"));
+  ok(hiddenBad(open).length === 3, "deliberate fault: s2 made ready is caught (it would be in readyCourses, the picker and the Parent view)");
+  done();
+}, 30);
