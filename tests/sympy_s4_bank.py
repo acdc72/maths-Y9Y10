@@ -145,16 +145,32 @@ def card(icon, title, summary, idea, worked, mistake):
     CUR['concepts'].append(dict(icon=icon, title=title, summary=summary,
         detail=f'<p>{idea}</p><div class="worked">{worked}</div><div class="tip">{mistake[0].upper() + mistake[1:]}</div>'))
 
-def Q(s, q, val, kind='num', h='', strat=None, fig=None, unit_=None, var=None, const_first=False, dp=None):
+FIG2B = ('dotplot', 'column', 'picture', 'sector', 'line', 'tree', 'twoway', 'venn',
+         'numberline', 'clock', 'fraction', 'circle', 'polygon', 'parallel', 'angpoint', 'rectilinear', 'cubes', 'net')
+def Q(s, q, val, kind='num', h='', strat=None, fig=None, unit_=None, var=None, const_first=False, dp=None,
+      idq=None, replaces=None, mixed=False, simplest=False, accept=None, wrong=None, form=None):
     """One question. kind: num | money | pct | deg | frac | expr | exprw (also the factored form) | factor | list | pm |
     pf (prime factors in index form) | power (one power, base^e) | pi (exact, in terms of π) | round (rounded to dp
-    decimal places, as the question states) | ratio (a tuple of whole numbers). val is the sympy value the answer is
-    made from."""
-    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, unit_=unit_, var=var, const_first=const_first, dp=dp)
+    decimal places, as the question states) | ratio (a tuple of whole numbers) | word (val is the answer word; `accept`
+    the other correct forms, `wrong` typical wrong forms). val is the sympy value the answer is made from.
+    Phase 2c (docs/s4-questions-review.md, "Phase 2c changes"): `idq` is the old text of a reworded question, so its ID
+    does not change; `replaces` is the old text of a question this one replaces (a new ID); `mixed` and `simplest` are
+    the app's answer-type fields (docs/marking-2a.md). `form` (PR #28 review): 'fraction' on a question that says "as a
+    fraction" (a decimal of the right value gets "Give it as a fraction."), 'mixed' on a mixed-number question (an
+    improper fraction or a decimal gets "Give it as a mixed number."); such a question has no decimal alt (and no improper
+    fraction alt for 'mixed')."""
+    e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, unit_=unit_, var=var, const_first=const_first, dp=dp,
+             idq=idq, replaces=replaces, mixed=mixed, simplest=simplest, accept=accept or [], wrong=wrong or [], form=form)
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
     e['extra'] = [z for z in dict.fromkeys(extra_alts(e)) if z != e['a'] and z not in e['alts']]
     e['alts'] = e['alts'] + e['extra']
+    e['c2'] = bool(idq or replaces or mixed or simplest or form or kind == 'word' or (fig and fig['t'] in FIG2B))
     BANK.append(e); CUR['questionPool'].append(e)
+
+def mixedstr(v):
+    """A rational greater than 1 as a mixed number: 3/2 -> "1 1/2"."""
+    v = R(v); assert v > 1 and v.q != 1, v
+    return f'{v.p // v.q} {v.p % v.q}/{v.q}'
 
 # ---- more correct forms a student may type (PR #22 follow-up). Since Phase 2a the app's marking accepts the letters of a
 # monomial and prime powers in any order, with ×, *, · or nothing between them (docs/marking-2a.md), so those alts are
@@ -192,9 +208,14 @@ def answer_forms(e):
         return a_, alts
     if kd == 'frac':
         v = R(v); a_ = numstr(v, frac=True)
-        if v.q != 1 and terminating(v): alts.append(numstr(v))
+        if e['mixed']:  # the mixed number is the answer; the improper fraction and the decimal are alts (not with a form)
+            a_ = mixedstr(v)
+            if e.get('form') != 'mixed': alts.append(numstr(v, frac=True))
+        if v.q != 1 and terminating(v) and not e.get('form'): alts.append(numstr(v))
         if e['unit_']: alts.append(a_ + ' ' + e['unit_'])
         return a_, alts
+    if kd == 'word':
+        return v, [z for z in e['accept'] if z != v]
     if kd == 'expr':
         a_ = pretty(v, e.get('const_first')); return a_, [ascii_(a_)] if ascii_(a_) != a_ else []
     if kd == 'exprw':
@@ -233,7 +254,10 @@ def wrong_forms(e):
         v = R(v); ws = [numstr(v + 1)] + ([numstr(-v)] if v else []) + ([numstr(v * 10)] if v else [])
         return ws
     if kd == 'frac':
-        v = R(v); return [numstr(v + 1, frac=True)] + ([numstr(1 / v, frac=True)] if v not in (0, 1, -1) else [])
+        v = R(v); ws = [numstr(v + 1, frac=True)] + ([numstr(1 / v, frac=True)] if v not in (0, 1, -1) else [])
+        if e['mixed']: ws.append(f'{v.p // v.q}{v.p % v.q}/{v.q}')  # the mixed number typed with no space reads as one fraction
+        return ws
+    if kd == 'word': return list(e['wrong'])
     if kd in ('expr', 'exprw'): return [pretty(v + 1), pretty(2 * v)]
     if kd == 'factor': return [pretty(v), pretty(v + 1)]
     if kd == 'list': return [', '.join(numstr(z) for z in reversed(v))] if list(v) != list(reversed(v)) else []
@@ -302,6 +326,49 @@ def f_grid(pts, segs=(), polys=(), sketch=False):
     return f
 def cpt(lab, xy):  # a point label as the question writes it: "A(−3, 4)"
     return f'{lab}({N(xy[0])}, {N(xy[1])})'
+
+# ---- Phase 2c figures (the Phase 2b types: docs/figures-2b.md and docs/figures-2b2.md). Each helper takes the same
+# Python values the question text and the answer are made from.
+def fl(v): return round(float(Nf(v, 30)), 4)
+def poly_from_angles(angs, lens):
+    """A polygon with the interior angles angs (degrees, in order, anticlockwise from vertex 0) and the first n − 2 side
+    lengths lens; the last two sides are solved so it closes. Returns the vertices (data units)."""
+    n_ = len(angs); assert sum(angs) == (n_ - 2) * 180, angs
+    hd = [0]
+    for i in range(1, n_): hd.append(hd[-1] + 180 - angs[i])
+    d = [(Nf(cos_(z)), Nf(sin_(z))) for z in hd]
+    sx = sum(L_ * d[i][0] for i, L_ in enumerate(lens)); sy = sum(L_ * d[i][1] for i, L_ in enumerate(lens))
+    from sympy import Matrix
+    sol = Matrix([[d[n_ - 2][0], d[n_ - 1][0]], [d[n_ - 2][1], d[n_ - 1][1]]]).solve(Matrix([-sx, -sy]))
+    ls = list(lens) + [sol[0], sol[1]]; assert all(z > 0 for z in ls), ls
+    pts_ = [(0, 0)]
+    for i in range(n_ - 1): pts_.append((pts_[-1][0] + ls[i] * d[i][0], pts_[-1][1] + ls[i] * d[i][1]))
+    return [[fl(p_[0]), fl(p_[1])] for p_ in pts_]
+def cos_(deg): from sympy import cos; return cos(deg * pi / 180)
+def sin_(deg): from sympy import sin; return sin(deg * pi / 180)
+def f_poly(pts, need='H', **kw):
+    f = {'t': 'polygon', 'need': need}; f.update({'pts': pts} if pts else {}); f.update({k_: v_ for k_, v_ in kw.items() if v_ is not None}); return f
+def f_rectil(pts, sides, need='H'): return {'t': 'rectilinear', 'need': need, 'pts': pts, 'sides': sides}
+def f_par(theta, angles, need='H'): return {'t': 'parallel', 'need': need, 'theta': theta, 'angles': angles}
+def f_angpt(rays, labels, lines=None, need='H'):
+    f = {'t': 'angpoint', 'need': need, 'rays': rays, 'labels': labels}
+    if lines: f['lines'] = lines
+    return f
+def f_circle(need='H', **kw): f = {'t': 'circle', 'need': need}; f.update(kw); return f
+def f_dot(counts, lo, hi, title): return {'t': 'dotplot', 'need': 'R', 'from': lo, 'to': hi, 'step': 1, 'counts': {str(k_): v_ for k_, v_ in counts}, 'title': title}
+def f_col(rows, step, x_, y_, mx=None):
+    f = {'t': 'column', 'need': 'R', 'cats': [c_ for c_, _ in rows], 'vals': [v_ for _, v_ in rows], 'step': step, 'x': x_, 'y': y_}
+    if mx: f['max'] = mx
+    return f
+def f_sector(rows, need='H'): return {'t': 'sector', 'need': need, 'cats': [c_ for c_, _ in rows], 'vals': [v_ for _, v_ in rows]}
+def f_lineg(pts, xa, ya): return {'t': 'line', 'need': 'R', 'x': xa, 'y': ya, 'series': [{'pts': [list(p_) for p_ in pts]}]}
+def f_tree(stages):
+    """A tree of equally likely outcomes, no branch labels (a probability label could print the answer); each end shows
+    its whole outcome. stages: the outcomes at each stage, e.g. ['HT', 'HT']."""
+    def br(k): return [dict({'o': str(o_), 'l': ''}, **({'br': br(k + 1)} if k + 1 < len(stages) else {})) for o_ in stages[k]]
+    return {'t': 'tree', 'need': 'H', 'br': br(0), 'ends': True, 'sep': ''}
+def f_twoway(rows, cols, cells): return {'t': 'twoway', 'need': 'R', 'corner': '', 'rows': rows + ['Total'], 'cols': cols + ['Total'], 'cells': cells}
+def f_venn(sets, a_, b_, ab, out): return {'t': 'venn', 'need': 'R', 'sets': sets, 'n': {'a': a_, 'b': b_, 'ab': ab, 'out': out}, 'total': a_ + b_ + ab + out}
 
 # ============================================================================ Unit 1 Integers
 unit(1)
@@ -389,26 +456,27 @@ card('🔁', 'Terminating and recurring decimals', 'Simplest form with only 2s a
      'Divide the numerator by the denominator. If the simplest denominator has no prime factor other than 2 and 5, the decimal stops (terminates); otherwise a block of digits repeats forever (recurring).',
      f'3/8 = {N(R(3, 8))} (8 = 2³, so it terminates)\n2/11 = 0.181818… (the block 18 repeats)',
      'deciding before simplifying: 3/12 looks like it recurs, but 3/12 = 1/4 = 0.25.')
-Q('L1', 'Work out 2/5 + 1/3. Give your answer as a fraction.', R(2, 5) + R(1, 3), 'frac', h=f'6/15 + 5/15 = {N(R(11, 15), frac=True)}')
-Q('L1', 'Work out 5/6 − 1/4. Give your answer as a fraction.', R(5, 6) - R(1, 4), 'frac', h=f'10/12 − 3/12 = {N(R(7, 12), frac=True)}')
-Q('L1', 'Work out 3/4 × 8/9. Give your answer in simplest form.', R(3, 4) * R(8, 9), 'frac', h=f'24/36 = {N(R(2, 3), frac=True)}')
-Q('L1', 'Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal.', R(2, 3) / R(4, 9), 'frac', h=f'2/3 × 9/4 = 18/12 = {N(R(3, 2), frac=True)}')
+Q('L1', 'Work out 2/5 + 1/3. Give your answer as a fraction.', R(2, 5) + R(1, 3), 'frac', form='fraction', h=f'6/15 + 5/15 = {N(R(11, 15), frac=True)}')
+Q('L1', 'Work out 5/6 − 1/4. Give your answer as a fraction.', R(5, 6) - R(1, 4), 'frac', form='fraction', h=f'10/12 − 3/12 = {N(R(7, 12), frac=True)}')
+Q('L1', 'Work out 3/4 × 8/9. Give your answer in simplest form.', R(3, 4) * R(8, 9), 'frac', simplest=True, h=f'24/36 = {N(R(2, 3), frac=True)}')
+Q('L1', 'Work out 2/3 ÷ 4/9. Give your answer as a mixed number.', R(2, 3) / R(4, 9), 'frac', mixed=True, form='mixed',
+  idq='Work out 2/3 ÷ 4/9. Give your answer as an improper fraction or a decimal.', h=f'2/3 × 9/4 = 18/12 = {N(R(3, 2), frac=True)} = {mixedstr(R(3, 2))}')
 Q('L1', 'Work out 3.27 + 14.8.', R('3.27') + R('14.8'), h=f'Line up the points: 3.27 + 14.80 = {N(R("3.27") + R("14.8"))}')
 Q('L1', 'Work out 0.3 × 0.9.', R('0.3') * R('0.9'), h=f'3 × 9 = 27 with two decimal places: {N(R("0.3") * R("0.9"))}')
 Q('L1', 'Write 7/20 as a decimal.', R(7, 20), h=f'7/20 = 35/100 = {N(R(7, 20))}')
-Q('L1', 'Write 0.45 as a fraction in simplest form.', R('0.45'), 'frac', h=f'0.45 = 45/100 = {N(R(45, 100), frac=True)}')
-Q('L2', 'A recipe needs 3/4 of a cup of milk. How much milk is needed for 2/3 of the recipe? Give your answer as a fraction of a cup.', R(2, 3) * R(3, 4), 'frac',
+Q('L1', 'Write 0.45 as a fraction in simplest form.', R('0.45'), 'frac', form='fraction', simplest=True, h=f'0.45 = 45/100 = {N(R(45, 100), frac=True)}')
+Q('L2', 'A recipe needs 3/4 of a cup of milk. How much milk is needed for 2/3 of the recipe? Give your answer as a fraction of a cup.', R(2, 3) * R(3, 4), 'frac', form='fraction',
   strat='Bar model', h=f'2/3 of 3/4 = 2/3 × 3/4 = 6/12 = {N(R(1, 2), frac=True)}')
 Q('L2', 'Work out 1.2 ÷ 0.04.', R('1.2') / R('0.04'), strat='Spot the structure', h=f'Multiply both by 100: 120 ÷ 4 = {N(R(120, 4))}')
 rc = R(63, 99)
-Q('L2', 'Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form.', rc, 'frac', strat='Spot the structure',
+Q('L2', 'Write 0.636363… (the digits 63 repeat forever) as a fraction in simplest form.', rc, 'frac', form='fraction', simplest=True, strat='Spot the structure',
   h=f'Two repeating digits: 0.6363… = 63/99 = {N(rc, frac=True)}')
 fr = [R(3, 14), R(9, 24), R(5, 18)]; term = [f_ for f_ in fr if terminating(f_)]; assert len(term) == 1
 Q('L2', 'Only one of these fractions is a terminating decimal: 3/14, 9/24, 5/18. Write that one as a decimal.', term[0], strat='Spot the structure',
   h=f'In simplest form: 3/14, 3/8, 5/18. Only 8 = 2³ has no factor except 2, so 9/24 = 3/8 = {N(term[0])}')
-Q('L2', 'Work out 1/2 + 2/3 × 3/8. Give your answer as a fraction.', R(1, 2) + R(2, 3) * R(3, 8), 'frac', strat='Work step by step',
+Q('L2', 'Work out 1/2 + 2/3 × 3/8. Give your answer as a fraction.', R(1, 2) + R(2, 3) * R(3, 8), 'frac', form='fraction', strat='Work step by step',
   h=f'Multiply first: 2/3 × 3/8 = 1/4. Then 1/2 + 1/4 = {N(R(3, 4), frac=True)}')
-Q('L2', 'What fraction of an hour is 25 minutes? Give your answer in simplest form.', R(25, 60), 'frac', strat='Convert units first',
+Q('L2', 'What fraction of an hour is 25 minutes? Give your answer in simplest form.', R(25, 60), 'frac', simplest=True, strat='Convert units first',
   h=f'An hour is 60 minutes: 25/60 = {N(R(25, 60), frac=True)}')
 Q('L2', 'A ribbon 4.5 m long is cut into pieces 0.3 m long. How many pieces are there?', R('4.5') / R('0.3'), strat='Split into parts',
   h=f'4.5 ÷ 0.3 = 45 ÷ 3 = {N(R(45, 3))}')
@@ -421,7 +489,7 @@ mid = (R(2, 3) + R(3, 4)) / 2
 Q('L3', 'Find the fraction exactly halfway between 2/3 and 3/4.', mid, 'frac', strat='Number line',
   h=f'2/3 = 16/24 and 3/4 = 18/24; halfway is {N(mid, frac=True)}')
 rc2 = R(2, 10) + R(3, 90)
-Q('L3', 'Write 0.2333… (only the 3 repeats) as a fraction in simplest form.', rc2, 'frac', strat='Spot the structure',
+Q('L3', 'Write 0.2333… (only the 3 repeats) as a fraction in simplest form.', rc2, 'frac', form='fraction', simplest=True, strat='Spot the structure',
   h=f'0.2333… = 0.2 + 0.0333… = 2/10 + 1/30 = 6/30 + 1/30 = {N(rc2, frac=True)}')
 cap = R(45) / (R(3, 4) - R(3, 8))
 Q('L3', 'A tank is 3/8 full. After 45 L of water is added, it is 3/4 full. How many litres does the full tank hold?', cap, unit_='L', strat='Write an equation',
@@ -431,7 +499,7 @@ Q('L3', 'What is the 25th digit after the decimal point in the decimal for 4/7?'
   h=f'4/7 = 0.571428 571428 …: the block of 6 digits repeats. 25 = 4 × 6 + 1, so the 25th digit is the 1st of the block: {dig}')
 tel = 1
 for i in range(2, 11): tel *= 1 - R(1, i)
-Q('L3', 'Work out (1 − 1/2) × (1 − 1/3) × (1 − 1/4) × … × (1 − 1/10). Give your answer as a fraction.', tel, 'frac', strat='Spot the structure',
+Q('L3', 'Work out (1 − 1/2) × (1 − 1/3) × (1 − 1/4) × … × (1 − 1/10). Give your answer as a fraction.', tel, 'frac', form='fraction', strat='Spot the structure',
   h=f'1/2 × 2/3 × 3/4 × … × 9/10: each numerator cancels the denominator before it, leaving {N(tel, frac=True)}')
 
 # ============================================================================ Unit 3 Percentages
@@ -453,7 +521,7 @@ card('📈', 'Percentage increase and decrease', 'Multiply by (1 + rate) or (1 �
      f'Increase $80 by 15%: 80 × 1.15 = ${money(80 * R("1.15"))}\nFrom $50 to $65: 15 ÷ 50 × 100 = {N(R(15, 50) * 100)}% increase',
      'thinking a 20% decrease followed by a 20% increase gets you back where you started. 100 × 0.8 × 1.2 = 96, not 100.')
 Q('L1', 'Write 0.6 as a percentage.', R('0.6') * 100, 'pct', h=f'0.6 × 100 = {N(60)}%')
-Q('L1', 'Write 45% as a fraction in simplest form.', R(45, 100), 'frac', h=f'45/100 = {N(R(45, 100), frac=True)}')
+Q('L1', 'Write 45% as a fraction in simplest form.', R(45, 100), 'frac', form='fraction', simplest=True, h=f'45/100 = {N(R(45, 100), frac=True)}')
 Q('L1', 'Find 30% of 250.', R(30, 100) * 250, h=f'0.3 × 250 = {N(75)}')
 Q('L1', 'Write 18 out of 40 as a percentage.', R(18, 40) * 100, 'pct', h=f'18 ÷ 40 × 100 = {N(45)}%')
 Q('L1', 'Find 12.5% of $64.', R('0.125') * 64, 'money', h=f'0.125 × 64 = {money(8)}')
@@ -675,7 +743,10 @@ Q('L2', 'A rectangle has a perimeter of 50 cm and a length of 16 cm. Find its wi
   h='Two lengths use 32 cm; 50 − 32 = 18 cm for two widths, so the width is 9 cm')
 Q('L2', 'A square field has a perimeter of 2.4 km. Find its side length, in metres.', R('2.4') * 1000 / 4, unit_='m', strat='Convert units first', h='2.4 km = 2400 m; 2400 ÷ 4 = 600 m')
 Q('L2', 'Find the perimeter, in centimetres, of a rectangle 1.2 m long and 45 cm wide.', 2 * (R('1.2') * 100 + 45), unit_='cm', strat='Convert units first', h='1.2 m = 120 cm; 2 × (120 + 45) = 330 cm')
-Q('L2', 'An L-shaped room is a 8 m by 6 m rectangle with a 3 m by 2 m rectangle removed from one corner. Find the perimeter of the room, in metres.', R(2 * (8 + 6)), unit_='m', strat='Spot the structure',
+LW, LH, LX, LY = 8, 6, 3, 2  # the room: LW by LH, with an LX by LY corner removed (top right)
+Q('L2', f'An L-shaped room is an {LW} m by {LH} m rectangle with a {LX} m by {LY} m rectangle removed from one corner. Find the perimeter of the room, in metres.', R(2 * (LW + LH)), unit_='m', strat='Spot the structure',
+  idq=f'An L-shaped room is a {LW} m by {LH} m rectangle with a {LX} m by {LY} m rectangle removed from one corner. Find the perimeter of the room, in metres.',
+  fig=f_rectil([[0, 0], [LW, 0], [LW, LH - LY], [LW - LX, LH - LY], [LW - LX, LH], [0, LH]], [f'{LW} m', None, f'{LX} m', f'{LY} m', None, f'{LH} m']),
   h='Moving the two inner sides out to the corner gives the full 8 m by 6 m rectangle: 2 × (8 + 6) = 28 m')
 wq = solve(Eq(2 * (2 * w + w), 42), w)[0]
 Q('L2', 'A rectangle is twice as long as it is wide. Its perimeter is 42 cm. Find its length, in centimetres.', 2 * wq, unit_='cm', strat='Bar model',
@@ -692,7 +763,10 @@ Q('L3', 'Square tiles with sides of 20 cm are laid in a single row to make a str
   h=f'4.4 m = 440 cm. A strip of n tiles is 20n cm by 20 cm: 2(20n + 20) = 440, so 20n = 200 and n = {N(nt)}')
 Q('L3', 'A garden bed is a 6 m by 4 m rectangle. A path 1 m wide goes all the way around the outside of it. Find the perimeter of the outer edge of the path, in metres.', R(2 * (8 + 6)), unit_='m', strat='Draw a diagram',
   h='The outer edge is (6 + 2) m by (4 + 2) m = 8 m by 6 m: 2 × (8 + 6) = 28 m')
-Q('L3', 'A 12 cm by 8 cm rectangle has a 3 cm by 3 cm square notch cut into the middle of one of its long sides. Find the perimeter of the new shape, in centimetres.', R(2 * (12 + 8) + 2 * 3), unit_='cm', strat='Spot the structure',
+NW, NH, NS = 12, 8, 3  # an NW by NH rectangle with an NS by NS notch in the middle of the top (long) side
+NX0, NX1 = R(NW - NS, 2), R(NW + NS, 2)
+Q('L3', f'A {NW} cm by {NH} cm rectangle has a {NS} cm by {NS} cm square notch cut into the middle of one of its long sides. Find the perimeter of the new shape, in centimetres.', R(2 * (NW + NH) + 2 * NS), unit_='cm', strat='Spot the structure',
+  fig=f_rectil([[0, 0], [NW, 0], [NW, NH], [fl(NX1), NH], [fl(NX1), NH - NS], [fl(NX0), NH - NS], [fl(NX0), NH], [0, NH]], [f'{NW} cm', f'{NH} cm', None, f'{NS} cm', f'{NS} cm', None, None, None]),
   h='The rectangle has perimeter 40 cm. The notch removes 3 cm of edge but adds 3 + 3 + 3 cm: 40 − 3 + 9 = 46 cm')
 cnt = len([(i, 12 - i) for i in range(1, 7)])
 Q('L3', 'A rectangle has whole-number side lengths, in centimetres, and a perimeter of 24 cm. How many different rectangles are possible? (A 5 by 7 rectangle is the same as a 7 by 5 one. A square counts as a rectangle.)', R(cnt), strat='List systematically',
@@ -723,7 +797,12 @@ Q('L1', 'A triangle has a base of 14 cm and a perpendicular height of 9 cm. Find
 Q('L1', 'A parallelogram has a base of 12 cm and a perpendicular height of 7 cm. Find its area, in square centimetres.', R(12 * 7), unit_='cm²', fig=f_para_h('12 cm', 12, '7 cm', 7), h='12 × 7 = 84 cm²')
 Q('L1', 'A trapezium has parallel sides of 10 m and 6 m and a perpendicular height of 5 m. Find its area, in square metres.', R(1, 2) * (10 + 6) * 5, unit_='m²', fig=f_trap('10 m', 10, '6 m', 6, '5 m', 5), h='½ × (10 + 6) × 5 = 40 m²')
 Q('L1', 'A rhombus has diagonals of 16 cm and 10 cm. Find its area, in square centimetres.', R(1, 2) * 16 * 10, unit_='cm²', fig=f_rhombus('16 cm', 16, '10 cm', 10), h='½ × 16 × 10 = 80 cm²')
-Q('L1', 'A kite has diagonals of 9 cm and 12 cm. Find its area, in square centimetres.', R(1, 2) * 9 * 12, unit_='cm²', h='½ × 9 × 12 = 54 cm²')
+def f_kite(cross, axis, at, cl, al):  # a kite on its side: the axis (symmetry diagonal) from left to right, the cross diagonal `at` of the way along
+    x_ = fl(R(axis) * at)
+    return f_poly([[0, 0], [x_, fl(-R(cross, 2))], [axis, 0], [x_, fl(R(cross, 2))]], ticks=[1, 2, 2, 1], diags=[[0, 2, al], [1, 3, cl]])
+KD1, KD2 = 9, 12
+Q('L1', f'A kite has diagonals of {KD1} cm and {KD2} cm. Find its area, in square centimetres.', R(1, 2) * KD1 * KD2, unit_='cm²', h='½ × 9 × 12 = 54 cm²',
+  fig=f_kite(KD1, KD2, R(1, 3), f'{KD1} cm', f'{KD2} cm'))
 Q('L1', 'A rectangle is 13 m long and 7 m wide. Find its area, in square metres.', R(13 * 7), unit_='m²', fig=f_rect('13 m', 13, '7 m', 7), h='13 × 7 = 91 m²')
 Q('L1', 'Convert 4 m² to square centimetres.', R(4 * 10000), unit_='cm²', h='1 m² = 10 000 cm²: 4 × 10 000 = 40 000 cm²')
 Q('L1', 'Convert 25 000 m² to hectares.', R(25000, 10000), unit_='ha', h='1 ha = 10 000 m²: 25 000 ÷ 10 000 = 2.5 ha')
@@ -732,7 +811,8 @@ Q('L2', 'A triangle has an area of 36 cm² and a base of 8 cm. Find its perpendi
 Q('L2', 'A trapezium has parallel sides of 7 m and 13 m and an area of 60 m². Find its perpendicular height, in metres.', solve(Eq(R(1, 2) * (7 + 13) * x, 60), x)[0], unit_='m', strat='Working backwards',
   h='½ × 20 × h = 60, so 10h = 60 and h = 6 m')
 Q('L2', 'Find the area, in square metres, of a rectangle 2.5 m long and 80 cm wide.', R('2.5') * R('0.8'), unit_='m²', strat='Convert units first', h='80 cm = 0.8 m; 2.5 × 0.8 = 2 m²')
-Q('L2', 'A kite has diagonals of 30 cm and 0.5 m. Find its area, in square centimetres.', R(1, 2) * 30 * 50, unit_='cm²', strat='Convert units first', h='0.5 m = 50 cm; ½ × 30 × 50 = 750 cm²')
+Q('L2', 'A kite has diagonals of 30 cm and 0.5 m. Find its area, in square centimetres.', R(1, 2) * 30 * 50, unit_='cm²', strat='Convert units first', h='0.5 m = 50 cm; ½ × 30 × 50 = 750 cm²',
+  fig=f_kite(30, 50, R(3, 10), '30 cm', '0.5 m'))
 Q('L2', 'A square has the same area as a rectangle 16 cm by 9 cm. Find the side length of the square, in centimetres.', sqrt(16 * 9), unit_='cm', strat='Use a formula', h='Area = 144 cm²; side = √144 = 12 cm')
 Q('L2', 'A rhombus has an area of 96 cm² and one diagonal of 12 cm. Find the other diagonal, in centimetres.', solve(Eq(R(1, 2) * 12 * x, 96), x)[0], unit_='cm', strat='Working backwards',
   h='½ × 12 × d = 96, so 6d = 96 and d = 16 cm')
@@ -775,34 +855,49 @@ card('🔗', 'Co-interior angles', 'Co-interior angles add to 180°.',
 Q('L1', 'Two angles lie on a straight line. One of them is 125°. Find the other angle, in degrees.', R(180 - 125), 'deg', fig=f_line('125°', 125), h='180 − 125 = 55°')
 Q('L1', 'Find the complement of 28°.', R(90 - 28), 'deg', h='90 − 28 = 62°')
 Q('L1', 'Find the supplement of 113°.', R(180 - 113), 'deg', h='180 − 113 = 67°')
-Q('L1', 'Three angles meet at a point. Two of them are 150° and 120°. Find the third angle, in degrees.', R(360 - 150 - 120), 'deg', h='360 − 150 − 120 = 90°')
-Q('L1', 'Two straight lines cross. One of the angles is 47°. Find the angle vertically opposite it, in degrees.', R(47), 'deg', h='Vertically opposite angles are equal: 47°')
-Q('L1', 'Two parallel lines are cut by a transversal. One angle is 74°. Find the angle corresponding to it, in degrees.', R(74), 'deg', h='Corresponding angles on parallel lines are equal: 74°')
-Q('L1', 'Two parallel lines are cut by a transversal. One of a pair of co-interior angles is 105°. Find the other, in degrees.', R(180 - 105), 'deg', h='Co-interior angles add to 180°: 180 − 105 = 75°')
-Q('L1', 'Two parallel lines are cut by a transversal. One angle is 58°. Find the angle alternate to it, in degrees.', R(58), 'deg', h='Alternate angles on parallel lines are equal: 58°')
+A3 = [150, 120]
+Q('L1', f'Three angles meet at a point. Two of them are {A3[0]}° and {A3[1]}°. Find the third angle, in degrees.', R(360 - sum(A3)), 'deg', h='360 − 150 − 120 = 90°',
+  fig=f_angpt([20, 20 + A3[0], 20 + A3[0] + A3[1]], [f'{A3[0]}°', f'{A3[1]}°', '?']))
+VO = 47
+Q('L1', f'Two straight lines cross. One of the angles is {VO}°. Find the angle vertically opposite it, in degrees.', R(VO), 'deg', h='Vertically opposite angles are equal: 47°',
+  fig=f_angpt([10, 10 + VO, 190, 190 + VO], [f'{VO}°', None, '?', None], lines=[[0, 2], [1, 3]]))
+# parallel figure positions (docs/figures-2b2.md f): tr = bl = theta, tl = br = 180 − theta, at P (top line) and Q (bottom)
+PC, PI, PA = 74, 105, 58  # corresponding (P.tr and Q.tr), co-interior (P.br and Q.tr), alternate (P.bl and Q.tr)
+Q('L1', f'Two parallel lines are cut by a transversal. One angle is {PC}°. Find the angle corresponding to it, in degrees.', R(PC), 'deg', h='Corresponding angles on parallel lines are equal: 74°',
+  fig=f_par(PC, {'P.tr': f'{PC}°', 'Q.tr': '?'}))
+Q('L1', f'Two parallel lines are cut by a transversal. One of a pair of co-interior angles is {PI}°. Find the other, in degrees.', R(180 - PI), 'deg', h='Co-interior angles add to 180°: 180 − 105 = 75°',
+  fig=f_par(180 - PI, {'P.br': f'{PI}°', 'Q.tr': '?'}))
+Q('L1', f'Two parallel lines are cut by a transversal. One angle is {PA}°. Find the angle alternate to it, in degrees.', R(PA), 'deg', h='Alternate angles on parallel lines are equal: 58°',
+  fig=f_par(PA, {'P.bl': f'{PA}°', 'Q.tr': '?'}))
 xq = solve(Eq(3 * x + 2 * x, 180), x)[0]
 Q('L2', 'Two angles on a straight line are 3x° and 2x°. Find x.', xq, var='x', strat='Write an equation', fig=f_line_alg('3x°', '2x°'), h=f'3x + 2x = 180; 5x = 180; x = {N(xq)}')
 yq = solve(Eq(85 + 110 + 2 * y + y, 360), y)[0]
-Q('L2', 'Four angles meet at a point: 85°, 110°, 2y° and y°. Find y.', yq, var='y', strat='Write an equation', h=f'85 + 110 + 3y = 360; 3y = 165; y = {N(yq)}')
+Q('L2', 'Four angles meet at a point: 85°, 110°, 2y° and y°. Find y.', yq, var='y', strat='Write an equation',
+  fig=f_angpt([15, 15 + 85, 15 + 85 + 110, int(15 + 85 + 110 + 2 * yq)], ['85°', '110°', '2y°', 'y°']), h=f'85 + 110 + 3y = 360; 3y = 165; y = {N(yq)}')
 sa = R(180, 5)
 Q('L2', 'Two straight lines cross. One angle is 4 times the size of the angle next to it. Find the smaller angle, in degrees.', sa, 'deg', strat='Bar model',
   h=f'Angles next to each other add to 180°: 1 part + 4 parts = 180°, so 1 part = {N(sa)}°')
 xc = solve(Eq(x + 20 + 2 * x + 10, 180), x)[0]
 Q('L2', 'Two parallel lines are cut by a transversal. A pair of co-interior angles are (x + 20)° and (2x + 10)°. Find x.', xc, var='x', strat='Write an equation',
+  fig=f_par(int(xc + 20), {'Q.tr': '(x + 20)°', 'P.br': '(2x + 10)°'}),
   h=f'(x + 20) + (2x + 10) = 180; 3x + 30 = 180; x = {N(xc)}')
 Q('L2', 'Two parallel lines are cut by a transversal. One angle is 63°. Find the angle vertically opposite the co-interior angle to it, in degrees.', R(180 - 63), 'deg', strat='Work step by step',
+  fig=f_par(180 - 63, {'P.br': '63°', 'Q.bl': '?'}),
   h='The co-interior angle is 180 − 63 = 117°; the angle vertically opposite it is also 117°')
 ca = solve(Eq(x + (x - 24), 90), x)[0]
 Q('L2', 'An angle is 24° more than its complement. Find the angle, in degrees.', ca, 'deg', strat='Write an equation', h=f'a + (a − 24) = 90; 2a = 114; a = {N(ca)}°')
 xz = solve(Eq(5 * x - 12, 3 * x + 20), x)[0]
 Q('L2', 'Two parallel lines are cut by a transversal. A pair of alternate angles are (5x − 12)° and (3x + 20)°. Find x.', xz, var='x', strat='Write an equation',
+  fig=f_par(int(5 * xz - 12), {'P.bl': '(5x − 12)°', 'Q.tr': '(3x + 20)°'}),
   h=f'Alternate angles are equal: 5x − 12 = 3x + 20; 2x = 32; x = {N(xz)}')
 Q('L2', 'Find the smaller angle between the hands of a clock at 4 o\'clock, in degrees.', R(4 * 30), 'deg', strat='Draw a diagram',
   h='Each hour mark is 360 ÷ 12 = 30° apart; 4 marks apart: 4 × 30 = 120°')
 xp = solve(Eq(15 * x, 360), x)[0]
 Q('L3', 'Five angles meet at a point: x°, 2x°, 3x°, 4x° and 5x°. Find the largest of them, in degrees.', 5 * xp, 'deg', strat='Write an equation',
+  fig=f_angpt([int(sum(range(1, k_ + 1)) * xp) for k_ in range(5)], ['x°', '2x°', '3x°', '4x°', '5x°']),
   h=f'15x = 360, so x = {N(xp)}; the largest is 5 × {N(xp)} = {N(5 * xp)}°')
 Q('L3', 'Two parallel lines are cut by a transversal. One of the eight angles formed is 38°. Find the sum of all the obtuse angles formed, in degrees.', R(4 * (180 - 38)), 'deg', strat='Spot the structure',
+  fig=f_par(38, {'P.bl': '38°'}),
   h='Four of the angles are 38° and the other four are 180 − 38 = 142°: 4 × 142 = 568°')
 sx = solve(Eq(180 - x, 3 * (90 - x)), x)[0]
 Q('L3', 'The supplement of an angle is three times its complement. Find the angle, in degrees.', sx, 'deg', strat='Write an equation',
@@ -813,6 +908,7 @@ Q('L3', 'Find the smaller angle between the hands of a clock at 2:30, in degrees
 Q('L3', 'Two parallel lines are cut by a transversal. A pair of co-interior angles are in the ratio 2 : 7. Find the larger of the two angles, in degrees.', R(180 * 7, 9), 'deg', strat='Use a rate or ratio',
   h='They add to 180°: 9 parts = 180°, 1 part = 20°, 7 parts = 140°')
 Q('L3', 'Three straight lines cross at one point, making six angles. Two angles next to each other are 50° and 70°. Find the size of the third different angle, in degrees.', R(180 - 50 - 70), 'deg', strat='Spot the structure',
+  fig=f_angpt([0, 50, 120, 180, 230, 300], ['50°', '70°', '?', None, None, None], lines=[[0, 3], [1, 4], [2, 5]]),
   h='Three angles next to each other make a straight line (the other three are vertically opposite them): 180 − 50 − 70 = 60°')
 
 # ============================================================================ Unit 10 Data and graphs
@@ -834,16 +930,27 @@ card('🥧', 'Sector graphs', 'Sector angle = fraction of the total × 360°.',
      'A sector (pie) graph shows each category as a slice of a circle. The whole circle, 360°, is the total.',
      f'15 out of 60 students: 15/60 × 360° = {N(R(15, 60) * 360)}°\nA 72° sector is 72/360 = {N(R(72, 360) * 100)}% of the total',
      'using 100 instead of 360 for the whole circle.')
-Q('L1', 'How many of these are numerical data: number of pets, eye colour, height, favourite sport, shoe size?', R(3), h='Number of pets, height and shoe size are numbers; eye colour and favourite sport are categories. That is 3.')
-Q('L1', 'How many of these are continuous data: mass of a parcel, number of goals scored, time to run 100 m, number of siblings?', R(2), h='Mass and time are measured (continuous); goals and siblings are counted (discrete). That is 2.')
+Q('L1', 'The eye colour of each student in a class is recorded. Is this categorical data or numerical data?', 'categorical', 'word',
+  replaces='How many of these are numerical data: number of pets, eye colour, height, favourite sport, shoe size?',
+  accept=['categorical data', 'qualitative', 'qualitative data'], wrong=['numerical', 'numerical data', 'discrete', 'continuous', 'catagorical', 'category'],
+  h='Eye colours are names (brown, blue, green), not numbers, so the data are categorical.')
+Q('L1', 'The mass of a parcel is measured. Is this discrete data or continuous data?', 'continuous', 'word',
+  replaces='How many of these are continuous data: mass of a parcel, number of goals scored, time to run 100 m, number of siblings?',
+  accept=['continuous data', 'continuous numerical', 'continuous numerical data', 'numerical continuous'], wrong=['discrete', 'discrete data', 'categorical', 'continous', 'numerical'],
+  h='Mass is measured, and it can be any value in a range (2.35 kg, 2.351 kg …), so it is continuous.')
 SL1 = [['1', '2 5 7'], ['2', '0 3 3 8'], ['3', '1 4']]
 Q('L1', 'How many values are shown in the stem-and-leaf plot?', R(len(stem_values(SL1))), fig=f_stem(SL1, '1 | 2 = 12'), h='Count the leaves: 3 + 4 + 2 = 9')
 Q('L1', 'What is the largest value in the stem-and-leaf plot?', R(max(stem_values(SL1))), fig=f_stem(SL1, '1 | 2 = 12'), h='The last leaf on the last stem: 3 | 4 = 34')
 DOT = [[0, 4], [1, 6], [2, 3], [3, 2]]
-DOTF = f_table(['Goals in a game', 'Number of dots'], DOT)
-Q('L1', 'A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many games did the team play?', R(sum(c_ for _, c_ in DOT)),
+DOTF = f_dot(DOT, 0, 4, 'Goals in a game')
+DOTQ = 'The dot plot shows the number of goals a team scored in each game of a season.'
+Q('L1', f'{DOTQ} How many games did the team play?', R(sum(c_ for _, c_ in DOT)),
+  idq='A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many games did the team play?',
   fig=DOTF, h='One dot for each game: 4 + 6 + 3 + 2 = 15')
-Q('L1', 'In a column graph of favourite fruit, the column for apples reaches 12 and the column for bananas reaches 7. How many more students chose apples than bananas?', R(12 - 7), h='12 − 7 = 5')
+FRU = [['Apples', 12], ['Bananas', 8], ['Pears', 6], ['Grapes', 10]]
+Q('L1', 'The column graph shows the favourite fruit of the students in a class: apples, bananas, pears or grapes. How many more students chose apples than bananas?', R(FRU[0][1] - FRU[1][1]),
+  replaces='In a column graph of favourite fruit, the column for apples reaches 12 and the column for bananas reaches 7. How many more students chose apples than bananas?',
+  fig=f_col(FRU, 2, 'Fruit', 'Number of students'), h=f'Read each column against the scale: apples {FRU[0][1]}, bananas {FRU[1][1]}. {FRU[0][1]} − {FRU[1][1]} = {FRU[0][1] - FRU[1][1]}')
 Q('L1', 'A sector graph shows the choices of 60 students. One sector shows 15 students. What is the angle of that sector, in degrees?', R(15, 60) * 360, 'deg', h='15/60 × 360 = 90°')
 Q('L1', 'A sector in a sector graph has an angle of 72°. What percentage of the whole does it show?', R(72, 360) * 100, 'pct', h='72/360 × 100 = 20%')
 SL2 = [['4', '1 6 8'], ['5', '0 2 2 9'], ['6', '3 7']]
@@ -851,21 +958,32 @@ v2 = stem_values(SL2)
 Q('L2', 'Find the range of the values in the stem-and-leaf plot.', R(max(v2) - min(v2)), fig=f_stem(SL2, '4 | 1 = 41'), strat='Work step by step', h=f'Largest 67, smallest 41: 67 − 41 = {max(v2) - min(v2)}')
 v2s = sorted(v2); med2 = R(v2s[len(v2s) // 2])
 Q('L2', 'Find the median of the values in the stem-and-leaf plot.', med2, fig=f_stem(SL2, '4 | 1 = 41'), strat='List systematically', h=f'9 values in order; the 5th is the median: {N(med2)}')
-Q('L2', 'A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many goals did the team score in the whole season?', R(sum(g_ * c_ for g_, c_ in DOT)),
+Q('L2', f'{DOTQ} How many goals did the team score in the whole season?', R(sum(g_ * c_ for g_, c_ in DOT)),
+  idq='A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. How many goals did the team score in the whole season?',
   fig=DOTF, strat='Work step by step', h='0 × 4 + 1 × 6 + 2 × 3 + 3 × 2 = 0 + 6 + 6 + 6 = 18')
 Q('L2', 'In a survey of 120 people, 45 chose rugby as their favourite sport. What angle should the rugby sector have in a sector graph, in degrees?', R(45, 120) * 360, 'deg', strat='Use a rate or ratio', h='45/120 × 360 = 135°')
-Q('L2', 'A sector graph shows how a student spends the 24 hours of a day. The sector for sleep has an angle of 135°. How many hours of sleep is that?', R(135, 360) * 24, unit_='h', strat='Use a rate or ratio', h='135/360 × 24 = 9 hours')
-TRV = [['Walk', 9], ['Bus', 15], ['Car', 12], ['Bike', 4]]
-Q('L2', 'The table gives the heights of the columns in a column graph of how students travel to school. What percentage of these students travel by bus?', R(15, sum(c_ for _, c_ in TRV)) * 100, 'pct',
-  fig=f_table(['Travel', 'Number of students'], TRV), strat='Use a rate or ratio', h='Total = 9 + 15 + 12 + 4 = 40; 15/40 × 100 = 37.5%')
-Q('L2', 'How many of these are continuous numerical data: temperature, number of cars in a car park, length of a leaf, postcode, time spent on homework?', R(3), strat='List systematically',
-  h='Measured: temperature, length, time (3). Counted: number of cars. A label: postcode.')
+SLP = [['Sleep', 9], ['School', 7], ['Other', 8]]  # hours; the sleep sector's angle is 9/24 of 360°
+Q('L2', f'A sector graph shows how a student spends the {sum(v_ for _, v_ in SLP)} hours of a day: sleep, school and other. The sector for sleep has an angle of {R(SLP[0][1], 24) * 360}°. How many hours of sleep is that?', R(135, 360) * 24, unit_='h', strat='Use a rate or ratio', h='135/360 × 24 = 9 hours',
+  idq='A sector graph shows how a student spends the 24 hours of a day. The sector for sleep has an angle of 135°. How many hours of sleep is that?', fig=f_sector(SLP))
+TRV = [['Walk', 10], ['Bus', 15], ['Car', 10], ['Bike', 5]]
+Q('L2', 'The column graph shows how the students in a class travel to school: walk, bus, car or bike. What percentage of these students travel by bus?', R(TRV[1][1], sum(c_ for _, c_ in TRV)) * 100, 'pct',
+  replaces='The table gives the heights of the columns in a column graph of how students travel to school. What percentage of these students travel by bus?',
+  fig=f_col(TRV, 5, 'Travel', 'Number of students'), strat='Use a rate or ratio',
+  h=f'Total = {" + ".join(str(v_) for _, v_ in TRV)} = {sum(v_ for _, v_ in TRV)}; {TRV[1][1]}/{sum(v_ for _, v_ in TRV)} × 100 = {N(R(TRV[1][1], sum(v_ for _, v_ in TRV)) * 100)}%')
+Q('L2', 'The number of cars in a car park is counted. Is this data categorical, discrete numerical or continuous numerical?', 'discrete numerical', 'word', strat='Work step by step',
+  replaces='How many of these are continuous numerical data: temperature, number of cars in a car park, length of a leaf, postcode, time spent on homework?',
+  accept=['discrete numerical data', 'numerical discrete', 'discrete', 'discrete data', 'numerical, discrete', 'discrete, numerical', 'numerical and discrete', 'discrete and numerical'],
+  wrong=['continuous numerical', 'continuous', 'categorical', 'numerical', 'discreet numerical', 'discreet'],
+  h='The data are numbers, so they are numerical. Cars are counted (0, 1, 2 …, never 2.5), so the data are discrete.')
 Q('L2', 'In a dot plot of 20 test scores, 4 students scored 10, 6 scored 9, 7 scored 8 and everyone else scored 7. How many students scored 7?', R(20 - 4 - 6 - 7), strat='Use the complement', h='20 − 4 − 6 − 7 = 3')
 mean3 = R(sum(g_ * c_ for g_, c_ in DOT), sum(c_ for _, c_ in DOT))
-Q('L3', 'A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. Find the mean number of goals per game.', mean3,
+Q('L3', f'{DOTQ} Find the mean number of goals per game.', mean3,
+  idq='A dot plot shows the number of goals a team scored in each game of a season. The table gives the number of dots above each value. Find the mean number of goals per game.',
   fig=DOTF, strat='Work step by step', h=f'Total goals = 18 and games = 15: 18 ÷ 15 = {N(mean3)}')
 third = R(360 - 120 - 100, 360) * 90
-Q('L3', 'A sector graph shows 90 votes. Two of its sectors have angles of 120° and 100°, and there is one other sector. How many votes does the other sector show?', third, strat='Use the complement',
+VOT = [['A', R(120, 360) * 90], ['B', R(100, 360) * 90], ['C', third]]  # votes; sectors of 120°, 100° and the rest
+Q('L3', 'A sector graph shows 90 votes for three options, A, B and C. The sectors for A and B have angles of 120° and 100°. How many votes does the sector for C show?', third, strat='Use the complement',
+  idq='A sector graph shows 90 votes. Two of its sectors have angles of 120° and 100°, and there is one other sector. How many votes does the other sector show?', fig=f_sector([[c_, int(v_)] for c_, v_ in VOT]),
   h=f'The other sector is 360 − 120 − 100 = 140°: 140/360 × 90 = {N(third)} votes')
 SL3 = [['2', '3 5 8'], ['3', '0 4 6 9'], ['4', '1 2 7']]
 v3 = sorted(stem_values(SL3)); med3 = R(v3[4] + v3[5], 2)
@@ -970,16 +1088,16 @@ card('🍕', 'Sectors and semicircles', 'A sector is the fraction θ/360 of the 
      'For a sector with angle θ, multiply the circle\'s area (or circumference) by θ/360. Its perimeter is the curved arc plus the two straight radii.',
      f'A quarter circle with radius 4 cm:\nArea = ¼ × π × 16 = 4π cm²\nPerimeter = ¼ × 8π + 4 + 4 = 2π + 8 cm',
      'leaving out the two radii (or the diameter of a semicircle) when finding the perimeter.')
-Q('L1', 'A circle has a radius of 5 cm. Find its circumference, in centimetres, in terms of π.', 2 * 5 * pi, 'pi', unit_='cm', h='C = 2πr = 2 × π × 5 = 10π cm')
-Q('L1', 'A circle has a radius of 6 m. Find its area, in square metres, in terms of π.', pi * 6 ** 2, 'pi', unit_='m²', h='A = πr² = π × 36 = 36π m²')
-Q('L1', 'A circular garden bed has a diameter of 10 m. Find its circumference, in metres, correct to 1 decimal place.', 10 * pi, 'round', dp=1, unit_='m',
+Q('L1', 'A circle has a radius of 5 cm. Find its circumference, in centimetres, in terms of π.', 2 * 5 * pi, 'pi', fig=f_circle(centre='O', radius={'at': 30, 'l': '5 cm'}), unit_='cm', h='C = 2πr = 2 × π × 5 = 10π cm')
+Q('L1', 'A circle has a radius of 6 m. Find its area, in square metres, in terms of π.', pi * 6 ** 2, 'pi', fig=f_circle(centre='O', radius={'at': 30, 'l': '6 m'}), unit_='m²', h='A = πr² = π × 36 = 36π m²')
+Q('L1', 'A circular garden bed has a diameter of 10 m. Find its circumference, in metres, correct to 1 decimal place.', 10 * pi, 'round', dp=1, fig=f_circle(centre='O', diameter={'at': 20, 'l': '10 m'}), unit_='m',
   h=f'C = πd = 10π = {rnd(10 * pi, 3)}… ≈ {rnd(10 * pi, 1)} m')
-Q('L1', 'A circle has a radius of 3 cm. Find its area, in square centimetres, correct to 1 decimal place.', pi * 9, 'round', dp=1, unit_='cm²',
+Q('L1', 'A circle has a radius of 3 cm. Find its area, in square centimetres, correct to 1 decimal place.', pi * 9, 'round', dp=1, fig=f_circle(centre='O', radius={'at': 150, 'l': '3 cm'}), unit_='cm²',
   h=f'A = π × 3² = 9π = {rnd(9 * pi, 3)}… ≈ {rnd(9 * pi, 1)} cm²')
-Q('L1', 'A circle has a radius of 7.5 cm. Find its diameter, in centimetres.', 2 * R('7.5'), unit_='cm', h='d = 2r = 2 × 7.5 = 15 cm')
+Q('L1', 'A circle has a radius of 7.5 cm. Find its diameter, in centimetres.', 2 * R('7.5'), fig=f_circle(centre='O', radius={'at': 30, 'l': '7.5 cm'}), unit_='cm', h='d = 2r = 2 × 7.5 = 15 cm')
 Q('L1', 'Find the area of a semicircle with a radius of 4 cm, in square centimetres, in terms of π.', pi * 16 / 2, 'pi', unit_='cm²', h='Half of π × 4² = half of 16π = 8π cm²')
 Q('L1', 'A circle has a circumference of 20π cm. Find its diameter, in centimetres.', R(20), unit_='cm', h='C = πd, so 20π = π × d and d = 20 cm')
-Q('L1', 'A quarter circle (a sector with an angle of 90°) has a radius of 10 cm. Find its area, in square centimetres, in terms of π.', pi * 100 / 4, 'pi', unit_='cm²',
+Q('L1', 'A quarter circle (a sector with an angle of 90°) has a radius of 10 cm. Find its area, in square centimetres, in terms of π.', pi * 100 / 4, 'pi', fig=f_circle(centre='O', radius={'at': 0, 'l': '10 cm'}, sector={'from': 0, 'to': 90, 'l': '90°', 'shade': True}), unit_='cm²',
   h='¼ × π × 10² = ¼ × 100π = 25π cm²')
 Q('L2', 'A circle has an area of 49π cm². Find its radius, in centimetres.', sqrt(49), unit_='cm', strat='Working backwards', h='πr² = 49π, so r² = 49 and r = 7 cm')
 wh = 10 * 60 * pi / 100
@@ -988,7 +1106,7 @@ Q('L2', 'A wheel has a diameter of 60 cm. How far does it roll in 10 full turns?
 sp = 5 * pi + 10
 Q('L2', 'Find the perimeter of a semicircle with a radius of 5 cm (the curved edge and the diameter), in centimetres, correct to 1 decimal place.', sp, 'round', dp=1, unit_='cm', strat='Split into parts',
   h=f'Curved edge: ½ × 2π × 5 = 5π; diameter 10. Total 5π + 10 = {rnd(sp, 3)}… ≈ {rnd(sp, 1)} cm')
-Q('L2', 'A sector has a radius of 6 cm and an angle of 120°. Find its area, in square centimetres, in terms of π.', R(120, 360) * pi * 36, 'pi', unit_='cm²', strat='Use a formula',
+Q('L2', 'A sector has a radius of 6 cm and an angle of 120°. Find its area, in square centimetres, in terms of π.', R(120, 360) * pi * 36, 'pi', fig=f_circle(centre='O', radius={'at': 20, 'l': '6 cm'}, sector={'from': 20, 'to': 140, 'l': '120°', 'shade': True}), unit_='cm²', strat='Use a formula',
   h='120/360 = 1/3 of the circle: ⅓ × π × 36 = 12π cm²')
 ra = 10 * 6 + pi * 3 ** 2 / 2
 Q('L2', 'A shape is a rectangle 10 cm long and 6 cm wide with a semicircle on one of its 6 cm ends. Find the area of the shape, in square centimetres, in terms of π.', ra, 'pi', unit_='cm²',
@@ -1011,7 +1129,7 @@ pz = pi * 15 ** 2 - 2 * pi * 10 ** 2
 Q('L3', 'One pizza with a diameter of 30 cm costs the same as two pizzas with diameters of 20 cm. How many more square centimetres of pizza does the one large pizza give? Give your answer in terms of π.', pz, 'pi', unit_='cm²',
   strat='Spot the structure', h=f'Large: π × 15² = 225π. Two small: 2 × π × 10² = 200π. Difference: {pistr(pz)} cm²')
 sct = 2 * 9 + R(80, 360) * 2 * pi * 9
-Q('L3', 'A sector has a radius of 9 cm and an angle of 80°. Find its perimeter, in centimetres, correct to 1 decimal place.', sct, 'round', dp=1, unit_='cm', strat='Split into parts',
+Q('L3', 'A sector has a radius of 9 cm and an angle of 80°. Find its perimeter, in centimetres, correct to 1 decimal place.', sct, 'round', dp=1, fig=f_circle(centre='O', radius={'at': 50, 'l': '9 cm'}, sector={'from': 50, 'to': 130, 'l': '80°', 'shade': True}), unit_='cm', strat='Split into parts',
   h=f'Arc: 80/360 × 2π × 9 = 4π. Perimeter = 9 + 9 + 4π = {rnd(sct, 3)}… ≈ {rnd(sct, 1)} cm')
 Q('L3', 'The radius of a circle is doubled. How many times as large is its new area?', R(pi * 2 ** 2 / pi), strat='Spot the structure',
   h='π(2r)² = 4πr²: the area is 4 times as large')
@@ -1117,9 +1235,11 @@ Q('L2', 'Share 84 lollies among three friends in the ratio 2 : 3 : 7. How many l
 Q('L2', 'A cyclist rides 18 km in 45 minutes. Find the average speed, in km/h.', R(18) / R(45, 60), unit_='km/h', strat='Convert units first', h='45 minutes = 0.75 h; 18 ÷ 0.75 = 24 km/h')
 Q('L2', 'A runner keeps up a speed of 5 m/s. How far, in kilometres, does the runner go in 1 hour?', R(5 * 3600, 1000), unit_='km', strat='Convert units first',
   h='1 hour = 3600 s; 5 × 3600 = 18 000 m = 18 km')
-TT = [['9:00 am', 0], ['10:30 am', 135], ['11:00 am', 165]]
-Q('L2', 'The table shows how far a car had travelled from home at three times on one trip. Find its average speed between 9:00 am and 11:00 am, in km/h.', R(165, 2), unit_='km/h', strat='Use a formula',
-  fig=f_table(['Time', 'Distance from home (km)'], TT), h='From 9:00 am to 11:00 am is 2 hours and the car went 165 km: 165 ÷ 2 = 82.5 km/h')
+TT = [[0, 0], [R(3, 2), 120], [2, 160]]  # (hours after 9:00 am, km from home)
+Q('L2', 'The distance–time graph shows how far a car was from home on a trip that started at 9:00 am. Find its average speed between 9:00 am and 11:00 am, in km/h.', R(TT[2][1], TT[2][0]), unit_='km/h', strat='Use a formula',
+  replaces='The table shows how far a car had travelled from home at three times on one trip. Find its average speed between 9:00 am and 11:00 am, in km/h.',
+  fig=f_lineg([[fl(x_), y_] for x_, y_ in TT], {'from': 0, 'to': 3, 'step': 0.5, 'title': 'Hours after 9:00 am'}, {'from': 0, 'to': 180, 'step': 20, 'title': 'Distance from home (km)'}),
+  h=f'11:00 am is {N(TT[2][0])} hours after 9:00 am, and the graph is at {TT[2][1]} km then: {TT[2][1]} ÷ {N(TT[2][0])} = {N(R(TT[2][1], TT[2][0]))} km/h')
 Q('L2', 'Concrete is made by mixing cement, sand and gravel in the ratio 1 : 2 : 4 by mass. How many kilograms of sand are needed for 350 kg of concrete?', R(350, 7) * 2, unit_='kg', strat='Bar model',
   h='7 parts = 350 kg, so 1 part = 50 kg; sand is 2 parts = 100 kg')
 rb = solve(Eq(8 * k - 3 * k, 40), k)[0]
@@ -1143,8 +1263,9 @@ Q('L3', 'Train A leaves a station at 9:00 am at 80 km/h. Train B leaves the same
   strat='Write an equation', h=f'After t hours from 9:00 am: 80t = 120(t − 1), so 40t = 120 and t = {N(tc)}; distance 80 × {N(tc)} = {N(80 * tc)} km')
 CT = [['0', 0], ['20', 6], ['50', 6], ['80', 18]]
 sps = [R(CT[i + 1][1] - CT[i][1]) / (R(int(CT[i + 1][0]) - int(CT[i][0]), 60)) for i in range(3)]
-Q('L3', 'The table shows how far a cyclist was from home at four times. Find the cyclist\'s fastest average speed over one of the three time intervals, in km/h.', max(sps), unit_='km/h',
-  strat='Use a rate or ratio', fig=f_table(['Time (minutes after leaving)', 'Distance from home (km)'], CT),
+Q('L3', 'The distance–time graph shows how far a cyclist was from home during a ride in three parts. Find the cyclist\'s fastest average speed over one of the three parts, in km/h.', max(sps), unit_='km/h',
+  idq='The table shows how far a cyclist was from home at four times. Find the cyclist\'s fastest average speed over one of the three time intervals, in km/h.',
+  strat='Use a rate or ratio', fig=f_lineg([[int(t_), d_] for t_, d_ in CT], {'from': 0, 'to': 80, 'step': 10, 'title': 'Time (minutes after leaving)'}, {'from': 0, 'to': 18, 'step': 3, 'title': 'Distance from home (km)'}),
   h=f'0 to 20 min: 6 km in ⅓ h = {N(sps[0])} km/h; 20 to 50 min: no distance (resting); 50 to 80 min: 12 km in ½ h = {N(sps[2])} km/h. Fastest: {N(max(sps))} km/h')
 
 # ============================================================================ Unit 15 Properties of geometrical figures
@@ -1167,22 +1288,39 @@ card('📏', 'Special triangles and quadrilaterals', 'Isosceles: two equal angle
      'treating the angle between the equal sides as one of the equal pair.')
 ftri = {'t': 'tri', 'need': 'H', 'names': False, 'angs': {'ABC': L('48°', 48), 'ACB': L('77°', 77), 'BAC': L('?')}}
 Q('L1', 'Two angles of a triangle are 48° and 77°. Find the third angle, in degrees.', R(180 - 48 - 77), 'deg', fig=ftri, h='180 − 48 − 77 = 55°')
-Q('L1', 'Three angles of a quadrilateral are 95°, 110° and 70°. Find the fourth angle, in degrees.', R(360 - 95 - 110 - 70), 'deg', h='360 − 95 − 110 − 70 = 85°')
+QA4 = [95, 110, 70]
+Q('L1', f'Three angles of a quadrilateral are {QA4[0]}°, {QA4[1]}° and {QA4[2]}°. Find the fourth angle, in degrees.', R(360 - sum(QA4)), 'deg',
+  fig=f_poly(poly_from_angles(QA4 + [360 - sum(QA4)], [6, 5]), angles=[f'{a_}°' for a_ in QA4] + ['?']), h='360 − 95 − 110 − 70 = 85°')
 Q('L1', 'Find the sum of the interior angles of an octagon (8 sides), in degrees.', R((8 - 2) * 180), 'deg', h='(8 − 2) × 180 = 1080°')
-Q('L1', 'Find the size of each interior angle of a regular hexagon, in degrees.', R((6 - 2) * 180, 6), 'deg', h='(6 − 2) × 180 = 720°; 720 ÷ 6 = 120°')
+Q('L1', 'Find the size of each interior angle of a regular hexagon, in degrees.', R((6 - 2) * 180, 6), 'deg',
+  fig=f_poly(None, regular=6, ticks=[1] * 6, angles=['?']), h='(6 − 2) × 180 = 720°; 720 ÷ 6 = 120°')
 Q('L1', 'An isosceles triangle has two equal angles of 52°. Find its third angle, in degrees.', R(180 - 2 * 52), 'deg', h='180 − 52 − 52 = 76°')
-Q('L1', 'Find the size of each angle of an equilateral triangle, in degrees.', R(180, 3), 'deg', h='Three equal angles: 180 ÷ 3 = 60°')
-Q('L1', 'A parallelogram has one angle of 65°. Find the size of an angle next to it, in degrees.', R(180 - 65), 'deg', h='Angles next to each other in a parallelogram add to 180°: 180 − 65 = 115°')
-Q('L1', 'A kite has angles of 110° and 60°, and its other two angles are equal. Find one of the equal angles, in degrees.', R(360 - 110 - 60, 2), 'deg', h='360 − 110 − 60 = 190; 190 ÷ 2 = 95°')
+TRA = [50, 65, 65]
+Q('L1', f'A triangle has angles of {TRA[0]}°, {TRA[1]}° and {TRA[2]}°. Is it scalene, isosceles or equilateral?', 'isosceles', 'word',
+  replaces='Find the size of each angle of an equilateral triangle, in degrees.',
+  accept=['isosceles triangle', 'an isosceles triangle', 'it is isosceles'], wrong=['isoceles', 'scalene', 'equilateral', 'right-angled', 'iscoceles'],
+  h='Two angles are equal (65° and 65°), so two sides are equal: the triangle is isosceles.')
+Q('L1', 'A parallelogram has one angle of 65°. Find the size of an angle next to it, in degrees.', R(180 - 65), 'deg',
+  fig=f_poly(poly_from_angles([65, 115, 65, 115], [6, 4]), par=[1, 2, 1, 2], angles=['65°', '?']), h='Angles next to each other in a parallelogram add to 180°: 180 − 65 = 115°')
+KTA, KTB = 110, 60  # the kite's two unequal angles; its axis of symmetry joins them, so the long sides meet at KTB
+Q('L1', f'A kite has angles of {KTA}° and {KTB}°, and its other two angles are equal. Find one of the equal angles, in degrees.', R(360 - KTA - KTB, 2), 'deg',
+  fig=f_poly(poly_from_angles([KTB, R(360 - KTA - KTB, 2), KTA, R(360 - KTA - KTB, 2)], [6, 6 * sin_(R(KTB, 2)) / sin_(R(KTA, 2))]), ticks=[1, 2, 2, 1],
+             angles=[f'{KTB}°', '?', f'{KTA}°', None]), h='360 − 110 − 60 = 190; 190 ÷ 2 = 95°')
 xa = solve(Eq(x + 2 * x + 3 * x, 180), x)[0]
 Q('L2', 'The angles of a triangle are x°, 2x° and 3x°. Find x.', xa, var='x', strat='Write an equation', h=f'6x = 180, so x = {N(xa)}')
-Q('L2', 'An isosceles triangle has an angle of 36° between its two equal sides. Find one of its other angles, in degrees.', R(180 - 36, 2), 'deg', strat='Work step by step',
-  h='The other two angles are equal: (180 − 36) ÷ 2 = 72°')
+RHA = [70, 110, 70, 110]
+Q('L2', f'A quadrilateral has four equal sides, and its angles are {RHA[0]}°, {RHA[1]}°, {RHA[2]}° and {RHA[3]}°. What is its most specific name: square, rectangle, rhombus or parallelogram?', 'rhombus', 'word', strat='Work step by step',
+  replaces='An isosceles triangle has an angle of 36° between its two equal sides. Find one of its other angles, in degrees.',
+  accept=['a rhombus', 'it is a rhombus'], wrong=['square', 'parallelogram', 'rectangle', 'kite', 'rhombas', 'rombus', 'diamond'],
+  h='Four equal sides make it a rhombus or a square. Its angles are not 90°, so it is not a square: it is a rhombus.')
 ns = solve(Eq((n - 2) * 180, 140 * n), n)[0]
 Q('L2', 'Each interior angle of a regular polygon is 140°. How many sides does it have?', ns, strat='Write an equation', h=f'(n − 2) × 180 = 140n; 180n − 360 = 140n; 40n = 360; n = {N(ns)}')
-Q('L2', 'Four of the angles of a pentagon are 100°, 120°, 95° and 110°. Find the fifth angle, in degrees.', R(540 - 100 - 120 - 95 - 110), 'deg', strat='Use a formula',
+PEA = [100, 120, 95, 110]
+Q('L2', f'Four of the angles of a pentagon are {PEA[0]}°, {PEA[1]}°, {PEA[2]}° and {PEA[3]}°. Find the fifth angle, in degrees.', R(540 - sum(PEA)), 'deg', strat='Use a formula',
+  fig=f_poly(poly_from_angles(PEA + [540 - sum(PEA)], [5, 4, 4]), angles=[f'{a_}°' for a_ in PEA] + ['?']),
   h='A pentagon\'s angles add to (5 − 2) × 180 = 540°; 540 − 425 = 115°')
 Q('L2', 'A rhombus has one angle of 70°. Find the size of one of its obtuse angles, in degrees.', R(180 - 70), 'deg', strat='Spot the structure',
+  fig=f_poly(poly_from_angles([70, 110, 70, 110], [5, 5]), ticks=[1, 1, 1, 1], angles=['70°', '?']),
   h='A rhombus is a parallelogram: angles next to each other add to 180°, so the obtuse angles are 180 − 70 = 110°')
 fiso = {'t': 'tri', 'need': 'H', 'names': False, 'ticks': {'AB': 1, 'AC': 1}, 'angs': {'ABC': L('64°', 64), 'ACB': {'v': 64}, 'BAC': L('?')}}
 Q('L2', 'An isosceles triangle has two equal sides. One of the angles opposite them is 64°. Find the angle between the two equal sides, in degrees.', R(180 - 2 * 64), 'deg', strat='Spot the structure',
@@ -1384,10 +1522,14 @@ WD = 'MATHEMATICS'
 Q('L1', 'A letter is chosen at random from the word MATHEMATICS. Find the probability that it is the letter M.', R(WD.count('M'), len(WD)), 'frac', h='2 of the 11 letters are M: 2/11')
 Q('L1', 'A spinner has 8 equal sectors numbered 1 to 8. Find the probability of spinning a multiple of 3.', R(sum(1 for i in range(1, 9) if i % 3 == 0), 8), 'frac', h='3 and 6: 2 of 8, P = 2/8 = 1/4')
 Q('L1', 'Two coins are tossed. How many different outcomes are there?', R(len(list(iprod('HT', repeat=2)))), h='HH, HT, TH, TT: 4 outcomes')
-Q('L1', 'A card is chosen at random from cards numbered 1 to 20. Find the probability that its number is a multiple of 5.', R(sum(1 for i in range(1, 21) if i % 5 == 0), 20), 'frac', h='5, 10, 15, 20: 4 of 20, P = 4/20 = 1/5')
+TWR, TWC, TWN = ['Boys', 'Girls'], ['Sport', 'No sport'], [[8, 6], [10, 6]]  # students by gender and sport
+TWT = [r_ + [sum(r_)] for r_ in TWN]; TWT.append([sum(r_[j] for r_ in TWT) for j in range(3)])
+Q('L1', 'The two-way table shows the boys and girls in a class, by sport or no sport. A student is chosen at random. Find the probability that the student is a girl who plays a sport.', R(TWN[1][0], TWT[2][2]), 'frac',
+  replaces='A card is chosen at random from cards numbered 1 to 20. Find the probability that its number is a multiple of 5.',
+  fig=f_twoway(TWR, TWC, TWT), h=f'Girls who play a sport: {TWN[1][0]}, of {TWT[2][2]} students. P = {TWN[1][0]}/{TWT[2][2]} = {N(R(TWN[1][0], TWT[2][2]), frac=True)}')
 Q('L1', 'A coin was tossed 50 times and landed heads 22 times. What is the experimental probability of heads?', R(22, 50), 'frac', h='22/50 = 11/25 = 0.44')
 C2 = list(iprod('HT', repeat=2))
-Q('L2', 'Two coins are tossed. Find the probability of getting exactly one head.', R(sum(1 for c_ in C2 if c_.count('H') == 1), len(C2)), 'frac', strat='List systematically',
+Q('L2', 'Two coins are tossed. Find the probability of getting exactly one head.', R(sum(1 for c_ in C2 if c_.count('H') == 1), len(C2)), 'frac', strat='List systematically', fig=f_tree(['HT', 'HT']),
   h='HH, HT, TH, TT: exactly one head in HT and TH, so P = 2/4 = 1/2')
 D2_ = list(iprod(die, repeat=2))
 Q('L2', 'Two fair dice are rolled and the two numbers are added. Find the probability that the total is 7.', R(sum(1 for p_, q_ in D2_ if p_ + q_ == 7), 36), 'frac', strat='List systematically',
@@ -1395,7 +1537,11 @@ Q('L2', 'Two fair dice are rolled and the two numbers are added. Find the probab
 tb = solve(Eq((1 - R(3, 8)) * x, 15), x)[0]
 Q('L2', 'A bag holds only red and blue counters. The probability of taking a red counter is 3/8. There are 15 blue counters. How many counters are in the bag?', tb, strat='Use the complement',
   h=f'P(blue) = 1 − 3/8 = 5/8, so 5/8 of the counters are 15 and the bag holds 15 ÷ 5/8 = {N(tb)}')
-Q('L2', 'A fair die is rolled. Find the probability of not rolling a 6.', 1 - R(1, 6), 'frac', strat='Use the complement', h='P(6) = 1/6, so P(not 6) = 1 − 1/6 = 5/6')
+VN = dict(a=7, b=9, ab=4, out=5)  # netball only, tennis only, both, neither
+Q('L2', 'The Venn diagram shows how many students in a class play netball and how many play tennis. A student is chosen at random. Find the probability that the student plays exactly one of netball and tennis.',
+  R(VN['a'] + VN['b'], sum(VN.values())), 'frac', strat='Work step by step',
+  replaces='A fair die is rolled. Find the probability of not rolling a 6.', fig=f_venn(['Netball', 'Tennis'], VN['a'], VN['b'], VN['ab'], VN['out']),
+  h=f"Exactly one: netball only {VN['a']} + tennis only {VN['b']} = {VN['a'] + VN['b']}, of {sum(VN.values())} students. P = {N(R(VN['a'] + VN['b'], sum(VN.values())), frac=True)}")
 WS = 'SEPTEMBER'
 Q('L2', 'A letter is chosen at random from the word SEPTEMBER. Find the probability that it is the letter E.', R(WS.count('E'), len(WS)), 'frac', strat='List systematically',
   h='S, E, P, T, E, M, B, E, R: 3 of the 9 letters are E, P = 3/9 = 1/3')
@@ -1407,7 +1553,7 @@ Q('L2', 'A coin is tossed and a die is rolled. Find the probability of getting a
 Q('L2', 'A game can be won, drawn or lost. The probability of a win is 0.45 and of a draw is 0.2. Find the probability of a loss.', 1 - R('0.45') - R('0.2'), strat='Use the complement',
   h='The three probabilities add to 1: 1 − 0.45 − 0.2 = 0.35')
 C3 = list(iprod('HT', repeat=3))
-Q('L3', 'Three coins are tossed. Find the probability of getting at least one head.', R(sum(1 for c_ in C3 if 'H' in c_), len(C3)), 'frac', strat='Count the opposite',
+Q('L3', 'Three coins are tossed. Find the probability of getting at least one head.', R(sum(1 for c_ in C3 if 'H' in c_), len(C3)), 'frac', strat='Count the opposite', fig=f_tree(['HT', 'HT', 'HT']),
   h='There are 8 outcomes; only TTT has no head. P = 1 − 1/8 = 7/8')
 Q('L3', 'Two fair dice are rolled. Find the probability that the two numbers are different.', R(sum(1 for p_, q_ in D2_ if p_ != q_), 36), 'frac', strat='Use the complement',
   h='6 of the 36 outcomes are doubles, so P(different) = 1 − 6/36 = 30/36 = 5/6')
@@ -1441,6 +1587,10 @@ def same_value(e, s):
     """Parse an answer or alt back with sympy and compare it with the computed value."""
     kd, v = e['kind'], e['val']
     try:
+        if kd == 'word': return s.strip().lower() in [z.lower() for z in [v] + e['accept']]
+        mm_ = re.match(r'^(\d+) (\d+)/(\d+)$', s)
+        if kd == 'frac' and e.get('mixed') and mm_:  # "1 1/2": whole number, a space, a proper fraction
+            w_, p_, q_ = (int(z) for z in mm_.groups()); return p_ < q_ and w_ + R(p_, q_) == R(v)
         if kd in ('num', 'pct', 'deg', 'money', 'frac'): return num_back(s) == R(v)
         if kd in ('expr', 'exprw'): return expand(expr_back(s) - v) == 0
         if kd == 'factor':
@@ -1490,14 +1640,37 @@ def qid(e): return 's4-' + hash_id('s4|' + (e.get('idq') or e['q']))
 
 SOLID_KEYS = ('a', 'w', 'd', 'h', 'r', 'b', 'c', 'len', 's')
 def fig_labels(f):
+    """The labels a figure prints that must be copied from the question text (the answer is never one of them)."""
     if not f: return []
-    if f['t'] in ('stemleaf', 'freqtable'): return []
+    if f['t'] in ('stemleaf', 'freqtable', 'dotplot', 'line', 'tree', 'column', 'sector', 'twoway', 'venn'): return []
+    if f['t'] in ('polygon', 'rectilinear'):
+        return [str(z) for z in (f.get('sides') or []) + (f.get('angles') or []) + [d_[2] for d_ in f.get('diags', []) if len(d_) > 2] if z]
+    if f['t'] == 'parallel': return [str(z) for z in f['angles'].values()]
+    if f['t'] == 'angpoint': return [str(z) for z in f['labels'] if z]
+    if f['t'] == 'circle':
+        L_ = lambda z: z if isinstance(z, list) else ([z] if z else [])
+        return [str(o['l']) for k_ in ('radius', 'diameter', 'chord', 'sector', 'arc') for o in L_(f.get(k_)) if o.get('l')]
     if f['t'] in ('rtri', 'solid', 'comp'): return [f[k_]['l'] for k_ in SOLID_KEYS + ('A', 'T') if isinstance(f.get(k_), dict) and f[k_].get('l')]
     if f['t'] == 'grid': return [p_['l'] for p_ in f.get('pts', []) if p_.get('l')]
     ls = [o['l'] for grp in ('sides', 'angs') for o in (f.get(grp) or {}).values() if o.get('l')]
     ls += [pp['l'] for pp in f.get('parts', [])]
     if f.get('height', {}).get('l'): ls.append(f['height']['l'])
     return ls
+def fig_names(f):
+    """Category names a data figure prints (copied from the question, case aside); headings "Total" and tree outcomes aside."""
+    if not f: return []
+    if f['t'] in ('column', 'sector'): return list(f['cats'])
+    if f['t'] == 'twoway': return [z for z in f['rows'] + f['cols'] if z != 'Total']
+    if f['t'] == 'venn': return list(f['sets'])
+    return []
+def fig_data(f):
+    """The numbers a REQUIRED data figure holds (the question text must not repeat them)."""
+    if f['t'] == 'dotplot': return [R(k_) for k_ in f['counts']] + [R(v_) for v_ in f['counts'].values()]
+    if f['t'] == 'column': return [R(v_) for v_ in f['vals']]
+    if f['t'] == 'line': return [R(z) for p_ in f['series'][0]['pts'] for z in p_ if z]
+    if f['t'] == 'twoway': return [R(c_) for r_ in f['cells'] for c_ in r_ if c_ != '?']
+    if f['t'] == 'venn': return [R(v_) for v_ in f['n'].values()] + [R(f['total'])]
+    return []
 def fig_text(f):
     if not f: return ''
     if f['t'] == 'stemleaf': return ' '.join(' '.join(r_) for r_ in f['rows']) + ' ' + f.get('key', '')
@@ -1508,6 +1681,11 @@ squash = lambda s: re.sub(r'\s+', '', s)
 
 def item(e):
     o = {'s': e['s'], 'q': e['q'], 'a': e['a'], 'alts': e['alts'], 'h': e['h']}
+    if e.get('idq'): o['idq'] = e['idq']
+    if e.get('mixed'): o['mixed'] = True
+    if e.get('simplest'): o['simplest'] = True
+    if e.get('form'): o['form'] = e.get('form')
+    if e['kind'] == 'word': o['kind'] = 'word'; o['accept'] = [e['a']] + e['alts']
     if e['strategy']: o['strategy'] = e['strategy']
     if e['fig']: o['fig'] = e['fig']
     return o
@@ -1538,8 +1716,31 @@ def s4link_js(units=None, link_map=None):
 
 MARKER = '<!-- generated by tests/sympy_s4_bank.py --write: everything below this line -->'
 def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
+def old_id(e): return 's4-' + hash_id('s4|' + e['replaces']) if e.get('replaces') else qid(e)
+def atype(e):
+    if e['kind'] == 'word': return 'word (`kind: "word"`, accept list)'
+    if e['mixed']: return 'mixed number (`mixed: true`' + (', `form: "mixed"`' if e.get('form') == 'mixed' else '') + ')'
+    if e['simplest']: return 'fraction, simplest form (`simplest: true`' + (', `form: "fraction"`' if e.get('form') == 'fraction' else '') + ')'
+    if e.get('form') == 'fraction': return 'fraction (`form: "fraction"`)'
+    return {'frac': 'fraction', 'deg': 'number (degrees)', 'pct': 'number (per cent)', 'pi': 'exact, in terms of π', 'round': 'rounded'}.get(e['kind'], 'number')
+def phase2c_part():
+    ch = [e for e in BANK if e['c2']]
+    md = ['## Phase 2c changes', '',
+          f'{len(ch)} questions changed in Phase 2c: new figures (the Phase 2b types) and new answer types. A reworded question keeps',
+          'its ID (its old text is kept as `idq`); a question replaced by a different one has a new ID (old → new). The figure',
+          'need is R (REQUIRED: the data are only in the figure, and the words do not repeat them) or H (HELPFUL).', '',
+          '| Per unit | ' + ' | '.join(f'Unit {u_}' for u_ in sorted({e['unit'] for e in ch})) + ' |',
+          '|---|' + '---|' * len({e['unit'] for e in ch}),
+          '| Changed | ' + ' | '.join(str(sum(1 for e in ch if e['unit'] == u_)) for u_ in sorted({e['unit'] for e in ch})) + ' |', '',
+          '| ID | Unit, level | Old text | New text | Answer | Alts | Answer type | Figure |', '|---|---|---|---|---|---|---|---|']
+    for e in ch:
+        i_ = f"`{old_id(e)}` → `{qid(e)}`" if e.get('replaces') else f"`{qid(e)}`"
+        old_ = e.get('replaces') or e.get('idq') or '(unchanged)'
+        fg = (e['fig']['t'] + ' ' + e['fig']['need']) if e['fig'] else ''
+        md.append(f"| {i_} | {e['unit']} {e['s']} | {esc_md(old_)} | {esc_md(e['q'])} | {esc_md(e['a'])} | {esc_md(', '.join(e['alts']))} | {atype(e)} | {fg} |")
+    return md + ['']
 def review_part():
-    md = [MARKER, '', '## Questions', '',
+    md = [MARKER, ''] + phase2c_part() + ['## Questions', '',
           f'{len(BANK)} questions in {len(UNITS)} units (8 L1, 8 L2, 6 L3 each): units 1–10 Year 7, units 11–18 Year 8. Every answer and alt below was computed with sympy from the',
           'question\'s numbers and parsed back to the same value; "must be rejected" forms are checked against the app\'s marking.', '']
     for u in UNITS:
@@ -1560,7 +1761,9 @@ def review_part():
     return '\n'.join(md) + '\n'
 
 # What students type, per question type: (start of the question, form, accepted?). The forms of the PR #22 follow-up,
-# and a mixed number for an improper-fraction question, which must still be rejected.
+# Phase 2c: the answer types of docs/marking-2a.md (True = right, False = not right, 'simplest' = the "simplest form"
+# reply, 'fraction' = "Give it as a fraction.", 'mixed' = "Give it as a mixed number."; the replies are not right and not
+# a mistake).
 STUDENT_FORMS = [
     ('Write 72 as a product', '3²×2³', True), ('Write 72 as a product', '3^2*2^3', True), ('Write 72 as a product', '2³·3²', True),
     ('Write 72 as a product', '3^2·2^3', True), ('Write 72 as a product', '2×2×2×3×3', False),
@@ -1573,7 +1776,7 @@ STUDENT_FORMS = [
     ('Adult tickets cost', '100−(2x+3y)', True), ('Adult tickets cost', '100-(2x+3y)', True), ('Adult tickets cost', '-(2x+3y)+100', True),
     ('Adult tickets cost', '100-2x-3y', True), ('Adult tickets cost', '100-(2x-3y)', False),
     ('A pen costs p dollars', '3(p+6)', True), ('A pen costs p dollars', '3(6+p)', True), ('A pen costs p dollars', '3p+18', True),
-    ('Work out 2/3 ÷ 4/9.', '3/2', True), ('Work out 2/3 ÷ 4/9.', '1.5', True), ('Work out 2/3 ÷ 4/9.', '1 1/2', False),
+    ('Work out 2/3 ÷ 4/9.', '3/2', 'mixed'), ('Work out 2/3 ÷ 4/9.', '1.5', 'mixed'), ('Work out 2/3 ÷ 4/9.', '1 1/2', True),
     ('Expand 4(x + 6).', '4(x+6)', False),
     # Phase 1b: π, rounding, ratios and probability (docs/s4-questions-review.md, inventory)
     ('A circle has a radius of 5 cm. Find its circumference', '10π', True), ('A circle has a radius of 5 cm. Find its circumference', '10pi', True),
@@ -1592,11 +1795,37 @@ STUDENT_FORMS = [
     ('A circle has a radius of 5 cm. Find its circumference', '10×π', True), ('A circle has a radius of 5 cm. Find its circumference', 'π10', True),
     ('A shape is a rectangle 10 cm long and 6 cm wide', '60+9π/2', True), ('A shape is a rectangle 10 cm long and 6 cm wide', '9π/2+60', True),
     ('A shape is a rectangle 10 cm long and 6 cm wide', '60+9π', False),
+    # Phase 2c: mixed numbers (mixed: true)
+    ('Work out 2/3 ÷ 4/9.', '1½', True), ('Work out 2/3 ÷ 4/9.', '2 1/2', False), ('Work out 2/3 ÷ 4/9.', '11/2', False),
+    ('Work out 2/3 ÷ 4/9.', '1 2/4', True), ('Work out 2/3 ÷ 4/9.', '6/4', 'mixed'), ('Work out 2/3 ÷ 4/9.', '2/3', False),  # mixed: true does not ask for simplest form (docs/marking-2a.md); form "mixed": an improper fraction gets the reply
+    ('Work out 2/3 ÷ 4/9.', '1 and 1/2', True), ('Work out 2/3 ÷ 4/9.', '1.6', False),
+    # Phase 2c: simplest form (simplest: true): the right value not simplified gets the nudge; a decimal is still right
+    ('Work out 3/4 × 8/9.', '2/3', True), ('Work out 3/4 × 8/9.', '24/36', 'simplest'), ('Work out 3/4 × 8/9.', '6/9', 'simplest'),
+    ('Work out 3/4 × 8/9.', '3/2', False), ('Write 0.45 as a fraction', '9/20', True), ('Write 0.45 as a fraction', '45/100', 'simplest'),
+    ('Write 0.45 as a fraction', '0.45', 'fraction'), ('Write 45% as a fraction', '0.45', 'fraction'), ('Write 45% as a fraction', '9/20', True),
+    ('Work out 1/2 + 2/3 × 3/8.', '0.75', 'fraction'), ('Work out 1/2 + 2/3 × 3/8.', '3/4', True), ('Work out 1/2 + 2/3 × 3/8.', '0.7', False),
+    ('A recipe needs 3/4 of a cup', '0.5', 'fraction'), ('A recipe needs 3/4 of a cup', '1/2', True), ('Write 45% as a fraction', '45/100', 'simplest'),
+    ('Write 45% as a fraction', '20/9', False), ('What fraction of an hour is 25 minutes?', '5/12', True),
+    ('What fraction of an hour is 25 minutes?', '25/60', 'simplest'), ('What fraction of an hour is 25 minutes?', '10/24', 'simplest'),
+    ('Write 0.636363…', '7/11', True), ('Write 0.636363…', '63/99', 'simplest'), ('Write 0.2333…', '7/30', True), ('Write 0.2333…', '21/90', 'simplest'),
+    # Phase 2c: word answers (kind: "word"): case, spaces and a full stop ignored; a misspelling or another type is wrong
+    ('A triangle has angles of 50°', 'isosceles', True), ('A triangle has angles of 50°', 'Isosceles', True),
+    ('A triangle has angles of 50°', 'isosceles triangle', True), ('A triangle has angles of 50°', 'ISOSCELES.', True),
+    ('A triangle has angles of 50°', 'isoceles', False), ('A triangle has angles of 50°', 'scalene', False), ('A triangle has angles of 50°', 'equilateral', False),
+    ('A quadrilateral has four equal sides', 'rhombus', True), ('A quadrilateral has four equal sides', 'Rhombus', True), ('A quadrilateral has four equal sides', 'a rhombus', True),
+    ('A quadrilateral has four equal sides', 'square', False), ('A quadrilateral has four equal sides', 'parallelogram', False), ('A quadrilateral has four equal sides', 'rhombas', False),
+    ('The eye colour of each student', 'categorical', True), ('The eye colour of each student', 'Categorical data', True),
+    ('The eye colour of each student', 'numerical', False), ('The eye colour of each student', 'catagorical', False),
+    ('The mass of a parcel is measured.', 'continuous', True), ('The mass of a parcel is measured.', 'Continuous data', True),
+    ('The mass of a parcel is measured.', 'discrete', False), ('The mass of a parcel is measured.', 'continous', False),
+    ('The number of cars in a car park', 'discrete numerical', True), ('The number of cars in a car park', 'Discrete', True),
+    ('The number of cars in a car park', 'numerical discrete', True), ('The number of cars in a car park', 'discreet', False),
+    ('The number of cars in a car park', 'continuous numerical', False), ('The number of cars in a car park', 'categorical', False),
 ]
 NODE_FORMS = r"""
 const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/,'');
-const A=new Function('document','localStorage','firebase','console',code+';return{isCorrect};')({getElementById:()=>null},{getItem:()=>null,setItem(){}},undefined,{warn(){},error(){},log(){}});
-process.stdout.write(JSON.stringify(JSON.parse(fs.readFileSync(0,'utf8')).map(x=>A.isCorrect(x.f,x.q))));"""
+const A=new Function('document','localStorage','firebase','console',code+';return{markAnswer};')({getElementById:()=>null},{getItem:()=>null,setItem(){}},undefined,{warn(){},error(){},log(){}});
+process.stdout.write(JSON.stringify(JSON.parse(fs.readFileSync(0,'utf8')).map(x=>A.markAnswer(x.f,x.q))));"""
 
 NODE_MARK = r"""
 const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/,'');
@@ -1638,7 +1867,34 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False, link
         given = nums_in(e['q']); ans = [z for z in nums_in(e['a']) if z not in given]
         if any(z in nums_in(fig_text(f)) for z in ans): fbad.append(f"{qid(e)} the answer {e['a']} shows in the figure")
     chk('figures: R or H, labels copied from the question, the answer never shown', not fbad, '; '.join(fbad[:5]))
-    payload = json.dumps([{'unit': e['unit'], 's': e['s'], 'q': e['q'], 'a': e['a'], 'alts': e['alts'], 'w': e['w']} for e in bank], ensure_ascii=False)
+    # Phase 2c: category names copied from the question; a REQUIRED data figure holds data the words do not repeat;
+    # every other new figure is HELPFUL (the words give every number)
+    gbad = []
+    for e in bank:
+        f = e['fig']
+        if not f or f['t'] not in FIG2B: continue
+        for nm_ in fig_names(f):
+            if nm_.lower() not in e['q'].lower(): gbad.append(f"{qid(e)} name {nm_} not in the question")
+        if f['need'] == 'R':
+            rep_ = [z for z in fig_data(f) if z in nums_in(e['q'])]
+            if not fig_data(f) or rep_: gbad.append(f"{qid(e)} REQUIRED but the words repeat its data ({', '.join(N(z) for z in rep_)})")
+        elif f['t'] in ('dotplot', 'column', 'line', 'twoway', 'venn'): gbad.append(f"{qid(e)} a data figure that holds the data must be REQUIRED")
+    chk('figures (Phase 2c): names copied from the question; a REQUIRED data figure holds data the words do not repeat; other new figures HELPFUL', not gbad, '; '.join(gbad[:5]))
+    wbad = [qid(e) for e in bank if e['kind'] == 'word' and not (e['w'] and len(e['alts']) >= 1)]
+    mbad = [qid(e) for e in bank if (e['mixed'] or e['simplest']) and e['kind'] != 'frac']
+    chk('answer types (Phase 2c): every word answer has other correct forms and typical wrong forms; mixed and simplest only on fraction answers', not wbad and not mbad, '; '.join(wbad + mbad))
+    fbad = [qid(e) for e in bank if ('as a fraction' in e['q']) != (e.get('form') == 'fraction')]
+    fbad += [f"{qid(e)} decimal alt {z}" for e in bank if e.get('form') for z in e['alts'] if re.fullmatch(r'-?\d*\.\d+', z)]
+    fbad += [f"{qid(e)} form mixed: alt {z}" for e in bank if e.get('form') == 'mixed' for z in e['alts'] if re.fullmatch(r'-?\d+/\d+', z)]
+    fbad += [qid(e) for e in bank if e.get('form') == 'mixed' and not e['mixed']]
+    chk('answer types (PR #28 review): form "fraction" exactly on the questions that say "as a fraction", none with a decimal alt; form "mixed" only with mixed: true, with no improper fraction or decimal alt',
+        not fbad and sum(e.get('form') == 'fraction' for e in bank) >= 5 and any(e.get('form') == 'mixed' for e in bank), '; '.join(fbad[:6]))
+    sbad = [qid(e) for e in bank if e['kind'] == 'frac' and ('simplest form' in e['q']) != bool(e['simplest'])]
+    chk('answer types (Phase 2c): simplest: true exactly on the fraction questions that say "simplest form"', not sbad, '; '.join(sbad))
+    # IDs: a reworded question keeps the ID of its old text; a replaced one gets a new ID (listed in the Phase 2c section)
+    ibad = [qid(e) for e in bank if e.get('replaces') and e.get('idq')]
+    chk('IDs (Phase 2c): a reworded question keeps its old ID (idq), a replaced one has a new ID, never both', not ibad, '; '.join(ibad))
+    payload = json.dumps([dict(item(e), unit=e['unit'], w=e['w']) for e in bank], ensure_ascii=False)
     pr_ = subprocess.run(['node', '-e', NODE_MARK, MARK_HTML[0]], input=payload, capture_output=True, text=True, encoding='utf-8')
     try: mk = json.loads(pr_.stdout)
     except Exception: mk = None
@@ -1671,12 +1927,15 @@ def run_checks(bank, units, content_text, html_text, doc_text, quiet=False, link
         hit = [e for e in bank if e['q'].startswith(start)]
         if len(hit) != 1: miss.append(start); continue
         rows.append((hit[0], form, want))
-    pf_ = subprocess.run(['node', '-e', NODE_FORMS, MARK_HTML[0]], input=json.dumps([{'f': f_, 'q': {'q': e['q'], 'a': e['a'], 'alts': e['alts']}} for e, f_, _ in rows], ensure_ascii=False),
+    pf_ = subprocess.run(['node', '-e', NODE_FORMS, MARK_HTML[0]], input=json.dumps([{'f': f_, 'q': item(e)} for e, f_, _ in rows], ensure_ascii=False),
                          capture_output=True, text=True, encoding='utf-8')
     try: got = json.loads(pf_.stdout)
     except Exception: got = None
-    bad = [f"{e['q'][:30]}: {f_} -> {g_}" for (e, f_, want), g_ in zip(rows, got or [])] if got is None else [f"{e['q'][:30]}: {f_} {'rejected' if want else 'accepted'}" for (e, f_, want), g_ in zip(rows, got) if g_ != want]
-    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets, 10π, 10×π, 9π/2, 31.4, 3 : 4, 0.25 and 1/4 accepted; "1 1/2", 31.42, 4:3 rejected)',
+    # want: True = right, False = not right, 'simplest', 'fraction' or 'mixed' = that reply (not right, not a mistake)
+    exp_ = lambda want: 'right' if want is True else want
+    bad = [] if got is None else [f"{e['q'][:30]}: {f_} -> {g_}, expected {exp_(want) if want is not False else 'not right'}" for (e, f_, want), g_ in zip(rows, got)
+                                  if (g_ == 'right') != (want is True) or (isinstance(want, str) and g_ != want)]
+    chk(f'student forms: {len(STUDENT_FORMS)} typed forms marked as expected by the app (other factor and letter orders, brackets, 10π, 10×π, 9π/2, 31.4, 3 : 4, 0.25 and 1/4 accepted; 31.42, 4:3 rejected; Phase 2c: "1 1/2" and "1½" right for a mixed number, "3/2" and "1.5" get the mixed-number reply; "0.45" and "0.75" get the fraction reply; "24/36" gets the simplest-form reply; "Isosceles" and "isosceles triangle" right, "isoceles" wrong)',
         got is not None and not bad and not miss, f"{bad[:4]} {('not found: ' + ', '.join(miss)) if miss else ''} {(pf_.stderr or '')[-200:] if got is None else ''}")
     chk('content/s4.js equals the --write output', content_text == content_js(units, bank))
     mm = S4_RE.search(html_text)

@@ -5,12 +5,15 @@ Year 8 figure; the Summary cards; every s4 figure in the gallery; a right and a 
 changes nothing. The study plan (decision 7): a made-up ability test result with Weak and Developing chapters shows one
 "Practise in Years 7–8: Unit N Title" button per mapped unit (and keeps the Year 8 pointer); tapping one switches to s4
 and opens that unit; switching back shows Year 9 and the same study plan; a content file that fails to load shows the
-error and Year 9 stays open. Signed in (fake Firebase, made-up student): s4 progress goes to users/{uid}/courses/s4
+error and Year 9 stays open. Phase 2c: every question with a Phase 2b figure in one practice set (inside the screen,
+alt text); the new answer types typed (mixed number, simplest form, word answers); made-up saved s4 progress holding two
+removed IDs opens, lists, reviews and saves without an error (fault: the mistakes book without its guard). Signed in
+(fake Firebase, made-up student): s4 progress goes to users/{uid}/courses/s4
 only, and the daily goal counts first-try answers from both courses.
 Screenshots (tests/output, not committed): the picker, an s4 practice set, a Year 8 practice set and figure, an s4
 Summary card and the study plan buttons at 320 px, light and dark.
 Usage: python s4_ui.py [url] [screenshots_dir]"""
-import ast, os, sys
+import ast, json, os, sys
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
@@ -47,6 +50,29 @@ PLAN = """(()=>{const sp=document.getElementById('studyPlan');return sp?{html:sp
 
 def s4_figs(pg):
     return pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).map(q=>q.id)")
+
+# Phase 2c: the questions with a Phase 2b figure, shown together as one practice set
+P2B = "['dotplot','column','picture','sector','line','tree','twoway','venn','numberline','clock','fraction','circle','polygon','parallel','angpoint','rectilinear','cubes','net']"
+FIGSET = """(()=>{const T=%s;currentQuestions=CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&T.includes(q.fig.t));buildQuestions();
+  return currentQuestions.map(q=>q.fig.t)})()""" % P2B
+FIGCARDS = """[...document.querySelectorAll('#tabPractice .q-card')].map(c=>{const s=c.querySelector('figure svg,figure table');const r=s&&s.getBoundingClientRect();
+  return s?{w:r.width,left:r.left,right:r.right,alt:s.tagName==='TABLE'||!!s.getAttribute('aria-label')}:null})"""
+# Phase 2c: the new answer types typed in the browser: (question start, typed, expected card class or reply: simplest,
+# fraction = "Give it as a fraction.", mixed = "Give it as a mixed number."; PR #28 review: the form field)
+TYPED = [('Work out 2/3 ÷ 4/9.', '1 1/2', 'correct'), ('Work out 2/3 ÷ 4/9.', '3/2', 'mixed'), ('Work out 3/4 × 8/9.', '24/36', 'simplest'),
+         ('Write 0.45 as a fraction', '0.45', 'fraction'), ('Work out 2/3 ÷ 4/9.', '1.5', 'mixed'),
+         ('A triangle has angles of 50°', 'Isosceles', 'correct'), ('A triangle has angles of 50°', 'isoceles', 'wrong'),
+         ('The number of cars in a car park', 'discrete numerical', 'correct')]
+TYPESET = """(starts=>{currentQuestions=starts.map(s=>CHAPTERS.flatMap(u=>u.questionPool).find(q=>q.q.startsWith(s)));buildQuestions();return currentQuestions.map(q=>!!q)})(%s)"""
+# Phase 2c: made-up saved s4 progress that still holds two IDs the bank no longer has (s4-08ygok8 and s4-1erkvie were
+# replaced) beside one live question: the app must open, list, review and save without an error
+REMOVED = ['s4-08ygok8', 's4-1erkvie']
+SEED_REMOVED = """(([gone,live])=>{const now=new Date(Date.now()-86400000).toISOString(),d=now.slice(0,10),m=(ch,w)=>({ch,wrong:w,added:now,at:now,lastWrong:d,correctDays:[]});
+  const mist={};gone.forEach(id=>mist[id]=m(18,2));mist[live.id]=m(live.ch,1);
+  localStorage.setItem('s4mistakes',JSON.stringify(mist));localStorage.setItem('s4mastered',JSON.stringify({[gone[0]]:now}));
+  localStorage.setItem('s4disputes',JSON.stringify([{qid:gone[1],ch:18,q:'A fair die is rolled. Find the probability of not rolling a 6.',given:'0.83',stored:'5/6',alts:[],at:now,day:d}]));
+  localStorage.setItem('s4progress',JSON.stringify({18:true}));return live.id;})"""
+
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -118,6 +144,26 @@ with sync_playwright() as p:
               scroll:document.documentElement.scrollWidth>window.innerWidth}}""")
             ok(g['n'] == len(figs) and sorted(g['ids']) == sorted(figs) and g['drawn'] == len(figs) and g['lvl'] and not g['scroll'],
                f'{tag}: the gallery shows every s4 figure ({g["n"]}/{len(figs)}), each drawn, labelled "Level n"')
+            # Phase 2c: every question with a Phase 2b figure, in one practice set, drawn inside the screen with alt text
+            ft = pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice');" + FIGSET); pg.wait_for_timeout(250)
+            fc = pg.evaluate(FIGCARDS); n2b = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&%s.includes(q.fig.t)).length" % P2B)
+            ok(len(ft) == n2b and n2b >= 40 and all(f_ and f_['w'] > 100 and f_['left'] >= -0.5 and f_['right'] <= w + 0.5 and f_['alt'] for f_ in fc) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
+               f'{tag}: the {n2b} Phase 2c figures (dot plot, column, sector, line, tree, two-way, Venn, circle, polygon, parallel, angpoint, rectilinear) drawn in a practice set, inside the screen, with alt text')
+            if dev == 'phone320': pg.locator('#qc_0').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-2c-figure.png'))
+            # Phase 2c: the new answer types as the student types them
+            found = pg.evaluate(TYPESET % json.dumps([t_[0] for t_ in TYPED])); pg.wait_for_timeout(150); got = []
+            REPLY = {'Give it as a fraction.': 'fraction', 'Give it as a mixed number.': 'mixed'}; nudges = []
+            for i_, (_, typed, _) in enumerate(TYPED):
+                cls = answer(pg, i_, typed); fb = pg.inner_text(f'#qf_{i_}').strip()
+                near = 'correct' not in cls and 'wrong' not in cls
+                got.append('simplest' if 'simplest form' in fb and near else REPLY[fb] if fb in REPLY and near else 'correct' if 'correct' in cls else 'wrong' if 'wrong' in cls else cls)
+                if fb in REPLY:  # the reply on screen: inside the card at this width, no dispute link, not in the mistakes book
+                    r_ = pg.evaluate(f"""(()=>{{const f=document.getElementById('qf_{i_}'),b=f.getBoundingClientRect();return{{vis:b.width>0&&b.left>=-0.5&&b.right<=innerWidth+0.5,disp:!!f.querySelector('.dispute-link'),near:f.classList.contains('near'),mis:!!mistakes[currentQuestions[{i_}].id]}}}})()""")
+                    nudges.append(r_['vis'] and not r_['disp'] and r_['near'] and not r_['mis'])
+                    if dev == 'phone320': pg.locator(f'#qc_{i_}').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-2c-reply-{REPLY[fb]}-{typed.replace("/", "_")}.png'))
+            ok(all(found) and got == [t_[2] for t_ in TYPED], f'{tag}: Phase 2c answer types: "1 1/2" right and "3/2" and "1.5" get "Give it as a mixed number.", "0.45" gets "Give it as a fraction.", "24/36" gets the simplest-form reply, "Isosceles" right, "isoceles" wrong, "discrete numerical" right ({got})')
+            ok(len(nudges) == 3 and all(nudges), f'{tag}: the fraction and mixed-number replies show inside the card, with no dispute link, and add nothing to the mistakes book ({nudges})')
+            pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(100)
             # back to Year 9
             pg.evaluate('goHome()'); pg.wait_for_timeout(100); pg.click('#coursePick [data-course="y9"]'); pg.wait_for_function("ACTIVE.id==='y9'", timeout=5000); pg.wait_for_timeout(150); s = pg.evaluate(STATE)
             ok(s['h1'] == 'Year 9 Maths Review' and s['cards'] == y9cards and not s['groups'] and s['ability'] > 0 and s['label'].endswith('chapters complete') and s['greet'] == 'Hi there! Tap a chapter to review and practise.',
@@ -149,6 +195,31 @@ with sync_playwright() as p:
             ok(s['h1'] == 'Year 9 Maths Review' and s['cards'] == y9state['cards'] and s['label'] == y9state['label'] and st2 and st2['html'] == html0 and pg.evaluate('abilityTests.length') == 1,
                f'{tag}: switching back shows Year 9 and the same study plan (unchanged HTML), the ability test result unchanged')
             ok(not errs, f'{tag}: no page errors (signed out)' + (f' ({errs[:2]})' if errs else ''))
+            ctx.close()
+            # ---------------- Phase 2c: saved s4 progress holding removed IDs (made up, signed out)
+            ctx = b.new_context(viewport={'width': w, 'height': hgt}, color_scheme=scheme, timezone_id='Australia/Sydney'); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append(m.text))
+            pg.goto(url); pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_timeout(300)
+            pg.click('#coursePick [data-course="s4"]'); pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_timeout(150)
+            gone_now = pg.evaluate("ids=>ids.filter(id=>QBYID.has(id))", REMOVED)
+            live = pg.evaluate(SEED_REMOVED + "([%s,(q=>({id:q.id,ch:q.ch}))(CHBYID.get(18).questionPool[0])])" % json.dumps(REMOVED))
+            pg.reload(); pg.wait_for_timeout(400)
+            if pg.evaluate('ACTIVE.id') != 's4': pg.click('#coursePick [data-course="s4"]'); pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_timeout(150)
+            rv = pg.evaluate("""(()=>{const r={book:bookEntries().map(([id])=>id),unit:bookEntries(18).map(([id])=>id)};renderHome();renderToday();
+              openReview(null);r.review=currentQuestions.map(q=>q.id);goHome();openReview(18);r.review18=currentQuestions.map(q=>q.id);goHome();
+              openChapter(CHBYID.get(18));switchTab('practice');r.practice=currentQuestions.length;goHome();openMe();r.me=document.body.innerText.length>0;goHome();
+              saveProgress();r.saved=Object.keys(JSON.parse(localStorage.getItem('s4mistakes')||'{}'));return r;})()""")
+            ok(not gone_now and rv['book'] == [live] and rv['unit'] == [live] and rv['review'] == [live] and rv['review18'] == [live] and rv['practice'] == 15 and rv['me'],
+               f'{tag}: saved s4 progress with the removed IDs {", ".join(REMOVED)}: the mistakes book, Review mistakes and Unit 18 list only the live question; Today, practice and the stats page open')
+            ok(not errs, f'{tag}: no page errors with removed IDs in saved progress' + (f' ({errs[:2]})' if errs else ''))
+            if dev == 'phone320' and scheme == 'light':  # deliberate fault: the mistakes book without its live-question guard
+                guard = "Object.entries(mistakes).filter(([id,m])=>QBYID.has(id)&&"
+                ctx.route('**/index.html', lambda r: r.fulfill(response=r.fetch(), body=r.fetch().text().replace(guard, "Object.entries(mistakes).filter(([id,m])=>(1||QBYID.has(id))&&")))
+                pg.goto(url.rstrip('/') + '/index.html'); pg.wait_for_timeout(400)
+                if pg.evaluate('ACTIVE.id') != 's4': pg.click('#coursePick [data-course="s4"]'); pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_timeout(150)
+                bad = pg.evaluate("(()=>{try{return bookEntries().map(([id])=>id)}catch(e){return ['error']}})()")
+                ok(bad != [live], f'deliberate fault (the mistakes book without its live-question guard): caught (it lists {bad})')
             ctx.close()
             # ---------------- signed in (fake Firebase)
             ctx = b.new_context(viewport={'width': w, 'height': hgt}, color_scheme=scheme, timezone_id='Australia/Sydney')

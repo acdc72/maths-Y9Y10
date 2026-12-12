@@ -3,6 +3,62 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-12 — Phase 2c: s4 questions use the new figures and answer types — PR #28, branch `feature/s4-retrofit-2c`
+- **60 s4 questions changed** (all in `tests/sympy_s4_bank.py`, written with `--write`); each is listed with its old
+  and new text, answer and alts, answer type and figure in the new generated section "Phase 2c changes" of
+  `docs/s4-questions-review.md`. Per unit: Unit 2: 11, Unit 3: 1, Unit 7: 2, Unit 8: 2, Unit 9: 12, Unit 10: 10,
+  Unit 12: 8, Unit 14: 2, Unit 15: 8, Unit 18: 4. Counts stay 8 L1 + 8 L2 + 6 L3 per unit (396).
+  - Answer types (docs/marking-2a.md): `mixed: true` on 2/3 ÷ 4/9 (now "Give your answer as a mixed number");
+    `simplest: true` on the 7 fraction questions that say "simplest form"; `kind: "word"` with an accept list on 5
+    new questions (categorical, continuous, discrete numerical, isosceles, rhombus).
+  - Figures (the Phase 2b types): `rectilinear` (Unit 7), `polygon` kites with diagonals (Unit 8), `parallel` and
+    `angpoint` (Unit 9), `dotplot`, `column` and `sector` (Unit 10), `circle` (Unit 12), `line` distance–time graphs
+    (Unit 14), `polygon` with angle arcs (Unit 15), `tree`, `twoway` and `venn` (Unit 18). Data figures that hold the
+    data are REQUIRED (the words do not repeat their numbers); every other figure is HELPFUL.
+- **IDs.** A reworded question keeps its ID (`idq` holds the old text). 10 questions were replaced and have new IDs:
+  `s4-0yje4yt` → `s4-04mpawt`, `s4-1o2mihe` → `s4-1aw1moy`, `s4-1tt4ewr` → `s4-1xaaxtl`, `s4-1j2as5r` → `s4-0yivmfa`,
+  `s4-05p16gd` → `s4-0tabuzc` (Unit 10); `s4-1x00zw2` → `s4-1t0ai0u` (Unit 14); `s4-0yxxopl` → `s4-13ac0zb`,
+  `s4-0go1s2f` → `s4-17ra9np` (Unit 15); `s4-08ygok8` → `s4-0qaqtv9`, `s4-1erkvie` → `s4-04j1vph` (Unit 18). Saved
+  progress that still holds a removed ID is ignored by the mistakes book and Review (unchanged code; now tested).
+- **Engine (2b-2 code only).** `polygon` gets `diags: [[i, j, label]]`: diagonals, each label on a dimension line
+  outside the shape, as the Year 9 quadrilaterals and the s4 rhombus do (docs/figures-2b2.md, decision 15). No Year 9
+  figure uses it.
+- **Tests.** `sympy_s4_bank.py`: Phase 2c checks (word answers, mixed and simplest only on fractions, simplest exactly
+  where the question says so, REQUIRED data figures, idq or replaces) and 123 student forms through `markAnswer`.
+  `s4-bank.test.js`: every ID equals main's but the listed replacements; the Phase 2b types. `figures-2b2.test.js`:
+  diagonals join their vertices, labels in mixed units checked to scale; 2 new faults. `s4_ui.py`: every Phase 2c
+  figure in a practice set, the new answer types typed in the browser, saved progress with removed IDs (and a fault).
+- **No Year 9 change:** the ID snapshot, the marking diff and the Year 9 pixel check are unchanged.
+- **Fix round (owner's review of PR #28, 2026-12-12):**
+  - **Wide fonts.** The app's labels use system fonts, so on Linux, iPhone or iPad they can be wider than in Segoe UI
+    (DejaVu Sans: up to 1.29 times the canvas's estimate). Every Phase 2b figure and every figure of a course other
+    than Year 9 is now placed and sized for labels 1.3 times the estimate (1.2 for digits alone): `FIG_WIDE` in
+    `renderFig` (docs/figures-2b.md section 1). Year 9 figures are unchanged (pixel check 25/25).
+  - **Column graphs:** category names at least 8 units apart for any name: wider slots, else every second name on a
+    second row. `s4-1xaaxtl` (Apples, Bananas, Pears, Grapes) and fixture 4 (six colours) now have two rows;
+    `s4-0yivmfa` and fixture 3, which already fit, are pixel-identical (their SVG compared with main's engine).
+  - **Trees:** the viewBox holds every end label ("HHH" …) with room to spare (`s4-1uo8xtq`).
+  - **Parallel lines:** angle labels placed for a wide font, and the lines further apart for long labels, so the
+    transversal no longer runs through "(x + 20)°" (`s4-0fhl9rn`) or "(3x + 20)°" (`s4-0z1dqzv`).
+  - The wider-font run also found, and this round fixes: "No sport" on its column lines in the two-way table
+    `s4-0qaqtv9` (columns sized for a wide font), sector names outside the 300-unit width (smaller radius when
+    needed), and s4 grid point labels, a Venn label and a right-triangle label (placed by the wide estimate).
+  - **Marking: `form`** (docs/marking-2a.md, s4 only): `form: "fraction"` on the 9 s4 questions that say "as a
+    fraction" (a decimal of the right value gets "Give it as a fraction."), `form: "mixed"` on 2/3 ÷ 4/9 ("3/2" or
+    "1.5" gets "Give it as a mixed number."; "1 1/2", "1½", "1 and 1/2", "1 2/4" right). Neither reply is a mistake;
+    the first try is used. Their decimal alts and the alts 3/2 and 1.5 are gone. No ID changes; 5 more questions
+    are listed in the Phase 2c section (2/5 + 1/3, 5/6 − 1/4, the recipe, 1/2 + 2/3 × 3/8, the product to 1 − 1/10).
+  - **Wording:** "an 8 m by 6 m rectangle" (`s4-01nek3h`, ID kept with `idq`).
+  - **Tests:** `figure_labels_ui.py` measures every s4 and fixture figure (text inside the viewBox, tree end labels,
+    column names 8 apart, transversal clearance) twice, in the page's font and in DejaVu Sans (font checked as loaded
+    and wider), with 2 new faults (the old column spacing, the old tree viewBox). `marking-2a.test.js`: the form
+    rules, the practice-flow replies and 2 faults. `sympy_s4_bank.py`: form "fraction" exactly on the "as a fraction"
+    questions, no decimal alt; 123 student forms. `s4_ui.py`: "0.45", "3/2" and "1.5" typed at every size, the reply
+    inside the card, no dispute link, no mistake.
+- **Test results (local, 2026-12-12): 62 of 62 suites passed**, among them sympy_s4_bank 31/31, s4-bank 32/32,
+  s4_ui 249/249, marking-2a 209/209, figures-2b 176/176, figures-2b2 264/264, figure_labels_ui 63/63 (both fonts),
+  Year 9 ID snapshot 10/10, marking diff 5/5, Year 9 pixels 25/25, privacy scan 98/98.**
+
 ## 2026-12-12 — Phase 2b-2: geometry and number figures (engine only) — PR #27, branch `feature/figures-2b2`
 - **Ten new figure types for `renderFig`** (`index.html`; formats, drawing and accuracy rules and decisions in
   `docs/figures-2b2.md`):

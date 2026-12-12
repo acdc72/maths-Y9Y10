@@ -15,6 +15,8 @@ These are the 2b-1 rules (docs/figures-2b.md, section 1), plus what geometry fig
   most 300 units wide.
 - **Text.** Labels are 16 units and tick numbers 15, as in 2b-1. Nothing on a 320 px screen is smaller than the
   smallest Year 9 figure text there.
+- **Wide fonts** (PR #28 review): every type is drawn for labels 1.3 times their estimated width, as in 2b-1
+  (docs/figures-2b.md section 1); tests/figure_labels_ui.py checks every figure again in DejaVu Sans.
 - **Label rules** (docs/diagram-audit.md 5.9, 5.11 and 5.12, and 2b-1):
   - no label on another label, a line, an arc, a tick mark, an arrow, a dot, a clock mark or a cube edge;
   - labels at least 8 units apart where they could stack, such as tree branch labels in 2b-1;
@@ -149,6 +151,8 @@ fig: { t: "polygon", need: "H", regular: 6, names: ["A", "B", "C", "D", "E", "F"
   - `right` lists the vertices with a right-angle mark.
   - `ext: { at, l }` carries the side into vertex `at` on past it, and marks the exterior angle between that
     extension and the next side.
+  - `diags: [[i, j, label], …]` are diagonals from vertex i to vertex j, each with an optional label (Phase 2c, for
+    the s4 kite-area questions).
 - **Drawing.**
   - The polygon is fitted into 220 × 165 units.
   - Ticks and arrows sit at the side's middle; with both on one side, the ticks go at 0.36 and the arrows at 0.64.
@@ -162,6 +166,9 @@ fig: { t: "polygon", need: "H", regular: 6, names: ["A", "B", "C", "D", "E", "F"
     than any other.
   - A vertex name sits outside, on the bisector.
   - The extension is solid, 58 units long.
+  - A diagonal is a solid line between its two vertices. Its label goes on a dimension line outside the shape, as
+    the Year 9 quadrilaterals and the s4 rhombus do: parallel to the diagonal and as long, on the side where the
+    shape reaches less far, 18 units beyond it, with a bar at each end; the label is beside it, away from the shape.
 - **Accuracy.**
   - The drawing is similar to the data: every side to scale (0.5%) and every angle within 0.5°.
   - Every numbered side label ÷ its drawn length is the same for all of them (to scale), to 0.5%.
@@ -184,9 +191,13 @@ fig: { t: "parallel", need: "R", names: { P: "P", Q: "Q" },
     the first numbered label gives (tr = bl = θ, tl = br = 180 − θ), else 60.
   - `names` names the two crossings.
 - **Drawing.**
-  - Two horizontal lines, 260 long and 96 apart, each with one arrow mark near its right end.
+  - Two horizontal lines, 260 long and 96 apart, each with one arrow mark near its right end. With a long label the
+    lines are further apart: 48 units more than the widest label at 1.3 times its estimated width (PR #28 review: the
+    co-interior labels "(x + 20)°" and "(2x + 10)°" of `s4-0fhl9rn`, both between the lines, are 137 apart).
   - The transversal runs 52 units past each crossing.
-  - Each labelled angle has an arc and its label, nearer its own crossing than the other.
+  - Each labelled angle has an arc and its label, nearer its own crossing than the other. The label is placed for a
+    wide font (1.3 times its estimated width, docs/figures-2b.md section 1), so the transversal never runs through a
+    wide label such as "(3x + 20)°" (PR #28 review).
 - **Accuracy.** The two lines are parallel (0.5°). Each numbered label is within 0.5° of its drawn angle. An unknown
   is drawn with its letter only, at its own position.
 
@@ -335,6 +346,12 @@ fig: { t: "net", need: "R", solid: "pyramid", a: 6, s: 5, faces: ["Base"] }
     apart and each was already nearer its own side, so the rules "8 units apart" and "nearer its own side" alone did not
     catch the fault. The extra rule is that facing labels are at least 8 units apart along the sides, which is what
     "not on one line" means. The tests check all three rules.
+15. **Diagonal labels go on dimension lines outside the shape** (Phase 2c, s4 kites). Inside a kite at 320 px a
+    label sat on the equal-side ticks, by the crossing (where it could belong to either diagonal), or, measured with
+    the browser's font, nearer a side than its own diagonal (a wide label beside an upright line has its centre about
+    30 units from it). Outside, on a dimension line, each label is clearly its own, as already decided for the s4
+    rhombus (`s4-00uey64`). The s4 kites lie on their side (axis of symmetry horizontal). Scale checks read "0.5 m"
+    and "30 cm" in one unit, so a kite with mixed units is still checked to scale.
 
 ## 4. As built: the fixture questions (`tests/fixtures/fx-figures-2b2.js`, course `fxg`)
 
@@ -384,15 +401,17 @@ fig: { t: "net", need: "R", solid: "pyramid", a: 6, s: 5, faces: ["Base"] }
   It also checks two rules from the owner's review of PR #27. The arrow heads of one parallel group point the same
   way (within 1°), in polygons and parallel lines. For side labels in polygons and rectilinear shapes: any two at least
   8 units apart, each nearer its own side than any other side, and labels facing each other across a gap at least
-  8 units apart along the sides.
+  8 units apart along the sides. Since Phase 2c: every diagonal joins its own two vertices, and a numbered diagonal
+  label is in the same scale check as the side labels (lengths read in one unit, so "0.5 m" and "30 cm" compare).
 
-  It also runs 32 deliberate faults, and each one must be caught:
+  It also runs 34 deliberate faults, and each one must be caught:
   - number line: a tick off its spacing, a point off its value, a jump ending off its value;
   - clock: the hour hand on the hour at 8:35, the time in the alt text;
   - fraction: unequal parts, the wrong number shaded, the answer in the alt text;
   - angles drawn 5° off their label: parallel lines and a parallelogram;
   - parallel lines: lines not parallel, an unknown drawn with its value;
-  - polygon: ticks on unequal sides, arrows on sides that are not parallel, angles that do not add up;
+  - polygon: ticks on unequal sides, arrows on sides that are not parallel, angles that do not add up, a diagonal
+    ending at the wrong vertex, a diagonal label not to scale (7 cm across a 6 cm diagonal);
   - parallel arrows in the old side-order direction (the hexagon, trapezium and parallelogram), and the two parallel
     lines' arrows pointing opposite ways;
   - the U-shape's notch labels side by side on one line (the old placement);

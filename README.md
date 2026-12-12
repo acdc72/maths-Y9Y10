@@ -153,7 +153,8 @@ and escaped before it is shown. It is read only and shows:
   button per matching Stage 4 unit (`S4_LINK`); it switches to Years 7–8 and opens that unit.
   The home page has a picker; the app remembers the course last used on this device.
 - Stage 4 content (`content/s4.js`) is written only by `python tests/sympy_s4_bank.py --write`, which computes every
-  answer with sympy; the review list is `docs/s4-questions-review.md`.
+  answer with sympy; the review list is `docs/s4-questions-review.md` (its "Phase 2c changes" section lists every
+  question that got a Phase 2b figure or a new answer type, and every ID change).
 
 ## Run locally
 

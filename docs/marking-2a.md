@@ -25,6 +25,8 @@ A question without one of these fields is marked exactly as before.
 |---|---|---|
 | `mixed: true` | `a: "3/2"` or `a: "1 1/2"` | "1 1/2", "1½", "1 ½", "1 and 1/2", "3/2", "1.5" are right; "21/2" typed with no space is 21/2. Without the field, "1 1/2" is read as 11/2, as before. |
 | `simplest: true` | `a: "3/4"`, `a: "2:3"` | A fraction or ratio of the right value that is not in simplest form ("6/8", "4 : 6", "1:1.5") gets **"Correct value, but give it in simplest form."**: not right, not a mistake (no mistakes book, no dispute link). A decimal of the right value ("0.75") is still right, as before. |
+| `form: "fraction"` (PR #28 review) | `a: "9/20"`, on "Write 0.45 as a fraction in simplest form." | A decimal of the right value ("0.45", "0.450") gets **"Give it as a fraction."** (`'fraction'`): not right, not a mistake (no mistakes book, no dispute link), the first try is used, as for simplest form. A decimal the normal marking would accept for the answer ("0.33" for 1/3) gets the same reply; any other decimal ("0.46", "0.3" for 1/3) is wrong. A fraction is marked as before, simplest rules included ("9/20" right; "18/40" right, or the simplest-form reply with `simplest: true`). Without the field a decimal of the right value is right, as before. |
+| `form: "mixed"` (with `mixed: true`) | `a: "1 1/2"`, on "Work out 2/3 ÷ 4/9. Give your answer as a mixed number." | An improper fraction or a decimal of the right value ("3/2", "6/4", "3 / 2", "1.5") gets **"Give it as a mixed number."** (`'mixed'`, handled as above). "1 1/2", "1½", "1 and 1/2" are right; "1 2/4" is right too (the question does not ask for simplest form). "11/2" (no space), "2/3", "1.6" are wrong. Without `form`, `mixed: true` alone marks "3/2" and "1.5" right, as before. |
 | `kind: "word"`, `accept: [...]` | `a: "categorical"`, `accept: ["categorical", "category"]` | The answer or a listed word or phrase; case, spaces and a full stop at the end are ignored. A plural is accepted only when listed with "(s)": `"triangle(s)"` accepts "triangle" and "triangles". No maths marking. |
 | `kind: "time"` | `a: "8:35 pm"` | "h.mm" is read as "h:mm" (1–2 digit hour, exactly 2 digit minutes 00–59): "8:35 pm" = "8:35pm" = "8.35 pm" = "8:35 p.m." = "20:35" = "20.35"; "10.30" = "10:30". When the answer has am/pm, a 12-hour time without am/pm that is right with the suffix ("8:35", "8.35") gets **"Add am or pm."** (`'ampm'`: not right, not a mistake, the first try is used, as for simplest form); a wrong suffix ("8:35 am") is wrong. When the answer has no am/pm, "8:35" is right only when the question has no am/pm (a digit followed by am or pm). "08:35" is morning. Outside `kind: "time"`, "8.35" is still a decimal. |
 | `mc: [5 options]`, `a: "A"`–`"E"` | `mc: ["21", "27", "29", "33", "39"], a: "C"` | Five tap buttons (A–E in a circle, the option text beside it, at least 44 px high), no text box. The first tap is the answer: right or wrong feedback, all buttons locked. The goal and the mistakes book follow the typed-answer rules (first try, no hint). The hint can be opened before the tap. No "I think my answer is right". Keys A–E (when a choice has focus) pick a choice. Screen readers read each button as "A: 21" in a group named by the question. Typed text never marks an mc question. |
@@ -73,11 +75,20 @@ The Year 9 ID snapshot is unchanged, and Year 9's home, a practice set and Me ar
 3²2³, 10×π, π10, 60+9π/2, 9π/2+60 accepted; 2^33^2, 60+9π rejected). Questions and IDs are unchanged; `content/s4.js` and its
 version in `COURSES` change with the alts.
 
+**`form` (PR #28 review, Stage 4 only).** `form: "fraction"` is on every s4 question that says "as a fraction" (9),
+and `form: "mixed"` on the mixed-number question (2/3 ÷ 4/9). Their decimal alts (0.45, 0.5, 0.75, 0.1) and the alts
+"3/2" and "1.5" are gone, so that the reply, not the alt, decides. `tests/sympy_s4_bank.py` checks that `form:
+"fraction"` is exactly on the questions that say "as a fraction" and that none of them has a decimal alt; its student
+forms type "0.45" (for 0.45 and for 45%), "0.75" (for 1/2 + 2/3 × 3/8), "3/2" and "1.5" (for 2/3 ÷ 4/9). Year 9 has
+no question with the field: its marking and IDs are unchanged (the marking diff and the ID snapshot pass as before).
+
 ## 6. Tests
 
 - `tests/marking-2a.test.js`: every rule above with right and wrong forms, the multiple-choice flow on a stub page, and
   deliberate faults: mixed numbers off, simplest not enforced, word synonyms ignored, time am/pm ignored, a second
-  multiple-choice tap counted, a multiple-choice answer accepted from the text box.
+  multiple-choice tap counted, a multiple-choice answer accepted from the text box; PR #28 review: `form` ignored, and
+  `form: "mixed"` ignored (improper fractions right again). The fraction and mixed-number replies in the practice flow:
+  not right, not a mistake, no dispute link, first try used.
 - `tests/marking_2a_ui.py`: the TEST-ONLY fixture course `tests/fixtures/fx-marking.js` (one question of each new
   type) at 320 px, iPhone, iPad and laptop, light and dark.
 - `tests/y9_pixels_ui.py`: Year 9 home, practice set and Me against main.

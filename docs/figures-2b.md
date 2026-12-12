@@ -13,6 +13,17 @@ shown only in the test-only fixture course `tests/fixtures/fx-figures-2b.js` (`f
   - the stroke and text classes of the other figures (`fs`, `fa`, `fd`, `fax`, `fgl`, `ftk`, `fl`, `fu`), so it
     follows light and dark through the CSS variables;
   - every mark inside the viewBox.
+- **Wide fonts (PR #28 review).** Labels are drawn in the system font (`'Segoe UI', system-ui`), so a phone or tablet
+  may draw them wider than this PC: DejaVu Sans, a common Linux system font, is up to 1.29 times the canvas's width
+  estimate. Every figure of these types, every Phase 2b-2 figure and every figure of a course other than Year 9 is
+  drawn for labels `F2_WIDE` = 1.3 times the estimate (`FIG_WIDE` in `renderFig`):
+  - a label is placed only where a label that wide would be clear of every line and label;
+  - a label of digits alone (a tick number, a value) is allowed 1.2 times (`F2_WIDE_DIG`; DejaVu Sans digits are 1.16
+    times the estimate);
+  - the viewBox keeps a label that wide at least 2 units inside (with its 6-unit pad, so a figure whose labels already
+    fit keeps its viewBox).
+
+  Year 9's figures are drawn as before (the Year 9 pixel check is unchanged).
 
   Sector and Venn fills use six new CSS variables, `--fig-c1` … `--fig-c6`. Each is one light tint and one dark
   tint, and every fill also has a label, so colour never carries meaning alone.
@@ -75,6 +86,12 @@ fig: { t: "column", need: "R", cats: ["Mon", "Tue", "Wed"], vals: [12, 8, 14], s
   - Each bar's top is on its own grid line.
   - The y title is above the y axis, written across the page (rotated text is hard to read on a phone). The x title is
     under the category names.
+  - **Category names at least 8 units apart, in a wide font too** (PR #28 review). Each bar has a slot of 56 units
+    (less when 6 bars would pass the grid width). When two neighbouring names, at 1.3 times their estimated width,
+    would come closer than 8 units, the slots get wider, up to the grid width. If that is still not enough, every
+    second name goes on a second row, 8 units below the line of the first row. A graph whose names already fit is drawn exactly as
+    before: of the column graphs in the app and the fixture, `s4-0yivmfa` (Walk, Bus, Car, Bike) and fixture 3 (Mon to
+    Thu) are unchanged; `s4-1xaaxtl` (Apples, Bananas, Pears, Grapes) and fixture 4 (six colours) have two rows.
 
 ### c. `picture`: picture graph
 
@@ -104,7 +121,8 @@ fig: { t: "sector", need: "R", cats: ["Walk", "Bus", "Car", "Bike"], vals: [9, 1
   - Each sector's angle is `360 × value / total`, and every angle is at least 18°.
   - `pct: true` adds the percentage to each name, e.g. "Bus 33.3%", to 1 decimal place and only when needed.
 - **Drawing.**
-  - The first sector starts at 12 o'clock and the sectors run clockwise, in order. The radius is 75 units.
+  - The first sector starts at 12 o'clock and the sectors run clockwise, in order. The radius is 75 units, or less
+    (in steps of 5, down to 55) when names outside the circle, in a wide font, would make the figure wider than 300.
   - Every sector has a fill (`--fig-c1` …) and a name. The name goes inside the sector when it fits. Otherwise it
     goes just outside, on a short pointer from the middle of the arc.
 - **Accuracy.** The sector angles, measured from the drawn arcs, add to 360° and each one matches its value to 0.5°.
@@ -155,6 +173,9 @@ fig: { t: "tree", need: "R", br: [
   - Each branch label sits beside its own branch: above the top branch, below the bottom one, above a middle one. It
     is nearer its own branch than any other line (as in 5.7).
   - **Any two branch labels are at least 8 units apart** (their ink boxes; owner's review of PR #25).
+  - **The viewBox holds every end label** ("HHH", "HHT", …) in a wide font, with room to spare (PR #28 review): room
+    for 1.3 times its estimated width and 6 units more, then the 6-unit pad. Before, the box allowed 0.56 of the font
+    size for each letter, and "HHH" in a three-coin tree ran up to 2.7 units past the right edge.
   - The alt text lists every path from the start to an end, e.g. "Paths: H (1/2) then H (1/2), ends HH; H (1/2) then
     T (1/2), ends HT; …". An unknown is written "T, label ? (to find)".
 - **Accuracy.** When every label from one point is a probability (a fraction, a decimal or "?"), the known ones add to
@@ -174,6 +195,8 @@ fig: { t: "twoway", need: "R", corner: "", rows: ["Boys", "Girls", "Total"], col
   - The table is drawn in SVG, with a line between rows and between columns. The total row and the total column
     have a heavier line before them.
   - The headings are bold.
+  - Each column is wide enough for its heading and its numbers in a wide font (1.3 times the estimate), with 6 units
+    each side (PR #28 review: "No sport" in `s4-0qaqtv9` touched its column lines in DejaVu Sans).
   - The alt text reads the table row by row.
 - **Accuracy.**
   - When every cell is given, each row adds to its total and each column adds to its total.
@@ -301,3 +324,10 @@ fig: { t: "venn", need: "R", sets: ["A", "B", "C"],
   go to `tests/output/figures-2b/` and are not committed.
 - `tests/figure_labels_ui.py` measures every fixture figure with the label rules: overlaps, and lines, bars, dots and
   symbols. It also checks that every tree branch label is nearest its own branch.
+  - PR #28 review: every Stage 4 figure and every figure of both fixture courses, with the browser's own font metrics:
+    every text element inside the viewBox, tree end labels at least 4 units from the right edge, column category
+    names at least 8 units apart, and the clearance of parallel-line angle labels from the transversal (reported).
+  - It runs twice: in the page's own font, and with every figure label in `"DejaVu Sans", "Liberation Sans", Arial,
+    sans-serif` (the run checks that the font loaded and made the labels wider). Both runs must pass.
+  - Deliberate faults: the column names of `s4-1xaaxtl` at the old spacing (caught in the wide-font run; in Segoe UI
+    they were 8.4 units apart), and the three-coin tree `s4-1uo8xtq` with the old viewBox (caught in both).

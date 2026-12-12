@@ -112,6 +112,11 @@
   crossing (column and picture axes from 0); sectors match their values; tables, trees and Venn
   diagrams add up (a "?" must be solvable); the answer is never printed in the figure (tick
   numbers aside). tests/figures-2b.test.js checks every such figure in every course.
+- Wide fonts (PR #28 review): labels use system fonts, so a phone may draw them wider than this
+  PC. Every Phase 2b figure and every figure of a course other than Year 9 is drawn for labels 1.3
+  times the estimated width (`FIG_WIDE`); column category names at least 8 units apart; every label
+  inside the viewBox. tests/figure_labels_ui.py checks them twice: in the page's font and in DejaVu
+  Sans (docs/figures-2b.md section 1). Year 9 figures stay as they are.
 - Geometry and number figures (docs/figures-2b2.md): `numberline`, `clock`, `fraction`, `circle`,
   `polygon`, `parallel`, `angpoint`, `rectilinear`, `cubes`, `net`. Drawn to scale; every numbered
   angle within 0.5° of its label; ticks, points and clock hands exact; equal-side ticks and parallel
@@ -123,7 +128,8 @@
   order, π forms (10×π = π10 = 10π, 9π/2 = 4.5π) and the units the marker
   strips; nothing is expanded or worked out, so "Factorise", "Expand", a stated
   rounding and "x = …" vs "y = …" still decide. Other answer types are a field
-  on the question: `mixed: true`, `simplest: true`, `kind: "word"` with
+  on the question: `mixed: true`, `simplest: true`, `form: "fraction"` or
+  `"mixed"` (the right value in the wrong form gets a reply, not a mistake), `kind: "word"` with
   `accept`, `kind: "time"`, `mc` (5 options, `a` "A"–"E"). A question without
   a field is marked as before. Any change to Year 9 marking must be in
   tests/marking-changes-2a.json (`node tests/marking-diff.test.js --write`,
