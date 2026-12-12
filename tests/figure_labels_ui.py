@@ -235,9 +235,32 @@ FAULT_TREE = r"""((id)=>{""" + INK_JS + r"""const svg=document.querySelector('#g
   const v=c.viewBox.baseVal,r=Math.max(...[...c.querySelectorAll('text[data-role="end"]')].map(t=>+t.getAttribute('x')+t.textContent.length*16*0.56))+6;
   c.setAttribute('viewBox',`${v.x} ${v.y} ${r-v.x} ${v.height}`);const o=inbox(c);c.remove();return o;})"""
 FXG = "{id:'fxg',title:'Fixture Figures 2',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b2.js',version:'test',unitWord:'units'}"
+FXH = "{id:'fxh',title:'Fixture Figures 3',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b3.js',version:'test',unitWord:'units'}"
+# Phase 2b-3 grid maps (docs/figures-2b3.md), with browser font metrics: for every mark label, its gap to every other text
+# (at least 8), its distance from the route (at least 8), and whether it is in its own cell or on a pointer from its dot
+GRIDMAP = r"""(()=>{""" + INK_JS + r"""
+  return [...document.querySelectorAll('.gal-item')].filter(s=>s.id.startsWith('g_fxh-')).map(sec=>{const svg=sec.querySelector('figure[data-fig="gridmap"] svg');if(!svg)return null;
+    const T=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()),R=[...svg.querySelectorAll('line[data-route]')],bd=svg.querySelector('polygon[data-gm]').getBBox(),nc=svg.querySelectorAll('text[data-role="col"]').length,s=bd.width/nc;
+    let gt=1e9,gr=1e9,n=0;const bad=[];
+    T.filter(t=>/^mark-/.test(t.dataset.role||'')).forEach(t=>{n++;const q=ink(t),at=t.dataset.role.slice(5);
+      T.forEach(u=>{if(u!==t){const g=gap(q,ink(u));if(g<gt)gt=g;if(g<8)bad.push(`"${t.textContent}" is ${g.toFixed(1)} from "${u.textContent}"`);}});
+      R.forEach(l=>{const L=l.getTotalLength();for(let d=0;d<=L;d+=0.5){const p=l.getPointAtLength(d),e=Math.hypot(Math.max(q[0]-p.x,0,p.x-q[2]),Math.max(q[1]-p.y,0,p.y-q[3]));if(e<gr)gr=e;}});
+      const c=at.charCodeAt(0)-65,r=+at.slice(1),x0=bd.x+c*s,y0=bd.y+bd.height-r*s,dot=svg.querySelector(`circle[data-at="${at}"]`),inCell=q[0]>=x0&&q[2]<=x0+s&&q[1]>=y0&&q[3]<=y0+s,pl=svg.querySelector(`line[data-mptr="${at}"]`);
+      const onPtr=!!pl&&!!dot&&Math.hypot(+pl.getAttribute('x1')-+dot.getAttribute('cx'),+pl.getAttribute('y1')-+dot.getAttribute('cy'))<=8&&gap(q,[+pl.getAttribute('x2'),+pl.getAttribute('y2'),+pl.getAttribute('x2'),+pl.getAttribute('y2')])<=8;
+      if(!inCell&&!onPtr)bad.push(`"${t.textContent}" is neither in ${at} nor on a pointer from its dot`);});
+    if(gr<8)bad.push(`a mark label is ${gr.toFixed(1)} from the route`);
+    return {id:sec.id.slice(2),n,gt,gr,bad};}).filter(Boolean);})()"""
+# PR #30 review: in every squares figure, each shape label's ink at least 4 units from every shape outline (the cells'
+# polygon edges), with browser font metrics
+SQLAB = r"""(()=>{""" + INK_JS + r"""
+  return [...document.querySelectorAll('.gal-item')].filter(s=>s.id.startsWith('g_fxh-')).map(sec=>{const svg=sec.querySelector('figure[data-fig="squares"] svg');if(!svg)return null;
+    const E=[...svg.querySelectorAll('polygon[data-sq]')].flatMap(p=>{const n=(p.getAttribute('points').match(/-?\d+(\.\d+)?/g)||[]).map(Number),ps=[];for(let i=0;i+1<n.length;i+=2)ps.push([n[i],n[i+1]]);return ps.map((q,i)=>[q,ps[(i+1)%ps.length]]);});
+    return [...svg.querySelectorAll('text[data-role^="shape"]')].map(t=>{const q=ink(t);let g=1e9;E.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=0;d<=L;d+=0.25){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;g=Math.min(g,Math.hypot(Math.max(q[0]-x,0,x-q[2]),Math.max(q[1]-y,0,y-q[3])));}});
+      return {id:sec.id.slice(2),s:t.textContent,g};});}).filter(Boolean).flat();})()"""
 FXF = "{id:'fxf',title:'Fixture Figures',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b.js',version:'test',unitWord:'units'}"
 
 MEAS = {}
+SQGAP = {}
 def geo_checks(pg, pre, okt, what):
     """(a) to (c) above for the gallery figures whose IDs start with pre; returns the measures for the report."""
     g = pg.evaluate(GEO, pre)
@@ -326,6 +349,32 @@ def course_checks(pg, tag=''):
         back_to_y9(pg)
     else:
         okt(True, 'Phase 2b-2: this page has no geometry and number figures yet (main before Phase 2b-2): nothing to check')
+    # Phase 2b-3 (docs/figures-2b3.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b3.js (grid
+    # maps, squares, side-by-side column graphs) under the same rules: no label on another label, a line, a dot, a bar, the
+    # route or its arrowhead; every text inside the viewBox; column category names at least 8 units apart; and the grid
+    # map rules above (GRIDMAP). On --live before Phase 2b-3 there is nothing to check.
+    if pg.evaluate("typeof figGridmap==='function'"):
+        pg.evaluate(f"COURSES.push({FXH});switchCourse('fxh')"); pg.wait_for_function("ACTIVE.id==='fxh'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b3 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m3 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxh-')]; o3 = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxh-')]
+        bad3 = [(f['id'], m) for f in m3 + o3 for m in f['bad']]
+        for i, m in bad3: print(f'  {i}: {m}')
+        okt(n_2b3 >= 14 and len(m3) == n_2b3 and len(o3) == n_2b3 and not bad3,
+           f'Phase 2b-3: every fixture grid map, squares and side-by-side column figure ({len(m3)} of {n_2b3}, {sum(f["n"] for f in m3)} labels) has no label on another label, a line, a dot, a bar or the route' + (f' — {len(bad3)} problems' if bad3 else ''))
+        gm = pg.evaluate(GRIDMAP)
+        for f in gm:
+            for m in f['bad']: print(f'  {f["id"]}: {m}')
+        okt(len(gm) >= 4 and sum(f['n'] for f in gm) >= 8 and not any(f['bad'] for f in gm),
+           f'Phase 2b-3: in every grid map ({len(gm)}, {sum(f["n"] for f in gm)} mark labels) each mark label is at least 8 units from every other text (closest {min(f["gt"] for f in gm):.1f}) and from the route (closest {min(f["gr"] for f in gm):.1f}), in its own cell or on a pointer from its dot' + (f' — {sum(len(f["bad"]) for f in gm)} problems' if any(f['bad'] for f in gm) else ''))
+        sq = pg.evaluate(SQLAB)
+        for f in sq:
+            if f['g'] < 4: print(f'  {f["id"]}: shape label "{f["s"]}" is {f["g"]:.1f} from a shape outline (at least 4)')
+        if sq: SQGAP[tag] = min(sq, key=lambda f: f['g'])
+        okt(len(sq) >= 5 and min(f['g'] for f in sq) >= 4, f'Phase 2b-3: every shape label at least 4 units from every shape outline ({len(sq)} labels, closest {min(f["g"] for f in sq):.1f}: "{min(sq, key=lambda f: f["g"])["s"]}" in {min(sq, key=lambda f: f["g"])["id"]})')
+        MEAS['fxh' + tag] = geo_checks(pg, 'fxh-', okt, 'Phase 2b-3 fixture')
+        back_to_y9(pg)
+    else:
+        okt(True, 'Phase 2b-3: this page has no grid map or squares figures yet (main before Phase 2b-3): nothing to check')
 
 def back_to_y9(pg):
     pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)

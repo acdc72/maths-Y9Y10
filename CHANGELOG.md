@@ -3,6 +3,52 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-12 — Phase 2b-3: grid maps, squares and side-by-side columns (engine only) — PR #30, branch `feature/figures-2b3`
+- **Two new figure types and one column addition** for `renderFig` in `index.html`, for Stages 2 and 3
+  (`docs/figures-2b3.md`):
+  - `gridmap`: a grid map with cell references. Columns A, B, C… from the left along the bottom, rows 1, 2, 3… from
+    the bottom up (stated in the alt text). 2 to 8 columns and rows, cells 30 to 40 units. Marks (a dot at the cell
+    centre, the label in the cell or on a pointer), an optional route through cell centres (horizontal and vertical
+    steps only, a ring at the start, an arrowhead at the end) and an optional compass above the top right corner (N,
+    or N, E, S and W with `compassAll`).
+  - `squares`: shapes on a unit-square grid, 2 to 12 squares each way, cells 18 to 30 units. Rows of `.` empty, `#`
+    full and half cells `a`, `b`, `c`, `d` (the shaded corner: bottom-left, bottom-right, top-right, top-left). Up to
+    3 shapes in the three cube tints, each with an optional label outside it; an optional dashed line on a grid line or
+    the diagonal of a square grid; an optional key ("Each square is 1 cm²"). No area or count is printed or in the alt
+    text, which describes each shape row by row in words.
+  - `column` takes optional `vals2` and two `names`: two touching bars per category (the second series darker, `fbar2`)
+    and a key above the plot. **Every existing column graph is drawn byte for byte as main draws it** (4 compared:
+    3 in Stage 4, 1 in `fxf`; 0 changed).
+  - Bad input (a 9-column map, a diagonal route step, a row of the wrong length, two shapes on one cell, `vals2`
+    without `names`, and more) draws nothing.
+- **No question changes.** Year 9 IDs, the s4 version and `content/s4.js`, the Year 9 pixels and the marking diff are
+  unchanged. `f2grid` takes an optional line class (the default `fgl` draws exactly as before).
+- **Fixture course** `fxh` (TEST-ONLY, `tests/fixtures/fx-figures-2b3.js`, added to `COURSES` by the tests only): 14
+  questions in our own words: 4 grid map (a cell 2 to the right, a route length, a compass turn, the place in D2),
+  7 squares (a 4 × 3 area, an area with a half square, lines of symmetry, which shape is the flip, the perimeter of
+  4 squares, a cube-stack top view, the difference of two areas) and 3 side-by-side column (a category total, a
+  difference, a series total). 2 HELPFUL and 12 REQUIRED. Every answer is worked out again by the test from the data.
+- **Tests.** New `tests/figures-2b3.test.js` (data and drawing rules, 19 bad inputs, the answer not in the figure or
+  its alt text, fixture answers, existing column graphs = main, 23 deliberate faults) and `tests/figures_2b3_ui.py`
+  (320 px, iPhone, iPad and laptop, light and dark; cell sizes on screen; tint contrast; screenshots in
+  `tests/output/figures-2b3/`, not committed). `tests/figure_labels_ui.py` measures every `fxh` figure in the page's
+  font and in DejaVu Sans, with grid map label rules (8 units from every text and from the route, in the cell or on a
+  pointer). Both new suites are in `tests/run-all.py`.
+- **Docs.** `docs/figures-2b3.md` (new), `README.md`, `CLAUDE.md` (a Grid and square figures rule), `tests/README.md`.
+- **After the review (PR #30):**
+  - Shape tints: new `fsq1`–`fsq3` (40%, 60%, 82% accent), each at least 1.5 against the card in light and dark
+    (1.69/2.27/3.20 light, 1.66/2.25/3.04 dark) and at least 1.1 apart; a single shape uses the strongest. The cube
+    tints are unchanged.
+  - Grid maps: each mark's own cell lightly shaded (`fgmc`, 1.37 light / 1.35 dark against the card), under the grid
+    lines and the route.
+  - Shape labels at least 4 units from every shape outline (closest 7.0 in both fonts).
+  - The squares alt text says "half squares" only when there are some, and names the shading only for 2 or 3 shapes.
+  - Tests: figures-2b3.test.js 148/148 (29 deliberate faults); figures_2b3_ui.py 84/84 (contrast thresholds 1.5 for
+    shape tints, 1.3 for mark cells); figure_labels_ui.py 73/73 (shape label to outline, both fonts).
+- **Test results (local, 2026-12-12):** 64 of 64 suites passed (main before this branch: 62 of 62 local, 63 of 63
+  live). figures-2b3 140/140, figures_2b3_ui 68/68, figure_labels_ui 71/71 (both fonts), Year 9 ID snapshot 10/10,
+  marking diff 5/5, Year 9 pixels 25/25, privacy 98/98.
+
 ## 2026-12-12 — s4 ID check passes after a merge — PR #29, branch `fix/s4-id-check-after-merge`
 - **Test-only fix** (no app or content change). `tests/s4-bank.test.js` required the 10 replaced questions' old IDs to
   be on main, so since the merge of PR #28 it failed on main itself (31/32, also in `--live`). Now, for every

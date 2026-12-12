@@ -80,6 +80,7 @@ SUITES = [
     ('Phase 2a marking: fixes, new answer types, multiple choice (deliberate faults)', [NODE, 'marking-2a.test.js', html]),
     ('Phase 2b-1 data and graph figures: data and drawing rules, fixture answers (deliberate faults)', [NODE, 'figures-2b.test.js', html]),
     ('Phase 2b-2 geometry and number figures: data and drawing rules, nets folded, fixture answers (deliberate faults)', [NODE, 'figures-2b2.test.js', html]),
+    ('Phase 2b-3 grid maps, squares and side-by-side columns: data and drawing rules, bad input, fixture answers, column graphs = main (deliberate faults)', [NODE, 'figures-2b3.test.js', html]),
 ]
 if not args.no_browser:
     SUITES += [
@@ -107,6 +108,7 @@ if not args.no_browser:
         ('Browser: Phase 2a answer types and multiple choice (fixture course)', [PY, 'marking_2a_ui.py', url, shots]),
         ('Browser: Phase 2b-1 data and graph figures (fixture course, 4 devices, light and dark)', [PY, 'figures_2b_ui.py', url]),
         ('Browser: Phase 2b-2 geometry and number figures (fixture course, 4 devices, light and dark)', [PY, 'figures_2b2_ui.py', url]),
+        ('Browser: Phase 2b-3 grid maps, squares and side-by-side columns (fixture course, 4 devices, light and dark)', [PY, 'figures_2b3_ui.py', url]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 
