@@ -45,6 +45,10 @@ fig: { t: "gridmap", need: "R", cols: 6, rows: 5, marks: [{ at: "B3", l: "School
   - Square cells of 30 to 40 units (236 ÷ `cols`, kept in that range). A solid border, light grid lines (cut around
     labels, as in 2b-1), the column letters centred under their columns and the row numbers centred beside their
     rows, both in the tick-number style.
+  - Each mark's own cell is lightly shaded (`fgmc`, 25% accent over the card; contrast 1.37 in light and 1.35 in dark
+    against the card, at least 1.3), so the cell a mark belongs to is clear even when its label sits in another cell on
+    a pointer (PR #30 review). The shading is drawn first, under the grid lines, the route and every label; no other
+    cell is shaded.
   - A mark is a dot at the exact cell centre. Its label goes in the cell beside the dot when it fits. Otherwise it goes
     beside the cell on a short pointer from the dot: inside the grid first, then outside it. The label is anchored
     6 units past the pointer's end, on the side away from the dot, so the gap is the same in any font. A label stays at least
@@ -54,7 +58,8 @@ fig: { t: "gridmap", need: "R", cols: 6, rows: 5, marks: [{ at: "B3", l: "School
     last, pointing along the last step.
   - The compass sits outside the grid, above its top right corner: an arrow marked N, or a cross marked N, E, S and
     W. It is drawn before the labels, so they keep 8 units from it.
-- **Accuracy.** Every mark and route vertex is at its cell centre to 0.5 units, and every route step is horizontal or
+- **Accuracy.** Every mark's cell, and no other, is shaded exactly, under the grid lines and the route. Every mark and
+  route vertex is at its cell centre to 0.5 units, and every route step is horizontal or
   vertical. Every grid line is on its cell edge. The letters and numbers are centred on their cells, and the numbers
   run from the bottom up. The compass is outside the grid, above it on the right, and at least 8 units from every
   label.
@@ -84,15 +89,21 @@ fig: { t: "squares", need: "R", w: 8, h: 6,
   - `unit` (optional): a key under the grid, "Each square is 1 cm²".
 - **Drawing.**
   - Cells of 18 to 30 units. Thin grid lines on every cell edge, including the border.
-  - Each shaded cell is drawn as its own square or triangle with an outline, so the cells can be counted. Shape 1, 2
-    and 3 use the three cube tints (`fq1`, `fq2`, `fq3`: 14%, 34% and 56% accent over the card).
-  - A shape's label goes above the shape, or below, left or right of it. It is clear of every shaded cell and the line,
-    and at least 8 units from every other text.
+  - Each shaded cell is drawn as its own square or triangle with an outline, so the cells can be counted.
+  - Tints (PR #30 review): `fsq1`, `fsq2`, `fsq3`, 40%, 60% and 82% accent over the card. Every tint has contrast at
+    least 1.5 against the card in light and dark (measured: 1.69, 2.27, 3.20 in light; 1.66, 2.25, 3.04 in dark), and
+    the three are at least 1.1 apart (1.35 or more). One shape uses the strongest tint (`fsq3`); two shapes use `fsq1`
+    and `fsq3`; three use all three. The first draft reused the cube tints, whose lightest (14%) was only 1.19 (light)
+    and 1.17 (dark) against the card, so shaded and empty cells looked almost the same in dark mode.
+  - A shape's label goes above the shape, or below, left or right of it. It is at least 4 units from every shape
+    outline (measured with the browser's font, in both font runs; the estimated wide-font box keeps 5), clear of the
+    line, and at least 8 units from every other text.
   - The line is dashed and runs 10 units past the grid at each end, exactly on its grid line or diagonal.
 - **Accuracy.** The test works out each shape's area from its data (full 1, half 0.5). It checks that every shaded cell
   is drawn exactly (the square, or the half with the named corner) and that the drawn area equals the data's. The line
   is exactly on its grid line or diagonal. No area or count is printed: the only number in the figure is the key's "1".
-- **Alt text.** The grid size, the line's position, and each shape by its cell rows, in words and without its area:
+- **Alt text.** The grid size, "half squares" only when the figure has some, the line's position, each shape's shading
+  (light, medium or dark, only when there is more than one shape), and each shape by its cell rows, in words and without its area:
   "second row: one empty, four full; fourth row: one empty, three full, one half square (bottom-left half shaded)".
   Counts are words, not digits, so a row's description never reads as an answer.
 
@@ -127,8 +138,8 @@ fig: { t: "column", need: "R", cats: ["Soccer", "Netball", "Swimming", "Dance"],
    Because the SVG is never scaled up and the figures stay under the card's width at 320 px, a grid map cell is
    36.6 px and a squares cell at least 23.4 px on a 320 px screen (measured).
 2. **Mark labels go on a pointer when they do not fit in the cell.** A 30 to 40-unit cell holds a one-letter label
-   beside its dot, not "School". A label merely near its dot could be read as belonging to the next cell; the
-   pointer from the dot makes its cell clear.
+   beside its dot, not "School". Such a label sits in another cell, so (PR #30 review) the mark's own cell is shaded:
+   a child asked "what is in E5?" sees that Farm's cell is F5, not the cells its label covers.
 3. **The compass sits above the grid, not beside it.** At 8 columns a compass to the right would push the figure
    past the card's width at 320 px.
 4. **The route is an accent line with a ring at the start**, so it never looks like a grid line. The arrowhead's tip
@@ -155,6 +166,9 @@ fig: { t: "column", need: "R", cats: ["Soccer", "Netball", "Swimming", "Dance"],
     apart.
 11. **The flip is drawn across a vertical line only in the fixture.** The engine also takes `y: k` and the two
     diagonals, and the bad-input tests reject a diagonal on a grid that is not square.
+
+12. **Shading by count of shapes** (PR #30 review): the strongest tint for a single shape, so a counting question's
+    shaded cells always stand out; the lightest and strongest for two shapes, so the pair differ as much as possible.
 
 ## 4. As built: the fixture questions (`tests/fixtures/fx-figures-2b3.js`, course `fxh`)
 
@@ -187,7 +201,11 @@ are HELPFUL (the words give everything); the other 12 are REQUIRED.
   - the answer never printed and never in the alt text, with the cell rule and the two exceptions of decisions 6 and 7;
   - each fixture answer, worked out again from the figure's data and the numbers the question gives;
   - every existing column graph byte for byte as main draws it (4 compared, 0 changed);
-  - 23 deliberate faults, each caught: a mark off its cell centre, a route vertex off its centre, a diagonal route
+  - PR #30 review: each mark's cell shaded exactly, no other cell, under the grid lines and the route; every
+    single-shape figure in `fsq3`; every shape label at least 4 units from every shape outline;
+  - 29 deliberate faults, each caught. Added in the review: a single shape in the lightest tint, a shape label 2 units
+    above its shape, "half squares" in the alt text of a figure with none, a mark's cell not shaded, a cell shaded with
+    no mark, and the shaded cells drawn over the grid lines and the route. The first 23: a mark off its cell centre, a route vertex off its centre, a diagonal route
     step, column letters off their columns, rows numbered from the top, the compass on the grid, the compass on the
     left, a label on the route, the asked cell in the alt text, a half square with the wrong corner, a half square
     drawn full, a shaded cell not drawn, the mirror line off its grid line, two shapes in one tint, a shape's count in
@@ -197,10 +215,12 @@ are HELPFUL (the words give everything); the other 12 are REQUIRED.
 - `tests/figures_2b3_ui.py` checks the fixture course on 320 px, iPhone, iPad and laptop, light and dark: every figure
   shown with an alt text inside its card; grid map cells at least 30 px and squares cells at least 18 px; no figure text
   smaller than the smallest Year 9 figure text at 320 px; the two bar tints, and the three shape tints, clearly
-  different from each other and from the card (contrast ratios); the route and arrowhead in the accent colour;
+  different from each other and from the card (contrast ratios: bars at least 1.5 apart; every shape tint at least 1.5
+  against the card and the three at least 1.1 apart; the shaded mark cells at least 1.3 against the card); the route and arrowhead in the accent colour;
   "Show diagrams" off hides only the HELPFUL figures; no sideways scroll, no page or console errors. Screenshots go to
   `tests/output/figures-2b3/` and are not committed.
 - `tests/figure_labels_ui.py` measures every `fxh` figure with the label rules, in the page's font and in DejaVu Sans:
   no label on another label, a line, a dot or a bar; every text inside the viewBox; column category names at least
   8 units apart; grid map mark labels at least 8 units from each other, from every other text and from the route, and
-  each in its own cell or on a pointer from its own dot.
+  each in its own cell or on a pointer from its own dot; every shape label at least 4 units from every shape outline
+  (closest 7.0, "Q" in `fxh-1los95z`, in both fonts).

@@ -35,6 +35,16 @@ before the branch workflow in `CLAUDE.md` was adopted.
   font and in DejaVu Sans, with grid map label rules (8 units from every text and from the route, in the cell or on a
   pointer). Both new suites are in `tests/run-all.py`.
 - **Docs.** `docs/figures-2b3.md` (new), `README.md`, `CLAUDE.md` (a Grid and square figures rule), `tests/README.md`.
+- **After the review (PR #30):**
+  - Shape tints: new `fsq1`–`fsq3` (40%, 60%, 82% accent), each at least 1.5 against the card in light and dark
+    (1.69/2.27/3.20 light, 1.66/2.25/3.04 dark) and at least 1.1 apart; a single shape uses the strongest. The cube
+    tints are unchanged.
+  - Grid maps: each mark's own cell lightly shaded (`fgmc`, 1.37 light / 1.35 dark against the card), under the grid
+    lines and the route.
+  - Shape labels at least 4 units from every shape outline (closest 7.0 in both fonts).
+  - The squares alt text says "half squares" only when there are some, and names the shading only for 2 or 3 shapes.
+  - Tests: figures-2b3.test.js 148/148 (29 deliberate faults); figures_2b3_ui.py 84/84 (contrast thresholds 1.5 for
+    shape tints, 1.3 for mark cells); figure_labels_ui.py 73/73 (shape label to outline, both fonts).
 - **Test results (local, 2026-12-12):** 64 of 64 suites passed (main before this branch: 62 of 62 local, 63 of 63
   live). figures-2b3 140/140, figures_2b3_ui 68/68, figure_labels_ui 71/71 (both fonts), Year 9 ID snapshot 10/10,
   marking diff 5/5, Year 9 pixels 25/25, privacy 98/98.

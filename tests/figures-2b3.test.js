@@ -55,7 +55,7 @@ const pairs = s => { const n = nums(s), o = []; for (let i = 0; i + 1 < n.length
 const near = (a, b, e = 0.5) => Math.abs(a - b) <= e;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const area = ps => Math.abs(ps.reduce((s, p, i) => s + p[0] * ps[(i + 1) % ps.length][1] - ps[(i + 1) % ps.length][0] * p[1], 0)) / 2;
-let TW = null;
+let TW = null, SHAPE_GAP = [];
 // the label's ink box as the engine lays it out (estimated width times 1.3, or 1.2 for digits: wide fonts, FIG_WIDE)
 function inkBox(t) {
   const fs = +(((t.style || "").match(/font-size:([\d.]+)px/) || [])[1] || 18), wk = /^[−\-\d.,]+$/.test(t.s) ? 1.2 : 1.3, w = TW(t.s, fs) * (/\bfp\b/.test(t.class) ? 1.06 : 1) * wk, x = +t.x, y = +t.y, an = t["text-anchor"] || "middle", bl = t["dominant-baseline"] || "central";
@@ -65,6 +65,8 @@ function inkBox(t) {
 const boxGap = (p, q) => Math.hypot(Math.max(0, p[0] - q[2], q[0] - p[2]), Math.max(0, p[1] - q[3], q[1] - p[3]));
 const segBoxDist = (a, b, q) => { let d = 1e9; const n = Math.max(1, Math.ceil(dist(a, b) / 0.5)); for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; d = Math.min(d, Math.hypot(Math.max(0, q[0] - p[0], p[0] - q[2]), Math.max(0, q[1] - p[1], p[1] - q[3]))); } return d; };
 const lineEnds = l => [[+l.x1, +l.y1], [+l.x2, +l.y2]];
+// squares tints (PR #30 review): one shape in the strongest tint, two in the lightest and the strongest, three in all three
+const TINTS = [["fsq3"], ["fsq1", "fsq3"], ["fsq1", "fsq2", "fsq3"]];
 
 // ---- cells and shapes, worked out by this test
 const cellOf = (s, cols, rows) => { const m = /^([A-H])([1-8])$/.exec(String(s)); if (!m) return null; const c = m[1].charCodeAt(0) - 65, r = +m[2]; return c < cols && r <= rows ? { c, r } : null; };
@@ -141,6 +143,13 @@ function drawnProblems(f, html) {
     if (cols.length !== f.cols || cols.some((t, i) => t.s !== String.fromCharCode(65 + i) || !near(+t.x, x0 + (i + 0.5) * s) || t["text-anchor"] !== "middle" || +t.y <= yB)) P.push("gridmap: the column letters are not A, B, C… centred under their columns, left to right");
     if (rows.length !== f.rows || rows.some(t => { const r = +t.s; return !(r >= 1 && r <= f.rows) || !near(+t.y, yB - (r - 0.5) * s) || t["dominant-baseline"] !== "central" || +t.x >= x0; }) || new Set(rows.map(t => t.s)).size !== f.rows) P.push("gridmap: the row numbers are not 1, 2, 3… from the bottom up, centred beside their rows");
     const dots = CI.filter(c => c["data-at"] != null);
+    // PR #30 review: each mark's own cell shaded (exactly that cell), no other cell, drawn before the grid lines and the route
+    const mc = PG.filter(p => p["data-mcell"] != null), want = [...new Set((f.marks || []).map(m => m.at))];
+    want.forEach(at => { const e = mc.filter(p => p["data-mcell"] === at), q = cellOf(at, f.cols, f.rows), X = x0 + q.c * s, Y = yB - q.r * s;
+      if (e.length !== 1 || !/\bfgmc\b/.test(e[0].class) || !pairs(e[0].points).every(pt => [[X, Y], [X + s, Y], [X + s, Y + s], [X, Y + s]].some(c => dist(pt, c) < 0.06))) P.push(`gridmap: the cell ${at} of a mark is not shaded exactly`); });
+    mc.filter(p => !want.includes(p["data-mcell"])).forEach(p => P.push(`gridmap: the cell ${p["data-mcell"]} is shaded but has no mark`));
+    const pos = re => { const m = svg.search(re); return m < 0 ? 1e12 : m; }, lastShade = Math.max(-1, ...mc.map(p => svg.indexOf(`data-mcell="${p["data-mcell"]}"`)));
+    if (mc.length && (lastShade > pos(/data-gx="/) || lastShade > pos(/data-gy="/) || lastShade > pos(/data-route="/))) P.push("gridmap: a shaded cell is drawn over the grid lines or the route");
     (f.marks || []).forEach(m => { const d = dots.filter(c => c["data-at"] === m.at), c = ctr(m.at); if (d.length !== 1 || !near(+d[0].cx, c[0]) || !near(+d[0].cy, c[1])) P.push(`gridmap: the dot for ${m.l} is not at the centre of ${m.at}`); });
     const rl = L.filter(l => l["data-route"] != null).sort((a, b) => +a["data-route"] - +b["data-route"]), R = f.route || [];
     if (rl.length !== Math.max(0, R.length - 1)) P.push(`gridmap: ${rl.length} route steps drawn for ${Math.max(0, R.length - 1)}`);
@@ -176,13 +185,16 @@ function drawnProblems(f, html) {
     (f.shapes || []).forEach((z, k) => { const pg = PG.filter(p => p["data-sq"] === String(k)); let drawn = 0, want = 0;
       z.rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === ".") return; want++; const e = pg.find(p => p["data-cell"] === `${r},${c},${ch}`);
         if (!e || !same(pairs(e.points), H[ch](X0 + c * s, Y0 + r * s))) P.push(`squares: shape ${k + 1}'s cell in row ${r + 1}, column ${c + 1} ("${ch}") is not drawn exactly`); }));
-      pg.forEach(p => { drawn += area(pairs(p.points)) / (s * s); if (!new RegExp(`\\bfq${k + 1}\\b`).test(p.class)) P.push(`squares: shape ${k + 1} is not in tint ${k + 1}`); });
+      pg.forEach(p => { drawn += area(pairs(p.points)) / (s * s); if (!new RegExp(`\\b${TINTS[f.shapes.length - 1][k]}\\b`).test(p.class)) P.push(`squares: shape ${k + 1} is not in its tint (${TINTS[f.shapes.length - 1][k]})`); });
       if (pg.length !== want || Math.abs(drawn - qArea(z)) > 1e-3) P.push(`squares: shape ${k + 1} has area ${qArea(z)} in its data but ${+drawn.toFixed(3)} drawn`); });
     const ln = L.filter(l => l["data-line"] != null), Lf = f.line;
     if (!!Lf !== (ln.length === 1)) P.push("squares: the line " + (Lf ? "is missing" : "was not asked for"));
     if (Lf && ln.length === 1) { const [a, b] = lineEnds(ln[0]), W = f.w * s, Hh = f.h * s, rel = p => [p[0] - X0, p[1] - Y0];
       const on = p => { const [x, y] = rel(p); return Lf.x != null ? near(x, Lf.x * s, 0.06) : Lf.y != null ? near(y, Lf.y * s, 0.06) : Lf.d === "/" ? near(x / W + y / Hh, 1, 0.001) : near(x, y, 0.06); };
       if (!on(a) || !on(b) || !/\bfd\b/.test(ln[0].class)) P.push("squares: the dashed line is not exactly on its grid line or diagonal"); }
+    if (f.shapes.length === 1 && !PG.filter(p => p["data-sq"] === "0").every(p => /\bfsq3\b/.test(p.class))) P.push("squares: a single shape is not in the strongest tint (fsq3)");
+    const outl = PG.filter(p => p["data-sq"] != null).flatMap(p => { const ps = pairs(p.points); return ps.map((q, i) => [q, ps[(i + 1) % ps.length]]); });
+    T.filter(t => /^shape\d$/.test(t["data-role"] || "")).forEach(t => { const b = inkBox(t), g = Math.min(...outl.map(([a, c]) => segBoxDist(a, c, b))); SHAPE_GAP.push(g); if (g < 4) P.push(`squares: the label "${t.s}" is ${g.toFixed(1)} from a shape outline (at least 4)`); });
     const sl = T.filter(t => /^shape\d$/.test(t["data-role"] || "")), cells = PG.filter(p => p["data-sq"] != null).map(p => { const ps = pairs(p.points); return [Math.min(...ps.map(q => q[0])), Math.min(...ps.map(q => q[1])), Math.max(...ps.map(q => q[0])), Math.max(...ps.map(q => q[1]))]; });
     sl.forEach(t => { const b = inkBox(t); if (cells.some(c => c[0] < b[2] && b[0] < c[2] && c[1] < b[3] && b[1] < c[3])) P.push(`squares: the label "${t.s}" is on a shaded cell`); });
     apart(sl, T, "squares labels");
@@ -225,6 +237,7 @@ function answerInAlt(q, alt) {
     if (re.test(alt) && !(fparse(a) != null && ok.has(String(fparse(a))) && !/^[A-H][1-8]$/.test(a))) out.push(`"${a}"`); }
   // a cell the question asks for is never named in the alt text unless the question gives it
   answers(q).filter(a => /^[A-H][1-8]$/.test(a) && !new RegExp(`\\b${a}\\b`).test(q.q) && new RegExp(`\\b${a}\\b`).test(alt)).forEach(a => { if (!out.includes(`"${a}"`)) out.push(`the cell ${a}`); });
+  if (q.fig.t === "squares" && /half square/.test(alt) && !q.fig.shapes.some(z => /[abcd]/.test(z.rows.join("")))) out.push("\"half squares\" when the figure has none");
   if (q.fig.t === "squares") (q.fig.shapes || []).forEach(z => { const ar = qArea(z); if (new RegExp(`(^|[^\\w.])${ar}(?![\\w]|\\.\\d)`).test(alt) && ![q.fig.w, q.fig.h].includes(ar)) out.push(`a shape's area (${ar})`); });
   return out;
 }
@@ -296,6 +309,9 @@ const has = t => FIXTURE.some(q => t(q.fig));
  ["a squares key", f => f.t === "squares" && f.unit], ["a side-by-side column graph with 4 categories", f => f.t === "column" && f.vals2 && f.cats.length === 4]].forEach(([n, t]) => {
   if (!t) { const ch = new Set(FIXTURE.filter(q => q.fig.t === "squares").flatMap(q => q.fig.shapes.flatMap(z => [...z.rows.join("")]))); ok(["a", "b", "c", "d"].filter(c => ch.has(c)).length >= 3, `fixture: includes half squares (${["a", "b", "c", "d"].filter(c => ch.has(c)).join(", ")})`); return; }
   ok(has(t), `fixture: includes ${n}`); });
+const SG0 = [...SHAPE_GAP], ones = FIXTURE.filter(q => q.fig.t === "squares" && q.fig.shapes.length === 1);
+ok(ones.length >= 5 && ones.every(q => (A0.renderFig(q.fig).match(/class="fsq\d"/g) || []).every(c => c === 'class="fsq3"')), `squares: every single-shape figure uses the strongest tint, fsq3 (${ones.length} figures)`);
+ok(SG0.length >= 5 && Math.min(...SG0) >= 4, `squares: every shape label at least 4 units from every shape outline (estimated wide-font box; ${SG0.length} labels, closest ${Math.min(...SG0).toFixed(1)})`);
 const n3 = allFigures(A0, []).length; ok(n3 === 0, `Year 9, Stage 4 and the bank: ${n3} figure(s) of the new types (this PR adds none)`);
 
 // ---- bad input: nothing is drawn
@@ -337,10 +353,16 @@ const FAULTS = [  // [name, code change or null, fixture change or null, the che
   ["a half square drawn full", ["a:[TL,BR,BL],", "a:[TL,TR,BR,BL],"], null, "fixture 6 (squares): drawn rules"],
   ["a shaded cell not drawn", ["if(ch!=='.')C.poly(f2sqCell(", "if(ch!=='.'&&!(r===1&&c===1))C.poly(f2sqCell("], null, "fixture 5 (squares): drawn rules"],
   ["the mirror line off its grid line", ["[gp(L.x*s,-e),gp(L.x*s,H+e)]", "[gp(L.x*s+3,-e),gp(L.x*s+3,H+e)]"], null, "fixture 8 (squares): drawn rules"],
-  ["two shapes in one tint", ["TC=['fq1','fq2','fq3']", "TC=['fq1','fq1','fq3']"], null, "fixture 8 (squares): drawn rules"],
-  ["a shape's count in the alt text", ["with shaded squares and half squares.${lw}", "with shaded squares and half squares, ${S.map(z=>z.rows.join('').replace(/\\./g,'').length).join(' and ')} of them.${lw}"], null, "fixture 5 (squares): the answer is not in the alt text"],
+  ["two shapes in one tint", ["['fsq1','fsq2','fsq3']][S.length-1]", "['fsq1','fsq1','fsq3']][S.length-1]"], null, "fixture 8 (squares): drawn rules"],
+  ["a single shape in the lightest tint", ["TC=[['fsq3'],", "TC=[['fsq1'],"], null, "fixture 5 (squares): drawn rules"],
+  ["a shape label 2 units above its shape", ["const tries=[[gp(xm,r0*s-9),{anchor:'middle',base:'auto'}],", "const tries=[[gp(xm,r0*s-2),{anchor:'middle',base:'auto'}]],T1=["], null, "fixture 8 (squares): drawn rules"],
+  ["\"half squares\" in the alt text of a figure with none", ["with shaded squares${S.some(", "with shaded squares and half squares${0&&S.some("], null, "fixture 5 (squares): the answer is not in the alt text"],
+  ["a mark's cell not shaded", ["C.items.unshift(...[...new Set(M.map(m=>m.at))]", "C.items.unshift(...[...new Set(M.slice(1).map(m=>m.at))]"], null, "fixture 2 (gridmap): drawn rules"],
+  ["a cell shaded with no mark", ["C.items.unshift(...[...new Set(M.map(m=>m.at))]", "C.items.unshift(...[...new Set([...M.map(m=>m.at),'A1'])]"], null, "fixture 2 (gridmap): drawn rules"],
+  ["the shaded cells drawn over the grid lines and the route", ["C.items.unshift(...[...new Set(M.map(m=>m.at))]", "C.items.push(...[...new Set(M.map(m=>m.at))]"], null, "fixture 2 (gridmap): drawn rules"],
+  ["a shape's count in the alt text", ["with shaded squares${S.some(", "with shaded squares, ${S.map(z=>z.rows.join('').replace(/\\./g,'').length).join(' and ')} of them${0&&S.some("], null, "fixture 5 (squares): the answer is not in the alt text"],
   ["two shapes on one cell", null, fx(10, q => { q.fig.shapes[1].rows[1] = ".##...##.."; }), "fixture 11 (squares): data rules"],
-  ["a shape label on a shaded cell", ["const tries=[[gp(xm,r0*s-5),", "const tries=[[gp(xm,ym),{anchor:'middle',base:'central'}]],T0=[[gp(xm,r0*s-5),"], null, "fixture 8 (squares): drawn rules"],
+  ["a shape label on a shaded cell", ["const tries=[[gp(xm,r0*s-9),", "const tries=[[gp(xm,ym),{anchor:'middle',base:'central'}]],T0=[[gp(xm,r0*s-9),"], null, "fixture 8 (squares): drawn rules"],
   ["a second-series value off the step", null, fx(13, q => { q.fig.vals2 = [20, 5, 12]; }), "fixture 14 (column): data rules"],
   ["a bar top off its grid line", ["if(u>0)C.poly([gp(xc,0),gp(xc,Y(u)),gp(xc+b2,Y(u)),gp(xc+b2,0)]", "if(u>0)C.poly([gp(xc,0),gp(xc,Y(u)-3),gp(xc+b2,Y(u)-3),gp(xc+b2,0)]"], null, "fixture 12 (column): drawn rules"],
   ["the two bars not touching", ["if(u>0)C.poly([gp(xc,0),gp(xc,Y(u)),gp(xc+b2,Y(u)),gp(xc+b2,0)]", "if(u>0)C.poly([gp(xc+3,0),gp(xc+3,Y(u)),gp(xc+b2+3,Y(u)),gp(xc+b2+3,0)]"], null, "fixture 12 (column): drawn rules"],

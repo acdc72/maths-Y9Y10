@@ -250,9 +250,17 @@ GRIDMAP = r"""(()=>{""" + INK_JS + r"""
       if(!inCell&&!onPtr)bad.push(`"${t.textContent}" is neither in ${at} nor on a pointer from its dot`);});
     if(gr<8)bad.push(`a mark label is ${gr.toFixed(1)} from the route`);
     return {id:sec.id.slice(2),n,gt,gr,bad};}).filter(Boolean);})()"""
+# PR #30 review: in every squares figure, each shape label's ink at least 4 units from every shape outline (the cells'
+# polygon edges), with browser font metrics
+SQLAB = r"""(()=>{""" + INK_JS + r"""
+  return [...document.querySelectorAll('.gal-item')].filter(s=>s.id.startsWith('g_fxh-')).map(sec=>{const svg=sec.querySelector('figure[data-fig="squares"] svg');if(!svg)return null;
+    const E=[...svg.querySelectorAll('polygon[data-sq]')].flatMap(p=>{const n=(p.getAttribute('points').match(/-?\d+(\.\d+)?/g)||[]).map(Number),ps=[];for(let i=0;i+1<n.length;i+=2)ps.push([n[i],n[i+1]]);return ps.map((q,i)=>[q,ps[(i+1)%ps.length]]);});
+    return [...svg.querySelectorAll('text[data-role^="shape"]')].map(t=>{const q=ink(t);let g=1e9;E.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=0;d<=L;d+=0.25){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;g=Math.min(g,Math.hypot(Math.max(q[0]-x,0,x-q[2]),Math.max(q[1]-y,0,y-q[3])));}});
+      return {id:sec.id.slice(2),s:t.textContent,g};});}).filter(Boolean).flat();})()"""
 FXF = "{id:'fxf',title:'Fixture Figures',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b.js',version:'test',unitWord:'units'}"
 
 MEAS = {}
+SQGAP = {}
 def geo_checks(pg, pre, okt, what):
     """(a) to (c) above for the gallery figures whose IDs start with pre; returns the measures for the report."""
     g = pg.evaluate(GEO, pre)
@@ -358,6 +366,11 @@ def course_checks(pg, tag=''):
             for m in f['bad']: print(f'  {f["id"]}: {m}')
         okt(len(gm) >= 4 and sum(f['n'] for f in gm) >= 8 and not any(f['bad'] for f in gm),
            f'Phase 2b-3: in every grid map ({len(gm)}, {sum(f["n"] for f in gm)} mark labels) each mark label is at least 8 units from every other text (closest {min(f["gt"] for f in gm):.1f}) and from the route (closest {min(f["gr"] for f in gm):.1f}), in its own cell or on a pointer from its dot' + (f' — {sum(len(f["bad"]) for f in gm)} problems' if any(f['bad'] for f in gm) else ''))
+        sq = pg.evaluate(SQLAB)
+        for f in sq:
+            if f['g'] < 4: print(f'  {f["id"]}: shape label "{f["s"]}" is {f["g"]:.1f} from a shape outline (at least 4)')
+        if sq: SQGAP[tag] = min(sq, key=lambda f: f['g'])
+        okt(len(sq) >= 5 and min(f['g'] for f in sq) >= 4, f'Phase 2b-3: every shape label at least 4 units from every shape outline ({len(sq)} labels, closest {min(f["g"] for f in sq):.1f}: "{min(sq, key=lambda f: f["g"])["s"]}" in {min(sq, key=lambda f: f["g"])["id"]})')
         MEAS['fxh' + tag] = geo_checks(pg, 'fxh-', okt, 'Phase 2b-3 fixture')
         back_to_y9(pg)
     else:
