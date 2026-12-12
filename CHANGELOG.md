@@ -3,6 +3,20 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — s4 ID check passes after a merge — branch `fix/s4-id-check-after-merge`
+- **Test-only fix** (no app or content change). `tests/s4-bank.test.js` required the 10 replaced questions' old IDs to
+  be on main, so since the merge of PR #28 it failed on main itself (31/32, also in `--live`). Now, for every
+  replacement listed old → new in `docs/s4-questions-review.md`: the old ID is not in the app, the new ID is, and main's
+  `content/s4.js` holds the old ID (before the merge) or the new one (after it), never neither. "Every ID equals main's
+  `content/s4.js` but the listed replacements" is unchanged.
+- **`S4_BASE_REF`**: an optional environment variable for the ref the test reads `content/s4.js` from (default
+  origin/main, then main).
+- **3 new deliberate faults:** a listed old ID still in the app; a listed new ID missing from the app; a listed pair
+  with neither ID in main's `content/s4.js`.
+- **Test results (local, 2026-12-12):** s4-bank 35/35 with `S4_BASE_REF=d6aeea8` (main before PR #28: 10 old IDs
+  on it) and 35/35 with the default (main after it: 10 new IDs); full local suite 62 of 62 suites passed (main
+  before this fix: 61 of 62, s4-bank 31/32).
+
 ## 2026-12-12 — Phase 2c: s4 questions use the new figures and answer types — PR #28, branch `feature/s4-retrofit-2c`
 - **60 s4 questions changed** (all in `tests/sympy_s4_bank.py`, written with `--write`); each is listed with its old
   and new text, answer and alts, answer type and figure in the new generated section "Phase 2c changes" of
