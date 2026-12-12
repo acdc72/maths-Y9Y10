@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 2b-3: grid maps, squares and side-by-side columns (engine only) — branch `feature/figures-2b3`
+## 2026-12-12 — Phase 2b-3: grid maps, squares and side-by-side columns (engine only) — PR #30, branch `feature/figures-2b3`
 - **Two new figure types and one column addition** for `renderFig` in `index.html`, for Stages 2 and 3
   (`docs/figures-2b3.md`):
   - `gridmap`: a grid map with cell references. Columns A, B, C… from the left along the bottom, rows 1, 2, 3… from
