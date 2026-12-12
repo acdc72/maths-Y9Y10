@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — s4 ID check passes after a merge — branch `fix/s4-id-check-after-merge`
+## 2026-12-12 — s4 ID check passes after a merge — PR #29, branch `fix/s4-id-check-after-merge`
 - **Test-only fix** (no app or content change). `tests/s4-bank.test.js` required the 10 replaced questions' old IDs to
   be on main, so since the merge of PR #28 it failed on main itself (31/32, also in `--live`). Now, for every
   replacement listed old → new in `docs/s4-questions-review.md`: the old ID is not in the app, the new ID is, and main's
