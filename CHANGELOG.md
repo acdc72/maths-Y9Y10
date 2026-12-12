@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 2c: s4 questions use the new figures and answer types — branch `feature/s4-retrofit-2c`
+## 2026-12-12 — Phase 2c: s4 questions use the new figures and answer types — PR #28, branch `feature/s4-retrofit-2c`
 - **60 s4 questions changed** (all in `tests/sympy_s4_bank.py`, written with `--write`); each is listed with its old
   and new text, answer and alts, answer type and figure in the new generated section "Phase 2c changes" of
   `docs/s4-questions-review.md`. Per unit: Unit 2: 11, Unit 3: 1, Unit 7: 2, Unit 8: 2, Unit 9: 12, Unit 10: 10,
