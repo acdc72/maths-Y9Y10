@@ -1,12 +1,16 @@
 // Stage 4 course bank (Phase 1a: the 10 Year 7 units; Phase 1b: the 8 Year 8 units) as the app sees it: content/s4.js
 // loaded through registerCourseContent. Counts, units and years, IDs (unique, "s4-", no Year 9 ID, equal to the review
-// list, every ID unchanged from main's content/s4.js but the Phase 2c replacements the review list names old → new), every answer and alt accepted, cross-check collisions within
+// list, every ID unchanged from main's content/s4.js but the Phase 2c replacements the review list names old → new; for each
+// replacement the old ID gone from the app, the new ID in it, and main's content/s4.js holding the old ID before the merge
+// or the new one after it, never neither), every answer and alt accepted, cross-check collisions within
 // each unit and level = 0, hints, strategy tags, Summary cards, the practice set (6 L1 + 5 L2 + 4 L3, "Level 1/2/3"),
 // every figure as drawn (labels from the question, the answer never shown, alt text, inside the viewBox, to scale), and
 // the Year 9 chapter -> s4 unit map (S4_LINK) of the study plan. Deliberate faults: a wrong answer, a missing hint, a
-// wrong level count, a map entry pointing at a missing unit.
+// wrong level count, a map entry pointing at a missing unit, an unlisted ID change, a listed old ID still in the app, a
+// listed new ID missing from the app, a listed pair with neither ID in main's content/s4.js.
+// main's content/s4.js is read from S4_BASE_REF if set (a commit or branch), else origin/main, else main.
 // The sympy side (every answer and alt recomputed, the version, the generated files) is tests/sympy_s4_bank.py.
-// Usage: node s4-bank.test.js [path/to/index.html]   (default: ../index.html)
+// Usage: [S4_BASE_REF=<ref>] node s4-bank.test.js [path/to/index.html]   (default: ../index.html)
 const fs = require("fs"), path = require("path"), { execSync } = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const h = fs.readFileSync(process.argv[2] || path.join(ROOT, "index.html"), "utf8");
@@ -61,8 +65,10 @@ ok(U.map(u => u.title).join("|") === TITLES.join("|") && U.map(u => u.outcome).j
   "units: units 1-10 (Year 7) then 11-18 (Year 8) in order, with their titles, outcomes and years");
 const ids = Q.map(q => q.id), y9snap = JSON.parse(fs.readFileSync(path.join(__dirname, "ids-y9.json"), "utf8")).ids.map(x => x.id);
 ok(new Set(ids).size === NQ && ids.every(i => /^s4-[0-9a-z]{7}$/.test(i)), `IDs: ${NQ} unique, each "s4-" + 7 characters`);
-// main's content/s4.js (Phase 1a): its Year 7 IDs must be exactly this bank's units 1-10
-const mainS4 = (() => { for (const ref of ["origin/main", "main"]) { try { return execSync(`git show ${ref}:content/s4.js`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) {} } return ""; })();
+// main's content/s4.js (Phase 1a): its Year 7 IDs must be exactly this bank's units 1-10. The ref it is read from:
+// S4_BASE_REF if set (e.g. S4_BASE_REF=d6aeea8, main before PR #28), else origin/main, else main
+let BASE = "";
+const mainS4 = (() => { for (const ref of process.env.S4_BASE_REF ? [process.env.S4_BASE_REF] : ["origin/main", "main"]) { try { const t = execSync(`git show ${ref}:content/s4.js`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); BASE = ref; return t; } catch (e) {} } return ""; })();
 let mainIds = [];
 if (mainS4) new Function("registerCourseContent", mainS4)(x => { mainIds = x.units.flatMap(u => u.questionPool.map(q => "s4-" + app.hashId("s4|" + (q.idq || q.q)))); });
 // Phase 2c: a question may only change its ID when the review list's "Phase 2c changes" section lists it as replaced (old → new)
@@ -71,7 +77,16 @@ const REPL = new Map([...DOC.matchAll(/^\| `(s4-[0-9a-z]{7})` → `(s4-[0-9a-z]{
 const idMoved = (old, now) => old !== now && REPL.get(old) !== now;
 const moved = mainIds.map((o, i) => [o, ids[i]]).filter(([o, n]) => idMoved(o, n));
 ok(mainIds.length === NQ && !moved.length, `IDs: every ID equals main's content/s4.js (${mainIds.length} on main), but the ${REPL.size} replaced questions listed old → new in the review list${moved.length ? " — changed: " + moved.slice(0, 3).map(p => p.join(" → ")).join(", ") : ""}`);
-ok([...REPL].every(([o, n]) => mainIds.includes(o) && ids.includes(n) && !ids.includes(o)), "IDs: every listed replacement's old ID was on main and is gone, and its new ID is in the app");
+// every listed replacement old → new: the old ID is not in the app, the new ID is, and main's content/s4.js holds the old
+// ID (before the merge) or the new one (after it), never neither. Returns the problems.
+const replBad = (R, appIds, base) => [...R].map(([o, n]) => appIds.includes(o) ? `old ID ${o} still in the app` : !appIds.includes(n) ? `new ID ${n} not in the app`
+  : !base.includes(o) && !base.includes(n) ? `neither ${o} nor ${n} in ${BASE || "main"}'s content/s4.js` : null).filter(Boolean);
+const rb = replBad(REPL, ids, mainIds), nOld = [...REPL].filter(([o]) => mainIds.includes(o)).length, nNew = [...REPL].filter(([, n]) => mainIds.includes(n)).length;
+ok(REPL.size === 10 && mainIds.length === NQ && !rb.length, `IDs: every listed replacement (${REPL.size}): the old ID gone from the app, the new ID in it, and ${BASE || "main"}'s content/s4.js holds the old ID (${nOld}, before the merge) or the new one (${nNew}, after it)${rb.length ? " — " + rb.slice(0, 3).join("; ") : ""}`);
+{ const [o, n] = [...REPL][0] || ["", ""];
+  ok(replBad(REPL, ids.map(i => i === n ? o : i), mainIds).some(m => m.startsWith("old ID")), "deliberate fault (a listed old ID still in the app): caught");
+  ok(replBad(REPL, ids.filter(i => i !== n), mainIds).some(m => m.startsWith("new ID")), "deliberate fault (a listed new ID missing from the app): caught");
+  ok(replBad(REPL, ids, mainIds.filter(i => i !== o && i !== n)).some(m => m.startsWith("neither")), "deliberate fault (a listed pair with neither ID in main's content/s4.js): caught"); }
 // the check itself: a changed ID that is not listed is caught
 const fakeNow = ids.slice(); fakeNow[0] = "s4-zzzzzzz";
 ok(mainIds.map((o, i) => [o, fakeNow[i]]).some(([o, n]) => idMoved(o, n)), "deliberate fault (an unlisted ID change): caught");
