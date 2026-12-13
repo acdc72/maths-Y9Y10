@@ -129,6 +129,13 @@
   count printed or in the alt text. A cell the question asks for is never in the alt text unless the question gives it.
   A column graph may have `vals2` with two `names` (two touching bars, a key above); every column graph without them is
   drawn byte for byte as before. tests/figures-2b3.test.js checks every such figure in every course.
+- Measuring and symmetry figures (docs/figures-2b4.md): `ruler`, `jug`, `dial` and `sym` on `polygon`. Every object end,
+  water level and pointer exactly on its value; ruler numbers every 1, 2 or 5 cm so neighbours stay 8 units apart; jug
+  numbers outside the wall; dial numbers inside the ticks, never reached by the pointer; dashed lines from a vertex or a
+  side's midpoint, 10 units past both. The alt text gives every reading (data) but never a computed answer (a length by
+  subtraction, an amount to add, a difference), never "symmetry" and never a count of lines. The fixture
+  (tests/fixtures/fx-figures-2b4.js) is written only by `node tests/make-fx-figures-2b4.js --write`, which computes
+  every answer. A new figure type leaves every existing figure byte-identical to main (tests/figures-2b4.test.js).
 - Wide fonts (PR #28 review): labels use system fonts, so a phone may draw them wider than this
   PC. Every Phase 2b figure and every figure of a course other than Year 9 is drawn for labels 1.3
   times the estimated width (`FIG_WIDE`); column category names at least 8 units apart; every label

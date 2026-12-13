@@ -236,6 +236,7 @@ FAULT_TREE = r"""((id)=>{""" + INK_JS + r"""const svg=document.querySelector('#g
   c.setAttribute('viewBox',`${v.x} ${v.y} ${r-v.x} ${v.height}`);const o=inbox(c);c.remove();return o;})"""
 FXG = "{id:'fxg',title:'Fixture Figures 2',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b2.js',version:'test',unitWord:'units'}"
 FXH = "{id:'fxh',title:'Fixture Figures 3',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b3.js',version:'test',unitWord:'units'}"
+FXI = "{id:'fxi',title:'Fixture Figures 4',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b4.js',version:'test',unitWord:'units'}"
 # Phase 2b-3 grid maps (docs/figures-2b3.md), with browser font metrics: for every mark label, its gap to every other text
 # (at least 8), its distance from the route (at least 8), and whether it is in its own cell or on a pointer from its dot
 GRIDMAP = r"""(()=>{""" + INK_JS + r"""
@@ -375,6 +376,22 @@ def course_checks(pg, tag=''):
         back_to_y9(pg)
     else:
         okt(True, 'Phase 2b-3: this page has no grid map or squares figures yet (main before Phase 2b-3): nothing to check')
+    # Phase 2b-4 (docs/figures-2b4.md): every figure of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b4.js
+    # (rulers, measuring jugs, kitchen scale dials, polygons with dashed lines) under the same rules: no label on another
+    # label, a line, a tick, a bar, the water's top line, the pointer or a dashed line; every text inside the viewBox. On
+    # --live before Phase 2b-4 there is nothing to check.
+    if pg.evaluate("typeof figRuler==='function'"):
+        pg.evaluate(f"COURSES.push({FXI});switchCourse('fxi')"); pg.wait_for_function("ACTIVE.id==='fxi'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b4 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m4 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxi-')]; o4 = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxi-')]
+        bad4 = [(f['id'], m) for f in m4 + o4 for m in f['bad']]
+        for i, m in bad4: print(f'  {i}: {m}')
+        okt(n_2b4 >= 14 and len(m4) == n_2b4 and len(o4) == n_2b4 and not bad4,
+           f'Phase 2b-4: every fixture ruler, jug, dial and dashed-line figure ({len(m4)} of {n_2b4}, {sum(f["n"] for f in m4)} labels) has no label on another label, a line, a tick, a bar, the pointer or a dashed line' + (f' — {len(bad4)} problems' if bad4 else ''))
+        MEAS['fxi' + tag] = geo_checks(pg, 'fxi-', okt, 'Phase 2b-4 fixture')
+        back_to_y9(pg)
+    else:
+        okt(True, 'Phase 2b-4: this page has no ruler, jug or dial figures yet (main before Phase 2b-4): nothing to check')
     # Phase 3a-1 and 3a-2 (docs/courses-design.md 3): every figure of the Stage 2 course (s2, not ready: opened here as the
     # tests open the fixture courses; number lines, fraction models, grid maps, angles, clocks, polygons and squares) under
     # the Phase 2b rules: no label on another label, a line, a tick, a dot or the axis; every text inside the viewBox. On

@@ -68,7 +68,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .fig-svg .fax{stroke:currentColor;stroke-width:1.5;}
 :root{--fig-c1:#c8d7fa;--fig-c2:#fbd9ad;--fig-c3:#c3e9cf;--fig-c4:#e2d2f8;--fig-c5:#f8ccd4;--fig-c6:#c2e8ec;}@media(prefers-color-scheme:dark){:root{--fig-c1:#2d4678;--fig-c2:#6e4b1c;--fig-c3:#245a3b;--fig-c4:#4d3878;--fig-c5:#702d3b;--fig-c6:#1d5b62;}}.fig-svg .fc1{fill:var(--fig-c1);}.fig-svg .fc2{fill:var(--fig-c2);}.fig-svg .fc3{fill:var(--fig-c3);}.fig-svg .fc4{fill:var(--fig-c4);}.fig-svg .fc5{fill:var(--fig-c5);}.fig-svg .fc6{fill:var(--fig-c6);}.fig-svg :is(.fc1,.fc2,.fc3,.fc4,.fc5,.fc6,.fbar){stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fbar{fill:color-mix(in srgb,var(--accent) 35%,transparent);}.fig-svg .fbar2{fill:color-mix(in srgb,var(--accent) 85%,var(--surface));stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fgm{stroke:color-mix(in srgb,var(--muted) 70%,transparent);stroke-width:1.2;}.fig-svg :is(.fsq1,.fsq2,.fsq3){stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fsq1{fill:color-mix(in srgb,var(--accent) 40%,var(--surface));}.fig-svg .fsq2{fill:color-mix(in srgb,var(--accent) 60%,var(--surface));}.fig-svg .fsq3{fill:color-mix(in srgb,var(--accent) 82%,var(--surface));}.fig-svg .fgmc{fill:color-mix(in srgb,var(--accent) 25%,var(--surface));stroke:none;}.fig-svg .fsqg{stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:1;}.fig-svg .fsym{fill:var(--accent);stroke:none;}.fig-svg .fhh{stroke:currentColor;stroke-width:5;stroke-linecap:round;}.fig-svg .fhm{stroke:currentColor;stroke-width:3;stroke-linecap:round;}.fig-svg .fhl{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;}.fig-svg .ffr{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .ffr.fon{fill:color-mix(in srgb,var(--accent) 40%,transparent);}.fig-svg .fnet{fill:color-mix(in srgb,var(--accent) 10%,transparent);stroke:none;}.fig-svg :is(.fq1,.fq2,.fq3){stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;}.fig-svg .fq1{fill:color-mix(in srgb,var(--accent) 14%,var(--surface));}.fig-svg .fq2{fill:color-mix(in srgb,var(--accent) 34%,var(--surface));}.fig-svg .fq3{fill:color-mix(in srgb,var(--accent) 56%,var(--surface));}
 .fig-svg .ftk{fill:var(--muted);}.fig-svg .fth{stroke-width:7px;}.fig-svg .fvar{font-style:italic;}
-.fig-svg .fpt{fill:currentColor;stroke:none;}.fig-svg .fmid{fill:var(--surface);stroke:currentColor;stroke-width:1.5;}.concept-body .fig-svg{--fig-halo:var(--surface);margin:8px 0;}.concept-body .worked .fig-svg{--fig-halo:color-mix(in srgb,var(--accent) 6%,var(--surface2));margin:8px -10px 4px;max-width:calc(100% + 20px);}body.no-helpful .fig[data-need="H"]{display:none;}.gallery .fig[data-need="H"]{display:block!important;}.gal-ch{margin:18px 2px 8px;font-size:.95rem;}
+.fig-svg .fpt{fill:currentColor;stroke:none;}.fig-svg .fdt{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:1.5 2.5;}.fig-svg .fliq{fill:var(--fig-c6);stroke:none;}.fig-svg .flvl{stroke:var(--accent);stroke-width:2.5;}.fig-svg .fsl{fill:none;stroke:var(--accent);stroke-width:1.75;stroke-dasharray:6 4;}.fig-svg .fmid{fill:var(--surface);stroke:currentColor;stroke-width:1.5;}.concept-body .fig-svg{--fig-halo:var(--surface);margin:8px 0;}.concept-body .worked .fig-svg{--fig-halo:color-mix(in srgb,var(--accent) 6%,var(--surface2));margin:8px -10px 4px;max-width:calc(100% + 20px);}body.no-helpful .fig[data-need="H"]{display:none;}.gallery .fig[data-need="H"]{display:block!important;}.gal-ch{margin:18px 2px 8px;font-size:.95rem;}
 .formula-pill{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:.85rem;text-align:center;}
 .score-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;flex-wrap:wrap;}
 .score-num{font-size:1.5rem;font-weight:800;color:var(--accent);}
@@ -1864,6 +1864,9 @@ function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=
   const S=f.sides||[],TK=f.ticks||[],PA=f.par||[],AN=f.angles||[],RT=f.right||[],nm=f.names||[],cen=gmul(ps.reduce((s,p)=>gadd(s,p),gp(0,0)),1/n),alt=[];
   C.poly(ps,'fs',' data-poly="1"');
   const DG=f.diags||[];DG.forEach(([i,j])=>C.line(ps[i],ps[j],'fs',` data-diag="${i}-${j}"`));  // diagonals [i, j, label] (Phase 2c: kites)
+  // dashed lines `sym` (Phase 2b-4): from a vertex or a side's midpoint to another, carried 10 units past both ends
+  const SY=f.sym||[],sp=t=>{const k=+t.slice(1);return t[0]==='v'?ps[k]:gmul(gadd(ps[k],ps[(k+1)%n]),0.5);};
+  SY.forEach(([a,b])=>{const P=sp(a),Q=sp(b),u=gunit(gsub(Q,P));C.line(gsub(P,gmul(u,10)),gadd(Q,gmul(u,10)),'fsl',` data-sym="${a} ${b}" data-p="${f2f1(P.x)} ${f2f1(P.y)}" data-q="${f2f1(Q.x)} ${f2f1(Q.y)}"`);});
   let ext=null;if(f.ext){const i=f.ext.at,ae=dg(D[(i+n-1)%n],D[i]),e=gadd(ps[i],gmul(f2dir(ae),58));C.line(ps[i],e,'fs',` data-ext="${i}"`);ext=[i,ae];}
   // parallel arrows: every side of one group (the same number of arrows) points the way of the group's first side, so
   // AB and DC both point left to right; a reversed side keeps its arrows at the same place along it
@@ -1884,7 +1887,8 @@ function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=
   RT.forEach(i=>alt.push(`a right angle at ${vn(i)}`));
   for(let i=0;i<n;i++)if(AN[i]!=null&&AN[i]!==''&&!RT.includes(i))alt.push(`the angle at ${vn(i)} labelled ${f2u(AN[i])}`);
   if(f.ext)alt.push(`the side ${nm[(f.ext.at+n-1)%n]&&nm[f.ext.at]?nm[(f.ext.at+n-1)%n]+nm[f.ext.at]:'into '+vn(f.ext.at)} extended past ${vn(f.ext.at)}, and the exterior angle there labelled ${f2u(f.ext.l)}`);
-  return f2wrap(f,C,alt.join('; ')+'.','polygon');}
+  const sd=t=>{const k=+t.slice(1);return t[0]==='v'?`vertex ${nm[k]||k+1}`:`the midpoint of side ${nm[k]&&nm[(k+1)%n]?nm[k]+nm[(k+1)%n]:k+1}`;};
+  return f2wrap(f,C,alt.join('; ')+'.'+SY.map(([a,b])=>` A dashed line runs from ${sd(a)} to ${sd(b)}.`).join(''),'polygon');}
 
 // vi. two parallel lines (arrow marks) cut by a transversal at theta degrees; angles at P (top) and Q (bottom), each
 // tl, tr, bl or br: tr = bl = theta, tl = br = 180 - theta
@@ -2051,13 +2055,109 @@ function figSquares(f){const C=figCanvas(),w=f.w,h=f.h,s=Math.max(18,Math.min(30
   const sh=S.map((z,k)=>`${z.l!=null&&z.l!==''?'Shape '+z.l:S.length>1?'Shape '+(k+1):'The shape'}${S.length>1?` (${TN[TC[k]]} shading)`:''}, row by row from the top: ${f2sqRows(z)}.`).join(' ');
   return f2wrap(f,C,`A grid of squares ${w} wide and ${h} tall, with shaded squares${S.some(z=>/[abcd]/.test(z.rows.join('')))?' and half squares':''}.${lw} ${sh}`+(f.unit?` Each square is 1 ${f.unit}.`:''),'squares');}
 
+// ---- Phase 2b-4 (docs/figures-2b4.md): a centimetre ruler, a measuring jug and a kitchen scale dial (and, in figPolygon,
+// dashed lines on a polygon: `sym`). The 2b rules apply: labels 16 units and scale numbers 15, laid out for wide fonts,
+// at least 8 units apart, everything inside the viewBox, drawn to scale. A scale reading is data the student reads, so
+// the alt text gives it; a length, an amount or a difference worked out from two readings is never in the figure.
+const f2whole=x=>Math.abs(x-Math.round(x))<1e-9,f2pos=x=>typeof x==='number'&&isFinite(x)&&x>0;
+// the estimated wide-font ink box of a scale number (15 units), centred on c
+const f2numBox=(c,s)=>{const w=figTW(s,F2T)*(/^[−\-\d.,]+$/.test(s)?F2_WIDE_DIG:F2_WIDE);return[c.x-w/2,c.y-0.4*F2T,c.x+w/2,c.y+0.4*F2T];};
+const f2boxGap=(p,q)=>Math.hypot(Math.max(0,p[0]-q[2],q[0]-p[2]),Math.max(0,p[1]-q[3],q[1]-p[3]));
+
+// d. ruler: a centimetre ruler from 0 to cm (5 to 20). A long tick at every cm, numbered every `every` cm; when two
+// neighbouring numbers would come closer than 8 units, the step goes to 2, then 5. With mm (at most 14 cm, so a mm is
+// at least 1.8 units): a medium tick at every half cm and a short one at every mm. Up to two objects as rounded bars
+// above the ruler, each end exactly on its mark, with a dotted guide down to the ruler's edge.
+const f2ruS=cm=>Math.min(28,Math.floor(252/cm*10)/10);
+function f2ruOk(f){if(!f2int(f.cm,5,20)||f.mm!=null&&typeof f.mm!=='boolean'||f.mm&&f.cm>14||f.every!=null&&!f2int(f.every,1,10))return false;
+  const O=f.objs==null?[]:f.objs,T=v=>typeof v==='number'&&isFinite(v)&&f2whole(v*10);if(!Array.isArray(O)||O.length>2)return false;
+  return O.every(o=>o&&T(o.from)&&T(o.to)&&o.from>=0&&o.to<=f.cm&&o.to>o.from&&(f.mm||f2whole(o.from)&&f2whole(o.to))&&o.l!=null&&String(o.l).trim()!=='')&&f2ruLay(f)!==null;}
+// the numbering step: the asked one (default 1), else 2, else 5, so neighbouring numbers are at least 8 units apart
+function f2ruEvery(f){const s=f2ruS(f.cm),W=k=>figTW(String(k),F2T)*F2_WIDE_DIG;
+  for(const e of[...new Set([f.every||1,2,5,10])].filter(e=>e>=(f.every||1)))if(Array.from({length:Math.floor(f.cm/e)},(_,i)=>i*e).every(k=>s*e-(W(k)+W(k+e))/2>=8))return e;return 10;}
+// the objects' layout: bars stacked from 10 units above the ruler, each 14 tall and 12 above everything of the one
+// below; a label to the right of its bar, to the left, or above it: the first spot 5 units from every bar, 8 from every
+// other label, clear of every guide (the upper bar's guides run down past the lower one) and within 36 units of the
+// ruler's ends. The objects are stacked in their order, else the other way up; when neither fits, null (not drawn).
+function f2ruLay(f){const s=f2ruS(f.cm),L=f.cm*s,O=f.objs||[],lo=-36,hi=L+36,BH=14;
+  const box=(q,l,an,bl)=>{const w=figTW(l,F2L)*F2_WIDE,x0=an==='start'?q.x:an==='end'?q.x-w:q.x-w/2,y0=bl==='auto'?q.y-0.76*F2L:q.y-0.4*F2L;return[x0,y0,x0+w,y0+0.8*F2L+(/[(),gjpqy]/.test(l)?0.22*F2L:0)];};
+  for(const ord of O.length>1?[[0,1],[1,0]]:[O.map((_,k)=>k)]){let yb=-10,okAll=true;const P=[];
+    for(const[n,k]of ord.entries()){const o=O[k],x0=o.from*s,x1=o.to*s,yt=yb-BH,l=String(o.l),ym=yt+BH/2,bar=[x0,yt,x1,yb],later=ord.slice(n+1).flatMap(m=>[O[m].from*s,O[m].to*s]);
+      const fit=b=>b[0]>=lo&&b[2]<=hi&&f2boxGap(b,bar)>=5&&!later.some(g=>g>b[0]-4&&g<b[2]+4)&&!P.some(p=>f2boxGap(b,p.b)<8||f2boxGap(b,p.bar)<5||[p.x0,p.x1].some(g=>g>b[0]-4&&g<b[2]+4&&b[3]>p.yb-4));
+      let pick=null;for(const[q,an,bl]of[[gp(x1+8,ym),'start','central'],[gp(x0-8,ym),'end','central'],[gp((x0+x1)/2,yt-10),'middle','auto']]){const b=box(q,l,an,bl);if(fit(b)){pick={q,an,bl,b};break;}}
+      if(!pick){okAll=false;break;}
+      P.push(Object.assign({o,k,x0,x1,yt,yb,l,bar},pick));yb=Math.min(yt,pick.b[1])-12;}
+    if(okAll)return P.sort((a,b)=>a.k-b.k);}
+  return null;}
+function figRuler(f){const C=figCanvas(),cm=f.cm,s=f2ruS(cm),L=cm*s,e=f2ruEvery(f),H=58,O=f.objs||[],x=v=>v*s;
+  C.poly([gp(-12,0),gp(L+12,0),gp(L+12,H),gp(-12,H)],'fc2',' data-ruler="1"');
+  if(f.mm)for(let t=0;t<=cm*10;t++){if(t%10===0)continue;const h=t%5===0?11:6;C.line(gp(t*s/10,0),gp(t*s/10,h),'fa',` data-mm="${t}"`);}
+  for(let k=0;k<=cm;k++){C.line(gp(k*s,0),gp(k*s,16),'fax',` data-cm="${k}"`);if(k%e===0)C.text(gp(k*s,21),String(k),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T,role:'cm'});}
+  C.text(gp(L+12-5,42),'cm',{cls:'ftk',anchor:'end',base:'hanging',fs:F2T,role:'unit'});
+  const P=f2ruLay(f),r=4;
+  P.forEach(p=>{const d=`M${f2f1(p.x0+r)} ${f2f1(p.yt)}H${f2f1(p.x1-r)}A${r} ${r} 0 0 1 ${f2f1(p.x1)} ${f2f1(p.yt+r)}V${f2f1(p.yb-r)}A${r} ${r} 0 0 1 ${f2f1(p.x1-r)} ${f2f1(p.yb)}H${f2f1(p.x0+r)}A${r} ${r} 0 0 1 ${f2f1(p.x0)} ${f2f1(p.yb-r)}V${f2f1(p.yt+r)}A${r} ${r} 0 0 1 ${f2f1(p.x0+r)} ${f2f1(p.yt)}Z`;
+    C.pathB(d,p.k?'fc3':'fc1',[gp(p.x0,p.yt),gp(p.x1,p.yt),gp(p.x1,p.yb),gp(p.x0,p.yb),gp(p.x0,p.yt)],` data-obj="${p.k}" data-from="${p.o.from}" data-to="${p.o.to}" data-x0="${f2f1(p.x0)}" data-x1="${f2f1(p.x1)}" data-yb="${f2f1(p.yb)}"`);
+    C.line(gp(p.x0,p.yb),gp(p.x0,0),'fdt',` data-guide="${p.k}-0"`);C.line(gp(p.x1,p.yb),gp(p.x1,0),'fdt',` data-guide="${p.k}-1"`);});
+  P.forEach(p=>C.text(p.q,p.l,{cls:'fl',fs:F2L,role:'obj'+p.k,anchor:p.an,base:p.bl}));
+  return f2wrap(f,C,`A centimetre ruler from 0 to ${cm} cm${f.mm?' with millimetre marks':''}${e>1?`, numbered every ${e} cm`:''}.`+O.map(o=>` ${o.l} lies along it from ${f2n(o.from)} cm to ${f2n(o.to)} cm.`).join(''),'ruler');}
+
+// e. jug: a measuring jug with straight sides, so its scale is even: 0 at the inside of the base, max 180 units up;
+// a long tick at every labelled step (major) and a short one at every minor step, from the left wall inwards; the
+// numbers outside the left wall (never on the water); the water a light tint up to its level, with a clear top line
+const F2JH=180,F2JW=100;
+const f2jgU=(f,v)=>f.unit==='L'?f2n(v/1000)+' L':f2n(v)+' mL';
+function f2jgOk(f){if(!f2pos(f.max)||!f2pos(f.major)||!f2pos(f.minor)||f.unit!=null&&f.unit!=='mL'&&f.unit!=='L')return false;
+  const nj=f.max/f.major,nm=f.max/f.minor;if(!f2whole(nj)||!f2whole(f.major/f.minor)||nj>9||nm>40||nj<2)return false;
+  return typeof f.level==='number'&&f.level>=0&&f.level<=f.max&&f2whole(f.level/f.minor)&&(f.l==null||String(f.l).trim()!=='');}
+function figJug(f){const C=figCanvas(),H=F2JH,W=F2JW,Y=v=>-v/f.max*H,top=-H-18;
+  if(f.level>0){C.poly([gp(0,0),gp(W,0),gp(W,Y(f.level)),gp(0,Y(f.level))],'fliq',' data-water="1"');C.line(gp(0,Y(f.level)),gp(W,Y(f.level)),'flvl',` data-level="${f.level}"`);}
+  // the jug: base, right wall, left wall flaring into a spout, and a handle on the right
+  C.pathB(`M-12 ${top-10}L0 ${top}L0 0L${W} 0L${W} ${top}`,'fs',[gp(-12,top-10),gp(0,top),gp(0,0),gp(W,0),gp(W,top)],' data-jug="1"');
+  const h0=top+24,h1=-34,hp=[];for(let i=0;i<=12;i++){const t=i/12,u=1-t;hp.push(gp(u*u*u*W+3*u*u*t*(W+44)+3*u*t*t*(W+44)+t*t*t*W,u*u*u*h0+3*u*u*t*h0+3*u*t*t*h1+t*t*t*h1));}
+  C.pathB(`M${W} ${f2f1(h0)}C${W+44} ${f2f1(h0)} ${W+44} ${f2f1(h1)} ${W} ${f2f1(h1)}`,'fs',hp,' data-handle="1"');
+  const nm=Math.round(f.max/f.minor),per=Math.round(f.major/f.minor);
+  for(let i=1;i<=nm;i++){const v=+(i*f.minor).toFixed(9),y=Y(v),mj=i%per===0;C.line(gp(0,y),gp(mj?18:9,y),mj?'fax':'fa',` data-tv="${v}"`);
+    if(mj)C.text(gp(-9,y),f2jgU(f,v),{cls:'ftk',anchor:'end',base:'central',fs:F2T,role:'scale'});}
+  if(f.l!=null)C.text(gp(W/2,10),String(f.l),{cls:'fl',anchor:'middle',base:'hanging',fs:F2L,role:'name'});
+  return f2wrap(f,C,`${f.l!=null?f.l+': a':'A'} measuring jug marked from 0 to ${f2jgU(f,f.max)}, labelled every ${f2jgU(f,f.major)}, with marks every ${f2jgU(f,f.minor)}. The water is at ${f2jgU(f,f.level)}.`,'jug');}
+
+// f. dial: a kitchen scale dial, 0 at the top, clockwise, max 330° round (30° before 0, as on a real scale); a long tick
+// at every labelled step and a short one at every minor step round the edge; the numbers inside the ticks; one pointer
+// from the centre (a hand, like the clock's, so it never crosses a number); the unit under the centre, or above it
+// when the pointer points down
+const F2DR=110,F2DS=330,F2DP=44;
+// a number's centre: as far out as its (wide-font) box allows, 5 units inside the long ticks
+const f2dlNum=(a,str)=>{const w=figTW(str,F2T)*F2_WIDE_DIG/2,h=0.4*F2T;return F2DR-12-5-(Math.abs(Math.sin(a*D2R))*w+Math.abs(Math.cos(a*D2R))*h);};
+const f2dlP=(a,r)=>gp(r*Math.sin(a*D2R),-r*Math.cos(a*D2R));
+function f2dlOk(f){if(!f2pos(f.max)||!f2pos(f.major)||!f2pos(f.minor)||f.unit!=='g'&&f.unit!=='kg')return false;
+  const nj=f.max/f.major,nm=f.max/f.minor;if(!f2whole(nj)||!f2whole(f.major/f.minor)||nj>12||nm>66||nj<2)return false;
+  if(!(typeof f.val==='number'&&f.val>=0&&f.val<=f.max&&f2whole(f.val/f.minor)))return false;
+  const L=Array.from({length:Math.round(nj)+1},(_,i)=>{const a=F2DS*i/nj,t=f2n(i*f.major);return{a,t,b:f2numBox(f2dlP(a,f2dlNum(a,t)),t)};});
+  // numbers 8 units apart, and each 6 units beyond the pointer's reach (its inner side at least 50 from the centre)
+  return L.every((l,i)=>L.every((q,j)=>j<=i||f2boxGap(l.b,q.b)>=8))&&L.every(l=>2*f2dlNum(l.a,l.t)-(F2DR-17)>=F2DP+6);}
+function figDial(f){const C=figCanvas(),R=F2DR,A=v=>F2DS*v/f.max,nm=Math.round(f.max/f.minor),per=Math.round(f.major/f.minor);
+  C.circle(gp(0,0),R,'fs',' data-face="1"');
+  for(let i=0;i<=nm;i++){const v=+(i*f.minor).toFixed(9),a=A(v),mj=i%per===0;C.line(f2dlP(a,R-(mj?12:6)),f2dlP(a,R),mj?'fax':'fa',` data-tv="${v}"`);
+    if(mj)C.text(f2dlP(a,f2dlNum(a,f2n(v))),f2n(v),{cls:'ftk',anchor:'middle',base:'central',fs:F2T,role:'scale'});}
+  const a=A(f.val),down=a>110&&a<250;
+  C.line(gp(0,0),f2dlP(a,F2DP),'fhl',` data-needle="${f.val}" data-ang="${+a.toFixed(3)}"`);C.circle(gp(0,0),5,'fpt');
+  C.text(gp(0,down?-22:22),f.unit,{cls:'fl',anchor:'middle',base:down?'auto':'hanging',fs:F2L,role:'unit'});
+  const U=v=>f2n(v)+' '+f.unit;
+  return f2wrap(f,C,`A kitchen scale dial from 0 to ${U(f.max)}, labelled every ${U(f.major)}, with marks every ${U(f.minor)}. The pointer is at ${U(f.val)}.`,'dial');}
+
+// polygon `sym` (Phase 2b-4): dashed lines, each [p, q] with p and q "v<k>" (vertex k) or "m<k>" (the midpoint of side
+// k, from vertex k to vertex k + 1), carried 10 units past both ends; the data only, never whether a line is a line of
+// symmetry
+function f2symOk(f){const n=f2polyPts(f).length,P=t=>{const m=/^([vm])(\d+)$/.exec(String(t));return m&&+m[2]<n?m:null;};
+  return Array.isArray(f.sym)&&f.sym.every(s=>Array.isArray(s)&&s.length===2&&P(s[0])&&P(s[1])&&s[0]!==s[1]);}
+
 // the fields each type needs (without them, nothing is drawn)
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals)&&(f.vals2==null&&f.names==null||A(f.vals2)&&f.vals2.length===f.vals.length&&Array.isArray(f.names)&&f.names.length===2&&f.names.every(x=>x!=null&&String(x)!=='')),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
   line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
   numberline:()=>isFinite(f2num(f.from))&&isFinite(f2num(f.to))&&f2num(f.step)>0&&f2num(f.to)>f2num(f.from),clock:()=>N(f.h),fraction:()=>A(f.models)||!!f.model,circle:()=>true,
-  polygon:()=>f.regular>=3||(A(f.pts)&&f.pts.length>=3),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f)}[f.t]();};
+  polygon:()=>(f.regular>=3||(A(f.pts)&&f.pts.length>=3))&&(f.sym==null||f2symOk(f)),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f),ruler:()=>f2ruOk(f),jug:()=>f2jgOk(f),dial:()=>f2dlOk(f)}[f.t]();};
 const FIG2B={dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
-  numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares};
+  numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares,ruler:figRuler,jug:figJug,dial:figDial};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
 // FIG_WIDE: labels may be drawn in a wide fallback font (a phone's or tablet's system font), so the canvas places and
 // sizes them for F2_WIDE times the estimated width. Every data, geometry and number figure (Phase 2b) and every figure of
