@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 2b-4: ruler, jug, kitchen scale and symmetry lines (engine only), branch `feature/figures-2b4`
+## 2026-12-13 — Phase 2b-4: ruler, jug, kitchen scale and symmetry lines (engine only) — PR #33, branch `feature/figures-2b4`
 - **Three new figure types and dashed lines on a polygon** for `renderFig` (`docs/figures-2b4.md`). No question uses
   them yet; no question, ID, version or marking changes.
   - `ruler`: a centimetre ruler of 5–20 cm, with millimetre marks up to 14 cm, numbered every 1 cm, or every 2 or 5 cm
