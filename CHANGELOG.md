@@ -3,6 +3,29 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-13 — Phase 2b-4: ruler, jug, kitchen scale and symmetry lines (engine only) — PR #33, branch `feature/figures-2b4`
+- **Three new figure types and dashed lines on a polygon** for `renderFig` (`docs/figures-2b4.md`). No question uses
+  them yet; no question, ID, version or marking changes.
+  - `ruler`: a centimetre ruler of 5–20 cm, with millimetre marks up to 14 cm, numbered every 1 cm, or every 2 or 5 cm
+    when the numbers would come closer than 8 units (11–18 cm: every 2; 19–20 cm: every 5). Up to 2 objects as rounded
+    bars above it, each end exactly on its mark with a dotted guide down; an object may start at any mark.
+  - `jug`: a measuring jug with an even scale, numbered in mL or L outside the left wall, water in a light tint with
+    an accent top line, a handle and a spout.
+  - `dial`: a kitchen scale dial in g or kg, 0 at the top and max 330° round, numbers inside the ticks, a pointer that
+    stops short of them, the unit under (or above) the centre.
+  - `polygon` `sym`: dashed accent lines from a vertex or a side's midpoint to another, 10 units past both ends; the
+    alt text describes each line and never says whether it is a line of symmetry or how many there are.
+  - The alt text gives every reading (object marks, water level, pointer) and never a computed answer. Bad input draws
+    nothing (24 cases).
+- **Every existing figure unchanged:** all 372 (Year 9 questions and cards, the bank, Stage 4, Stage 2, fixtures `fxf`,
+  `fxg`, `fxh`) drawn byte for byte as main draws them, with their alt text, in both layouts (new check).
+- **Test-only fixture course `fxi`** (`tests/fixtures/fx-figures-2b4.js`, 16 questions, L1–L3, 4 multiple choice),
+  written with its answers by `node tests/make-fx-figures-2b4.js --write`.
+- **Tests:** new `tests/figures-2b4.test.js` (87 checks, 20 deliberate faults) and `tests/figures_2b4_ui.py` (60
+  checks, 4 devices, light and dark); `figure_labels_ui.py` measures every `fxi` figure in both fonts. Both new suites
+  are in `run-all.py`, and with `--live` they run as origin/main has them. Local full run: 69 of 69 suites passed.
+- Docs: `docs/figures-2b4.md` (new), README, CLAUDE.md (the figure rule), tests/README.
+
 ## 2026-12-13 — Phase 3a-2: Stage 2 course, units 9–16 — PR #32, branch `feature/stage2-3a2`
 - **Units 9–16 of the hidden `s2` course** (`docs/courses-design.md` 3.2): unit fractions on a number line, equivalent
   fractions and fractions above 1, length, grid maps, angles, shapes and their features (Part A, no perpendicular),
