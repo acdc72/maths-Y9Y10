@@ -15,6 +15,7 @@
 // figure aside). Deliberate faults: a duplicate ID, a wrong key, two equal options, a wrong level count, a changed ID, an
 // unlisted change in units 1-16, s2 made not ready (hidden again), a typed unit the strict rule would miss.
 // The base ref: S2_BASE_REF if set, else origin/main; when it has no content/s2.js the ID checks against it are skipped.
+// Every check here must pass with the base ref before and after a merge.
 // The sympy side (every answer, alt and option recomputed, the version, the generated files) is tests/sympy_s2_bank.py.
 // Usage: [S2_BASE_REF=<ref>] node s2-bank.test.js [path/to/index.html]   (default: ../index.html)
 const fs = require("fs"), path = require("path"), { execSync } = require("child_process");
@@ -342,8 +343,16 @@ const f4 = clone(); f4[2].questionPool = f4[2].questionPool.filter((q, i) => i !
 ok(!countsOk(f4), "deliberate fault: a wrong level count is caught");
 if (base !== null) { const st = stable(ids.slice(1).concat(["s2-0000000"]), base); ok(st.gone.length === 1, "deliberate fault: a changed ID is caught by the stability check"); }
 else ok(stable(ids.slice(1), CONTENT, new Map()).gone.length === 1, "deliberate fault: a changed ID is caught by the stability check (run against this branch's own content/s2.js)");
-if (base !== null) { const st = stable(ids, base, new Map([...REPL].slice(1))); ok(st.gone.length === 1, "deliberate fault: a replacement missing from \"3a-3 changes\" is caught by the stability check"); }
-else ok(true, "deliberate fault: an unlisted replacement (skipped: no base content/s2.js)");
+// the base for this fault is a synthetic "before" main: a copy of this content with every listed replacement put back to
+// its old text (from the "3a-3 changes" table), so it holds the old IDs whether or not the base ref already has the new ones
+{ const rows = [...CH.matchAll(/^\| `(s2-[0-9a-z]{7})` → `(s2-[0-9a-z]{7})` \| [^|]* \| [^|]* \| ([^|]*?) \| ([^|]*?) \|/gm)];
+  let before = CONTENT;
+  rows.forEach(([, , n, oldQ]) => { const q = qById.get(n), from = '"q":' + JSON.stringify(q ? q.q : ""), to = '"q":' + JSON.stringify(oldQ);
+    if (q && !q.idq && before.split(from).length === 2) before = before.replace(from, () => to); });
+  const bIds = unitsOf(before).flatMap(u => u.questionPool.map(idOf)), bSet = new Set(bIds);
+  const synthOk = rows.length === REPL.size && [...REPL].every(([o, n]) => bSet.has(o) && !bSet.has(n)) && stable(ids, before).gone.length === 0;
+  const st = stable(ids, before, new Map([...REPL].slice(1)));
+  ok(synthOk && st.gone.length === 1 && st.gone[0] === [...REPL][0][0], "deliberate fault: a replacement missing from \"3a-3 changes\" is caught by the stability check (against a synthetic \"before\" main with the old IDs put back)"); }
 if (base !== null) ok(sameOld(CONTENT.replace('"Whole numbers to 9 999"', '"Whole numbers to 9999"').replace("How many lines of symmetry", "How many lines of symmetry exactly"), base).length >= 1
   && sameOld(CONTENT.replace('"Whole numbers to 9 999"', '"Whole numbers to 9999"'), base).join() === "unit 1", "deliberate fault: a changed unit 1 is caught by the units 1–16 check");
 else ok(true, "deliberate fault: a changed unit 1 (skipped: no base content/s2.js)");
