@@ -3,6 +3,22 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-13 — Fix: s2 replacement fault check works before and after a merge — PR #35, branch `fix/s2-replacement-fault`
+
+- **Why:** after PR #34 merged, the live run was 69 of 70. In `tests/s2-bank.test.js` (origin/main's copy), the deliberate
+  fault "a replacement missing from "3a-3 changes" is caught by the stability check" failed (39/40). It took its base from
+  the base ref. After the merge, that base already holds the new IDs, so leaving a pair out of the list made no ID go missing.
+  The real ID checks passed; the app and the content were fine.
+- **Fix (test only):** this fault check now builds its own base, a synthetic "before" main. It copies the current content
+  and puts each listed replacement back to its old text (taken from the "3a-3 changes" table), so the old IDs are present
+  whatever the base ref holds. The check also asserts that this copy has all 7 old IDs and none of the new ones, and that
+  the full list passes against it. It then leaves the first pair out and expects exactly that old ID to be reported gone.
+  The test's header comment adds: "Every check here must pass with the base ref before and after a merge." No other
+  check, no content and nothing in the app changed.
+- **Tests:** `node tests/s2-bank.test.js`: 40/40 with `S2_BASE_REF=origin/main` (after the merge) and with
+  `S2_BASE_REF=9133bbe` (before it). `node tests/s4-bank.test.js`: 35/35 with `S4_BASE_REF=origin/main` and with
+  `S4_BASE_REF=1c2e4bd^` (7184896); unchanged. Local full run: 69 of 69 suites passed.
+
 ## 2026-12-13 — Phase 3a-3: Stage 2 course, units 17–23, figure swaps, s2 visible — PR #34, branch `feature/stage2-3a3`
 - **Units 17–23** of the Stage 2 course (`content/s2.js`, written only by `python tests/sympy_s2_bank.py --write`):
   17 Objects, models and nets, 18 Capacity and volume, 19 Mass, 20 Time, 21 Collecting data and drawing graphs, 22
