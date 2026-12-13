@@ -276,7 +276,8 @@ function allFigures(A, fixture) {  // [where, question or null, fig]
   A.CHAPTERS.forEach(ch => { ch.questionPool.forEach(q => add(`Year 9 ${q.id || ch.num}`, q, q.fig)); (ch.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`Year 9 card ${c.title}`, null, f))); });
   (A.ASSESSMENT || []).forEach(q => add(`bank ${q.id}`, q, q.fig));
   content("content/s4.js").forEach(u => { u.questionPool.forEach(q => add(`s4 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s4 card ${c.title}`, null, f))); });
-  content("content/s2.js").forEach(u => { u.questionPool.forEach(q => add(`s2 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s2 card ${c.title}`, null, f))); });  // Stage 2 (Phase 3a-2)
+  content("content/s2.js").forEach(u => { u.questionPool.forEach(q => add(`s2 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s2 card ${c.title}`, null, f))); });
+  content("content/s3.js").forEach(u => { u.questionPool.forEach(q => add(`s3 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s3 card ${c.title}`, null, f))); });  // Stage 3 (Phase 3b-1)  // Stage 2 (Phase 3a-2)
   fixture.forEach((q, i) => add(`fixture ${i + 1}`, q, q.fig));
   return out;
 }

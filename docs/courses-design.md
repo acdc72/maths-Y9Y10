@@ -689,3 +689,49 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 ### 3.4 Plan
 
 - Figure types for the 3a-3 gaps, if wanted (each its own engine phase, like 2b-4).
+
+## Part 4 — Stage 3 course (`s3`, "Years 5–6 Review")
+
+### 4.1 Plan
+
+- **Source.** The owner's content map (kept out of the repo, under `tests/output/`): the 24 Stage 3 rows of its
+  "Content map" sheet in sheet order are units 1–24. All 24 numbers, titles, strands, outcomes and parts are in
+  `UNITS_SPEC` in `tests/sympy_s3_bank.py`, so a unit's number never changes. Parts: A = Year 5, B = Year 6,
+  A/B = Years 5–6.
+- **Phases.** 3b-1 builds units 1–8 (Number and algebra), 3b-2 units 9–16, 3b-3 units 17–24. s3 stays hidden
+  (`ready: false`) until 3b-3, which makes it visible as 3a-3 did for s2.
+- **Protractor.** Unit 15 (Angles) measures angles in degrees. Whether it needs a new protractor figure (an engine
+  phase like 2b-4) or uses the `angpoint` figure with given sizes is to be decided by the repo owner before 3b-2.
+
+### 4.2 Phase 3b-1 (branch `feature/stage3-3b1`): units 1–8, hidden (until 3b-3)
+
+- **One source.** `content/s3.js` is written only by `python tests/sympy_s3_bank.py --write`, which also writes the
+  s3 `version` in `index.html` and the generated part of `docs/s3-questions-review.md`. It imports the s2 and s4
+  helpers (`sympy_s2_bank.py`, `sympy_s4_bank.py`) unchanged; `content/s2.js`, `content/s4.js`, their versions and
+  review lists stay byte-identical (checked against main by the s3 sympy suite), and both generators' check modes pass.
+- **IDs:** `"s3-" + hashId("s3|" + (idq or q))`, like every course.
+- **Levels.** 8 L1, 8 L2 and 6 L3 a unit (176 questions); practice set 6 L1 + 5 L2 + 4 L3; level names as s2. Every
+  L3 is multiple choice with 5 options from real mistakes; each letter is the key 5 to 14 times across the 48
+  (A 8, B 12, C 8, D 12, E 8). 3 or 4 Summary cards a unit.
+- **Scope.** The map's "In scope" and "Check notes": percentages in unit 4 (Part B); unit 7 (Part A) multiplies at most
+  4 digits × 1 digit or 2–3 digits × 2 digits; in unit 8 every division by a 2-digit number is worked by halving or
+  doubling both numbers, or by simplifying first (the hint shows it).
+- **Numbers and answers.** U+202F as the thousands separator, as s2. New answer kinds in the generator: negative
+  numbers (−5 with "-5", "negative 5", "minus 5"; "5" wrong), temperatures (−5 °C), percentages (25% with "25 percent",
+  "25 per cent" and "25"; every such question says "as a percentage"), and rounding answers (only the rounded value;
+  the generator checks every "Round …" question has its unrounded value as a wrong form).
+- **Marking (`docs/marking-3b1.md`).** New course setting `strictPercent` (s3 only): a typed "%", "percent" or
+  "per cent" is wrong unless the answer or an alt has one, so "0.4%" is no longer right for 0.4. `strictUnits` is set
+  for s3 too. Year 9, s4 and s2 marking are unchanged (marking-diff: 0 changes; `pctClash` false for every Year 9, s4
+  and s2 answer and alt).
+- **Strategies.** 25 tags: the s2 list and the map's unit strategies "Lowest common multiple" (unit 7) and "Simplify
+  before calculating" (unit 8).
+- **Figures.** 4, all existing types: 3 number lines (units 2 and 3) and 1 hundred grid (`squares`, unit 4). No
+  figure gaps for units 1–8.
+- **Hidden.** `ready: false`, `keypad: false`: no picker chip, `switchCourse('s3')` refuses, a saved `courseCurrent`
+  of s3 opens Year 9, the parent view lists only ready courses, nothing of s3 is synced or counted in the daily goal.
+  No app code changed for this. The tests open it by setting `ready` in their own page.
+- **Tests.** `tests/s3-bank.test.js`, `tests/sympy_s3_bank.py` (check mode), `tests/s3_ui.py`; the figure suites and
+  `tests/figure_labels_ui.py` (both fonts) cover every s3 figure. The ID-stability check against the base ref
+  (`S3_BASE_REF`, default origin/main) is skipped with a note while it has no `content/s3.js`; its deliberate fault
+  uses a synthetic main, so every check passes before and after the merge.

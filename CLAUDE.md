@@ -125,6 +125,13 @@
   docs/s2-questions-review.md, not built in a content PR. s2 is offered (`ready: true`, Phase 3a-3: picker, sync,
   daily goal like s4) and has `keypad: false` (no maths keypad or "Tip" line on its cards); a course without the field
   keeps both.
+- Stage 3 (`s3`, docs/courses-design.md Part 4): `content/s3.js` is written only by `python tests/sympy_s3_bank.py
+  --write` (it also writes the s3 version and docs/s3-questions-review.md), which imports the s2 and s4 helpers and
+  leaves s2 and s4 byte-identical. 24 units from the map (3b-1 = 1–8, 3b-2 = 9–16, 3b-3 = 17–24); s3 stays hidden
+  (`ready: false`) until 3b-3. Every L3 is multiple choice with 5 options from real mistakes, each letter the key 5 to
+  14 times across the 48 L3 questions of units 1–8; U+202F thousands separator. A percentage answer's question says
+  "as a percentage"; a "Round …" question's unrounded value is a wrong form. Every s3 check passes with the base
+  ref (`S3_BASE_REF`) before and after a merge.
 - Grid and square figures (docs/figures-2b3.md): `gridmap` and `squares`. A grid map names cells: columns A, B, C…
   from the left along the bottom, rows 1, 2, 3… from the bottom up; every mark and route vertex at its cell centre, every
   route step horizontal or vertical, the compass outside the grid. `squares` rows are `.` empty, `#` full, and a half
@@ -161,11 +168,13 @@
   a field is marked as before. Any change to Year 9 marking must be in
   tests/marking-changes-2a.json (`node tests/marking-diff.test.js --write`,
   reviewed by the repo owner); a change from right to wrong is never allowed.
-  A course may set `strictUnits: true` (s2 only, docs/marking-3a2.md, docs/marking-3a3.md): there a typed length,
+  A course may set `strictUnits: true` (s2 and s3, docs/marking-3a2.md, docs/marking-3a3.md): there a typed length,
   area, volume, capacity, mass or time unit must be the answer's or an alt's, with the typed amount right against an
   alt in that unit, or the answer is wrong ("Check the unit."); the course is found from the question's ID prefix, so
   Year 9 and s4 are not affected. A `kind: "time"` answer typed in words ("3 o'clock", "half past 7") is right only
-  when it is one of the question's own alts.
+  when it is one of the question's own alts. A course may set `strictPercent: true` (s3 only, docs/marking-3b1.md):
+  there a typed "%", "percent" or "per cent" is wrong unless the answer or an alt has one; Year 9, s4 and s2 are
+  not affected.
 
 ## Course rules (docs/courses-design.md)
 - Year 9 question IDs never change: tests/ids-y9.json is the snapshot

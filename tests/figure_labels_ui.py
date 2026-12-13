@@ -409,6 +409,22 @@ def course_checks(pg, tag=''):
         pg.evaluate(f"courseById('s2').ready={'true' if s2was else 'false'}"); back_to_y9(pg)
     else:
         okt(True, 'Stage 2: this page has no s2 course yet (main before Phase 3a-1): nothing to check')
+    # Phase 3b-1 (docs/courses-design.md Part 4): every figure of the Stage 3 course (s3, not ready until Phase 3b-3: opened
+    # here as the tests open the fixture courses; number lines and squares) under the same rules. On --live before
+    # Phase 3b-1 there is nothing to check.
+    if pg.evaluate("!!courseById('s3')"):
+        s3was = pg.evaluate("courseById('s3').ready")
+        pg.evaluate("courseById('s3').ready=true;switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_s3 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&q.fig.t!=='freqtable').length")
+        ms3 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('s3-')]; os3 = [f for f in pg.evaluate(OWN) if f['id'].startswith('s3-')]
+        bads3 = [(f['id'], m) for f in ms3 + os3 for m in f['bad']]
+        for i, m in bads3: print(f'  {i}: {m}')
+        okt(n_s3 >= 3 and len(ms3) == n_s3 and len(os3) == n_s3 and not bads3,
+           f'Stage 3: every s3 figure ({len(ms3)} of {n_s3}, {sum(f["n"] for f in ms3)} labels) has no label on another label, a line, a tick, a dot or the axis' + (f' — {len(bads3)} problems' if bads3 else ''))
+        MEAS['s3' + tag] = geo_checks(pg, 's3-', okt, 'Stage 3')
+        pg.evaluate(f"courseById('s3').ready={'true' if s3was else 'false'}"); back_to_y9(pg)
+    else:
+        okt(True, 'Stage 3: this page has no s3 course yet (main before Phase 3b-1): nothing to check')
 
 def back_to_y9(pg):
     pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)

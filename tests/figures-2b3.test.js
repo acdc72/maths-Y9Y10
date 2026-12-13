@@ -265,7 +265,8 @@ function allFigures(A, fixture) {  // [where, question or null, fig]
   A.CHAPTERS.forEach(ch => { ch.questionPool.forEach(q => add(`Year 9 ${q.id || ch.num}`, q, q.fig)); (ch.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`Year 9 card ${c.title}`, null, f))); });
   (A.ASSESSMENT || []).forEach(q => add(`bank ${q.id}`, q, q.fig));
   content("content/s4.js").forEach(u => { u.questionPool.forEach(q => add(`s4 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s4 card ${c.title}`, null, f))); });
-  content("content/s2.js").forEach(u => { u.questionPool.forEach(q => add(`s2 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s2 card ${c.title}`, null, f))); });  // Stage 2 (Phase 3a-2)
+  content("content/s2.js").forEach(u => { u.questionPool.forEach(q => add(`s2 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s2 card ${c.title}`, null, f))); });
+  content("content/s3.js").forEach(u => { u.questionPool.forEach(q => add(`s3 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s3 card ${c.title}`, null, f))); });  // Stage 3 (Phase 3b-1)  // Stage 2 (Phase 3a-2)
   fixture.forEach((q, i) => add(`fixture ${i + 1}`, q, q.fig));
   return out;
 }
@@ -313,8 +314,8 @@ const has = t => FIXTURE.some(q => t(q.fig));
 const SG0 = [...SHAPE_GAP], ones = FIXTURE.filter(q => q.fig.t === "squares" && q.fig.shapes.length === 1);
 ok(ones.length >= 5 && ones.every(q => (A0.renderFig(q.fig).match(/class="fsq\d"/g) || []).every(c => c === 'class="fsq3"')), `squares: every single-shape figure uses the strongest tint, fsq3 (${ones.length} figures)`);
 ok(SG0.length >= 5 && Math.min(...SG0) >= 4, `squares: every shape label at least 4 units from every shape outline (estimated wide-font box; ${SG0.length} labels, closest ${Math.min(...SG0).toFixed(1)})`);
-const all3 = allFigures(A0, []), n3 = all3.filter(([w]) => !/^s2 /.test(w)).length, s23 = all3.filter(([w]) => /^s2 /.test(w)).length;
-ok(n3 === 0 && s23 >= 12, `Year 9, Stage 4 and the bank: ${n3} figure(s) of the new types; Stage 2 (Phase 3a-2): ${s23}, each checked above with the fixture's rules`);
+const all3 = allFigures(A0, []), n3 = all3.filter(([w]) => !/^s[23] /.test(w)).length, s23 = all3.filter(([w]) => /^s2 /.test(w)).length, s33 = all3.filter(([w]) => /^s3 /.test(w)).length;
+ok(n3 === 0 && s23 >= 12, `Year 9, Stage 4 and the bank: ${n3} figure(s) of the new types; Stage 2 (Phase 3a-2): ${s23}; Stage 3 (Phase 3b-1): ${s33}; each checked above with the fixture's rules`);
 
 // ---- bad input: nothing is drawn
 const BAD = [

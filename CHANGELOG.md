@@ -3,6 +3,37 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 3b-1: Stage 3 course, units 1–8 (hidden) — branch `feature/stage3-3b1`
+
+- **New course `s3`, "Years 5–6 Review"** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`;
+  docs/courses-design.md Part 4). All 24 Stage 3 units of the owner's content map are in the spec (numbers, titles,
+  outcomes, strands, parts: A = Year 5, B = Year 6, A/B = Years 5–6); units 1–8 (Number and algebra) are built: 176
+  questions (8 L1 + 8 L2 + 6 L3 a unit), every L3 multiple choice with 5 options from real mistakes (keys A 8, B 12,
+  C 8, D 12, E 8), 3–4 Summary cards a unit, practice set 6 + 5 + 4. Years 5–6 wording, made-up names from many
+  backgrounds, U+202F thousands separator, no NESA wording, no map example copied. The map's check notes are followed
+  (percentages in Part B; unit 7 no 4-digit × 2-digit; unit 8 divides by 2-digit numbers by halving or doubling,
+  shown in the hint).
+- **Hidden** until Phase 3b-3 (`ready: false`): not in the picker, never opened, synced or counted in the daily goal.
+  `keypad: false`, `strictUnits: true`. Year 9, s4 and s2 screens are unchanged.
+- **Marking (`docs/marking-3b1.md`):** the marker took a "%" off, so "0.4%" was right for 0.4 and "8%" for $8. New
+  course setting `strictPercent: true` (s3 only, found from the ID prefix): a typed "%", "percent" or "per cent" is wrong
+  unless the answer or an alt has one. Year 9, s4 and s2 marking unchanged (marking-diff 0 changes over 11 838 pairs;
+  the "%" check is false for every answer and alt of 1 301 typed Year 9, s4 and s2 questions).
+- **Answer forms:** negatives (−5, -5, –5, "negative 5", "minus 5"; "5" wrong), temperatures, leading and trailing
+  zeros, fractions in words, percentages (25%, 25 %, 25 percent, 25 per cent, and 25 when the question says "as a
+  percentage"), money ($5.75, 5.75), measures (strict units), rounding (the unrounded value wrong).
+- **Figures:** 4, existing types only: 3 number lines (units 2, 3), 1 hundred grid (`squares`, unit 4). No figure gaps.
+  The protractor figure for unit 15 is to be decided before Phase 3b-2.
+- **New strategy tags:** "Lowest common multiple" and "Simplify before calculating" (25 in all).
+- **Tests:** new `tests/sympy_s3_bank.py` (check mode, 37/37), `tests/s3-bank.test.js` (32/32), `tests/s3_ui.py`
+  (136/136), all in run-all (with main's copies under `--live` once main has them). The figure suites
+  (2b, 2b2, 2b3, 2b4) and `figure_labels_ui.py` (both fonts) now cover s3. `s2-bank.test.js` allows a hidden course
+  after s2. ID stability: `S3_BASE_REF=origin/main` skips with a note (main has no `content/s3.js`);
+  `S3_BASE_REF=<branch head>` (a synthetic after-merge main) checks all 176 IDs: 32/32 both ways; `sympy_s3_bank.py` 37/37 both ways. s2 and s4 content,
+  versions and docs byte-identical; `sympy_s2_bank.py` 35/35, `sympy_s4_bank.py` 31/31. Local full run: 72 of 72 suites passed (Stage 2 192/192 and Stage 4 257/257 in the browser, Year 9 pixel-identical 25/25, figure labels 87/87 with every s3 figure in both fonts).
+- **Docs:** docs/s3-questions-review.md, docs/marking-3b1.md, docs/courses-design.md Part 4, README, CLAUDE.md,
+  tests/README (72 suites locally, 73 with `--live`).
+
 ## 2026-12-13 — Fix: s2 replacement fault check works before and after a merge — PR #35, branch `fix/s2-replacement-fault`
 
 - **Why:** after PR #34 merged, the live run was 69 of 70. In `tests/s2-bank.test.js` (origin/main's copy), the deliberate
