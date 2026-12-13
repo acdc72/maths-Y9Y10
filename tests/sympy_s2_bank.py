@@ -237,12 +237,14 @@ def dur_hm(v):
     for H in ['h', 'hr', 'hrs', hw]:
         for M in ['min', 'mins', mw]: out.append(f'{h_} {H} {m_} {M}')
     out += [f'{h_} {hw} and {m_} {mw}', f'{h_}h {m_}min', f'{h_}h{m_}min']
-    return out
+    # owner's last alts: the minutes without a unit or with "m", and "and" with "min"
+    out += [f'{h_} {hw} {m_}', f'{h_} hr {m_}', f'{h_} h {m_}', f'{h_}h{m_}m', f'{h_}h {m_}m', f'{h_} h {m_} m', f'{h_} {hw} and {m_} min']
+    return list(dict.fromkeys(out))
 def time_text(h_, m_, ap=None): return f'{h_}:{m_:02d}' + (f' {ap}' if ap else '')
 def time_words(h_, m_):
     """o'clock, half past, a quarter past and a quarter to, in figures and in words."""
     nx = h_ % 12 + 1
-    if m_ == 0: return [f"{h_} o'clock", f"{ONES[h_]} o'clock"]
+    if m_ == 0: return [f"{h_} o'clock", f"{ONES[h_]} o'clock", f'{h_} oclock', str(h_)]   # owner's last alts: the bare hour, no apostrophe
     if m_ == 30: return [f'half past {h_}', f'half past {ONES[h_]}']
     if m_ == 15: return [f'quarter past {h_}', f'a quarter past {h_}', f'quarter past {ONES[h_]}', f'a quarter past {ONES[h_]}']
     if m_ == 45: return [f'quarter to {nx}', f'a quarter to {nx}', f'quarter to {ONES[nx]}', f'a quarter to {ONES[nx]}']
@@ -1048,9 +1050,11 @@ def all_sym(f):
     return out
 def chance(w):
     """A chance word: with and without "it is" (it's, its); "even chance" and "equally likely" mean the same."""
-    ws = [w] + {'even chance': ['equally likely', 'an even chance'], 'equally likely': ['even chance', 'an even chance']}.get(w, [])
+    ws = [w] + {'even chance': ['equally likely', 'an even chance'], 'equally likely': ['even chance', 'an even chance'], 'unlikely': ['not likely']}.get(w, [])
     out = []
     for z in ws: out += [z, f'it is {z}', f"it's {z}", f'its {z}']
+    if w in ('even chance', 'equally likely'):   # owner's last alts
+        out += ['50/50', '50-50', '50 50', 'fifty-fifty', 'fifty fifty', 'a 50/50 chance']
     return list(dict.fromkeys(out))
 CHANCE_WRONG = {'likely': ['unlikely', 'certain'], 'unlikely': ['likely', 'impossible'], 'impossible': ['unlikely', 'certain'], 'certain': ['likely', 'impossible'],
                 'equally likely': ['likely', 'unlikely'], 'even chance': ['likely', 'unlikely']}
@@ -2140,7 +2144,7 @@ Q('L2', 'The picture graph shows how some students get to school. How many more 
 c2_ = COL(['Soccer', 'Netball', 'Cricket', 'Tennis'], [25, 15, 20, 10], 5, 'Sport', 'Number of students')
 Q('L2', 'The column graph shows the favourite sport of some students. How many students were asked altogether?', 25 + 15 + 20 + 10, strat='Read the scale', fig=c2_,
   noun=('student', 'students'), h='The scale goes up in 5s.\nSoccer 25, Netball 15, Cricket 20, Tennis 10.\n25 + 15 + 20 + 10 = 70 students.')
-Q('L2', 'Each circle in a picture graph stands for 4 students. How many circles show 18 students?', R(18, 4), strat='Read the scale', also=['4 1/2'],
+Q('L2', 'Each circle in a picture graph stands for 4 students. How many circles show 18 students?', R(18, 4), strat='Read the scale', also=['4 1/2', '4 and a half', 'four and a half'],
   noun=('circle', 'circles'), h='18 ÷ 4 = 4 with 2 left over.\n2 is half of 4, so draw a half circle.\nThat is 4 and a half circles (4.5).')
 Q('L2', 'One tally shows 4 groups of 5 and 3 more marks. Another shows 2 groups of 5 and 4 more marks. What is the difference between them?', (4 * 5 + 3) - (2 * 5 + 4),
   strat='Work step by step', h='First tally: 4 × 5 + 3 = 23.\nSecond tally: 2 × 5 + 4 = 14.\n23 − 14 = 9.')
@@ -2443,7 +2447,7 @@ def parse_dur(s, u):
     """A typed duration in the unit u: "1 h 40 min", "1 hour and 40 minutes", "100 minutes", "100"."""
     t = str(s).strip().lower(); H, M_, S_ = r'h|hrs?|hours?', r'min|mins|minutes?', r's|secs?|seconds?'
     k_ = {'s': {'s': 1, 'min': 60, 'h': 3600}, 'min': {'min': 1, 'h': 60}, 'h': {'h': 1}}[u]
-    m_ = re.fullmatch(rf'(\d+)\s*(?:{H})\s*(?:and\s+)?(\d+)\s*(?:{M_})', t)
+    m_ = re.fullmatch(rf'(\d+)\s*(?:{H})\s*(?:and\s+)?(\d+)\s*(?:{M_}|m)?', t)
     if m_: return R(int(m_.group(1)) * 60 + int(m_.group(2))) / (60 if u == 'h' else 1) * (60 if u == 's' else 1)
     for uu, rx in (('h', H), ('min', M_), ('s', S_)):
         m_ = re.fullmatch(rf'(\d+)\s*(?:{rx})', t)
@@ -2455,8 +2459,9 @@ def parse_time(s):
     m_ = re.fullmatch(r'(\d{1,2})[:.](\d{2})\s*([ap]m)?', t)
     if m_: return (int(m_.group(1)), int(m_.group(2)), m_.group(3))
     wv = lambda w: int(w) if w.isdigit() else ONES.index(w)
-    m_ = re.fullmatch(r"(\w+) o'clock", t)
+    m_ = re.fullmatch(r"(\w+) o'?clock", t)
     if m_: return (wv(m_.group(1)), 0, None)
+    if re.fullmatch(r'\d{1,2}', t): return (int(t), 0, None)   # the bare hour of a whole-hour time
     m_ = re.fullmatch(r'(?:a )?(half|quarter) past (\w+)', t)
     if m_: return (wv(m_.group(2)), 30 if m_.group(1) == 'half' else 15, None)
     m_ = re.fullmatch(r'(?:a )?quarter to (\w+)', t)
@@ -2473,7 +2478,10 @@ def same_value(e, s):
         if e['kind'] == 'vol': return parse_num(re.sub(r'\s*(cm³|cm3|cubic cm|cubic centimet(?:re|er)s|cubes)$', '', s.replace(TS, ''))) == R(e['val'])
         if e['kind'] == 'dur': return parse_dur(s, e['u']) == R(e['val'])
         if e['kind'] == 'time': return parse_time(s) == tuple(e['val'])
-        if s in e.get('also', ()): return parse_any(s) == R(e['val'])
+        if s in e.get('also', ()):
+            m_ = re.fullmatch(r'(\w+) and a half', s)   # "4 and a half", "four and a half"
+            if m_: return (int(m_.group(1)) if m_.group(1).isdigit() else NUM_WORD.index(m_.group(1))) + R(1, 2) == R(e['val'])
+            return parse_any(s) == R(e['val'])
         if e['kind'] == 'frac' and s in e['accept']: return True
         if e['kind'] in ('frac', 'mixed', 'len', 'area'):
             for nn in sorted(e.get('noun') or (), key=len, reverse=True):

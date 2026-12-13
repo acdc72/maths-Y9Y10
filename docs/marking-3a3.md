@@ -51,6 +51,22 @@ Two changes to the marker in index.html, both for s2 only in effect. Everything 
 each also with "it is", "it's" and "its" in front; "equally likely" and "even chance" accept each other. Case does not
 matter. Other answers in unit 23 are counts with nouns ("13 times", "6 outcomes") or colours ("blue", "a blue counter").
 
+## PR #34 review: the last alts (no marker change)
+
+Alts only, written by the generator; no question, answer, option, key, hint or figure changed, and the marker did not
+need to change (every form below is right through the existing alt matching, and under `strictUnits` each short
+duration form carries the same units as its own alt).
+
+| Questions | New alts | Wrong neighbours tested |
+|---|---|---|
+| Unit 20 L1 3:00 (the one whole-hour typed answer) | "3", "3 oclock" | "2:00", "2", "4 oclock" |
+| Unit 20 L2 1 h 40 min and 2 h 25 min | "1 hour 40", "1 hr 40", "1 h 40", "1h40m", "1h 40m", "1 h 40 m", "1 hour and 40 min" (and the same for 2 h 25 min) | "1 h 40 h", "1 h 41", "1h41m", "2 h 40 m" |
+| Unit 23 L1 and L2 even-chance answers (the coin; walkers and car riders) | "50/50", "50-50", "50 50", "fifty-fifty", "fifty fifty", "a 50/50 chance" | "50/60", "likely", "unlikely" |
+| Unit 23 L1 and L2 unlikely answers (the 5-part spinner; the vowel spinner) | "not likely", "it is not likely", "it's not likely", "its not likely" | "likely", "not unlikely" |
+| Unit 21 L2 4.5 circles | "4 and a half", "four and a half" | "5 and a half", "four and a quarter" |
+
+Cross-check collisions stay 0 (sympy suite and `tests/s2-bank.test.js`).
+
 ## Before and after (s2)
 
 | Answer | Typed | Before (main's marker) | Now |

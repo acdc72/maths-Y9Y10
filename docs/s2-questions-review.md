@@ -3375,7 +3375,7 @@ Summary cards: Reading an analog clock; Units of time; How long something takes;
 
 - **Question:** What time does the clock show?
 - **Answer:** 3:00
-- **Alts:** 3 o'clock, three o'clock
+- **Alts:** 3 o'clock, three o'clock, 3 oclock, 3
 - **Figure:** clock, hands at 3:00 (REQUIRED)
 - **Hint:** The long hand points to 12: that means o'clock. The short hand points to 3. The time is 3 o'clock (3:00).
 
@@ -3442,7 +3442,7 @@ Summary cards: Reading an analog clock; Units of time; How long something takes;
 
 - **Question:** A movie starts at 2:30 pm and ends at 4:10 pm. How long is the movie?
 - **Answer:** 1 h 40 min
-- **Alts:** 1 h 40 mins, 1 h 40 minutes, 1 hr 40 min, 1 hr 40 mins, 1 hr 40 minutes, 1 hrs 40 min, 1 hrs 40 mins, 1 hrs 40 minutes, 1 hour 40 min, 1 hour 40 mins, 1 hour 40 minutes, 1 hour and 40 minutes, 1h 40min, 1h40min, 100 minutes, 100 min, 100 mins, 100
+- **Alts:** 1 h 40 mins, 1 h 40 minutes, 1 hr 40 min, 1 hr 40 mins, 1 hr 40 minutes, 1 hrs 40 min, 1 hrs 40 mins, 1 hrs 40 minutes, 1 hour 40 min, 1 hour 40 mins, 1 hour 40 minutes, 1 hour and 40 minutes, 1h 40min, 1h40min, 1 hour 40, 1 hr 40, 1 h 40, 1h40m, 1h 40m, 1 h 40 m, 1 hour and 40 min, 100 minutes, 100 min, 100 mins, 100
 - **Hint:** 2:30 pm to 3:30 pm is 1 hour. 3:30 pm to 4:10 pm is 40 minutes. The movie is 1 h 40 min (100 minutes).
 
 #### `s2-1war9ox` · L2 · Work step by step
@@ -3485,7 +3485,7 @@ Summary cards: Reading an analog clock; Units of time; How long something takes;
 
 - **Question:** A train leaves at 10:40 am and arrives at 1:05 pm. How long is the trip?
 - **Answer:** 2 h 25 min
-- **Alts:** 2 h 25 mins, 2 h 25 minutes, 2 hr 25 min, 2 hr 25 mins, 2 hr 25 minutes, 2 hrs 25 min, 2 hrs 25 mins, 2 hrs 25 minutes, 2 hours 25 min, 2 hours 25 mins, 2 hours 25 minutes, 2 hours and 25 minutes, 2h 25min, 2h25min, 145 minutes, 145 min, 145 mins, 145
+- **Alts:** 2 h 25 mins, 2 h 25 minutes, 2 hr 25 min, 2 hr 25 mins, 2 hr 25 minutes, 2 hrs 25 min, 2 hrs 25 mins, 2 hrs 25 minutes, 2 hours 25 min, 2 hours 25 mins, 2 hours 25 minutes, 2 hours and 25 minutes, 2h 25min, 2h25min, 2 hours 25, 2 hr 25, 2 h 25, 2h25m, 2h 25m, 2 h 25 m, 2 hours and 25 min, 145 minutes, 145 min, 145 mins, 145
 - **Hint:** 10:40 am to 11:00 am is 20 minutes. 11:00 am to 1:00 pm is 2 hours, then 5 more minutes. 2 h + 20 min + 5 min = 2 h 25 min (145 minutes).
 
 #### `s2-1vm4885` · L3 · Work step by step
@@ -3615,7 +3615,7 @@ Summary cards: Tally marks; Column graphs and their scale; Picture graphs and th
 
 - **Question:** Each circle in a picture graph stands for 4 students. How many circles show 18 students?
 - **Answer:** 4.5
-- **Alts:** 4.5 circle, 4.5 circles, 4 1/2
+- **Alts:** 4.5 circle, 4.5 circles, 4 1/2, 4 and a half, four and a half
 - **Hint:** 18 ÷ 4 = 4 with 2 left over. 2 is half of 4, so draw a half circle. That is 4 and a half circles (4.5).
 
 #### `s2-0buuk0d` · L2 · Work step by step
@@ -3894,7 +3894,7 @@ Summary cards: Outcomes; Chance words; Recording results; Predicting.
 
 - **Question:** This spinner has 5 equal parts and 2 of them are shaded. Is landing on a shaded part likely or unlikely?
 - **Answer:** unlikely
-- **Alts:** it is unlikely, it's unlikely, its unlikely
+- **Alts:** it is unlikely, it's unlikely, its unlikely, not likely, it is not likely, it's not likely, its not likely
 - **Figure:** fraction circle, 5 equal parts, 2 shaded (HELPFUL)
 - **Hint:** 2 parts out of 5 are shaded. That is less than half of the spinner. So landing on a shaded part is unlikely.
 
@@ -3916,7 +3916,7 @@ Summary cards: Outcomes; Chance words; Recording results; Predicting.
 
 - **Question:** You toss a coin. Is getting heads more likely than, less likely than or equally likely as getting tails?
 - **Answer:** equally likely
-- **Alts:** it is equally likely, it's equally likely, its equally likely, even chance, it is even chance, it's even chance, its even chance, an even chance, it is an even chance, it's an even chance, its an even chance
+- **Alts:** it is equally likely, it's equally likely, its equally likely, even chance, it is even chance, it's even chance, its even chance, an even chance, it is an even chance, it's an even chance, its an even chance, 50/50, 50-50, 50 50, fifty-fifty, fifty fifty, a 50/50 chance
 - **Hint:** A coin has 2 sides: heads and tails. Each side has the same chance. So heads and tails are equally likely.
 
 #### `s2-0jggr5z` · L1 · Spot the structure
@@ -3981,7 +3981,7 @@ Summary cards: Outcomes; Chance words; Recording results; Predicting.
 
 - **Question:** A spinner has 5 equal parts with the letters A, B, C, D and E. Is landing on a vowel (A or E) likely or unlikely?
 - **Answer:** unlikely
-- **Alts:** it is unlikely, it's unlikely, its unlikely
+- **Alts:** it is unlikely, it's unlikely, its unlikely, not likely, it is not likely, it's not likely, its not likely
 - **Hint:** The vowels are A and E: 2 parts out of 5. That is less than half of the spinner. So landing on a vowel is unlikely.
 
 #### `s2-0x06ns2` · L2 · Read the scale
@@ -3996,7 +3996,7 @@ Summary cards: Outcomes; Chance words; Recording results; Predicting.
 
 - **Question:** A class has 12 students who walk to school and 12 who come by car. One student is chosen without looking. What is the chance that the student walks?
 - **Answer:** even chance
-- **Alts:** it is even chance, it's even chance, its even chance, equally likely, it is equally likely, it's equally likely, its equally likely, an even chance, it is an even chance, it's an even chance, its an even chance
+- **Alts:** it is even chance, it's even chance, its even chance, equally likely, it is equally likely, it's equally likely, its equally likely, an even chance, it is an even chance, it's an even chance, its an even chance, 50/50, 50-50, 50 50, fifty-fifty, fifty fifty, a 50/50 chance
 - **Hint:** 12 walk and 12 come by car: the two groups are the same size. Half of the class walks. So there is an even chance (equally likely).
 
 #### `s2-0ydf7um` · L3 · Use the fraction

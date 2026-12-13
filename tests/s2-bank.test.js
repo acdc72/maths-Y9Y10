@@ -275,6 +275,19 @@ const CHANCE = [["You roll a normal dice. Is rolling a 7", ["impossible", "Impos
 const cBad = CHANCE.flatMap(([t, yes, no]) => { const q = typed.find(z => z.q.startsWith(t)); if (!q) return [`missing: ${t}`];
   return [...yes.filter(f => app.markAnswer(f, q) !== "right").map(f => `"${f}" not right`), ...no.filter(f => app.markAnswer(f, q) === "right").map(f => `"${f}" right`)]; });
 ok(!cBad.length, `chance words: ${CHANCE.reduce((n, x) => n + x[1].length + x[2].length, 0)} forms (certain, unlikely, impossible, equally likely, even chance, with "it is" and "it's"; another word wrong)` + (cBad.length ? " — " + cBad.join(", ") : ""));
+// the owner's last alts (PR #34): the bare hour, short hours-and-minutes forms (with strictUnits), 50/50, "not likely",
+// "4 and a half"; and their wrong neighbours
+const LAST = [["What time does the clock show?", ["3", "3 oclock", "3 o'clock", "three o'clock"], ["2:00", "2", "4 oclock"]],
+  ["A movie starts at 2:30 pm and ends at 4:10 pm.", ["1 hour 40", "1 hr 40", "1 h 40", "1h40m", "1h 40m", "1 h 40 m", "1 hour and 40 min"], ["1 h 40 h", "1 h 41", "1h41m", "2 h 40 m"]],
+  ["A train leaves at 10:40 am and arrives at 1:05 pm.", ["2 hours 25", "2 hr 25", "2 h 25", "2h25m", "2h 25m", "2 h 25 m", "2 hours and 25 min"], ["2 h 25 h", "2 h 26"]],
+  ["You toss a coin. Is getting heads", ["50/50", "50-50", "50 50", "fifty-fifty", "fifty fifty", "a 50/50 chance"], ["50/60", "likely"]],
+  ["A class has 12 students who walk to school and 12", ["50/50", "50-50", "50 50", "fifty-fifty", "fifty fifty", "a 50/50 chance"], ["unlikely"]],
+  ["This spinner has 5 equal parts", ["not likely", "it is not likely", "it's not likely"], ["likely", "not unlikely"]],
+  ["A spinner has 5 equal parts with the letters A, B,", ["not likely", "it is not likely"], ["likely"]],
+  ["Each circle in a picture graph stands for 4 students.", ["4 and a half", "four and a half", "4.5", "4 1/2"], ["5 and a half", "four and a quarter"]]];
+const lBad = LAST.flatMap(([t, yes, no]) => { const q = typed.find(z => z.q.startsWith(t)); if (!q) return [`missing: ${t}`];
+  return [...yes.filter(f => app.markAnswer(f, q) !== "right").map(f => `${q.id} "${f}" ${app.markAnswer(f, q)}`), ...no.filter(f => app.markAnswer(f, q) === "right").map(f => `${q.id} "${f}" right`)]; });
+ok(!lBad.length, `student forms (PR #34 last alts): ${LAST.reduce((n, x) => n + x[1].length + x[2].length, 0)} forms: "3" and "3 oclock" for 3:00 ("2:00" wrong); "1 hour 40", "1h40m", "1 h 40 m", "1 hour and 40 min" for 1 h 40 min under strict units ("1 h 40 h" wrong); 50/50, fifty-fifty for an even chance; "not likely" for unlikely; "four and a half" for 4.5` + (lBad.length ? " — " + lBad.slice(0, 4).join(", ") : ""));
 const qs4 = byQ("Write 40 mm in centimetres."), qj = byQ("How much water is in this jug?");
 ok(qs4 && loose.markAnswer("4 mm", qs4) === "right" && qj && loose.markAnswer("350 L", qj) === "right", "deliberate fault: s2 without strictUnits would accept \"4 mm\" for 4 cm and \"350 L\" for 350 mL (the strict checks above catch them)");
 const col = [];

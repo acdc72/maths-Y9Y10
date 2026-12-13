@@ -31,6 +31,10 @@ before the branch workflow in `CLAUDE.md` was adopted.
   s2 figure screenshot at 320 px light and dark); `course-layer.test.js`, `course_ui.py`, `s4_ui.py`,
   `figure_labels_ui.py`, `figures-2b4.test.js` and `y9_pixels_ui.py` updated for a third ready course (Year 9 still
   pixel-identical to main with the new chip switched off; the picker checked on its own). Local full run: 69 of 69 suites passed.
+- **PR #34 review, last alts (no marker change):** the bare hour and "3 oclock" for 3:00; short forms of 1 h 40 min and
+  2 h 25 min ("1 hour 40", "1h40m", "1 h 40 m", "1 hour and 40 min" …); "50/50", "fifty-fifty" and the like for an even
+  chance; "not likely" for unlikely; "4 and a half", "four and a half" for 4.5 circles. `s2-bank.test.js` 40 (a new
+  check of every new form, with "2:00" and "1 h 40 h" wrong); cross-check collisions 0. Local full run: 69 of 69 suites passed.
 - **Docs:** `docs/s2-questions-review.md` (3a-3 sections, "Figure gaps (3a-3)", generated part for 23 units and the
   replacements), new `docs/marking-3a3.md`, `docs/courses-design.md` 3.3, README, CLAUDE.md, tests/README.
 
