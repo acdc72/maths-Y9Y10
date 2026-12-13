@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Fix: s2 replacement fault check works before and after a merge — branch `fix/s2-replacement-fault`
+## 2026-12-13 — Fix: s2 replacement fault check works before and after a merge — PR #35, branch `fix/s2-replacement-fault`
 
 - **Why:** after PR #34 merged, the live run was 69 of 70. In `tests/s2-bank.test.js` (origin/main's copy), the deliberate
   fault "a replacement missing from "3a-3 changes" is caught by the stability check" failed (39/40). It took its base from
