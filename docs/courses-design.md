@@ -613,8 +613,41 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   code changed for this: every route already checks `ready`. Only the tests (and the gallery, from a test) open it,
   by setting `ready` in their own page.
 
-### 3.2 Plan
+### 3.2 Phase 3a-2 (branch `feature/stage2-3a2`): units 9–16, hidden
 
-- **3a-2:** units 9–16 (Number and algebra, then Measurement and space), the same generator and rules.
+- **Units.** 9 Unit fractions on a number line (A), 10 Equivalent fractions; fractions above 1 (B), 11 Length (A/B),
+  12 Position on grid maps (B), 13 Angles (A/B), 14 Shapes and their features (A: features and lines of symmetry, no
+  perpendicular), 15 Combining, splitting and moving shapes (A/B), 16 Area (A/B): 176 more questions (352 in all), the
+  same 8/8/6 a unit, 3–4 Summary cards a unit, the same generator and rules as 3a-1 and its review fixes.
+- **Units 1–8 unchanged.** Every unit 1–8 line of `content/s2.js` is byte-identical to main's (only the old last line
+  gained its comma). `place_keys` places the keys of units 1–8 first, on their own, exactly as before, then balances
+  units 9–16 on top of those counts. The sympy suite and `s2-bank.test.js` both compare units 1–8 with origin/main.
+- **Key spread.** Each of A–E is the key 12 to 26 times across the 96 L3 questions (units 1–8 stay A 7, B 11, C 11,
+  D 12, E 7).
+- **Answer kinds** in the generator, each made from its computed value and parsed back: `frac` (3/4), `mixed` (1 3/4,
+  with `mixed: true` and `form: "mixed"`, only where the question says "Write it as a mixed number"), `len` (35 cm, with
+  35cm, 35, 35 centimetres, .5 m and "2 m 45 cm" where natural), `area` (12 cm², with 12 cm2, 12, 12 squares, 12 square
+  units, 12 square centimetres) and `cell` (C4; c4 and C 4 are right in the marking already). Angle and shape words
+  are `kind: "word"` with `accept`. PR #32 review: US spellings, "cm squared", "sq m", fraction words in units 9–10
+  ("three quarters", "a third"), "1/2 turn" and "straight line" are alts too.
+- **Strict units (PR #32 review, `docs/marking-3a2.md`).** A course setting `strictUnits: true`, set for s2 only: a
+  typed length or area unit must be the answer's or an alt's, or the answer is wrong with "Check the unit." ("4 mm" for
+  4 cm, "10 m²" for 10 cm²). A bare number is marked as before. The marker finds a question's course from its ID
+  prefix, so Year 9 and s4 marking do not change (marking-diff unchanged).
+- **Figures.** Only existing types: 33 new figures (4 number lines in fractions and mixed numbers, 2 fraction models,
+  6 grid maps, 4 angle figures, 3 clocks, 2 regular polygons, 12 squares grids). The figure-type suites
+  (`figures-2b.test.js`, `figures-2b2.test.js`, `figures-2b3.test.js`) now include `content/s2.js`, so every s2 figure
+  meets the same data and drawing rules as the fixtures, and `figure_labels_ui.py` checks them in both fonts. The
+  questions that would need a figure the engine does not have (a ruler, lines of symmetry on a polygon, letters as
+  shapes, two polygons in one figure) are written without one and listed under "Figure gaps (3a-2)" in
+  `docs/s2-questions-review.md`.
+- **Strategies.** The map's unit strategies "Use the same-size whole" (unit 10), "Visualise" (unit 13) and "Count
+  systematically" (unit 14) are tags of their own (PR #32 review: 19 tags; 30 questions retagged from their stand-ins
+  "Draw a diagram" or "Bar model", "Count in layers / Visualise" and "List systematically").
+- **PR #32 review.** Unit 13 L2 "A triangle has one right angle. Can it also have an obtuse angle?" (it needs the angle
+  sum of a triangle) is replaced by "Which angle is acute: a, b or c?" with an angle figure.
+
+### 3.3 Plan
+
 - **3a-3:** units 17–23 (Measurement and space, Statistics and probability), the time answer fix ("3 o'clock" and
   "3" both right for a whole-hour answer, for every course, through the marking diff), then `ready: true`.

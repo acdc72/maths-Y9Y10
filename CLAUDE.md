@@ -114,8 +114,12 @@
   numbers aside). tests/figures-2b.test.js checks every such figure in every course.
 - Stage 2 (`s2`, docs/courses-design.md Part 3): `content/s2.js` is written only by
   `python tests/sympy_s2_bank.py --write` (it also writes the s2 version and docs/s2-questions-review.md). Every L3
-  question is multiple choice: 5 different options from real mistakes, `a` "A"–"E", each letter 5 to 12 times across
-  the L3 questions, and the hint names the right option. Numbers of 4+ digits use U+202F as the thousands separator.
+  question is multiple choice: 5 different options from real mistakes, `a` "A"–"E", each letter 12 to 26 times across
+  the 96 L3 questions of units 1–16 (a later phase never moves an earlier unit's key: place_keys places the earlier
+  units first), and the hint names the right option. Numbers of 4+ digits use U+202F as the thousands separator.
+  A new phase leaves every earlier s2 unit byte-identical (checked against main). Fractions, mixed numbers (only when
+  the question asks for one), lengths, areas and grid cells are answer kinds in the generator; a figure the course
+  needs but the engine lacks is listed under "Figure gaps" in docs/s2-questions-review.md, not built in a content PR.
   s2 stays `ready: false` (never offered, opened or synced) until Phase 3a-3, and has `keypad: false` (no maths
   keypad or "Tip" line on its cards); a course without the field keeps both.
 - Grid and square figures (docs/figures-2b3.md): `gridmap` and `squares`. A grid map names cells: columns A, B, C…
@@ -147,6 +151,9 @@
   a field is marked as before. Any change to Year 9 marking must be in
   tests/marking-changes-2a.json (`node tests/marking-diff.test.js --write`,
   reviewed by the repo owner); a change from right to wrong is never allowed.
+  A course may set `strictUnits: true` (s2 only, docs/marking-3a2.md): there a typed length or area unit must
+  be the answer's or an alt's, or the answer is wrong ("Check the unit."); the course is found from the
+  question's ID prefix, so Year 9 and s4 are not affected.
 
 ## Course rules (docs/courses-design.md)
 - Year 9 question IDs never change: tests/ids-y9.json is the snapshot
