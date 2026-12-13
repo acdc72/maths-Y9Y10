@@ -2649,7 +2649,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** A square has sides 3 cm long. How many 1 cm squares cover it?
 - **Answer:** 9
-- **Alts:** 9 squares, 9 square units
+- **Alts:** 9 squares, 9 square units, 9 cm², 9 cm2, 9 square centimetres, 9 square centimeters
 - **Hint:** It is 3 rows of 3 squares. 3 × 3 = 9 squares.
 
 #### `s2-0msti2m` · L1 · Spot the structure
@@ -2693,7 +2693,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 - **Question:** A garden bed is 5 m long and 3 m wide. Kai covers it with paving squares that are 1 m by 1 m. How many paving squares does he need?
 - **Answer:** 15
-- **Alts:** 15 paving square, 15 paving squares, 15 square, 15 squares
+- **Alts:** 15 paving square, 15 paving squares, 15 square, 15 squares, 15 m², 15 m2, 15 square metres, 15 square meters
 - **Hint:** 3 rows of 5 paving squares. 3 × 5 = 15 paving squares.
 
 #### `s2-1jurybt` · L2 · Working backwards

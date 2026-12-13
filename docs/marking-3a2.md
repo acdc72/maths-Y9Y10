@@ -71,14 +71,13 @@ ever right). Multiple-choice questions are tapped, not typed.
 
 **171 typed questions with an answer without a unit** (every other typed s2 question with a number answer, units 1–16):
 the right number followed by a length or area unit ("700 m" for the value of a digit, "18 m" for 18 tiles) was right
-and is now wrong. Two of them, for the owner's decision (left as they are, as the review asked for no other question
-change):
+and is now wrong. Two of them were flagged for the owner, who decided (second review round) that they accept the
+area, through alts in `tests/sympy_s2_bank.py` (no marker change):
 
-- unit 16 L1 "A square has sides 3 cm long. How many 1 cm squares cover it?" (answer 9): "9 cm²" is now wrong;
-- unit 16 L2 "… paving squares that are 1 m by 1 m. How many paving squares does he need?" (answer 15): "15 m²" is now
-  wrong.
-
-If either should accept the area, the fix is an alt ("9 cm²", "15 m²") in `tests/sympy_s2_bank.py`, not a marker change.
+- unit 16 L1 "A square has sides 3 cm long. How many 1 cm squares cover it?" (answer 9): "9 cm²", "9 cm2", "9 square
+  centimetres", "9 square centimeters" are right; "9 m²" and "9 cm" are wrong ("Check the unit.");
+- unit 16 L2 "… paving squares that are 1 m by 1 m. How many paving squares does he need?" (answer 15): "15 m²", "15
+  m2", "15 square metres", "15 square meters" are right; "15 cm²" and "15 m" are wrong ("Check the unit.").
 
 ## Checks
 

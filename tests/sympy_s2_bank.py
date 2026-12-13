@@ -143,7 +143,7 @@ def card(icon, title, summary, idea, worked, mistake):
     CUR['concepts'].append(dict(icon=icon, title=title, summary=summary,
         detail=f'<p>{idea}</p><div class="worked">{worked}</div><div class="tip">{mistake[0].upper() + mistake[1:]}</div>'))
 
-def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None, unit=None, mcm=False):
+def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None, unit=None, mcm=False, also=None):
     """A typed question. kind: num (a whole number or a decimal) | money | word (val is the answer word; accept: the
     other correct forms; wrong: typical wrong forms). noun: (singular, plural) of the thing the answer counts, named in
     the question: "<answer> <noun>" is an alt in both forms ("1 marble", "1 marbles"); more pairs may follow.
@@ -154,6 +154,7 @@ def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None
              u=unit, mcm=mcm)
     if kind == 'mixed': e['mixed'] = True; e['form'] = 'mixed'
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
+    if also: e['also'] = list(also); e['alts'] += [z for z in also if z not in e['alts']]   # extra alts with a unit (PR #32 review)
     BANK.append(e); CUR['questionPool'].append(e)
 
 def opt_text(v, fmt):
@@ -1463,6 +1464,7 @@ hs = ['......', '.##a..', '.##b..', '......']
 Q('L1', 'Each square is 1 cm². What is the area of the shaded shape?', sq_area(hs), 'area', unit='cm²', strat='Spot the structure',
   fig=SQ(6, 4, [hs], unit='cm²'), h='Count the whole squares: 4.\nThere are 2 half squares, which make 1 whole.\n4 + 1 = 5 cm².')
 Q('L1', 'A square has sides 3 cm long. How many 1 cm squares cover it?', 3 * 3, 'area', unit='squares', strat='Spot the structure',
+  also=['9 cm²', '9 cm2', '9 square centimetres', '9 square centimeters'],
   h='It is 3 rows of 3 squares.\n3 × 3 = 9 squares.')
 cb_rows = ['........', '.....###', '.....#..', '........']
 ca_rows = ['........', '.##.....', '.##.....', '.##.....']
@@ -1480,7 +1482,8 @@ lsh = ['......', '.####.', '.####.', '.##...', '.##...', '......']
 Q('L2', 'Each square is 1 m². What is the area of the shaded L-shape?', sq_area(lsh), 'area', unit='m²', strat='Work step by step',
   fig=SQ(6, 6, [lsh], unit='m²'), h='Split it: the top part is 2 rows of 4 = 8 squares.\nThe bottom part is 2 rows of 2 = 4 squares.\n8 + 4 = 12 m².')
 Q('L2', 'A garden bed is 5 m long and 3 m wide. Kai covers it with paving squares that are 1 m by 1 m. How many paving squares does he need?', 5 * 3,
-  strat='Spot the structure', noun=('paving square', 'paving squares', 'square', 'squares'), h='3 rows of 5 paving squares.\n3 × 5 = 15 paving squares.')
+  strat='Spot the structure', noun=('paving square', 'paving squares', 'square', 'squares'), also=['15 m²', '15 m2', '15 square metres', '15 square meters'],
+  h='3 rows of 5 paving squares.\n3 × 5 = 15 paving squares.')
 Q('L2', 'A rectangle has an area of 24 cm². It is 6 cm long. How wide is it?', R(24, 6), 'len', unit='cm', strat='Working backwards',
   h='Length × width = area.\n6 × ☐ = 24.\n6 × 4 = 24, so it is 4 cm wide.')
 Q('L2', 'A square is cut in half. Each half has an area of 8 cm². What is the area of the whole square?', 2 * 8, 'area', unit='cm²', strat='Working backwards',
@@ -1592,6 +1595,7 @@ def same_value(e, s):
     try:
         if e['kind'] == 'word': return s.strip().lower() in [z.lower() for z in [e['val']] + e['accept']]
         if e['kind'] == 'cell': return s.replace(' ', '').upper() == e['val']
+        if s in e.get('also', ()): return parse_any(s) == R(e['val'])
         if e['kind'] == 'frac' and s in e['accept']: return True
         if e['kind'] in ('frac', 'mixed', 'len', 'area'):
             for nn in e.get('noun') or ():

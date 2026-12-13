@@ -23,6 +23,8 @@ before the branch workflow in `CLAUDE.md` was adopted.
     unchanged (marking-diff 5/5, the approved list unchanged).
   - Unit 13 L2 "A triangle has one right angle. Can it also have an obtuse angle?" (needs the triangle angle sum) is
     replaced by "Which angle is acute: a, b or c?" (answer c, an angle figure). No other question changed.
+  - Owner's second round: "9 cm²" (and cm2, square centimetres, square centimeters) for "How many 1 cm squares cover
+    it?" and "15 m²" (and m2, square metres, square meters) for the paving squares: 8 alts, in the student-forms check.
   - 82 new alts: fraction words in units 9–10 ("three quarters", "three-quarters", "a third"; 1/2 and "one-half" for
     "What is each piece called?"), US spellings of lengths and areas, "cm squared", "square cm", "sq cm" (and m), "2
     metres 45 centimetres", "half-turn" and "1/2 turn", "straight line". Cross-check collisions 0.

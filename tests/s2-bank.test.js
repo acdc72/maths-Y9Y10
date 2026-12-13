@@ -161,7 +161,10 @@ setTimeout(() => {
     ["Which single turn is that the same as?", ["half-turn", "1/2 turn", "a 1/2 turn"], ["quarter turn", "full turn"]],
     ["At 6 o'clock, what kind of angle", ["straight line", "a straight line"], ["right angle"]],
     ["Write 245 cm in metres.", ["2 metres 45 centimetres", "2 meters 45 centimeters", "2 m 45 cm", "2.45 meters"], ["2 m 45 mm", "2.45 cm"]],
-    ["Which angle is acute: a, b or c?", ["c", "angle c"], ["a", "b"]]];
+    ["Which angle is acute: a, b or c?", ["c", "angle c"], ["a", "b"]],
+    // the owner's last two alts: an area for a count of unit squares
+    ["A square has sides 3 cm long. How many 1 cm squares cover it?", ["9 cm²", "9 cm2", "9 square centimetres", "9 square centimeters", "9"], ["9 m²", "9 cm", "10 cm²"]],
+    ["How many paving squares does he need?", ["15 m²", "15 m2", "15 square metres", "15 square meters", "15"], ["15 cm²", "15 m", "16 m²"]]];
   const nounF = NOUN.flatMap(([t, yes, no]) => { const q = typed.find(z => z.q.startsWith(t) || z.q.includes(t)); return q ? [...yes.map(f => [q, f, true]), ...no.map(f => [q, f, false])] : [[null, t, true]]; });
   const nbad = [...comma, ...nounF].filter(([q, f, w]) => !q || (app.markAnswer(f, q) === "right") !== w).map(([q, f, w]) => `${q ? q.id : "missing"} "${f}" ${w ? "not right" : "right"}`);
   ok(comma.length >= 8 && nounF.length >= 20 && !nbad.length, `student forms (PR #31 review): ${comma.length} comma forms ("twenty-three thousand, nine hundred and six") and ${nounF.length} noun forms ("1 marble", "1 marbles", "20 hundreds", "6 rows"; "1 apples" and "2 marbles" wrong)` + (nbad.length ? " — " + nbad.slice(0, 4).join(", ") : ""));
