@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 3a-2: Stage 2 course, units 9–16 — branch `feature/stage2-3a2`
+## 2026-12-13 — Phase 3a-2: Stage 2 course, units 9–16 — PR #32, branch `feature/stage2-3a2`
 - **Units 9–16 of the hidden `s2` course** (`docs/courses-design.md` 3.2): unit fractions on a number line, equivalent
   fractions and fractions above 1, length, grid maps, angles, shapes and their features (Part A, no perpendicular),
   combining and moving shapes, area. 176 more questions (352 in all), 8 L1 + 8 L2 + 6 L3 a unit, 3–4 Summary cards a
