@@ -1,8 +1,10 @@
 """Stage 3 (Years 5-6) course bank: the only source of the s3 content (docs/courses-design.md Part 4).
 
 Phase 3b-1: units 1-8 (Number and algebra: numbers of any size, integers, decimals to thousandths, percentages, adding
-and subtracting, decimals in problems, factors, multiples and primes, multiplying and dividing). All 24 Stage 3 units of
-the content map are in UNITS_SPEC so their numbers never change (3b-2: units 9-16, 3b-3: units 17-24).
+and subtracting, decimals in problems, factors, multiples and primes, multiplying and dividing). Phase 3b-2: units 9-16
+(order of operations, fractions, coordinates in one and four quadrants, length and perimeter, angles, shapes and
+transformations); units 1-8 stay byte-identical (their keys are placed first, on their own). All 24 Stage 3 units of
+the content map are in UNITS_SPEC so their numbers never change (3b-3: units 17-24).
 
 The same design as tests/sympy_s2_bank.py, whose helpers it imports (the number formatters G, M, F, MX, the fraction
 words, the number-line and squares figure makers, place_keys and the figure summaries; sympy_s2_bank.py is unchanged),
@@ -19,7 +21,8 @@ Usage (from the repo root or tests/):
 Deliberate faults (always run in check mode): a wrong answer, a missing hint, a wrong level count, a wrong multiple-
 choice key, a stale version, two equal options, a bad key spread, an ungrouped 4-digit number, the answer printed on a
 number line, an unrounded value as an alt of a rounding question, a percentage question without "as a percentage", a
-changed question on main (ID stability, against a synthetic main), and a page without the s3 "%" rule.
+changed question on main (ID stability, against a synthetic main), a page without the s3 "%" rule, an unknown angle
+labelled with its size, a grid point labelled with its coordinates, and a changed unit 1-8 question.
 Every check passes with the base ref (S3_BASE_REF, else origin/main) before and after the merge.
 """
 import copy, json, os, re, subprocess, sys
@@ -29,16 +32,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sympy_s4_bank import hash_id, NODE_MARK, NODE_FORMS, version_of        # shared s4 helpers (unchanged)
 import sympy_s2_bank as S2                                                  # shared s2 helpers (unchanged)
-from sympy_s2_bank import G, plain, M, F, MX, frac_words, NUM_WORD, TS, NL, SQ, FR, place_keys, parse_num, parse_any, esc_md, US_SPELL, NODE_MC
+from sympy_s2_bank import G, plain, M, F, MX, frac_words, NUM_WORD, TS, NL, SQ, FR, GM, place_keys, parse_num, parse_any, esc_md, US_SPELL, NODE_MC
 
 ROOT = os.path.dirname(HERE)
 HTML = os.path.join(ROOT, 'index.html')
 CONTENT = os.path.join(ROOT, 'content', 's3.js')
 DOC = os.path.join(ROOT, 'docs', 's3-questions-review.md')
 R = Rational
-# Strategy tags: the s2 list, and the content map's Stage 3 unit strategies that are not in it (Phase 3b-1: units 7, 8)
-STRATEGIES = S2.STRATEGIES + ['Lowest common multiple', 'Simplify before calculating']
-NEW_TAGS = ['Lowest common multiple', 'Simplify before calculating']
+# Strategy tags: the s2 list, and the content map's Stage 3 unit strategies that are not in it (Phase 3b-1: units 7, 8;
+# Phase 3b-2: unit 10)
+STRATEGIES = S2.STRATEGIES + ['Lowest common multiple', 'Simplify before calculating', 'Benchmark fractions']
+NEW_TAGS = ['Lowest common multiple', 'Simplify before calculating', 'Benchmark fractions']
 LEVELS = {'L1': 8, 'L2': 8, 'L3': 6}
 PICK = {'L1': 6, 'L2': 5, 'L3': 4}
 LEVEL_NAMES = {'L1': 'Level 1 — School level', 'L2': 'Level 2 — Two-step', 'L3': 'Level 3 — OC level'}
@@ -71,10 +75,11 @@ UNITS_SPEC = [
     ('Graphs with scales; line graphs and timelines', 'MA3-DATA-01, MA3-DATA-02', SP, 'A/B'),
     ('Chance experiments; probability from 0 to 1', 'MA3-CHAN-01', SP, 'A/B'),
 ]
-BUILT = list(range(1, 9))   # the units with content: 1-8 (Phase 3b-1)
+BUILT = list(range(1, 17))  # the units with content: 1-8 (Phase 3b-1), 9-16 (Phase 3b-2)
 PHASE_OF = lambda i: '3b-1' if i <= 8 else '3b-2' if i <= 16 else '3b-3'
 N_UNITS = len(BUILT); N_Q = N_UNITS * sum(LEVELS.values())
-KEY_MIN, KEY_MAX = 5, 14    # each letter is the key 5 to 14 times across the 48 L3 questions
+KEY_MIN, KEY_MAX = 5, 14    # each letter is the key 5 to 14 times across the 48 L3 questions of each phase
+KEY_ALL = (14, 24)          # and 14 to 24 times across all 96 (units 1-16)
 
 # ============================================================================ measures and words
 MEAS_W = {'m': ('metre', 'metres'), 'km': ('kilometre', 'kilometres'), 'cm': ('centimetre', 'centimetres'), 'mm': ('millimetre', 'millimetres'),
@@ -122,7 +127,8 @@ def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None
     """A typed question. kind: num (a whole number, a decimal or a negative number) | money | pct (a percentage: val is
     the number of percent; the question says "as a percentage", so the bare number is an alt) | temp (a temperature in
     °C) | frac | mixed | word (val is the answer word; accept: other correct forms; wrong: typical wrong forms) | meas (an
-    amount in the unit u the question names: m, km, cm, mm, kg, g, L, mL or s). noun: (singular, plural) of the thing
+    amount in the unit u the question names: m, km, cm, mm, kg, g, L, mL or s) | angle (degrees: 50°, with 50, 50 degrees,
+    50 deg) | coord (a point (x, y), val a pair: "(3, −2)" with "3, −2"). noun: (singular, plural) of the thing
     a count answer counts. unrounded: for a rounding question, the value before rounding (a wrong form). form: "fraction"
     (the right value as a decimal gets "Give it as a fraction."); simplest: an unsimplified fraction gets "Correct value,
     but give it in simplest form." (docs/marking-2a.md)."""
@@ -138,8 +144,25 @@ def D3(v):
     """A decimal written with exactly 3 places (0.370), for options that compare thousandths."""
     t = f'{float(R(v)):.3f}'; assert R(t) == R(v), v; return t
 
+def GRID(pts, x, y, segs=None, need='R'):
+    """A numbered coordinate grid for a "Use the grid" question (Phase 3b-2, owner decision): every whole number on its
+    tick (read: true), each point labelled with its letter only, never its coordinates."""
+    f = {'t': 'grid', 'need': need, 'read': True, 'x': x, 'y': y, 'pts': [{'n': n_, 'at': [a_, b_], 'l': n_} for n_, a_, b_ in pts]}
+    if segs: f['segs'] = segs
+    return f
+
+def ANG(rays, labels, lines=None, right=None, need='R'):
+    """Angles at a point (docs/figures-2b2.md g), drawn to scale: a given angle is labelled with its size, the unknown
+    with a letter or "?", never its size."""
+    f = {'t': 'angpoint', 'need': need, 'rays': rays, 'labels': labels}
+    if lines: f['lines'] = lines
+    if right: f['right'] = right
+    return f
+
 def opt_text(v, fmt):
     if isinstance(v, str): return v
+    if fmt == '°': return f'{G(v)}°'
+    if fmt == 'mixed': return MX(v)
     if fmt == 'money': return M(v)
     if fmt == 'frac': return F(v)
     if fmt == 'pct': return f'{G(v)}%'
@@ -191,8 +214,12 @@ def answer_forms(e):
     if kd == 'frac':                                 # 3/4 (3 / 4 and 0.75 are right in the marking already); fraction words
         e['accept'] = e['accept'] + [z for z in frac_words(R(v)) if z not in e['accept']]
         return F(v), list(e['accept'])
-    if kd == 'mixed':
-        return MX(v), []
+    if kd == 'mixed':                                # 1 2/9: also "1 and 2/9"
+        v = R(v); w_, r_ = divmod(v.p, v.q); return MX(v), [f'{w_} and {r_}/{v.q}']
+    if kd == 'angle':                                # 50°: 50, 50 degrees, 50 deg (the marking strips "°" and "degrees")
+        v = R(v); g_ = G(v); return f'{g_}°', [g_, f'{g_} degrees', f'{g_} deg']
+    if kd == 'coord':                                # (3, −2): also without brackets, 3, −2 (the order is kept: (−2, 3) is wrong)
+        x_, y_ = (G(z) for z in v); return f'({x_}, {y_})', [f'{x_}, {y_}']
     if kd == 'meas':                                 # 0.85 L: 0.85L, 0.85, .85 L, 0.85 litres (and liters); only the unit the question names
         v = R(v); u = e['u']; g_ = G(v); w_ = MEAS_W[u][0 if v == 1 else 1]
         alts = [f'{g_}{u}', g_, f'{g_} {w_}'] + ([f'{g_} {US_W(w_)}'] if US_W(w_) != w_ else [])
@@ -218,6 +245,11 @@ def wrong_forms(e):
     if kd == 'frac': v = R(v); return [F(v + R(1, v.q)), F(v * 2), f'{F(v)}%']
     if kd == 'mixed': v = R(v); return [MX(v + 1), MX(v + R(1, v.q))]
     if kd == 'meas': v = R(v); return [f'{G(v + 1)} {e["u"]}', f'{G(v * 10)} {e["u"]}', f'{G(v)} {OTHER_U[e["u"]]}']
+    if kd == 'angle': v = R(v); return [f'{G(v + 1)}°', f'{G(v)}%', f'{G(v)} cm']
+    if kd == 'coord':
+        x_, y_ = v; out = [f'({G(x_ + 1)}, {G(y_)})', f'({G(x_)}, {G(y_ + 1)})', G(x_)]
+        if x_ != y_: out += [f'({G(y_)}, {G(x_)})', f'{G(y_)}, {G(x_)}']
+        return out
     return []
 
 # ============================================================================ Unit 1 Numbers of any size; rounding (Year 5)
@@ -821,8 +853,608 @@ MC(f'A factory makes {G(bt)} bottles a day. They are packed 24 to a crate. How m
     (bt * days, 'gave the number of bottles'), (bt * days % crate, 'gave the remainder')],
    f'{G(bt)} × 4 = {G(bt * days)} bottles.\nHalve both twice: {G(bt * days)} ÷ 24 → {G(bt * days // 4)} ÷ 6 = {bt * days // 4 // 6} remainder {bt * days // 4 % 6}.\nHalving changes the remainder, so find it from the original numbers.\n24 × {bt * days // crate} = {G(crate * (bt * days // crate))}, so {bt * days % crate} bottles are left over.\nOnly full crates count: {bt * days // crate}', 'Think about the remainder')
 
+# ============================================================================ Unit 9 Number sentences; order of operations (Year 6)
+unit(9)
+card('🧮', 'Order of operations', 'Brackets first, then × and ÷, then + and −.',
+     'Work inside brackets first. Then do × and ÷ from left to right. Then do + and − from left to right.',
+     f'8 + 6 × 3 − 4\n= 8 + 18 − 4\n= {8 + 6 * 3 - 4}',
+     'working from left to right and doing 8 + 6 first: 14 × 3 − 4 = 38. Multiply before you add.')
+card('🔲', 'Finding the unknown', 'Undo the operation to find the number in the box.',
+     'Use the inverse operation: undo + with −, undo × with ÷. For two steps, undo the last step first.',
+     f'4 × ☐ + 7 = 39\n4 × ☐ = 39 − 7 = 32\n☐ = 32 ÷ 4 = {(39 - 7) // 4}',
+     'dividing first: 39 ÷ 4 is not a whole number. Undo the + 7 before the × 4.')
+card('🎯', 'Guess and check', 'Try a number, check it, then adjust.',
+     'Make a sensible guess, work out the result, and see if it is too big or too small. Change the guess and try again.',
+     f'Two whole numbers add to 15 and multiply to 56.\nTry 6 and 9: 6 × 9 = 54, too small.\nTry 7 and 8: 7 × 8 = {7 * 8}. ✓',
+     'stopping at a guess that is close. The check must give exactly the numbers in the question.')
+Q('L1', 'What is 6 + 4 × 5?', 6 + 4 * 5, strat='Work step by step', h=f'Multiply first: 4 × 5 = 20.\n6 + 20 = {6 + 4 * 5}.')
+Q('L1', 'What is (6 + 4) × 5?', (6 + 4) * 5, strat='Work step by step', h=f'Brackets first: 6 + 4 = 10.\n10 × 5 = {(6 + 4) * 5}.')
+Q('L1', 'What is 30 − 15 ÷ 3?', 30 - 15 // 3, strat='Work step by step', h=f'Divide first: 15 ÷ 3 = 5.\n30 − 5 = {30 - 15 // 3}.')
+Q('L1', 'What is 18 ÷ 3 × 2?', 18 // 3 * 2, strat='Work step by step', h=f'× and ÷ go from left to right.\n18 ÷ 3 = 6, then 6 × 2 = {18 // 3 * 2}.')
+Q('L1', 'What number goes in the box? ☐ + 27 = 63', 63 - 27, strat='Working backwards', h=f'Undo + 27 with − 27.\n63 − 27 = {63 - 27}.')
+Q('L1', 'What number goes in the box? 8 × ☐ = 104', 104 // 8, strat='Working backwards', h=f'Undo × 8 with ÷ 8.\n104 ÷ 8 = {104 // 8}.')
+Q('L1', 'What is 50 − 6 × 7 + 3?', 50 - 6 * 7 + 3, strat='Work step by step', h=f'Multiply first: 6 × 7 = 42.\nThen left to right: 50 − 42 = 8, and 8 + 3 = {50 - 6 * 7 + 3}.')
+Q('L1', 'What is 7 × (12 − 4)?', 7 * (12 - 4), strat='Work step by step', h=f'Brackets first: 12 − 4 = 8.\n7 × 8 = {7 * (12 - 4)}.')
+Q('L2', 'What is 4 × 9 − 24 ÷ 6?', 4 * 9 - 24 // 6, strat='Work step by step', h=f'4 × 9 = 36 and 24 ÷ 6 = 4.\n36 − 4 = {4 * 9 - 24 // 6}.')
+Q('L2', 'What is (45 − 9) ÷ (2 + 4)?', (45 - 9) // (2 + 4), strat='Work step by step', h=f'Both brackets first: 45 − 9 = 36 and 2 + 4 = 6.\n36 ÷ 6 = {(45 - 9) // (2 + 4)}.')
+Q('L2', 'What number goes in the box? ☐ ÷ 6 = 14 + 3', 6 * (14 + 3), strat='Balance reasoning', h=f'The right side is 14 + 3 = 17.\nUndo ÷ 6 with × 6: 17 × 6 = {6 * (14 + 3)}.')
+Q('L2', 'What number goes in the box? 5 × ☐ − 8 = 52', (52 + 8) // 5, strat='Working backwards', h=f'Undo − 8: 52 + 8 = 60.\nUndo × 5: 60 ÷ 5 = {(52 + 8) // 5}.')
+Q('L2', 'Ravi buys 3 packs of 6 pens and gives away 7 pens. How many pens does he have left?', 3 * 6 - 7, strat='Write an equation', noun=('pen', 'pens'),
+  h=f'Number sentence: 3 × 6 − 7.\n3 × 6 = 18, and 18 − 7 = {3 * 6 - 7}.')
+Q('L2', 'What is 100 − (8 + 7) × 4?', 100 - (8 + 7) * 4, strat='Work step by step', h=f'Brackets: 8 + 7 = 15.\nMultiply: 15 × 4 = 60.\n100 − 60 = {100 - (8 + 7) * 4}.')
+Q('L2', 'The same whole number goes in all three boxes: ☐ × ☐ + ☐ = 30. What is the number?', 5, strat='Guess and check',
+  h='Try 4: 4 × 4 + 4 = 20, too small.\nTry 5: 5 × 5 + 5 = 30. ✓\nSo the number is 5.')
+assert 5 * 5 + 5 == 30 and all(k * k + k != 30 for k in range(1, 30) if k != 5)
+Q('L2', 'What is 72 ÷ (3 × 4) + 9?', 72 // (3 * 4) + 9, strat='Work step by step', h=f'Brackets: 3 × 4 = 12.\n72 ÷ 12 = 6, and 6 + 9 = {72 // (3 * 4) + 9}.')
+oo = 48 // (6 - 2) * 3 + 1
+MC('What is 48 ÷ (6 − 2) × 3 + 1?', oo,
+   [(oo, None), (48 // (4 * 3) + 1, 'multiplied 4 × 3 before dividing (÷ and × go left to right)'), (48 // 6 - 2 * 3 + 1, 'ignored the brackets'),
+    (oo - 1, 'forgot to add 1'), (48 // (6 - 2) * (3 + 1), 'added 3 + 1 before multiplying')],
+   f'Brackets: 6 − 2 = 4.\nLeft to right: 48 ÷ 4 = 12, then 12 × 3 = 36.\n36 + 1 = {oo}', 'Work step by step')
+br = lambda s_: eval(s_.replace('×', '*').replace('−', '-'))
+assert br('(3 + 5) × 4 − 2') == 30
+MC('Where do the brackets go so that 3 + 5 × 4 − 2 = 30?', 'right',
+   [('(3 + 5) × 4 − 2', 'right', None), ('3 + 5 × (4 − 2)', 'w1', f'this gives {br("3 + 5 × (4 − 2)")}'), ('(3 + 5 × 4) − 2', 'w2', f'this gives {br("(3 + 5 × 4) − 2")}, the same as with no brackets'),
+    ('(3 + 5) × (4 − 2)', 'w3', f'this gives {br("(3 + 5) × (4 − 2)")}'), ('3 + (5 × 4 − 2)', 'w4', f'this gives {br("3 + (5 × 4 − 2)")}')],
+   f'Try each one.\n(3 + 5) × 4 − 2 = 8 × 4 − 2 = 32 − 2 = 30', 'Guess and check')
+mn = (35 + 9) // 4
+MC('Mia thinks of a number. She multiplies it by 4, then subtracts 9, and gets 35. What is her number?', mn,
+   [(mn, None), (35 + 9, 'undid the − 9 but forgot to divide by 4'), (R(35 - 9, 4), 'subtracted 9 instead of adding it back'),
+    (35 * 4 + 9, 'did the steps forwards instead of undoing them'), (35 - 9, 'subtracted 9 again and stopped')],
+   f'Undo the steps in reverse order.\nUndo − 9: 35 + 9 = 44.\nUndo × 4: 44 ÷ 4 = {mn}', 'Working backwards')
+assert mn * 4 - 9 == 35
+gs = [(a_, 23 - a_) for a_ in range(1, 23) if a_ * (23 - a_) == 132 and a_ <= 23 - a_]
+assert gs == [(11, 12)]
+MC('Two whole numbers add to 23 and multiply to 132. What is the larger number?', 12,
+   [(12, None), (11, 'gave the smaller number'), (23, 'gave the sum'), (132, 'gave the product'), (13, 'stopped at 13 and 10, whose product 130 is close but not 132')],
+   'Try pairs that add to 23.\n13 × 10 = 130, close.\n12 × 11 = 132. ✓\nThe larger number is 12', 'Guess and check')
+tri = (26 - 2) // 3; sq_ = tri + 2
+assert 3 * tri + 2 == 26
+MC('Each shape stands for a number. ▲ + ▲ + ■ = 26 and ■ = ▲ + 2. What number is ■?', sq_,
+   [(sq_, None), (tri, 'found ▲, not ■'), (13, 'halved 26 without using ■ = ▲ + 2'), (24, 'took away the 2 but did not share'), (6, 'shared 24 among 4 shapes instead of 3')],
+   f'Swap ■ for ▲ + 2: ▲ + ▲ + ▲ + 2 = 26.\nSo 3 lots of ▲ make 24, and ▲ = 8.\n■ = 8 + 2 = {sq_}', 'Write an equation')
+MC('Which of these is equal to 6 × 15?', 'right',
+   [('6 × 10 + 6 × 5', 'right', None), ('6 × 10 + 5', 'w1', 'multiplied only the 10 by 6 (65)'), ('6 + 10 × 5', 'w2', 'this is 6 + 50 = 56'),
+    ('6 × 10 × 5', 'w3', 'multiplied by 10 and by 5 (300)'), ('6 × 10 + 15', 'w4', 'added 15 instead of 6 × 5 (75)')],
+   'Split 15 into 10 + 5.\n6 × 15 = 6 × 10 + 6 × 5 = 60 + 30 = 90', 'Spot the structure')
+
+# ============================================================================ Unit 10 Comparing; same-denominator addition (Year 5)
+unit(10)
+card('⚖️', 'Comparing fractions', 'Same denominator: compare the numerators. Same numerator: the smaller denominator wins.',
+     'With the same denominator the parts are the same size, so more parts is more. With the same numerator, fewer equal parts means bigger parts.',
+     '3/7 < 5/7 (same sevenths, 3 parts < 5 parts)\n2/5 > 2/9 (fifths are bigger than ninths)',
+     'thinking 1/9 is bigger than 1/5 because 9 is bigger than 5. More parts make each part smaller.')
+card('🎯', 'Benchmark fractions', 'Compare with 0, 1/2 and 1.',
+     'A fraction is more than one half when its numerator is more than half its denominator. Close to 1 means the numerator is close to the denominator.',
+     '4/9: half of 9 is 4.5, and 4 < 4.5, so 4/9 < 1/2.\n7/8 is 1/8 away from 1.',
+     'saying 4/9 is more than a half because 4 is close to 5. Compare the numerator with half the denominator.')
+card('➕', 'Adding with the same denominator', 'Add or subtract the numerators; keep the denominator.',
+     'The denominator names the size of the parts. Adding sevenths gives sevenths.',
+     f'2/7 + 3/7 = 5/7\n8/9 − 3/9 = 5/9',
+     'adding the denominators too: 2/7 + 3/7 = 5/14 is wrong. The parts are still sevenths.')
+card('🍕', 'More than one whole', 'A fraction bigger than 1 can be written as a mixed number.',
+     'When the numerator is bigger than the denominator, take out the wholes.',
+     f'4/9 + 7/9 = 11/9\n11/9 = 9/9 + 2/9 = 1 2/9',
+     'leaving 11/9 as 1 1/9. Take out one whole (9/9) and keep what is left: 2/9.')
+Q('L1', 'Which is larger, 3/8 or 5/8?', R(5, 8), kind='frac', strat='Spot the structure', h='Both are eighths.\n5 parts is more than 3 parts.\nSo 5/8 is larger.')
+Q('L1', 'Which is smaller, 1/5 or 1/3?', R(1, 5), kind='frac', strat='Draw a diagram', h='Fifths are smaller than thirds: the whole is cut into more parts.\nSo 1/5 is smaller.')
+Q('L1', 'What is 2/7 + 3/7?', R(2, 7) + R(3, 7), kind='frac', strat='Spot the structure', h='Same denominator: add the numerators.\n2 + 3 = 5, so 5/7.')
+Q('L1', 'What is 7/9 − 2/9?', R(7, 9) - R(2, 9), kind='frac', strat='Spot the structure', h='Same denominator: subtract the numerators.\n7 − 2 = 5, so 5/9.')
+Q('L1', 'What is 3/10 + 4/10?', R(3, 10) + R(4, 10), kind='frac', strat='Spot the structure', h='Add the numerators: 3 + 4 = 7.\nSo 7/10.')
+Q('L1', 'How many fifths make one whole?', 5, strat='Spot the structure', noun=('fifth', 'fifths'), h='One whole cut into fifths has 5 parts.\nSo 5 fifths make one whole.')
+Q('L1', 'Is 4/9 more or less than one half?', 'less', kind='word', accept=['less than one half', 'less than a half', 'less than half'], wrong=['more', 'more than one half'],
+  strat='Benchmark fractions', h='Half of 9 is 4.5.\n4 is less than 4.5.\nSo 4/9 is less than one half.')
+Q('L1', 'What fraction of the bar is shaded?', R(3, 8), kind='frac', strat='Draw a diagram', fig=FR('bar', 8, 3),
+  h='The bar has 8 equal parts.\n3 of them are shaded.\nSo 3/8 is shaded.')
+Q('L2', 'Which is the largest: 3/4, 3/8 or 3/5?', R(3, 4), kind='frac', strat='Spot the structure',
+  h='All have 3 parts.\nQuarters are the biggest parts of the three.\nSo 3/4 is the largest.')
+Q('L2', 'What is 4/9 + 7/9? Write it as a mixed number.', R(11, 9), kind='mixed', strat='Spot the structure',
+  h='4/9 + 7/9 = 11/9.\n9/9 make 1 whole, with 2/9 left.\nSo 1 2/9.')
+Q('L2', 'Lena ate 2/8 of a pizza and Kai ate 3/8 of it. What fraction of the pizza is left?', 1 - R(2, 8) - R(3, 8), kind='frac', strat='Bar model',
+  h='They ate 2/8 + 3/8 = 5/8.\nThe whole pizza is 8/8.\n8/8 − 5/8 = 3/8.')
+Q('L2', 'What is 1 − 3/10?', 1 - R(3, 10), kind='frac', strat='Use the complement', h='1 whole = 10/10.\n10/10 − 3/10 = 7/10.')
+Q('L2', 'What is 5/6 + 4/6 − 2/6? Write it as a mixed number.', R(7, 6), kind='mixed', strat='Work step by step',
+  h='Numerators: 5 + 4 − 2 = 7.\nSo 7/6.\n6/6 make 1 whole, with 1/6 left: 1 1/6.')
+Q('L2', 'Which fraction is exactly halfway between 2/9 and 6/9?', R(4, 9), kind='frac', strat='Number line',
+  h='The numerators go from 2 to 6.\nHalfway between 2 and 6 is 4.\nSo 4/9.')
+Q('L2', 'How many quarters are in 3 wholes?', 12, strat='Spot the structure', noun=('quarter', 'quarters'), h='Each whole has 4 quarters.\n3 × 4 = 12 quarters.')
+Q('L2', 'Which is closer to one half: 5/9 or 4/7?', R(5, 9), kind='frac', strat='Benchmark fractions',
+  h='5/9 is 1/18 more than 1/2 (10/18 − 9/18).\n4/7 is 1/14 more than 1/2 (8/14 − 7/14).\n1/18 is smaller than 1/14, so 5/9 is closer.')
+assert abs(R(5, 9) - R(1, 2)) < abs(R(4, 7) - R(1, 2))
+lg = [R(5, 6), R(7, 9), R(3, 4), R(4, 5), R(2, 3)]
+assert max(lg) == R(5, 6)
+MC('Which fraction is the largest?', R(5, 6),
+   [(R(5, 6), None), (R(7, 9), 'chose the largest denominator'), (R(3, 4), 'missed that 3/4 is 1/4 from 1, further than 5/6 is'),
+    (R(4, 5), 'missed that 1/6 is less than 1/5, so 5/6 is closer to 1'), (R(2, 3), 'chose the smallest numbers')],
+   'Each fraction is one part away from 1, except 7/9 (two ninths away).\n5/6 is 1/6 from 1; 4/5 is 1/5 from 1; 3/4 is 1/4 from 1; 2/3 is 1/3 from 1.\n1/6 is the smallest gap, so 5/6 is the largest', 'Benchmark fractions', fmt='frac')
+assert R(3, 10) + R(4, 10) + R(5, 10) == R(6, 5)
+MC('Kofi walked 3/10 km on Monday, 4/10 km on Tuesday and 5/10 km on Wednesday. How far did he walk altogether?', 'right',
+   [('1 2/10 km', 'right', None), ('12/30 km', 'w1', 'added the denominators too'), ('1 km', 'w2', 'left out the last 2 tenths'),
+    ('2/10 km', 'w3', 'wrote 12 tenths as 2 tenths and lost the whole'), ('12 km', 'w4', 'forgot that the parts are tenths')],
+   '3/10 + 4/10 + 5/10 = 12/10.\n10/10 is 1 whole, with 2/10 left.\nSo 1 2/10 km', 'Bar model')
+bt_ = [R(5, 8), R(3, 8), R(7, 8), R(2, 5), R(4, 5)]
+assert [z for z in bt_ if R(1, 2) < z < R(3, 4)] == [R(5, 8)]
+MC('Which fraction is between 1/2 and 3/4?', R(5, 8),
+   [(R(5, 8), None), (R(3, 8), 'thought eighths are bigger than halves'), (R(7, 8), 'chose a fraction above 3/4'),
+    (R(2, 5), 'missed that 2/5 is less than 1/2'), (R(4, 5), 'missed that 4/5 is more than 3/4')],
+   '1/2 = 4/8 and 3/4 = 6/8.\n5/8 is between 4/8 and 6/8.\nSo 5/8', 'Benchmark fractions', fmt='frac')
+assert R(7, 8) - R(2, 8) - R(3, 8) == R(2, 8)
+MC('A jug is 7/8 full. Ana pours out 2/8 of the jug, then 3/8 of the jug. What fraction of the jug is full now?', 'right',
+   [('2/8', 'right', None), ('5/8', 'w1', 'gave the amount poured out'), ('4/8', 'w2', 'took away only the 3/8'),
+    ('12/8', 'w3', 'added instead of taking away'), ('2/16', 'w4', 'added the denominators: 8 + 8 = 16')],
+   'Poured out: 2/8 + 3/8 = 5/8.\n7/8 − 5/8 = 2/8', 'Work step by step')
+ne = 16 - 5
+MC('How many eighths must be added to 5/8 to make 2 wholes?', ne,
+   [(ne, None), (3, 'made 1 whole, not 2'), (13, 'added 5 + 8'), (21, 'added 16 + 5'), (16, 'gave the eighths in 2 wholes')],
+   f'2 wholes = 16/8.\n16/8 − 5/8 = 11/8.\nSo {ne} eighths', 'Use the complement')
+ol = [R(1, 10), R(2, 5), R(1, 2), R(5, 8)]
+assert ol == sorted(ol)
+MC('Which list of fractions is in order from smallest to largest?', 'right',
+   [('1/10, 2/5, 1/2, 5/8', 'right', None), ('1/2, 2/5, 5/8, 1/10', 'w1', 'ordered by the denominators'),
+    ('1/10, 1/2, 2/5, 5/8', 'w2', 'ordered by the numerators'), ('5/8, 1/2, 2/5, 1/10', 'w3', 'ordered from largest to smallest'),
+    ('1/10, 2/5, 5/8, 1/2', 'w4', 'thought 5/8 is less than 1/2')],
+   'Use benchmarks: 1/10 is near 0; 2/5 is just under 1/2; 5/8 is just over 1/2.\nSo 1/10, 2/5, 1/2, 5/8', 'Benchmark fractions')
+
+# ============================================================================ Unit 11 Related denominators; fraction of a quantity (Year 6)
+unit(11)
+card('🔗', 'Related denominators', 'Change one fraction so both have the same denominator.',
+     'When one denominator is a multiple of the other, rename the fraction with the smaller denominator. Then add or subtract the numerators.',
+     f'1/2 + 1/4 = 2/4 + 1/4 = 3/4\n2/3 − 1/6 = 4/6 − 1/6 = 3/6 = 1/2',
+     'adding numerators and denominators: 1/2 + 1/4 = 2/6 is wrong. Make the denominators the same first.')
+card('🍰', 'Fraction of an amount', 'Divide by the denominator, multiply by the numerator.',
+     'To find 3/4 of a number, find 1/4 of it (divide by 4), then take 3 of those.',
+     f'3/4 of 20\n1/4 of 20 = 20 ÷ 4 = 5\n3/4 of 20 = 3 × 5 = {R(3, 4) * 20}',
+     'multiplying by the denominator: 20 × 4 = 80. Divide by the bottom number, multiply by the top.')
+card('⏪', 'Working backwards from a fraction', 'If you know a part, find one share, then the whole.',
+     'If 2/3 of a number is 24, then 1/3 is 24 ÷ 2 = 12, and the whole is 3 × 12.',
+     f'2/3 of a number is 24.\n1/3 is 12.\nThe number is 3 × 12 = {3 * 12}.',
+     'finding 2/3 of 24 instead (16). The 24 is the part, not the whole.')
+Q('L1', 'What is 1/2 + 1/4?', R(1, 2) + R(1, 4), kind='frac', strat='Use the same-size whole', h='1/2 = 2/4.\n2/4 + 1/4 = 3/4.')
+Q('L1', 'What is 2/3 − 1/6?', R(2, 3) - R(1, 6), kind='frac', strat='Use the same-size whole', h='2/3 = 4/6.\n4/6 − 1/6 = 3/6.\n3/6 = 1/2.')
+Q('L1', 'What is 3/5 + 1/10?', R(3, 5) + R(1, 10), kind='frac', strat='Use the same-size whole', h='3/5 = 6/10.\n6/10 + 1/10 = 7/10.')
+Q('L1', 'What is 1/4 of 36?', R(1, 4) * 36, strat='Use the fraction', h='Divide by 4: 36 ÷ 4 = 9.')
+Q('L1', 'What is 3/4 of 20?', R(3, 4) * 20, strat='Use the fraction', h='1/4 of 20 = 5.\n3/4 of 20 = 3 × 5 = 15.')
+Q('L1', 'What is 2/5 of 45?', R(2, 5) * 45, strat='Use the fraction', h='1/5 of 45 = 9.\n2/5 of 45 = 2 × 9 = 18.')
+Q('L1', 'What is 5/8 − 1/4?', R(5, 8) - R(1, 4), kind='frac', strat='Use the same-size whole', h='1/4 = 2/8.\n5/8 − 2/8 = 3/8.')
+Q('L1', 'What is 1/3 of $24?', R(1, 3) * 24, kind='money', strat='Use the fraction', h='Divide by 3: $24 ÷ 3 = $8.')
+Q('L2', 'Sam has $40. He spends 3/8 of it. How much does he have left?', 40 - R(3, 8) * 40, kind='money', strat='Use the complement',
+  h='1/8 of $40 = $5.\nHe spends 3 × $5 = $15.\n$40 − $15 = $25.')
+Q('L2', 'What is 3/4 + 5/8? Write it as a mixed number.', R(3, 4) + R(5, 8), kind='mixed', strat='Use the same-size whole',
+  h='3/4 = 6/8.\n6/8 + 5/8 = 11/8.\n11/8 = 1 3/8.')
+Q('L2', 'What is 1 1/2 − 3/4?', R(3, 2) - R(3, 4), kind='frac', strat='Use the same-size whole', h='1 1/2 = 6/4.\n6/4 − 3/4 = 3/4.')
+Q('L2', '2/3 of a number is 24. What is the number?', 24 / R(2, 3), strat='Working backwards', h='2/3 is 24, so 1/3 is 24 ÷ 2 = 12.\nThe whole is 3 × 12 = 36.')
+Q('L2', 'A class has 28 students. 3/7 of them walk to school. How many students do not walk?', 28 - R(3, 7) * 28, strat='Use the complement', noun=('student', 'students'),
+  h='1/7 of 28 = 4.\n3/7 of 28 = 12 walk.\n28 − 12 = 16 do not walk.')
+Q('L2', 'What is 5/6 + 1/3 − 1/2?', R(5, 6) + R(1, 3) - R(1, 2), kind='frac', strat='Use the same-size whole',
+  h='Use sixths: 5/6 + 2/6 − 3/6.\n5 + 2 − 3 = 4, so 4/6.\n4/6 = 2/3.')
+Q('L2', 'Ruby uses 3/10 of a bag of rice on Monday and 2/5 of the bag on Tuesday. What fraction of the bag is left?', 1 - R(3, 10) - R(2, 5), kind='frac', strat='Use the complement',
+  h='2/5 = 4/10.\nUsed: 3/10 + 4/10 = 7/10.\nLeft: 10/10 − 7/10 = 3/10.')
+Q('L2', 'What is 7/10 of 250 m?', R(7, 10) * 250, kind='meas', u='m', strat='Use the fraction', h='1/10 of 250 m = 25 m.\n7/10 of 250 m = 7 × 25 = 175 m.')
+pm_ = R(15) / (R(3, 4) * R(1, 2))
+assert pm_ == 40
+MC('Priya spent 1/4 of her money on a book, then 1/2 of what was left on lunch. She had $15 left. How much did she start with?', pm_,
+   [(pm_, None), (60, 'took 1/4 + 1/2 = 3/4 as spent, so $15 as 1/4 of the money'), (30, 'undid only the lunch'),
+    (120, 'multiplied $15 by 8 instead of 8/3'), (20, 'took $15 as 3/4 of the money')],
+   'Before lunch she had 2 × $15 = $30.\n$30 is 3/4 of her money, so 1/4 is $10.\nShe started with 4 × $10 = $40', 'Working backwards', fmt='money')
+assert R(1, 2) + R(1, 3) + R(1, 6) == 1
+MC('What is 1/2 + 1/3 + 1/6?', 'right',
+   [('1', 'right', None), ('3/11', 'w1', 'added the numerators and the denominators'), ('5/6', 'w2', 'left out the 1/6'),
+    ('3/6', 'w3', 'added the numerators and kept the last denominator'), ('1/36', 'w4', 'multiplied instead of adding')],
+   'Use sixths: 3/6 + 2/6 + 1/6 = 6/6.\n6/6 = 1', 'Use the same-size whole')
+c1 = R(3, 8) * 24; left1 = 24 - c1; c2 = left1 / 3; left2 = left1 - c2
+assert (c1, left1, c2, left2) == (9, 15, 5, 10)
+MC('A rope is 24 m long. Yusuf cuts off 3/8 of it, then 1/3 of what is left. How long is the rope that is left now?', left2,
+   [(left2, None), (24 - c1 - 8, 'took 1/3 of 24 m, not of what was left'), (left1, 'stopped after the first cut'),
+    (c2, 'gave the second piece cut off'), (c1, 'gave the first piece cut off')],
+   f'First cut: 3/8 of 24 = 9 m, leaving 15 m.\nSecond cut: 1/3 of 15 = 5 m.\n15 − 5 = {left2} m', 'Work step by step', fmt='m')
+cl = 12 / R(2, 5)
+assert cl == 30
+MC('3/5 of the students in a club are girls. There are 12 boys. How many students are in the club?', cl,
+   [(cl, None), (20, 'took the 12 boys as 3/5 of the club'), (18, 'found 3/2 of 12'), (60, 'multiplied 12 by 5'), (36, 'multiplied 12 by 3')],
+   'The boys are 1 − 3/5 = 2/5 of the club.\n2/5 is 12, so 1/5 is 6.\nThe club has 5 × 6 = 30 students', 'Working backwards')
+mx_ = R(9, 4) - R(5, 8)
+assert mx_ == R(13, 8)
+MC('What is 2 1/4 − 5/8?', mx_,
+   [(mx_, None), (2 + R(5, 8) - R(2, 8), 'took 1/4 away from 5/8 instead'), (1 + R(8, 8) - R(5, 8), 'renamed 2 1/4 as 1 8/8 and lost the 1/4'),
+    (R(3, 8), 'left out the whole number'), (R(9, 4) + R(5, 8), 'added instead of taking away')],
+   '2 1/4 = 2 2/8 = 1 10/8.\n1 10/8 − 5/8 = 1 5/8', 'Use the same-size whole', fmt='mixed')
+tk = R(3, 4) * 600 - R(1, 5) * 600
+assert tk == 330
+MC('A tank holds 600 L when it is full. It is 3/4 full. Then 1/5 of a full tank is used. How many litres are in the tank now?', tk,
+   [(tk, None), (R(3, 4) * 600 * R(4, 5), 'took 1/5 of the water in the tank, not of a full tank'), (R(3, 4) * 600, 'stopped after finding 3/4'),
+    (R(1, 5) * 600, 'gave the water used'), (600 - R(1, 5) * 600, 'started from a full tank')],
+   f'3/4 of 600 L = 450 L.\n1/5 of 600 L = 120 L.\n450 − 120 = {tk} L', 'Work step by step', fmt='L')
+
+# ============================================================================ Unit 12 Coordinates (first quadrant) (Year 5)
+unit(12)
+P1 = [('A', 2, 5), ('B', 6, 3), ('C', 4, 1), ('D', 1, 2), ('E', 4, 4), ('F', 3, 6)]
+P1F = GRID(P1, x=[0, 8], y=[0, 7])
+card('📍', 'Reading coordinates', 'Across first, then up: (x, y).',
+     'Start at the origin, O, where the axes meet. The first number says how far across (x). The second says how far up (y).',
+     'A point 2 across and 5 up is at (2, 5).\nThe origin is (0, 0).',
+     'reading up first and writing (5, 2) for 2 across and 5 up. Across comes first, like walking in before going upstairs.')
+card('➡️', 'Moving a point', 'Right adds to x, left takes from x; up adds to y, down takes from y.',
+     'A move along the grid changes one number at a time. The other number stays the same.',
+     '(5, 2) moved 3 up\n= (5, 2 + 3)\n= (5, 5)',
+     'changing the x-number for a move up. Up and down change only the second number.')
+card('▭', 'Shapes on a grid', 'Corners of a rectangle line up in pairs.',
+     'Two corners on the same horizontal side have the same y. Two on the same vertical side have the same x.',
+     'Rectangle: A(1, 1), B(6, 1), C(6, 4).\nD has the x of A and the y of C: D(1, 4).',
+     'mixing the numbers and writing D(4, 1). Check: D must line up with A and with C.')
+Q('L1', 'Use the grid. What are the coordinates of point A?', (2, 5), kind='coord', strat='Draw a diagram', fig=P1F,
+  h='A is 2 across from O and 5 up.\nAcross first, then up: (2, 5).')
+Q('L1', 'Use the grid. Which point is at (6, 3)?', 'B', kind='word', wrong=['F', 'A', 'E'], strat='Draw a diagram', fig=P1F,
+  h='Go 6 across, then 3 up.\nThe point there is B.')
+Q('L1', 'Use the grid. What is the x-coordinate of point C?', 4, strat='Draw a diagram', fig=P1F, h='The x-coordinate is how far across.\nC is 4 across.\nSo it is 4.')
+Q('L1', 'Use the grid. What is the y-coordinate of point D?', 2, strat='Draw a diagram', fig=P1F, h='The y-coordinate is how far up.\nD is 2 up.\nSo it is 2.')
+Q('L1', 'A point is 3 units to the right of the origin and 4 units up. What are its coordinates?', (3, 4), kind='coord', strat='Draw a diagram',
+  h='Across 3, then up 4.\nSo (3, 4).')
+Q('L1', 'Point P is at (5, 2). It moves 3 units up. What are its new coordinates?', (5, 5), kind='coord', strat='Draw a diagram',
+  h='Up changes only y: 2 + 3 = 5.\nx stays 5.\nSo (5, 5).')
+Q('L1', 'Point Q is at (7, 4). It moves 2 units to the left. What are its new coordinates?', (5, 4), kind='coord', strat='Draw a diagram',
+  h='Left changes only x: 7 − 2 = 5.\ny stays 4.\nSo (5, 4).')
+Q('L1', 'A point is on the x-axis, 6 units from the origin. What are its coordinates?', (6, 0), kind='coord', strat='Draw a diagram',
+  h='On the x-axis the point is not up at all, so y = 0.\nIt is 6 across.\nSo (6, 0).')
+P2 = [('A', 1, 1), ('B', 6, 1), ('C', 6, 4)]
+Q('L2', 'Use the grid. A, B and C are three corners of rectangle ABCD. What are the coordinates of D?', (1, 4), kind='coord', strat='Draw a diagram',
+  fig=GRID(P2, x=[0, 7], y=[0, 6], segs=[['A', 'B'], ['B', 'C']]),
+  h='D is above A, so it has the x of A: 1.\nD is level with C, so it has the y of C: 4.\nSo D is (1, 4).')
+P2D = GRID(P2 + [('D', 1, 4)], x=[0, 7], y=[0, 6], segs=[['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A']])
+Q('L2', 'Use the grid. How many units long is side AB of rectangle ABCD?', 6 - 1, strat='Draw a diagram', fig=P2D, noun=('unit', 'units'),
+  h='A is at x = 1 and B is at x = 6.\n6 − 1 = 5.\nSo AB is 5 units.')
+Q('L2', 'Use the grid. What is the perimeter of rectangle ABCD, in units?', 2 * (5 + 3), strat='Use a formula', fig=P2D, noun=('unit', 'units'),
+  h='AB = 5 units and BC = 3 units.\nPerimeter = 2 × (5 + 3) = 16 units.')
+Q('L2', 'Point M is halfway between (2, 3) and (8, 3). What are the coordinates of M?', (5, 3), kind='coord', strat='Draw a diagram',
+  h='Both points have y = 3, so M does too.\nHalfway from 2 to 8 is 5.\nSo M is (5, 3).')
+Q('L2', 'Kai starts at (1, 2). He moves 4 units right and then 3 units up. Where is he now?', (5, 5), kind='coord', strat='Work step by step',
+  h='Right 4: x = 1 + 4 = 5.\nUp 3: y = 2 + 3 = 5.\nSo (5, 5).')
+Q('L2', 'Use the grid. Which point is 3 units right of point D and 2 units up?', 'E', kind='word', wrong=['C', 'F', 'A'], strat='Draw a diagram', fig=P1F,
+  h='D is at (1, 2).\n3 right and 2 up: (4, 4).\nThe point at (4, 4) is E.')
+Q('L2', 'Square PQRS has corners P(2, 1), Q(5, 1) and R(5, 4). What are the coordinates of S?', (2, 4), kind='coord', strat='Draw a diagram',
+  h='S is above P, so x = 2.\nS is level with R, so y = 4.\nSo S is (2, 4).')
+Q('L2', 'The points (1, 1), (2, 3), (3, 5) and (4, 7) follow a pattern. What is the y-coordinate when x = 6?', 2 * 6 - 1, strat='Spot the structure',
+  h='Each time x goes up 1, y goes up 2.\nx = 5 gives 9, and x = 6 gives 11.\nSo y = 11.')
+MC('A rectangle has corners at (1, 2), (7, 2), (7, 6) and (1, 6). What is its area, in square units?', (7 - 1) * (6 - 2),
+   [((7 - 1) * (6 - 2), None), (2 * (6 + 4), 'found the perimeter'), (6 + 4, 'added the two side lengths'),
+    (7 * 6, 'multiplied the biggest numbers, 7 × 6'), (12, 'halved the area')],
+   'Length: 7 − 1 = 6.\nWidth: 6 − 2 = 4.\nArea = 6 × 4 = 24 square units', 'Draw a diagram')
+MC('Ella walks from (0, 0) to (5, 0), then to (5, 4), then to (2, 4). How many units does she walk?', 5 + 4 + 3,
+   [(12, None), (9, 'left out the last part'), (11, 'took the last part as 2 units'), (14, 'took the last part as 5 units'), (13, 'took the last part as 4 units')],
+   '(0, 0) to (5, 0): 5 units.\n(5, 0) to (5, 4): 4 units.\n(5, 4) to (2, 4): 3 units.\n5 + 4 + 3 = 12', 'Draw a diagram')
+assert [(x_, 11 - x_) for x_ in range(12) if x_ - (11 - x_) == 3] == [(7, 4)]
+MC('A point has an x-coordinate that is 3 more than its y-coordinate. The two coordinates add to 11. What are its coordinates?', 'right',
+   [('(7, 4)', 'right', None), ('(4, 7)', 'w1', 'wrote up before across'), ('(8, 3)', 'w2', 'made the sum 11 but the difference 5'),
+    ('(6, 5)', 'w3', 'made the sum 11 but the difference 1'), ('(7, 3)', 'w4', 'took 3 as the y-coordinate')],
+   'Try pairs that add to 11: (6, 5) has a difference of 1; (7, 4) has a difference of 3. ✓\nSo (7, 4)', 'Guess and check')
+MC('Use the grid. Point B moves 2 units left and 1 unit up. What are its new coordinates?', 'right',
+   [('(4, 4)', 'right', None), ('(8, 4)', 'w1', 'moved right instead of left'), ('(4, 2)', 'w2', 'moved down instead of up'),
+    ('(5, 5)', 'w3', 'moved 1 left and 2 up (mixed up the moves)'), ('(4, 3)', 'w4', 'moved left but not up')],
+   'B is at (6, 3).\n2 left: x = 6 − 2 = 4.\n1 up: y = 3 + 1 = 4.\nSo (4, 4), where point E is', 'Draw a diagram', fig=P1F)
+line_ = lambda x_, y_: R(y_) == R(x_, 2)
+assert all(line_(*p_) for p_ in [(2, 1), (4, 2), (6, 3), (10, 5)]) and not any(line_(*p_) for p_ in [(5, 10), (8, 5), (9, 4), (8, 3)])
+MC('The points (2, 1), (4, 2) and (6, 3) are on a straight line. Which of these points is also on the line?', 'right',
+   [('(10, 5)', 'right', None), ('(5, 10)', 'w1', 'swapped across and up'), ('(8, 5)', 'w2', 'made y go up by 2 each time'),
+    ('(9, 4)', 'w3', 'made x go up by 3 instead of 2'), ('(8, 3)', 'w4', 'kept y the same')],
+   'Each step: x goes up 2 and y goes up 1, so y is half of x.\n(8, 4), then (10, 5).\nSo (10, 5)', 'Spot the structure')
+nx = sum(1 for _, x_, y_ in P1 if x_ > y_)
+assert nx == 2 and sum(1 for _, x_, y_ in P1 if y_ > x_) == 3
+MC('Use the grid. How many of the points A to F have an x-coordinate bigger than their y-coordinate?', nx,
+   [(nx, None), (3, 'counted the points whose y-coordinate is bigger'), (6, 'counted all six points'), (1, 'missed point C'), (5, 'counted every point but E')],
+   'A(2, 5) no; B(6, 3) yes; C(4, 1) yes; D(1, 2) no; E(4, 4) no (equal); F(3, 6) no.\nThat is 2 points', 'List systematically', fig=P1F)
+
+# ============================================================================ Unit 13 Coordinates (four quadrants) (Year 6)
+unit(13)
+P3 = [('A', -3, 2), ('B', 3, -2), ('C', -2, -3), ('D', 3, 2), ('E', 1, -2), ('F', -3, 1)]
+P3F = GRID(P3, x=[-4, 4], y=[-4, 4])   # 8 units each way: 30 units a step, so the tick numbers keep clear of each other
+card('➕', 'Four quadrants', 'The axes cut the grid into four quadrants.',
+     'Left of the y-axis, x is negative. Below the x-axis, y is negative. The first quadrant (top right) is (+, +); going anticlockwise: second (−, +), third (−, −), fourth (+, −).',
+     '(−3, 2): 3 left, 2 up, in the second quadrant.\n(4, −1): 4 right, 1 down, in the fourth quadrant.',
+     'forgetting the minus sign for a point left of the y-axis. Left of O means a negative x.')
+card('↕️', 'Moving across an axis', 'Count the steps: the numbers go through 0.',
+     'Moving down 5 from y = 3 goes 3, 2, 1, 0, −1, −2. Adding moves right or up; taking away moves left or down.',
+     '(2, 3) moved 5 down\ny = 3 − 5 = −2\nSo (2, −2)',
+     'stopping at 0, or writing 2 instead of −2. Count past the axis.')
+card('🪞', 'Reflecting in an axis', 'A reflection in an axis changes the sign of one coordinate.',
+     'Reflect in the x-axis: y changes sign. Reflect in the y-axis: x changes sign.',
+     '(5, −2) reflected in the x-axis is (5, 2).\n(−3, 2) reflected in the y-axis is (3, 2).',
+     'changing both signs. That is a half turn about O, not a reflection.')
+Q('L1', 'Use the grid. Write the coordinates of point A.', (-3, 2), kind='coord', strat='Draw a diagram', fig=P3F,
+  h='A is 3 left of O and 2 up.\nLeft is negative: (−3, 2).')
+Q('L1', 'Use the grid. Which point is at (3, −2)?', 'B', kind='word', wrong=['F', 'E', 'D'], strat='Draw a diagram', fig=P3F,
+  h='Go 3 right, then 2 down.\nThe point there is B.')
+Q('L1', 'Use the grid. What is the y-coordinate of point C?', -3, strat='Draw a diagram', fig=P3F, h='C is 3 below the x-axis.\nBelow is negative.\nSo the y-coordinate is −3.')
+Q('L1', 'In which quadrant is the point (−5, 7)?', 'second', kind='word', accept=['2nd', 'second quadrant', 'the second quadrant', '2nd quadrant'],
+  wrong=['first', 'third', 'fourth'], strat='Spot the structure', h='x is negative (left) and y is positive (up).\nTop left is the second quadrant.')
+Q('L1', 'Point P is at (2, 3). It moves 5 units down. What are its new coordinates?', (2, -2), kind='coord', strat='Number line',
+  h='Down changes only y: 3 − 5 = −2.\nSo (2, −2).')
+Q('L1', 'Point Q is at (−1, 4). It moves 3 units to the right. What are its new coordinates?', (2, 4), kind='coord', strat='Number line',
+  h='Right changes only x: −1 + 3 = 2.\nSo (2, 4).')
+Q('L1', 'What is the x-coordinate of every point on the y-axis?', 0, strat='Spot the structure', h='The y-axis goes straight up through O.\nEvery point on it is 0 across.\nSo x = 0.')
+Q('L1', 'Use the grid. What is the x-coordinate of point E?', 1, strat='Draw a diagram', fig=P3F, h='E is 1 to the right of the y-axis.\nSo its x-coordinate is 1.')
+Q('L2', 'Use the grid. How many units is it from point A to point D?', 3 - (-3), strat='Number line', fig=P3F, noun=('unit', 'units'),
+  h='A and D are both at y = 2.\nFrom x = −3 to x = 3 is 3 + 3 = 6.\nSo 6 units.')
+Q('L2', 'A point is 3 units to the left of the y-axis and 5 units below the x-axis. What are its coordinates?', (-3, -5), kind='coord', strat='Draw a diagram',
+  h='Left 3: x = −3.\nDown 5: y = −5.\nSo (−3, −5).')
+Q('L2', 'Point R is at (−2, −3). It moves 6 units right and then 4 units up. Where is it now?', (4, 1), kind='coord', strat='Work step by step',
+  h='Right 6: −2 + 6 = 4.\nUp 4: −3 + 4 = 1.\nSo (4, 1).')
+Q('L2', 'The point (5, −2) is reflected in the x-axis. What are the coordinates of its image?', (5, 2), kind='coord', strat='Visualise',
+  h='A reflection in the x-axis keeps x and changes the sign of y.\n−2 becomes 2.\nSo (5, 2).')
+Q('L2', 'Use the grid. Which point is in the third quadrant?', 'C', kind='word', wrong=['A', 'E', 'F'], strat='Spot the structure', fig=P3F,
+  h='The third quadrant is bottom left: x negative, y negative.\nOnly C(−2, −3) is there.')
+Q('L2', 'A rectangle has corners at (−3, 1), (2, 1) and (2, −2). What are the coordinates of the fourth corner?', (-3, -2), kind='coord', strat='Draw a diagram',
+  h='The fourth corner lines up with (−3, 1), so x = −3.\nIt lines up with (2, −2), so y = −2.\nSo (−3, −2).')
+Q('L2', 'How many units is it from (−4, 0) to (3, 0)?', 3 - (-4), strat='Number line', noun=('unit', 'units'),
+  h='From −4 to 0 is 4 units, and from 0 to 3 is 3 units.\n4 + 3 = 7 units.')
+Q('L2', 'A rectangle has corners at (−2, 3), (4, 3), (4, −1) and (−2, −1). What is its perimeter, in units?', 2 * (6 + 4), strat='Use a formula', noun=('unit', 'units'),
+  h='Length: from −2 to 4 is 6.\nWidth: from −1 to 3 is 4.\nPerimeter = 2 × (6 + 4) = 20 units.')
+MC('Which point is in the fourth quadrant?', 'right',
+   [('(3, −5)', 'right', None), ('(−3, 5)', 'w1', 'this is in the second quadrant (top left)'), ('(−3, −5)', 'w2', 'this is in the third quadrant (bottom left)'),
+    ('(5, 3)', 'w3', 'this is in the first quadrant (top right)'), ('(0, −5)', 'w4', 'this is on the y-axis, not in a quadrant')],
+   'The fourth quadrant is bottom right: x positive, y negative.\nSo (3, −5)', 'Spot the structure')
+sp = (-4 + 6 - 3, -3 + 5)
+assert sp == (-1, 2)
+MC('A spider starts at (−4, −3). It moves 6 units right, then 5 units up, then 3 units left. Where is it now?', 'right',
+   [('(−1, 2)', 'right', None), ('(2, −1)', 'w1', 'wrote up before across'), ('(5, 2)', 'w2', 'moved 3 right instead of left'),
+    ('(−1, −8)', 'w3', 'moved down instead of up'), ('(1, 2)', 'w4', 'lost the minus sign')],
+   'x: −4 + 6 − 3 = −1.\ny: −3 + 5 = 2.\nSo (−1, 2)', 'Work step by step')
+assert [(a_[0], b_[0]) for a_ in P3 for b_ in P3 if a_[0] < b_[0] and a_[1] == -b_[1] and a_[2] == b_[2]] == [('A', 'D')]
+MC('Use the grid. Which two points are reflections of each other in the y-axis?', 'right',
+   [('A and D', 'right', None), ('B and F', 'w1', 'chose two points on opposite sides of the y-axis at different heights'), ('A and F', 'w2', 'chose two points on the left'),
+    ('C and E', 'w3', 'chose two points below the x-axis'), ('B and E', 'w4', 'chose two points in the fourth quadrant')],
+   'A reflection in the y-axis changes only the sign of x.\nA(−3, 2) and D(3, 2).\nSo A and D', 'Visualise', fig=P3F)
+MC('The points (−3, −1), (−1, 0) and (1, 1) follow a pattern. What is the next point?', 'right',
+   [('(3, 2)', 'right', None), ('(2, 3)', 'w1', 'wrote up before across'), ('(3, 3)', 'w2', 'added 2 to both numbers'),
+    ('(2, 2)', 'w3', 'added 1 to both numbers'), ('(3, 1)', 'w4', 'kept y the same')],
+   'Each step: x goes up 2 and y goes up 1.\n(1 + 2, 1 + 1) = (3, 2)', 'Spot the structure')
+ty_ = -1 + (3 - (-2))
+MC('A square has two corners at (−2, −1) and (3, −1). The square is above these corners. What is the y-coordinate of its top side?', ty_,
+   [(ty_, None), (5, 'gave the side length'), (6, 'counted grid lines instead of gaps'), (-6, 'went down instead of up'), (3, 'used the x-coordinate 3')],
+   'Side length: from −2 to 3 is 5.\nUp 5 from y = −1: −1 + 5 = 4.\nSo y = 4', 'Draw a diagram')
+assert max(P3, key=lambda p_: abs(p_[2]))[0] == 'C' and sorted(abs(p_[2]) for p_ in P3)[-2] < 3
+assert [n_ for n_, x_, y_ in P3 if x_ < 0 and y_ < 0] == ['C']
+MC('Use the grid. Which point is furthest from the x-axis?', 'right',
+   [('C', 'right', None), ('F', 'w1', 'measured across from the y-axis (3 units) instead of from the x-axis (1 unit)'), ('D', 'w2', 'D is high on the grid but only 2 units from the x-axis'),
+    ('E', 'w3', 'E is 2 units below the x-axis; C is 3 below'), ('B', 'w4', 'B is far to the right but only 2 units from the x-axis')],
+   'The distance from the x-axis is the size of y.\nC has y = −3: 3 units, more than any other point.\nSo C', 'Draw a diagram', fig=P3F)
+
+# ============================================================================ Unit 14 Length, perimeter and metric units (Years 5–6)
+unit(14)
+card('📏', 'Metric units', f'10 mm = 1 cm, 100 cm = 1 m, {G(1000)} m = 1 km.',
+     'Millimetres measure small things, centimetres everyday objects, metres rooms and fields, kilometres long distances.',
+     f'1 km = {G(1000)} m\n1 m = 100 cm = {G(1000)} mm\n1 cm = 10 mm',
+     f'thinking 1 m = {G(1000)} cm. A metre is 100 cm; it is a kilometre that is {G(1000)} m.')
+card('🔁', 'Converting lengths', 'To a smaller unit, multiply; to a larger unit, divide.',
+     'Going to a smaller unit gives more of them: multiply. Going to a larger unit gives fewer: divide.',
+     f'3.5 km = 3.5 × {G(1000)} = {G(3500)} m\n245 cm = 245 ÷ 100 = 2.45 m',
+     'dividing when changing to a smaller unit. More, smaller units means a bigger number.')
+card('🔲', 'Perimeter', 'The perimeter is the distance all the way round.',
+     'Add every side. For a rectangle, perimeter = 2 × (length + width).',
+     f'Rectangle 9 cm by 4 cm:\n2 × (9 + 4) = 2 × 13 = {2 * 13} cm',
+     'adding only two sides: 9 + 4 = 13 cm. A rectangle has four sides.')
+card('🧩', 'Shapes with missing sides', 'Opposite sides of a right-angled shape add to the same total.',
+     'In an L-shape, the two short horizontal sides add to the long horizontal side. The same is true for the vertical sides.',
+     'L-shape: bottom 10 m, top 6 m, inner step 4 m (6 + 4 = 10).\nPerimeter = 2 × (10 + 7) = 34 m',
+     'leaving out the sides that have no label. Work them out first, then add every side.')
+Q('L1', 'How many metres are in 3.5 km?', R('3.5') * 1000, kind='meas', u='m', strat='Convert units first', h=f'1 km = {G(1000)} m.\n3.5 × {G(1000)} = {G(3500)}.\nSo {G(3500)} m.')
+Q('L1', 'Write 245 cm in metres.', R(245, 100), kind='meas', u='m', strat='Convert units first', h='100 cm = 1 m, so divide by 100.\n245 ÷ 100 = 2.45.\nSo 2.45 m.')
+Q('L1', 'How many millimetres are in 8.4 cm?', R('8.4') * 10, kind='meas', u='mm', strat='Convert units first', h='1 cm = 10 mm.\n8.4 × 10 = 84.\nSo 84 mm.')
+Q('L1', 'What is the perimeter of a rectangle 9 cm long and 4 cm wide?', 2 * (9 + 4), kind='meas', u='cm', strat='Use a formula', h='Perimeter = 2 × (9 + 4).\n2 × 13 = 26.\nSo 26 cm.')
+Q('L1', 'A square has sides of 7 m. What is its perimeter?', 4 * 7, kind='meas', u='m', strat='Use a formula', h='A square has 4 equal sides.\n4 × 7 = 28.\nSo 28 m.')
+Q('L1', 'Which unit would you use for the distance between two towns: mm, cm, m or km?', 'km', kind='word', accept=['kilometres', 'kilometre', 'kilometers'],
+  wrong=['m', 'cm', 'mm'], strat='Convert units first', h='Towns are many thousands of metres apart.\nLong distances are measured in kilometres: km.')
+Q('L1', f'Write {G(1250)} m in kilometres.', R(1250, 1000), kind='meas', u='km', strat='Convert units first', h=f'{G(1000)} m = 1 km, so divide by {G(1000)}.\n{G(1250)} ÷ {G(1000)} = 1.25.\nSo 1.25 km.')
+Q('L1', 'Use the ruler. How long is the ribbon, in centimetres?', R('8.6') - 2, kind='meas', u='cm', strat='Read the scale',
+  fig={'t': 'ruler', 'need': 'R', 'cm': 10, 'mm': True, 'objs': [{'from': 2, 'to': 8.6, 'l': 'Ribbon'}]},
+  h='The ribbon starts at 2 cm and ends at 8.6 cm.\n8.6 − 2 = 6.6.\nSo 6.6 cm.')
+Q('L2', 'A rectangular garden is 12.5 m long and 8 m wide. What is its perimeter?', 2 * (R('12.5') + 8), kind='meas', u='m', strat='Use a formula',
+  h='Perimeter = 2 × (12.5 + 8).\n2 × 20.5 = 41.\nSo 41 m.')
+Q('L2', 'The perimeter of a square is 36 cm. How long is each side?', R(36, 4), kind='meas', u='cm', strat='Working backwards', h='A square has 4 equal sides.\n36 ÷ 4 = 9.\nSo 9 cm.')
+Q('L2', 'A rectangle has a perimeter of 30 m. Its length is 9 m. How wide is it?', R(30, 2) - 9, kind='meas', u='m', strat='Working backwards',
+  h='Length + width is half the perimeter: 30 ÷ 2 = 15.\n15 − 9 = 6.\nSo 6 m.')
+LSH = {'t': 'rectilinear', 'need': 'R', 'pts': [[0, 0], [10, 0], [10, 4], [6, 4], [6, 7], [0, 7]], 'sides': ['10 m', '4 m', '4 m', '3 m', '6 m', '7 m']}
+Q('L2', 'What is the perimeter of this shape?', 10 + 4 + 4 + 3 + 6 + 7, kind='meas', u='m', strat='Work step by step', fig=LSH,
+  h='Add every side: 10 + 4 + 4 + 3 + 6 + 7.\n= 34.\nSo 34 m.')
+assert 10 + 4 + 4 + 3 + 6 + 7 == 2 * (10 + 7)
+Q('L2', 'Hana runs 4 laps of a 400 m track and then 750 m more. How many kilometres does she run?', R(4 * 400 + 750, 1000), kind='meas', u='km', strat='Convert units first',
+  h=f'4 × 400 = {G(1600)} m.\n{G(1600)} + 750 = {G(2350)} m.\n{G(2350)} m = 2.35 km.')
+Q('L2', 'A plank is 2 m long. Arjun cuts off 65 cm and then 48 cm. How many centimetres of the plank are left?', 200 - 65 - 48, kind='meas', u='cm', strat='Convert units first',
+  h='2 m = 200 cm.\n65 + 48 = 113 cm cut off.\n200 − 113 = 87 cm.')
+Q('L2', 'Which is longest: 0.8 m, 85 cm or 790 mm?', '85 cm', kind='word', accept=['85cm', '85 centimetres', '85 centimeters'], wrong=['0.8 m', '790 mm'],
+  strat='Convert units first', h='Change them all to centimetres.\n0.8 m = 80 cm and 790 mm = 79 cm.\n85 cm is the longest.')
+po = 2 * (120 + 45) // 5
+Q('L2', 'A rectangular paddock is 120 m long and 45 m wide. Fence posts go all the way round it, 5 m apart. How many posts are there?', po, strat='Work step by step', noun=('post', 'posts'),
+  h=f'Perimeter = 2 × (120 + 45) = 330 m.\nAll the way round, there is one post for each 5 m gap.\n330 ÷ 5 = {po} posts.')
+L2S = {'t': 'rectilinear', 'need': 'R', 'pts': [[0, 0], [12, 0], [12, 3], [8, 3], [8, 8], [0, 8]], 'sides': ['12 cm', '3 cm', None, None, None, '8 cm']}
+pr2 = 2 * (12 + 8)
+MC('Some sides of this shape have no label. What is its perimeter?', pr2,
+   [(pr2, None), (12 + 3 + 8, 'added only the labelled sides'), (2 * (12 + 3 + 8), 'doubled the labelled sides'),
+    (pr2 - 8, 'missed the top side'), (12 * 8, 'multiplied 12 by 8')],
+   'The two top sides add to the bottom side: 12 cm.\nThe two right sides add to the left side: 8 cm.\nPerimeter = 12 + 12 + 8 + 8 = 40 cm', 'Spot the structure', fmt='cm', fig=L2S)
+assert 12 + 4 + 8 + 5 + 3 + 8 == pr2   # bottom 12, right 3, step across 4, step down 5, top 8, left 8
+sn = R('4.5') * 60 / 10
+MC('A snail crawls 4.5 mm each second. How far does it crawl in 1 minute, in centimetres?', sn,
+   [(sn, None), (R('4.5') * 60, 'forgot to change millimetres to centimetres'), (R('4.5') * 60 / 100, 'divided by 100 instead of 10'),
+    (R('4.5') * 10, 'took a minute as 10 seconds'), (R('4.5') * 60 / 1000, f'divided by {G(1000)}')],
+   '60 seconds × 4.5 mm = 270 mm.\n10 mm = 1 cm, so 270 ÷ 10 = 27.\nSo 27 cm', 'Convert units first', fmt='cm')
+wd = R(48, 6); ln_ = 2 * wd
+MC('A rectangle is twice as long as it is wide. Its perimeter is 48 m. How long is it?', ln_,
+   [(ln_, None), (wd, 'gave the width'), (24, 'halved the perimeter'), (12, 'took the shape as a square'), (32, 'doubled the length')],
+   'Width + length = 48 ÷ 2 = 24.\nThe length is 2 widths, so 3 widths = 24 and one width is 8.\nLength = 2 × 8 = 16 m', 'Bar model', fmt='m')
+lw = R('1.2') * 2 * 5 * 1000
+MC('Leila walks 1.2 km to school and 1.2 km back each day for 5 days. How many metres does she walk?', lw,
+   [(lw, None), (lw / 2, 'forgot the walk back'), (R('1.2') * 1000, 'worked out only one trip'), (lw * 10, f'multiplied by {G(10000)} instead of {G(1000)}'), (12, 'gave the answer in kilometres')],
+   f'Each day: 2 × 1.2 = 2.4 km.\n5 days: 5 × 2.4 = 12 km.\n12 km = 12 × {G(1000)} = {G(lw)} m', 'Work step by step', fmt='m')
+lens = [R('4.5'), 5, 60, 70]
+assert lens == sorted(lens)
+MC('Which list goes from shortest to longest?', 'right',
+   [('45 mm, 5 cm, 0.6 m, 70 cm', 'right', None), ('0.6 m, 5 cm, 45 mm, 70 cm', 'w1', 'ordered the numbers and ignored the units'),
+    ('5 cm, 45 mm, 0.6 m, 70 cm', 'w2', 'thought 45 mm is longer than 5 cm'), ('45 mm, 5 cm, 70 cm, 0.6 m', 'w3', 'thought 0.6 m is longer than 70 cm'),
+    ('70 cm, 0.6 m, 5 cm, 45 mm', 'w4', 'ordered from longest to shortest')],
+   'In centimetres: 45 mm = 4.5 cm, 5 cm, 0.6 m = 60 cm, 70 cm.\nSo 45 mm, 5 cm, 0.6 m, 70 cm', 'Convert units first')
+pen, pcl = R('9.2') - R('1.5'), R('6.8')
+df = (pen - pcl) * 10
+assert df == 9
+MC('Use the ruler. How many millimetres longer is the pen than the pencil?', df,
+   [(df, None), ((R('9.2') - pcl) * 10, 'read the pen from 0 instead of from where it starts'), (pen * 10, 'gave the length of the pen'),
+    ((pen + pcl) * 10, 'added the two lengths'), (pen - pcl, 'gave the answer in centimetres')],
+   'Pen: 9.2 − 1.5 = 7.7 cm = 77 mm.\nPencil: 6.8 cm = 68 mm.\n77 − 68 = 9 mm', 'Read the scale', fmt='mm',
+   fig={'t': 'ruler', 'need': 'R', 'cm': 10, 'mm': True, 'objs': [{'from': 1.5, 'to': 9.2, 'l': 'Pen'}, {'from': 0, 'to': 6.8, 'l': 'Pencil'}]})
+
+# ============================================================================ Unit 15 Angles (Years 5–6)
+unit(15)
+card('📐', 'Types of angles', 'Acute < 90° < obtuse < 180° < reflex < 360°.',
+     'An acute angle is less than a right angle (90°). An obtuse angle is between 90° and 180°. A straight angle is 180°, a reflex angle is between 180° and 360°, and a full turn (revolution) is 360°.',
+     '40°: acute\n125°: obtuse\n210°: reflex',
+     'calling 180° obtuse. 180° is a straight angle; obtuse angles are less than 180°.')
+card('➖', 'Angles on a straight line', 'Angles on a straight line add to 180°.',
+     'Find the missing angle by taking the angles you know away from 180°.',
+     f'On a straight line, 65° and a.\na = 180° − 65° = {180 - 65}°',
+     'taking the angle away from 90° or 360°. A straight line is a half turn: 180°.')
+card('⭕', 'Angles at a point', 'Angles round a point add to 360°.',
+     'Add the angles you know and take the total away from 360°. When two lines cross, the angles opposite each other (vertically opposite) are equal.',
+     f'At a point: 95°, 120° and x.\nx = 360° − 95° − 120° = {360 - 95 - 120}°',
+     'using 180° for angles all the way round a point. A full turn is 360°.')
+card('👀', 'Estimating angles', 'Compare with a right angle and a straight line.',
+     'Is the angle smaller than a right angle, between a right angle and a straight line, or more than a straight line? Then think about halfway points like 45° and 135°.',
+     'An angle a little more than halfway between 90° and 180° is about 140°.',
+     'reading the angle from the wrong side. Look at the arc: it shows which angle is meant.')
+Q('L1', 'What type of angle is 75°?', 'acute', kind='word', accept=['an acute angle', 'acute angle'], wrong=['obtuse', 'reflex', 'right'],
+  strat='Spot the structure', h='75° is less than 90°.\nSo it is acute.')
+Q('L1', 'What type of angle is 210°?', 'reflex', kind='word', accept=['a reflex angle', 'reflex angle'], wrong=['obtuse', 'acute', 'straight'],
+  strat='Spot the structure', h='210° is more than 180° and less than 360°.\nSo it is reflex.')
+Q('L1', 'How many degrees are in a right angle?', 90, kind='angle', strat='Spot the structure', h='A right angle is a quarter turn.\n360° ÷ 4 = 90°.')
+Q('L1', 'The two angles are on a straight line. What is the size of angle a?', 180 - 65, kind='angle', strat='Write an equation',
+  fig=ANG([0, 65, 180], ['65°', 'a', None], lines=[[0, 2]]), h='Angles on a straight line add to 180°.\na = 180° − 65° = 115°.')
+Q('L1', 'Three angles meet at a point. What is the size of angle x?', 360 - 95 - 120, kind='angle', strat='Write an equation',
+  fig=ANG([0, 95, 215], ['95°', '120°', 'x']), h='Angles at a point add to 360°.\nx = 360° − 95° − 120° = 145°.')
+Q('L1', 'Which of these angles is acute: 95°, 180°, 40° or 270°?', 40, kind='angle', strat='Spot the structure', h='Acute means less than 90°.\nOnly 40° is less than 90°.')
+Q('L1', 'How many degrees are in a straight angle?', 180, kind='angle', strat='Spot the structure', h='A straight angle is a half turn.\n360° ÷ 2 = 180°.')
+Q('L1', 'Is the angle marked ? acute, right or obtuse?', 'obtuse', kind='word', accept=['an obtuse angle', 'obtuse angle'], wrong=['acute', 'right'],
+  strat='Visualise', fig=ANG([0, 150], ['?', None]), h='The angle is wider than a right angle.\nIt is less than a straight line.\nSo it is obtuse.')
+Q('L2', 'Two straight lines cross. What is the size of angle p?', 180 - 70, kind='angle', strat='Write an equation',
+  fig=ANG([20, 90, 200, 270], ['70°', 'p', None, None], lines=[[0, 2], [1, 3]]), h='p and 70° are on a straight line.\np = 180° − 70° = 110°.')
+Q('L2', 'Two straight lines cross. What is the size of angle c?', 180 - 55, kind='angle', strat='Spot the structure',
+  fig=ANG([30, 85, 210, 265], ['55°', None, None, 'c'], lines=[[0, 2], [1, 3]]),
+  h='The angle next to 55° on a straight line is 180° − 55° = 125°.\nc is vertically opposite that angle, and vertically opposite angles are equal.\nSo c = 125°.')
+Q('L2', 'One angle at the point is a right angle. What is the size of angle y?', 360 - 90 - 70, kind='angle', strat='Write an equation',
+  fig=ANG([0, 90, 160], [None, '70°', 'y'], right=[0]), h='Angles at a point add to 360°.\ny = 360° − 90° − 70° = 200°.')
+Q('L2', 'The three angles are on a straight line. What is the size of angle m?', 180 - 40 - 65, kind='angle', strat='Write an equation',
+  fig=ANG([0, 40, 115, 180], ['40°', 'm', '65°', None], lines=[[0, 3]]), h='Angles on a straight line add to 180°.\nm = 180° − 40° − 65° = 75°.')
+Q('L2', 'Angles a and b are on a straight line. Angle a is 30° more than angle b. What is the size of angle a?', (180 + 30) // 2, kind='angle', strat='Write an equation',
+  h='a + b = 180° and a − b = 30°.\nTake away the extra 30°: 150° shared equally gives b = 75°.\na = 75° + 30° = 105°.')
+Q('L2', 'One angle is 3 times the size of the angle next to it, and together they make a straight line. What is the size of the larger angle?', 3 * (180 // 4), kind='angle', strat='Bar model',
+  h='4 equal parts make 180°, so one part is 45°.\nThe larger angle is 3 × 45° = 135°.')
+Q('L2', 'What is the angle between the hands of a clock at 3 o\'clock?', 90, kind='angle', strat='Visualise', h='The hands point to 12 and 3: a quarter turn.\n360° ÷ 4 = 90°.')
+Q('L2', 'How many degrees does the minute hand of a clock turn in 20 minutes?', 360 * 20 // 60, kind='angle', strat='Scaling', h='60 minutes is a full turn, 360°.\n20 minutes is 1/3 of that: 360° ÷ 3 = 120°.')
+x2 = (360 - 100 - 120) // 2
+MC('The two angles marked x are equal. What is the size of x?', x2,
+   [(x2, None), (2 * x2, 'found both angles together'), (120, 'thought x matches the 120° angle'), (100, 'thought x matches the 100° angle'), (x2 // 2, 'halved again')],
+   f'Angles at a point add to 360°.\n360° − 100° − 120° = 140° for the two x angles.\nx = 140° ÷ 2 = {x2}°', 'Write an equation', fmt='°',
+   fig=ANG([0, 100, 170, 240], ['100°', 'x', 'x', '120°']))
+abc = 130 + 50 + 130
+MC('Two straight lines cross. What is a + b + c?', abc,
+   [(abc, None), (360, 'added all four angles, including the 50°'), (3 * 130, 'took b as 130° too'), (180, 'thought a, b and c are on one straight line'), (260, 'added only a and c')],
+   'a = 180° − 50° = 130° (straight line).\nb = 50° (vertically opposite).\nc = 130° (vertically opposite a).\n130° + 50° + 130° = 310°', 'Spot the structure', fmt='°',
+   fig=ANG([0, 50, 180, 230], ['50°', 'a', 'b', 'c'], lines=[[0, 2], [1, 3]]))
+MC('What is the smaller angle between the hands of a clock at 4 o\'clock?', 4 * 30,
+   [(120, None), (240, 'gave the larger angle'), (90, 'used 3 o\'clock'), (150, 'counted 5 hour gaps'), (40, 'took each hour gap as 10°')],
+   'Each hour gap is 360° ÷ 12 = 30°.\nFrom 12 to 4 is 4 gaps: 4 × 30° = 120°', 'Spot the structure', fmt='°')
+MC('Two angles make a full turn. One is 3 times the size of the other. What is the size of the reflex angle?', 3 * (360 // 4),
+   [(270, None), (90, 'gave the smaller angle'), (135, 'used 180° instead of 360°'), (120, 'shared 360° into 3 parts'), (240, 'took 2 parts of 120°')],
+   '4 equal parts make 360°, so one part is 90°.\nThe larger angle is 3 × 90° = 270°, which is reflex', 'Bar model', fmt='°')
+MC('Which list has an acute angle, an obtuse angle and a reflex angle, in that order?', 'right',
+   [('35°, 120°, 200°', 'right', None), ('35°, 90°, 200°', 'w1', '90° is a right angle, not obtuse'), ('120°, 35°, 200°', 'w2', 'the acute and obtuse angles are the wrong way round'),
+    ('35°, 120°, 180°', 'w3', '180° is a straight angle, not reflex'), ('95°, 120°, 200°', 'w4', '95° is obtuse, not acute')],
+   '35° is less than 90°: acute.\n120° is between 90° and 180°: obtuse.\n200° is between 180° and 360°: reflex', 'Spot the structure')
+MC('Which is the best estimate of the angle marked ?', 125,
+   [(125, None), (55, 'read the angle on the other side of the line'), (90, 'took it as a right angle'), (235, 'gave the reflex angle outside'), (180, 'took it as a straight line')],
+   'The angle is more than a right angle and less than a straight line.\nIt is a little less than halfway between 90° and 180° (135°).\nSo about 125°', 'Visualise', fmt='°',
+   fig=ANG([0, 125], ['?', None]))
+
+# ============================================================================ Unit 16 Properties and transformations (Years 5–6)
+unit(16)
+card('🔺', 'Triangles', 'Name a triangle by its sides and by its angles.',
+     'By sides: equilateral (3 equal sides), isosceles (2 equal sides), scalene (no equal sides). By angles: right-angled, acute-angled or obtuse-angled.',
+     'Sides 5 cm, 5 cm, 8 cm: isosceles.\nAngles 30°, 60°, 90°: right-angled scalene.',
+     'calling every triangle with a right angle isosceles. Check the sides: a right-angled triangle can be scalene.')
+card('◻️', 'Quadrilaterals', 'Sides, angles and parallel sides name a quadrilateral.',
+     'Square: 4 equal sides, 4 right angles. Rectangle: 4 right angles. Rhombus: 4 equal sides. Parallelogram: 2 pairs of parallel sides. Trapezium: 1 pair of parallel sides. Kite: 2 pairs of equal sides next to each other.',
+     'A square is a special rectangle and a special rhombus.',
+     'thinking a rhombus is always a square. A rhombus needs right angles to be a square.')
+card('🪞', 'Line symmetry', 'A line of symmetry folds a shape onto itself.',
+     'Each half is the mirror image of the other. A regular polygon has as many lines of symmetry as it has sides.',
+     'Rectangle (not square): 2 lines.\nSquare: 4 lines.\nRegular hexagon: 6 lines.',
+     'counting the diagonals of a rectangle as lines of symmetry. Folding along a diagonal does not match the halves.')
+card('🔄', 'Transformations', 'Translate (slide), reflect (flip), rotate (turn).',
+     'A translation moves a shape without turning it. A reflection flips it over a line. A rotation turns it about a point. The shape keeps its size.',
+     'Slide 3 squares right: translation.\nFlip over a line: reflection.\nQuarter turn: rotation of 90°.',
+     'mixing up a reflection and a rotation. A reflection makes a mirror image; a rotation only turns.')
+Q('L1', 'A triangle has all three sides equal. What type of triangle is it?', 'equilateral', kind='word', accept=['equilateral triangle', 'an equilateral triangle'],
+  wrong=['isosceles', 'scalene'], strat='Spot the structure', h='Three equal sides: equilateral.')
+Q('L1', 'A triangle has exactly two equal sides. What type of triangle is it?', 'isosceles', kind='word', accept=['isosceles triangle', 'an isosceles triangle'],
+  wrong=['equilateral', 'scalene'], strat='Spot the structure', h='Exactly two equal sides: isosceles.')
+Q('L1', 'Which quadrilateral has 4 equal sides and 4 right angles?', 'square', kind='word', accept=['a square'], wrong=['rhombus', 'rectangle'],
+  strat='Spot the structure', h='4 equal sides and 4 right angles: a square.')
+Q('L1', 'How many lines of symmetry does a rectangle that is not a square have?', 2, strat='Visualise', noun=('line', 'lines'),
+  h='One line down the middle and one across the middle.\nThe diagonals are not lines of symmetry.\nSo 2 lines.')
+Q('L1', 'A shape slides 3 squares to the right without turning. What is this transformation called?', 'translation', kind='word',
+  accept=['a translation', 'translate', 'slide', 'a slide'], wrong=['reflection', 'rotation'], strat='Visualise', h='A slide with no turning is a translation.')
+Q('L1', 'A shape is flipped over a line to make its mirror image. What is this transformation called?', 'reflection', kind='word',
+  accept=['a reflection', 'reflect', 'flip', 'a flip'], wrong=['translation', 'rotation'], strat='Visualise', h='Flipping over a line is a reflection.')
+Q('L1', 'How many lines of symmetry does this regular hexagon have?', 6, strat='Visualise', noun=('line', 'lines'),
+  fig={'t': 'polygon', 'need': 'H', 'regular': 6}, h='A regular polygon has as many lines of symmetry as sides.\nA hexagon has 6 sides.\nSo 6 lines.')
+Q('L1', 'Which quadrilateral has exactly one pair of parallel sides?', 'trapezium', kind='word', accept=['a trapezium'], wrong=['parallelogram', 'rhombus'],
+  strat='Spot the structure', h='Exactly one pair of parallel sides: a trapezium.')
+Q('L2', 'A triangle has sides of 5 cm, 7 cm and 9 cm. What type of triangle is it, by its sides?', 'scalene', kind='word', accept=['scalene triangle', 'a scalene triangle'],
+  wrong=['isosceles', 'equilateral'], strat='Spot the structure', h='No two sides are equal.\nSo it is scalene.')
+Q('L2', 'A triangle has angles of 90°, 45° and 45°. What type of triangle is it, by its sides?', 'isosceles', kind='word',
+  accept=['isosceles triangle', 'right isosceles', 'right-angled isosceles', 'right angled isosceles'], wrong=['scalene', 'equilateral'],
+  strat='Spot the structure', h='Two equal angles (45° and 45°) means two equal sides.\nSo it is isosceles.')
+REF = SQ(8, 5, [['........', '.##.....', '.###....', '.#......', '........']], line={'x': 4})
+Q('L2', 'The shaded shape is reflected in the dashed line. How many squares do the shape and its reflection cover together?', 2 * 6, strat='Visualise', noun=('square', 'squares'),
+  fig=REF, h='The shape covers 6 squares.\nIts reflection is the same size: 6 squares.\n6 + 6 = 12 squares.')
+assert sum(r_.count('#') for r_ in REF['shapes'][0]['rows']) == 6
+Q('L2', 'A counter on square B2 is translated 3 squares right and 2 squares up. On which square does it land?', 'E4', kind='word', accept=['e4'], wrong=['D4', 'E3', 'D3'],
+  strat='Draw a diagram', fig=GM(6, 5, marks=[('B2', 'Counter')]), h='3 right: B → C → D → E.\n2 up: 2 → 3 → 4.\nSo E4.')
+KITE = {'t': 'polygon', 'need': 'R', 'pts': [[0, 0], [3, 4], [0, 9], [-3, 4]], 'ticks': [1, 2, 2, 1]}
+Q('L2', 'How many lines of symmetry does this kite have?', 1, strat='Visualise', noun=('line', 'lines'), fig=KITE,
+  h='The kite folds onto itself only along the line from its top corner to its bottom corner.\nSo 1 line.')
+Q('L2', 'A square is cut along one of its diagonals. What two shapes are made?', 'triangles', kind='word',
+  accept=['2 triangles', 'two triangles', 'right-angled triangles', 'isosceles triangles', 'two right-angled triangles', '2 right-angled triangles'],
+  wrong=['squares', 'rectangles'], strat='Visualise', h='A diagonal joins opposite corners.\nIt cuts the square into 2 triangles (right-angled and isosceles).')
+Q('L2', 'How many degrees does a shape turn in a half turn?', 180, kind='angle', strat='Visualise', h='A full turn is 360°.\nHalf of 360° is 180°.')
+Q('L2', 'Which quadrilateral has 4 equal sides but no right angles?', 'rhombus', kind='word', accept=['a rhombus'], wrong=['square', 'kite'],
+  strat='Spot the structure', h='4 equal sides without right angles: a rhombus.')
+MC('Which statement is always true?', 'right',
+   [('A square is a rhombus.', 'right', None), ('A rhombus is a square.', 'w1', 'only a rhombus with right angles is a square'),
+    ('A trapezium has two pairs of parallel sides.', 'w2', 'that is a parallelogram; a trapezium has one pair'),
+    ('A rectangle has 4 lines of symmetry.', 'w3', 'only a square has 4; a rectangle has 2'), ('An isosceles triangle has 3 equal sides.', 'w4', 'that is an equilateral triangle')],
+   'A square has 4 equal sides, so it is a rhombus.\nSo "A square is a rhombus." is always true', 'Spot the structure')
+TSH = SQ(5, 5, [['.....', '.###.', '..#..', '..#..', '.....']])
+MC('How many lines of symmetry does the shaded shape have?', 1,
+   [(1, None), (0, 'missed the line down the middle'), (2, 'counted a line across as well'), (3, 'counted the lines of a triangle'), (4, 'counted the lines of a square')],
+   'Fold down the middle: the halves match.\nFold across: the top bar does not match the stem.\nSo 1 line', 'Visualise', fig=TSH)
+MC('A triangle has angles of 30°, 60° and 90°. Which name fits it?', 'right',
+   [('right-angled scalene', 'right', None), ('right-angled isosceles', 'w1', 'isosceles needs two equal angles'), ('obtuse-angled scalene', 'w2', '90° is a right angle, not obtuse'),
+    ('acute-angled scalene', 'w3', 'a 90° angle is not acute'), ('equilateral', 'w4', 'every angle would be 60°')],
+   'It has a 90° angle: right-angled.\nNo two angles are equal, so no two sides are equal: scalene', 'Spot the structure')
+MC('A flag on a pole points north. It is rotated a quarter turn clockwise. Which way does it point now?', 'right',
+   [('east', 'right', None), ('west', 'w1', 'turned anticlockwise'), ('south', 'w2', 'made a half turn'), ('north', 'w3', 'made a full turn'), ('north-east', 'w4', 'made an eighth of a turn')],
+   'Clockwise from north: north → east is a quarter turn.\nSo east', 'Visualise')
+sd = 4
+assert sd * sd == 8 * 2
+MC('A rectangle 8 cm long and 2 cm wide is cut into two equal pieces. The pieces fit together to make a square with no gaps or overlaps. How long is a side of the square?', sd,
+   [(sd, None), (8, 'kept the length of the rectangle'), (5, 'shared the perimeter, 20 cm, into 4'), (16, 'gave the area'), (2, 'kept the width of the rectangle')],
+   'The square covers the same area: 8 × 2 = 16 cm².\n4 × 4 = 16, so a side is 4 cm', 'Spot the structure', fmt='cm')
+ns = ['square', 'isosceles triangle', 'kite']
+MC('How many of these shapes have at least one line of symmetry: a square, a parallelogram that is not a rectangle, an isosceles triangle, a scalene triangle and a kite?', len(ns),
+   [(3, None), (4, 'counted the parallelogram'), (5, 'counted every shape'), (2, 'missed the kite'), (1, 'counted only the square')],
+   'Square: yes. Parallelogram (not a rectangle): no. Isosceles triangle: yes. Scalene triangle: no. Kite: yes.\nSo 3 shapes', 'List systematically')
+
 # ============================================================================ key placement
-KEYS = place_keys(BANK)
+# Units 1-8 first and on their own (exactly as in Phase 3b-1, so no unit 1-8 key moves), then units 9-16 on top.
+KEYS_1_8 = place_keys([e for e in BANK if e['unit'] <= 8])
+KEYS = place_keys([e for e in BANK if 9 <= e['unit'] <= 16], KEYS_1_8)
 
 # ============================================================================ checks
 NEG_WORD = re.compile(r'^(?:negative|minus)\s+(.*)$')
@@ -839,12 +1471,16 @@ def same_value(e, s):
         if kd == 'frac':
             if s in e['accept']: return True
             return parse_any(s) == R(e['val'])
-        if kd == 'mixed': return parse_any(s) == R(e['val'])
+        if kd == 'mixed': return parse_any(s.replace(' and ', ' ')) == R(e['val'])
         if kd == 'pct': return parse_num(re.sub(r'\s*(%|percent|per cent)$', '', s)) == R(e['val'])
         if kd == 'temp': return parse_signed(re.sub(r'\s*(°C|degrees Celsius|degrees)$', '', s)) == R(e['val'])
         if kd == 'meas':
             t = re.sub(rf'\s*(?:{MEAS_RX[e["u"]]})$', '', s.replace(TS, ''), flags=re.I)
             return parse_num(t) == R(e['val'])
+        if kd == 'angle': return parse_num(re.sub(r'\s*(°|degrees|deg)$', '', s)) == R(e['val'])
+        if kd == 'coord':
+            m_ = re.fullmatch(r'\(?\s*([−-]?[\d.]+)\s*,\s*([−-]?[\d.]+)\s*\)?', s)
+            return bool(m_) and (parse_signed(m_.group(1)), parse_signed(m_.group(2))) == tuple(R(z) for z in e['val'])
         for nn in sorted(e.get('noun') or (), key=len, reverse=True):
             if s.endswith(' ' + nn): s = s[:-len(nn) - 1]; break
         return parse_signed(s) == R(e['val'])
@@ -855,7 +1491,8 @@ def opt_value_ok(e, o):
     """An option's text parsed back equals its computed value (numbers, money, percentages, measures)."""
     if not e['numeric']: return True
     try:
-        t = re.sub(r'\s*(°C|%|' + '|'.join(MEAS_W) + r')$', '', o['text'])
+        if e.get('fmt') == 'mixed': return parse_any(o['text']) == R(o['v'])
+        t = re.sub(r'\s*(°C|°|%|' + '|'.join(MEAS_W) + r')$', '', o['text'])
         return parse_num(t) == R(o['v'])
     except Exception: return False
 
@@ -900,7 +1537,9 @@ def review_part():
            f'{len(BANK)} questions in {len(UNITS)} units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the',
            "question's numbers in tests/sympy_s3_bank.py and parsed back to the same value. Every L3 question is multiple choice;",
            'the key is in bold and each wrong option shows the mistake it comes from.', '',
-           'L3 keys: ' + ', '.join(f'{L_} {n_}' for L_, n_ in keys.items()) + '.', '']
+           'L3 keys: ' + ', '.join(f'{L_} {n_}' for L_, n_ in keys.items()) + ' (units 1–8: '
+           + ', '.join(f"{L_} {sum(1 for e in BANK if e['kind'] == 'mc' and e['a'] == L_ and e['unit'] <= 8)}" for L_ in 'ABCDE') + '; units 9–16: '
+           + ', '.join(f"{L_} {sum(1 for e in BANK if e['kind'] == 'mc' and e['a'] == L_ and 9 <= e['unit'] <= 16)}" for L_ in 'ABCDE') + ').', '']
     for u in UNITS:
         md += [f"### {u['num']} {u['title']} ({u['outcome']}, Part {u['part']}, {u['year']})", '',
                'Summary cards: ' + '; '.join(c_['title'] for c_ in u['concepts']) + '.', '']
@@ -923,7 +1562,8 @@ NAMES = S2.NAMES | {'Noah', 'Ana', 'Kofi', 'Leila', 'Ivy', 'Amir', 'Hana'}
 COMMON_WORDS = {'A', 'Add', 'After', 'An', 'Ana', 'At', 'Both', 'Bus', 'By', 'Each', 'Eggs', 'Four', 'Halve', 'Hats', 'He', 'How', 'I', 'In', 'It', 'Its',
                 'Monday', 'My', 'On', 'One', 'Paddock', 'Put', 'Round', 'Shop', 'She', 'Start', 'Subtract', 'Term', 'The', 'Then', 'There', 'They',
                 'Three', 'Town', 'Tuesday', 'Two', 'Use', 'Wednesday', 'What', 'Which', 'Who', 'Write', 'B', 'C', 'P', 'Q', 'R', 'Her', 'Jump', 'L',
-                'Simplify', 'Their', 'Together', 'When', 'Where'}
+                'Simplify', 'Their', 'Together', 'When', 'Where',
+                'Angle', 'Angles', 'D', 'E', 'F', 'Fence', 'Is', 'M', 'Point', 'S', 'Some', 'Square'}   # Phase 3b-2
 MARK_HTML = [HTML]
 
 def student_forms(e):
@@ -956,6 +1596,15 @@ def student_forms(e):
         v = R(v); out += [(F(v), True), (F(v).replace('/', ' / '), True), (F(v + R(1, v.q)), False), (f'{F(v)}%', False)] + [(z, True) for z in e['accept']]
     elif kd == 'mixed':
         v = R(v); out += [(MX(v), True), (MX(v).replace(' ', ' and ', 1), True), (F(v), False), (MX(v + 1), False)]
+    elif kd == 'angle':
+        v = R(v); g_ = G(v)
+        out += [(f'{g_}°', True), (g_, True), (f'{g_} °', True), (f'{g_} degrees', True), (f'{g_} deg', True), (f'{G(v + 1)}°', False), (f'{g_}%', False)]
+    elif kd == 'coord':
+        x_, y_ = v; h_ = lambda z: str(z).replace('−', '-') if z >= 0 else f'-{G(-z)}'
+        out += [(f'({G(x_)}, {G(y_)})', True), (f'({h_(x_)},{h_(y_)})', True), (f'{h_(x_)}, {h_(y_)}', True), (f'({h_(x_)} , {h_(y_)})', True),
+                (f'({G(x_)}, {G(y_ + 1)})', False), (G(x_), False)]
+        if x_ != y_: out += [(f'({G(y_)}, {G(x_)})', False), (f'{h_(y_)}, {h_(x_)}', False)]
+        if x_ < 0 or y_ < 0: out += [(f'({G(x_).replace("−", "–")}, {G(y_).replace("−", "–")})', True), (f'({G(abs(x_))}, {G(abs(y_))})', False)]
     elif kd == 'meas':
         v = R(v); u = e['u']; g_ = G(v); w_ = MEAS_W[u][0 if v == 1 else 1]; ou = OTHER_U[u]
         out += [(f'{g_} {u}', True), (f'{g_}{u}', True), (f'{g_}{u.lower()}', True), (g_, True), (f'{g_} {w_}', True), (f'{G(v + 1)} {u}', False), (f'{g_} {ou}', False)]
@@ -980,13 +1629,14 @@ def stable(ids, base_text):
     old = ids_of(base_text) if base_text else []
     return old, [i_ for i_ in old if i_ not in set(ids)]
 
-FIG_TYPES = {'numberline', 'squares', 'fraction'}
+FIG_TYPES = {'numberline', 'squares', 'fraction', 'grid', 'angpoint', 'rectilinear', 'ruler', 'polygon', 'gridmap'}
 def ans_text(e):
     if e['kind'] == 'mc':
         t_ = next(o['text'] for o in e['opts'] if o['why'] is None)
-        return re.sub(r'\s*(°C|%|' + '|'.join(MEAS_W) + r')$', '', t_.lstrip('$'))
+        return re.sub(r'\s*(°C|°|%|' + '|'.join(MEAS_W) + r')$', '', t_.lstrip('$'))
     v = e['val']
     if e['kind'] == 'word': return str(v)
+    if e['kind'] == 'coord': return f'({G(v[0])}, {G(v[1])})'
     if e['kind'] == 'frac': return F(v)
     if e['kind'] == 'mixed': return MX(v)
     return G(R(v))
@@ -1019,9 +1669,13 @@ def run_checks(bank, units, content_text, html_text, doc_text, base_text=None):
         if any(not o['why'] for o in e['opts'] if o['v'] != e['val']): mbad.append(f"{qid(e)} a wrong option without its mistake")
         if not all(opt_value_ok(e, o) for o in e['opts']): mbad.append(f"{qid(e)} an option text is not its value")
     chk('multiple choice: 5 different options, a key A–E, exactly one option equal to the computed answer (the key), every wrong option from a named mistake', not mbad, '; '.join(mbad[:5]))
-    keys = {L_: sum(1 for e in mcs if e['a'] == L_) for L_ in 'ABCDE'}
-    chk(f'key spread: each of A–E is the key {KEY_MIN} to {KEY_MAX} times across the {len(mcs)} L3 questions ({", ".join(f"{k_} {v_}" for k_, v_ in keys.items())})',
-        len(mcs) == 6 * N_UNITS and all(KEY_MIN <= v_ <= KEY_MAX for v_ in keys.values()), json.dumps(keys))
+    kof = lambda es: {L_: sum(1 for e in es if e['a'] == L_) for L_ in 'ABCDE'}
+    k18, k916, keys = kof([e for e in mcs if e['unit'] <= 8]), kof([e for e in mcs if 9 <= e['unit'] <= 16]), kof(mcs)
+    sk = lambda d: ', '.join(f'{k_} {v_}' for k_, v_ in d.items())
+    chk(f'key spread: each of A–E is the key {KEY_MIN} to {KEY_MAX} times across the 48 L3 questions of units 9–16 ({sk(k916)}), and of units 1–8 ({sk(k18)})',
+        sum(k916.values()) == 48 and sum(k18.values()) == 48 and all(KEY_MIN <= v_ <= KEY_MAX for d in (k18, k916) for v_ in d.values()), json.dumps([k18, k916]))
+    chk(f'key spread: each of A–E is the key {KEY_ALL[0]} to {KEY_ALL[1]} times across all {len(mcs)} L3 questions ({sk(keys)})',
+        len(mcs) == 6 * N_UNITS and all(KEY_ALL[0] <= v_ <= KEY_ALL[1] for v_ in keys.values()), json.dumps(keys))
     chk('every question has a hint; every multiple-choice hint names the right option and says why', all(str(e['h']).strip() for e in bank)
         and all(f"answer is {e['a']}:" in hint(e) for e in mcs), '; '.join(e['q'][:40] for e in bank if not str(e['h']).strip()))
     chk(f'strategy tags: every question has one from the {len(STRATEGIES)} tags (the s2 list and the map\'s {", ".join(NEW_TAGS)})', all(e['strategy'] in STRATEGIES for e in bank),
@@ -1031,6 +1685,10 @@ def run_checks(bank, units, content_text, html_text, doc_text, base_text=None):
     y9 = set(i_['id'] for i_ in json.load(open(os.path.join(HERE, 'ids-y9.json'), encoding='utf-8')).get('ids', []))
     chk('IDs: unique, "s3-" + hash("s3|" + text), none is a Year 9 ID', len(set(ids)) == len(ids) and all(i.startswith('s3-') for i in ids) and not (set(ids) & y9),
         f'{len(set(ids))} unique of {len(ids)}')
+    bl, nl_ = unit_lines(base_text or ''), unit_lines(content_js(units))
+    ch18 = [i_ for i_ in range(1, 9) if bl and nl_.get(i_) != bl.get(i_)]
+    chk(f'units 1–8 unchanged: every question, answer, alt, option, key, hint, figure and Summary card of units 1–8 is byte-identical to {BASE_REF}\'s content/s3.js'
+        + ('' if bl else f' ({BASE_REF} has no content/s3.js yet: skipped)'), not ch18, f'changed units: {ch18}')
     old, gone = stable(ids, base_text)
     chk(f'IDs: every s3 ID in {BASE_REF}\'s content/s3.js ({len(old)}) is still here' + ('' if base_text else f' ({BASE_REF} has no content/s3.js yet: skipped)'), not gone, f'gone: {gone[:4]}')
     nbad = [f"{qid(e)}: {m_}" for e in bank for txt in [e['q'], hint(e), e['a']] + (e['mc'] or []) for m_ in re.findall(r'(?<![\d.])\d{4,}(?![\d])', txt)]
@@ -1051,7 +1709,20 @@ def run_checks(bank, units, content_text, html_text, doc_text, base_text=None):
             lo, hi, st_ = R(str(f['from'])), R(str(f['to'])), R(str(f['step'])); n_ = int((hi - lo) / st_) + 1; ev = f.get('every', 1)
             shown = [lo + st_ * i_ for i_ in range(n_) if i_ % ev == 0 and float(lo + st_ * i_) not in [float(z) for z in f.get('ask', []) + f.get('hide', [])]]
             if R(e['val']) in shown or any(p_['l'] == ans_text(e) for p_ in f.get('pts', [])): fbad.append(f"{qid(e)} the answer {ans_text(e)} is printed on the line")
-    chk(f'figures: existing types only ({", ".join(sorted(FIG_TYPES))}), R or H, the answer never printed in the figure', not fbad, '; '.join(fbad[:5]))
+        if f['t'] == 'grid':   # Phase 3b-2 (owner decision): a numbered "Use the grid" figure, REQUIRED; points labelled with their letter only
+            if not (f.get('read') and f.get('need') == 'R' and 'Use the grid' in e['q']): fbad.append(f"{qid(e)} a grid that is not a REQUIRED \"Use the grid\" figure")
+            fbad += [f"{qid(e)} point {p_['n']} labelled {p_.get('l')!r}" for p_ in f['pts'] if p_.get('l') != p_['n'] or not re.fullmatch(r'[A-Z]', p_['n'])]
+        if f['t'] == 'angpoint':   # drawn to scale; a given angle labelled with its size (within 1°); the unknown with a letter or "?"
+            rays = f['rays']; n_ = len(rays)
+            for i_, l_ in enumerate(f.get('labels', [])):
+                if l_ is None: continue
+                size = (rays[(i_ + 1) % n_] - rays[i_]) % 360 or 360
+                m_ = re.fullmatch(r'(\d+)°', l_)
+                if m_ and abs(int(m_.group(1)) - size) > 1: fbad.append(f"{qid(e)} angle {i_} labelled {l_} but drawn {size}°")
+                if not m_ and not re.fullmatch(r'[a-z]|\?', l_): fbad.append(f"{qid(e)} label {l_!r} is not a size, a letter or ?")
+                if m_ and (e['kind'] == 'angle' or e.get('fmt') == '°') and R(m_.group(1)) == R(e['val']): fbad.append(f"{qid(e)} the answer {l_} is a label in the figure")
+            if not any(l_ and re.fullmatch(r'[a-z]|\?', l_) for l_ in f.get('labels', [])): fbad.append(f"{qid(e)} no unknown angle (letter or ?)")
+    chk(f'figures: existing types only ({", ".join(sorted(FIG_TYPES))}), R or H, the answer never printed in the figure; every grid a REQUIRED "Use the grid" figure with letter-only point labels; every angle drawn to scale (1°), given sizes labelled, the unknown a letter or "?"', not fbad, '; '.join(fbad[:5]))
     payload = json.dumps([dict(item(e), id=qid(e), unit=e['unit'], w=e['w'], alts=e['alts']) for e in bank], ensure_ascii=False)
     pr_ = subprocess.run(['node', '-e', NODE_MARK, MARK_HTML[0]], input=payload, capture_output=True, text=True, encoding='utf-8')
     try: mk = json.loads(pr_.stdout)
@@ -1083,7 +1754,7 @@ def run_checks(bank, units, content_text, html_text, doc_text, base_text=None):
             if e['fig']:
                 ans = ans_text(e)
                 if not g_['fig']['ok']: gbad.append(f"{qid(e)} figure not drawn")
-                elif ans and re.search(r'(?<![\w.−-])' + re.escape(ans.lstrip('−')) + r'(?![\w/.])', g_['fig']['alt'], re.I) and ans.lstrip('−') not in re.sub(r'[^0-9.−\s]', ' ', e['q']).split():
+                elif ans and not (e['fig']['t'] == 'grid' and ans in [p_['n'] for p_ in e['fig']['pts']]) and re.search(r'(?<![\w.−-])' + re.escape(ans.lstrip('−')) + r'(?![\w/.])', re.sub(r'\b(ray|vertex|side) \d+|with \d+ sides', 'x', g_['fig']['alt']), re.I) and ans.lstrip('−') not in re.sub(r'[^0-9.−\s]', ' ', e['q']).split():
                     gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
     chk('figures: every figure is drawn by renderFig, and the answer is not in its alt text', not gbad, '; '.join(gbad[:4]))
     s2s4 = [rel for rel in ('content/s2.js', 'content/s4.js', 'docs/s2-questions-review.md', 'docs/s4-questions-review.md')
@@ -1143,6 +1814,14 @@ if __name__ == '__main__':
     def drawn_answer(B, U): e = next(z for z in B if z['fig'] and z['fig']['t'] == 'numberline' and z['fig'].get('ask')); e['fig'] = dict(e['fig'], every=1); e['fig'].pop('ask')
     def unrounded_alt(B, U): e = next(z for z in B if z.get('unrounded') is not None); e['alts'] = e['alts'] + [G(e['unrounded'])]
     def pct_phrase(B, U): e = next(z for z in B if z['kind'] == 'pct'); e['q'] = e['q'].replace('as a percentage', 'in per cent')
+    def angle_size(B, U):   # the unknown angle of a unit 15 figure labelled with its size
+        e = next(z for z in B if z['unit'] == 15 and z['fig'] and z['fig']['t'] == 'angpoint' and z['kind'] == 'angle')
+        e['fig'] = copy.deepcopy(e['fig']); i_ = next(k_ for k_, l_ in enumerate(e['fig']['labels']) if l_ and re.fullmatch(r'[a-z]', l_))
+        e['fig']['labels'][i_] = f"{G(R(e['val']))}°"
+    def grid_coords(B, U):  # a grid point labelled with its coordinates
+        e = next(z for z in B if z['fig'] and z['fig']['t'] == 'grid'); e['fig'] = copy.deepcopy(e['fig'])
+        p_ = e['fig']['pts'][0]; p_['l'] = f"{p_['n']}({G(p_['at'][0])}, {G(p_['at'][1])})"
+    def unit18_changed(B, U): e = next(z for z in B if z['unit'] == 2 and z['kind'] != 'mc'); e['h'] = e['h'] + ' (changed)'
     names = [r_[0] for r_ in results]
     pick = lambda pre_: next(n_ for n_ in names if n_.startswith(pre_))
     FAULTS = [('a wrong answer', wrong_answer, pick('sympy:')), ('a missing hint', missing_hint, pick('every question has a hint')),
@@ -1151,12 +1830,18 @@ if __name__ == '__main__':
               ('every key moved to A', key_spread, pick('key spread')), ('a 4-digit number without its narrow space', ungrouped, pick('numbers:')),
               ('the answer printed on a number line', drawn_answer, pick('figures: existing types')),
               ('the unrounded value as an alt of a rounding question', unrounded_alt, pick('rounding:')),
-              ('a percentage question without "as a percentage"', pct_phrase, pick('percentages:'))]
+              ('a percentage question without "as a percentage"', pct_phrase, pick('percentages:')),
+              ('a unit 15 figure that labels the unknown angle with its size', angle_size, pick('figures: existing types')),
+              ('a grid figure that labels a point with its coordinates', grid_coords, pick('figures: existing types'))]
     fres = []
     for name, mut, expect in FAULTS:
         got = faulty(mut); stem = expect.split(' (')[0]
         okv = [v_ for k_, v_ in got.items() if k_.split(' (')[0] == stem] == [False]
         fres.append(okv); print(('PASS ' if okv else 'FAIL ') + f'deliberate fault ({name}): caught ("{expect[:70]}" fails)')
+    # a changed unit 1-8 question, against a synthetic main (this content): exactly the "units 1-8 unchanged" check fails
+    got = faulty(unit18_changed, base_text=content_text); stem = pick('units 1–8 unchanged').split(' (')[0]
+    okv = bool(content_text) and [v_ for k_, v_ in got.items() if k_.split(' (')[0] == stem] == [False]
+    fres.append(okv); print(('PASS ' if okv else 'FAIL ') + 'deliberate fault (a changed unit 1–8 hint): caught by "units 1–8 unchanged" (against a synthetic main: this content)')
     # ID stability against a synthetic main: this branch's own content as the base (so the check passes), then one question
     # reworded without idq (so exactly its old ID is gone). It works whether or not the base ref has content/s3.js.
     _, gone0 = stable([qid(e) for e in BANK], content_text)

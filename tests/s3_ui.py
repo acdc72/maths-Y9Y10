@@ -3,14 +3,15 @@ light and dark, signed out:
   - s3 is hidden (ready: false): the picker shows only Year 9, Years 7–8 and Years 3–4; switchCourse('s3') is refused; a
     saved courseCurrent of s3 does not open it (Year 9 opens);
   - opened directly, as the tests open the fixture courses (ready set true in this page only): its title, 8 unit cards
-    with no "Year" headings, each card showing its year ("Year 5" or "Year 6"), "0 / 8 units complete";
+    with no "Year" headings, each card showing its year ("Year 5", "Year 6" or "Years 5–6"), "0 / 16 units complete";
   - a practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3"; every L3 card has 5 tap buttons A–E (at least 44 px
     tall) and no text box; the first tap answers and locks all five buttons; the keys A–E answer;
   - typed answers as a student types them: "4,060,012" for 4 060 012, "-3" (hyphen) for −3, ".007" for 0.007,
     "75 percent" for 75%, "30" for $30; "0.4%" is wrong for 0.4 (the s3 "%" rule);
   - no maths keypad and no "Tip: you can also type …" line (keypad: false);
   - the hint opens with its worked steps on separate lines; the Summary cards (worked example, common mistake);
-  - every s3 figure (number lines, the hundred grid) inside the screen with alt text; the gallery shows every s3 figure;
+  - every s3 figure (number lines, squares, fraction bars, coordinate grids, angles, rulers, rectilinear shapes, polygons,
+    a grid map) inside the screen with alt text; the gallery shows every s3 figure;
   - no sideways scroll, no page errors; switching back to Year 9 changes nothing.
 Screenshots at 320 px, light and dark (tests/output, not committed): the s3 home, a practice set, a multiple-choice card
 after a tap, a hint, a Summary card and a figure.
@@ -58,9 +59,10 @@ with sync_playwright() as p:
             # ---- opened directly (test only)
             pg.evaluate("COURSES.find(c=>c.id==='s3').ready=true;switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=8000); pg.wait_for_timeout(200)
             s = pg.evaluate(STATE); parts = pg.evaluate("CHAPTERS.map(u=>u.year)")
-            ok(s['h1'] == 'Years 5–6 Review' and s['title'] == 'Years 5–6 Review' and s['cards'] == 8 and not s['groups'] and s['label'] == '0 / 8 units complete' and not s['scroll'],
-               f'{tag}: s3 opened directly: its title, 8 unit cards, no "Year" headings, "0 / 8 units complete"')
-            ok(s['years'] == parts and parts == ['Year 5', 'Year 6'] * 4, f'{tag}: each unit card shows its year ({", ".join(y_ or "-" for y_ in s["years"])})')
+            ok(s['h1'] == 'Years 5–6 Review' and s['title'] == 'Years 5–6 Review' and s['cards'] == 16 and not s['groups'] and s['label'] == '0 / 16 units complete' and not s['scroll'],
+               f'{tag}: s3 opened directly: its title, 16 unit cards, no "Year" headings, "0 / 16 units complete"')
+            ok(s['years'] == parts and parts == ['Year 5', 'Year 6'] * 4 + ['Year 6', 'Year 5', 'Year 6', 'Year 5', 'Year 6'] + ['Years 5–6'] * 3,
+               f'{tag}: each unit card shows its year ({", ".join(y_ or "-" for y_ in s["years"])})')
             if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-home.png'))
             # ---- practice
             pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(200)

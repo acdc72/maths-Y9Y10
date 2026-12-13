@@ -1,17 +1,21 @@
-// Stage 3 course bank (Phase 3b-1: units 1-8, hidden until Phase 3b-3) as the app sees it: content/s3.js loaded through
+// Stage 3 course bank (Phase 3b-1: units 1-8, Phase 3b-2: units 9-16, hidden until Phase 3b-3) as the app sees it: content/s3.js loaded through
 // registerCourseContent (docs/courses-design.md Part 4, docs/s3-questions-review.md). Registry (s3 after s2, ready: false,
 // keypad: false, strictUnits: true, strictPercent: true), hidden (not in readyCourses, the picker or the Parent view; a
 // saved courseCurrent of s3 opens Year 9; switchCourse('s3') refused; no code names s3), counts, units, strands, parts and
 // years (Year 5, Year 6), IDs ("s3-" + hashId("s3|" + q), unique, no Year 9 ID, equal to the review list; every ID of the
 // base ref's content/s3.js still here, skipped with a note while it has none), multiple choice (every L3, 5 different
-// options, key A-E, keys 5-14 per letter over the 48, never marked from typed text), every answer and alt accepted, the
+// options, key A-E, keys 5-14 per letter over the 48 of each phase and 14-24 over all 96, never marked from typed text),
+// every answer and alt accepted, the
 // student forms of every typed question (4 307, 4,307; −5, -5, –5, negative 5, minus 5, and 5 wrong; .5 and 0.50; 25%,
-// 25 percent, 25 per cent, 25, and 0.25 or 0.25% wrong; $5.75 and 5.75; the rounded value only; "<answer>%" wrong), strict
+// 25 percent, 25 per cent, 25, and 0.25 or 0.25% wrong; $5.75 and 5.75; the rounded value only; "<answer>%" wrong; mixed
+// numbers; angles 120, 120°, 120 degrees, 120 deg; points (3, −2), (3,-2), 3, -2, (3 , -2), and (−2, 3) wrong), strict
 // units (s3 now too), the "%" rule (s3 only: no Year 9, s4 or s2 question is affected), cross-check collisions within each
 // unit and level = 0, hints, strategy tags, Summary cards, the practice set (6 L1 + 5 L2 + 4 L3), every figure drawn with
-// no error and the answer not in its alt text. Deliberate faults: a duplicate ID, a wrong key, two equal options, a wrong
-// level count, a reworded question (against a synthetic main, so it runs before and after the merge), s3 made ready, the
-// s3 entry without strictPercent.
+// no error and the answer not in its alt text; units 1-8 byte-identical to the base ref (Phase 3b-2); every grid a
+// REQUIRED "Use the grid" figure with letter-only point labels; every angle drawn to scale (1°), the unknown a letter or
+// "?". Deliberate faults: a duplicate ID, a wrong key, two equal options, a wrong level count, a reworded question
+// (against a synthetic main, so it runs before and after the merge), s3 made ready, the s3 entry without strictPercent,
+// an unknown angle labelled with its size, a grid point labelled with its coordinates, a changed unit 1-8 question.
 // The base ref: S3_BASE_REF if set, else origin/main; when it has no content/s3.js the ID check against it is skipped.
 // Every check here must pass with the base ref before and after a merge.
 // The sympy side (every answer, alt and option recomputed, the version, the generated files) is tests/sympy_s3_bank.py.
@@ -80,18 +84,23 @@ const STRAT = ["Working backwards", "Bar model", "List systematically", "Spot th
   "Count in layers / Visualise", "Count the opposite", "Write an equation", "Use a formula", "Use the complement",
   "Number line", "Think about the remainder", "Scaling", "Work step by step", "Use the same-size whole", "Visualise", "Count systematically",
   "Balance reasoning", "Read the scale", "Find the missing value", "Use the fraction",
-  "Lowest common multiple", "Simplify before calculating"];     // Phase 3b-1: the map's unit strategies of units 7 and 8
+  "Lowest common multiple", "Simplify before calculating",      // Phase 3b-1: the map's unit strategies of units 7 and 8
+  "Benchmark fractions"];                                         // Phase 3b-2: the map's unit strategy of unit 10
 const TITLES = ["Numbers of any size; rounding", "Integers", "Decimals to 3 places", "Fractions, decimals, percentages; % of a quantity",
   "Adding and subtracting numbers of any size", "Decimals and problem solving", "Factors, multiples, primes; written methods",
-  "Larger numbers and decimals (multiplying and dividing)"];
-const OUTC = ["MA3-RN-01", "MA3-RN-01", "MA3-RN-02", "MA3-RN-03", "MA3-AR-01", "MA3-AR-01", "MA3-MR-01", "MA3-MR-01"];
-const PART = ["A", "B", "A", "B", "A", "B", "A", "B"], YEAR = { A: "Year 5", B: "Year 6", "A/B": "Years 5–6" };
+  "Larger numbers and decimals (multiplying and dividing)",
+  "Number sentences; order of operations", "Comparing; same-denominator addition", "Related denominators; fraction of a quantity",
+  "Coordinates (first quadrant)", "Coordinates (four quadrants)", "Length, perimeter and metric units", "Angles", "Properties and transformations"];
+const OUTC = ["MA3-RN-01", "MA3-RN-01", "MA3-RN-02", "MA3-RN-03", "MA3-AR-01", "MA3-AR-01", "MA3-MR-01", "MA3-MR-01",
+  "MA3-MR-02", "MA3-RQF-01", "MA3-RQF-01, MA3-RQF-02", "MA3-GM-01", "MA3-GM-01", "MA3-GM-02", "MA3-GM-03", "MA3-2DS-01"];
+const PART = ["A", "B", "A", "B", "A", "B", "A", "B", "B", "A", "B", "A", "B", "A/B", "A/B", "A/B"], YEAR = { A: "Year 5", B: "Year 6", "A/B": "Years 5–6" };
+const STRAND = i => i < 11 ? "Number and algebra" : "Measurement and space";
 const NU = TITLES.length, NQ = NU * 22;
 const countsOk = units => units.length === NU && units.every(u => ["L1", "L2", "L3"].every((l, i) => u.questionPool.filter(q => q.s === l).length === [8, 8, 6][i]));
 ok(countsOk(U) && Q.length === NQ, `counts: ${NU} units × (8 L1 + 8 L2 + 6 L3) = ${NQ} questions (${Q.length})`);
-ok(U.map(u => u.title).join("|") === TITLES.join("|") && U.map(u => u.part).join() === PART.join() && U.every(u => u.year === YEAR[u.part]) && U.map(u => u.id).join() === "1,2,3,4,5,6,7,8"
-  && U.every((u, i) => u.num === "Unit " + (i + 1) && u.outcome === OUTC[i]) && U.every(u => u.strand === "Number and algebra"),
-  "units: units 1–8 in order with the content map's titles, outcomes, strand (Number and algebra), part (A, B) and year (Year 5, Year 6)");
+ok(U.map(u => u.title).join("|") === TITLES.join("|") && U.map(u => u.part).join() === PART.join() && U.every(u => u.year === YEAR[u.part]) && U.map(u => u.id).join() === TITLES.map((t, i) => i + 1).join()
+  && U.every((u, i) => u.num === "Unit " + (i + 1) && u.outcome === OUTC[i] && u.strand === STRAND(i)),
+  "units: units 1–16 in order with the content map's titles, outcomes, strands (1–11 Number and algebra, 12–16 Measurement and space), parts (A, B, A/B) and years (Year 5, Year 6, Years 5–6)");
 ok(C.pick && C.pick.L1 === 6 && C.pick.L2 === 5 && C.pick.L3 === 4 && C.levelNames.L1 === "Level 1 — School level" && C.levelNames.L2 === "Level 2 — Two-step" && C.levelNames.L3 === "Level 3 — OC level",
   "levels: practice set 6 L1 + 5 L2 + 4 L3; level names School level, Two-step, OC level");
 // IDs
@@ -109,6 +118,11 @@ const idOf = q => "s3-" + app.hashId("s3|" + (q.idq || q.q));
 const stable = (now, baseText) => { const old = unitsOf(baseText).flatMap(u => u.questionPool.map(idOf)), have = new Set(now); return { n: old.length, gone: old.filter(i => !have.has(i)) }; };
 if (base === null) { console.log(`NOTE ${ref} has no content/s3.js yet: the ID-stability check against it is skipped`); ok(true, `IDs: ${ref} has no content/s3.js: the ID-stability check is skipped`); }
 else { const st = stable(ids, base); ok(!st.gone.length, `IDs: every ID in ${ref}'s content/s3.js (${st.n}) is still here` + (st.gone.length ? " — gone: " + st.gone.slice(0, 3).join(", ") : "")); }
+// Phase 3b-2: units 1-8 byte-identical to the base ref (each unit's whole JSON: questions, answers, alts, options, keys,
+// hints, figures, cards); skipped with a note while the base has no content/s3.js
+const same18 = (now, baseText) => { const b = unitsOf(baseText); return [1, 2, 3, 4, 5, 6, 7, 8].filter(n => JSON.stringify(now.find(u => u.id === n)) !== JSON.stringify(b.find(u => u.id === n))); };
+if (base === null) ok(true, `units 1–8 unchanged: ${ref} has no content/s3.js: skipped`);
+else { const ch = same18(unitsOf(CONTENT), base); ok(!ch.length, `units 1–8 unchanged: every question, answer, alt, option, key, hint, figure and card of units 1–8 is byte-identical to ${ref}'s content/s3.js` + (ch.length ? " — changed: " + ch.join(", ") : "")); }
 // multiple choice
 const MCL = ["A", "B", "C", "D", "E"];
 const mcBad = qs => qs.flatMap(q => {
@@ -119,8 +133,12 @@ const mcBad = qs => qs.flatMap(q => {
   if (q.mc && !q.h.includes(`answer is ${q.a}: ${q.mc[MCL.indexOf(q.a)]}`)) out.push(`${q.id}: the hint does not name option ${q.a}`);
   return out; });
 ok(!mcBad(Q).length, "multiple choice: every L3 question and no other; 5 different options; a key A–E; the hint names the keyed option" + (mcBad(Q).length ? " — " + mcBad(Q).slice(0, 3).join("; ") : ""));
-const keys = Object.fromEntries(MCL.map(L => [L, Q.filter(q => q.mc && q.a === L).length])), nmc = Q.filter(q => q.mc).length;
-ok(nmc === 48 && Object.values(keys).every(n => n >= 5 && n <= 14), `key spread: each of A–E is the key 5 to 14 times across the ${nmc} L3 questions (` + MCL.map(L => L + " " + keys[L]).join(", ") + ")");
+const keyOf = us => Object.fromEntries(MCL.map(L => [L, us.flatMap(u => u.questionPool).filter(q => q.mc && q.a === L).length]));
+const keys = keyOf(U), k18 = keyOf(U.filter(u => u.id <= 8)), k916 = keyOf(U.filter(u => u.id >= 9 && u.id <= 16)), nmc = Q.filter(q => q.mc).length;
+const sum = k => Object.values(k).reduce((a, b) => a + b, 0), kt = k => MCL.map(L => L + " " + k[L]).join(", ");
+ok(sum(k916) === 48 && sum(k18) === 48 && [k18, k916].every(k => Object.values(k).every(n => n >= 5 && n <= 14)),
+  `key spread: each of A–E is the key 5 to 14 times across the 48 L3 questions of units 9–16 (${kt(k916)}) and of units 1–8 (${kt(k18)})`);
+ok(nmc === 96 && Object.values(keys).every(n => n >= 14 && n <= 24), `key spread: each of A–E is the key 14 to 24 times across all ${nmc} L3 questions (${kt(keys)})`);
 ok(Q.filter(q => q.mc).every(q => [q.a, ...q.mc, "A", "B"].every(t => app.markAnswer(t, q) === "wrong")), "multiple choice: typed text is never marked right (an option, its letter or the key)");
 // marking
 const typed = Q.filter(q => !q.mc);
@@ -130,6 +148,7 @@ ok(!notAcc.length, `marking: every typed answer and alt is right (${typed.length
 const OU = { m: "cm", km: "m", cm: "mm", mm: "cm", kg: "g", g: "kg", L: "mL", mL: "L", s: "min" };
 const strip = s => s.replace(/\u202f/g, "");
 const forms = q => { const a = String(q.a), out = [], v = strip(a);
+  if (q.kind === "word") return [[a, true], ...(q.accept || []).map(z => [z, true])];   // a word answer: its own accepted forms
   let m = a.match(/^(−?[\d\u202f.]+)%$/);
   if (m) { const n = strip(m[1]), d = String(+n / 100); return [[a, true], [n + " %", true], [n + " percent", true], [n + " per cent", true], [n, true], [d, false], [d + "%", false], [(+n + 1) + "%", false]]; }
   m = a.match(/^(−?[\d\u202f.]+) °C$/);
@@ -142,6 +161,16 @@ const forms = q => { const a = String(q.a), out = [], v = strip(a);
     if (/^0\./.test(n)) out.push([n.slice(1), true], [n.slice(1) + " " + u, true]); return out; }
   if (/^\$/.test(a)) { const n = strip(a.slice(1)), d = (+n).toFixed(2); return [[a, true], [n, true], ["$" + d, true], [d, true], ["$" + (+n + 1).toFixed(2), false], [n + "%", false]]; }
   if (/^\d+\/\d+$/.test(a)) return [[a, true], [a.replace("/", " / "), true], [a + "%", false]];
+  m = a.match(/^(\d+) (\d+)\/(\d+)$/);                       // a mixed number: 1 2/9, "1 and 2/9"; another value wrong
+  if (m) return [[a, true], [`${m[1]} and ${m[2]}/${m[3]}`, true], [`${m[1]} ${+m[2] + 1}/${m[3]}`, false], [`${m[2]}/${m[3]}`, false]];
+  m = a.match(/^([\d\u202f]+)°$/);                              // an angle: 120, 120°, 120 °, 120 degrees, 120 deg; 121° and 120% wrong
+  if (m) { const n = strip(m[1]); return [[a, true], [n, true], [n + " °", true], [n + " degrees", true], [n + " deg", true], [(+n + 1) + "°", false], [n + "%", false], [n + " cm", "unit"]]; }
+  m = a.match(/^\((−?\d+), (−?\d+)\)$/);                       // a point: (3, −2), (3,-2), 3, -2, (3 , -2); swapped and (3, 2) wrong
+  if (m) { const h = z => z.replace("−", "-"), [x, y] = [m[1], m[2]];
+    out.push([a, true], [`(${h(x)},${h(y)})`, true], [`${h(x)}, ${h(y)}`, true], [`(${h(x)} , ${h(y)})`, true], [`${x}, ${y}`, true], [h(x), false]);
+    if (x !== y) out.push([`(${y}, ${x})`, false], [`(${h(y)},${h(x)})`, false], [`${h(y)}, ${h(x)}`, false]);
+    if (/−/.test(a)) out.push([`(${x.replace("−", "")}, ${y.replace("−", "")})`, false]);
+    return out; }
   if (/^−\d/.test(v)) { const p = v.slice(1); out.push([v, true], ["-" + p, true], ["–" + p, true], ["negative " + p, true], ["minus " + p, true], [p, false]); }
   if (/^\d{4,}$/.test(v)) out.push([v, true], [v.replace(/\B(?=(\d{3})+$)/g, " "), true], [v.replace(/\B(?=(\d{3})+$)/g, ","), true], [a, true]);
   if (/^0\.\d+$/.test(v)) out.push([v, true], [v.slice(1), true]);
@@ -192,15 +221,30 @@ for (const u of U) for (let k = 0; k < 5; k++) { const s = app.pickQuestions(u.q
 ok(pickOk, "practice set: 15 different questions per unit, 6 L1 + 5 L2 + 4 L3 (5 draws per unit)");
 // figures
 const figs = Q.filter(q => q.fig);
+// unit 15: every angle drawn to scale (within 1°), a given angle labelled with its size, the unknown with a letter or "?"
+// (never its size), and the answer not a label
+const angBad = q => { const f = q.fig, n = f.rays.length, out = [], val = String(q.mc ? q.mc[MCL.indexOf(q.a)] : q.a).replace(/°$/, "");
+  (f.labels || []).forEach((l, i) => { if (l == null) return; const size = ((f.rays[(i + 1) % n] - f.rays[i]) % 360 + 360) % 360 || 360, m = /^(\d+)°$/.exec(l);
+    if (m && Math.abs(+m[1] - size) > 1) out.push(`${q.id}: angle ${i} labelled ${l} but drawn ${size}°`);
+    if (!m && !/^([a-z]|\?)$/.test(l)) out.push(`${q.id}: label ${l}`);
+    if (m && m[1] === val) out.push(`${q.id}: the answer ${l} is a label`); });
+  if (!(f.labels || []).some(l => l && /^([a-z]|\?)$/.test(l))) out.push(`${q.id}: no unknown angle`);
+  return out; };
 const figBad = figs.flatMap(q => { try { const s = app.renderFig(q.fig), alt = app.figAlt(q.fig) || "", raw = q.mc ? q.mc[MCL.indexOf(q.a)] : q.a;
-    const ans = strip(String(raw)).replace(/ ?(%|°C)$/, "");
+    const ans = strip(String(raw)).replace(/ ?(%|°C|°| (m|km|cm|mm|kg|g|L|mL|s))$/, "");
     const out = []; if (!/<svg|<table/.test(s) || /NaN|undefined/.test(s)) out.push(`${q.id}: not drawn`);
-    if (new RegExp("(^|[^\\d.])" + ans.replace(/[.$/]/g, "\\$&") + "(?![\\d])").test(alt.replace(/−/g, "-").replace(/^-/, "")) && !q.q.includes(ans)) out.push(`${q.id}: the answer ${ans} is in the alt text`);
+    const altD = alt.replace(/\b(ray|vertex|side) \d+|with \d+ sides/g, "x").replace(/−/g, "-").replace(/^-/, "");   // ray, side and vertex numbers are names, not values
+    const named = q.fig.t === "grid" && (q.fig.pts || []).some(p => p.n === ans);                          // a point's letter is data on its grid
+    if (!named && new RegExp("(^|[^\\d.\\w])" + ans.replace(/[.$/()]/g, "\\$&") + "(?![\\d\\w]|\\.\\d)").test(altD) && !q.q.includes(ans)) out.push(`${q.id}: the answer ${ans} is in the alt text`);
+    if (q.fig.t === "grid" && !(q.fig.read && q.fig.need === "R" && /Use the grid/.test(q.q) && q.fig.pts.every(p => p.l === p.n && /^[A-Z]$/.test(p.n)))) out.push(`${q.id}: a grid that is not a REQUIRED "Use the grid" figure with letter-only point labels`);
+    if (q.fig.t === "angpoint") out.push(...angBad(q));
     if (!/^(R|H)$/.test(q.fig.need)) out.push(`${q.id}: need ${q.fig.need}`);
     return out; } catch (e) { return [`${q.id}: ${e.message}`]; } });
-const FT = ["numberline", "squares", "fraction"];
+const FT = ["numberline", "squares", "fraction", "grid", "angpoint", "rectilinear", "ruler", "polygon", "gridmap"];
 const byT = FT.map(t => [t, figs.filter(q => q.fig.t === t).length]).filter(([, n]) => n);
-ok(figs.length >= 3 && figs.every(q => FT.includes(q.fig.t)) && !figBad.length, `figures: ${figs.length} figures of existing types only (${byT.map(([t, n]) => t + " " + n).join(", ")}), each drawn with no error, R or H, the answer not in its alt text` + (figBad.length ? " — " + figBad.join("; ") : ""));
+ok(figs.length >= 3 && figs.every(q => FT.includes(q.fig.t)) && !figBad.length, `figures: ${figs.length} figures of existing types only (${byT.map(([t, n]) => t + " " + n).join(", ")}), each drawn with no error, R or H, the answer not in its alt text; every grid a REQUIRED "Use the grid" figure with letter-only labels; every angle to scale, the unknown a letter or "?"` + (figBad.length ? " — " + figBad.join("; ") : ""));
+const figCheck = q => { try { const alt = app.figAlt(q.fig) || ""; return q.fig.t === "angpoint" ? angBad(q).length > 0
+  : q.fig.t === "grid" ? !q.fig.pts.every(p => p.l === p.n && /^[A-Z]$/.test(p.n)) || /\(\d|\d\)/.test(alt) : false; } catch (e) { return true; } };
 // ---------- deliberate faults
 const clone = () => JSON.parse(JSON.stringify(U));
 const f1 = clone(); f1[0].questionPool[1].q = f1[0].questionPool[0].q; f1[0].questionPool[1].id = f1[0].questionPool[0].id;
@@ -220,5 +264,12 @@ ok(!countsOk(f4), "deliberate fault: a wrong level count is caught");
 { const b = boot(code.replace("strictPercent:true,", "")); new Function("registerCourseContent", CONTENT)(b.A.registerCourseContent); b.A.useCourse(b.A.courseById("s3"));
   const q = b.A.CHAPTERS.flatMap(u => u.questionPool).find(x => x.a === "0.4");
   ok(code.includes("strictPercent:true,") && q && b.A.markAnswer("0.4%", q) === "right", "deliberate fault: without strictPercent \"0.4%\" would be right for 0.4 (the \"%\" rule check above catches it)"); }
+// Phase 3b-2 faults: an unknown angle labelled with its size; a grid point labelled with its coordinates; a changed unit 1-8 question
+{ const f = clone(), q = f[14].questionPool.find(z => z.fig && z.fig.t === "angpoint" && /°$/.test(z.a) && !z.mc), i = q.fig.labels.findIndex(l => l && /^[a-z]$/.test(l));
+  q.fig.labels[i] = q.a; ok(!figCheck(U[14].questionPool.find(z => z.id === q.id)) && figCheck(q), `deliberate fault: a unit 15 figure that labels the unknown angle with its size (${q.a}) is caught`); }
+{ const f = clone(), q = f.flatMap(u => u.questionPool).find(z => z.fig && z.fig.t === "grid"), p = q.fig.pts[0];
+  p.l = `${p.n}(${p.at[0]}, ${p.at[1]})`; ok(figCheck(q), `deliberate fault: a grid figure that labels a point with its coordinates (${p.l}) is caught`); }
+{ const f = unitsOf(CONTENT); f[1].questionPool[0].h += " (changed)";
+  ok(!same18(unitsOf(CONTENT), CONTENT).length && same18(f, CONTENT).join() === "2", "deliberate fault: a changed unit 1–8 question is caught by the units 1–8 check (against a synthetic main: this content)"); }
 done();
 })();
