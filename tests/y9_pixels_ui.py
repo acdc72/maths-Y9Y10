@@ -7,6 +7,9 @@ drawn, or Firebase failed to load), then two frames are drawn. The old fixed wai
 differently between two loads (PR #25's live run and this fix's first live run: 40 pixels, all at button corners in the
 top bar, each off by 1). So when every differing pixel is off by at most 1 level, both pages are screenshot again in fresh
 tabs, up to RETAKES more times, and the pair passes only on an exact match; any larger difference fails at once.
+Phase 3a-3: when this page offers a course that main's page does not yet offer (s2 made ready, before the merge), the
+picker has one more chip here; that course is switched off on this page before the screenshots (so Year 9 itself is
+compared pixel for pixel), and a separate check shows the picker is main's chips plus that course's.
 Usage: python y9_pixels_ui.py [url] [screenshots_dir]"""
 import io, os, subprocess, sys
 from PIL import Image, ImageChops
@@ -26,6 +29,9 @@ for ref in ('origin/main', 'main'):
 if not main_html:
     ok(False, "main's index.html could not be read with git"); print('RESULT 0/1'); sys.exit(1)
 MAIN_URL = url.rstrip('/') + '/__main_copy_2a.html'
+import re
+READY_IDS = lambda html: re.findall(r"\{id:'([a-z0-9]+)',[^}]*?ready:true", html)
+main_ready = READY_IDS(main_html.decode('utf-8'))
 SEED = "(()=>{let s=12345;Math.random=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};window.__reseed=n=>{s=n;};})()"
 SCREENS = [('home', "goHome()"), ('practice', "__reseed(99);openChapter(Y9_CHAPTERS?Y9_CHAPTERS[0]:CHAPTERS[0]);switchTab('practice')"), ('me', "openMe()")]
 # Resolves 'ready' once the page is in its final state, or 'timeout' after cap ms (the upper limit).
@@ -54,6 +60,12 @@ def grab(b, page_url, w, hgt, scheme):
     ctx.route(MAIN_URL, lambda r: r.fulfill(status=200, body=main_html, content_type='text/html; charset=utf-8'))
     pg = ctx.new_page(); pg.goto(page_url); pg.evaluate('localStorage.clear()'); pg.reload(); settle(pg, LOAD_CAP, f'{page_url} {w}px {scheme} load')
     out = {}
+    if page_url != MAIN_URL:   # Phase 3a-3: a course that main does not offer yet is switched off here (the picker is checked on its own)
+        extra = pg.evaluate("ids=>COURSES.filter(c=>c.ready&&!ids.includes(c.id)).map(c=>c.id)", main_ready)
+        out['picker'] = pg.evaluate("[...document.querySelectorAll('#coursePick [data-course]')].map(b=>b.dataset.course+':'+b.textContent)")
+        out['extra'] = extra
+        if extra: pg.evaluate("ids=>{COURSES.forEach(c=>{if(ids.includes(c.id))c.ready=false;});renderHome();}", extra); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} extra off')
+    else: out['picker'] = pg.evaluate("[...document.querySelectorAll('#coursePick [data-course]')].map(b=>b.dataset.course+':'+b.textContent)")
     for name, js in SCREENS:
         pg.evaluate(js.replace('Y9_CHAPTERS?', "typeof Y9_CHAPTERS!=='undefined'?")); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} {name}'); pg.evaluate('window.scrollTo(0,0)'); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} {name} scroll')
         out[name] = pg.screenshot(full_page=True, animations='disabled')
@@ -63,6 +75,9 @@ with sync_playwright() as p:
     for dev, w, hgt in DEVICES:
         for scheme in ['light', 'dark']:
             here, main = grab(b, url, w, hgt, scheme), grab(b, MAIN_URL, w, hgt, scheme)
+            if here['extra']:
+                ok(here['picker'][:len(main['picker'])] == main['picker'] and [x.split(':')[0] for x in here['picker'][len(main['picker']):]] == here['extra'],
+                   f'{dev}/{scheme}: the picker is main\'s ({", ".join(main["picker"])}) plus {", ".join(here["picker"][len(main["picker"]):])} (switched off for the pixel comparison)')
             for name, _ in SCREENS:
                 tries = 0
                 while True:

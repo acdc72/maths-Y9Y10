@@ -3,6 +3,37 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 3a-3: Stage 2 course, units 17–23, figure swaps, s2 visible — branch `feature/stage2-3a3`
+- **Units 17–23** of the Stage 2 course (`content/s2.js`, written only by `python tests/sympy_s2_bank.py --write`):
+  17 Objects, models and nets, 18 Capacity and volume, 19 Mass, 20 Time, 21 Collecting data and drawing graphs, 22
+  Reading tables, dot plots and column graphs, 23 Chance experiments. 154 new questions (506 in all), 8 L1 + 8 L2 + 6 L3
+  a unit, every L3 multiple choice with 5 options from real mistakes, 3–4 Summary cards a unit, the map's "In scope"
+  and "Check notes" followed (volume by counting cubes, "one and a half kg" style in unit 19, no two-step chance
+  experiment, rulers 10 cm or shorter). 64 new figures of existing types (cubes, nets, jugs, dials, clocks, picture
+  and column graphs, dot plots, tables, two-way tables, spinners). New strategy tags from the map: "Balance
+  reasoning", "Read the scale", "Find the missing value", "Use the fraction" (23 in all).
+- **Figure swaps in units 11 and 14:** 3 length questions became ruler questions (one object from 2 cm) and the 4
+  words-only symmetry questions became polygons with dashed lines, each at its old level and place (`replaces` in the
+  generator). Their 7 old IDs are gone; the old → new list is "3a-3 changes" in `docs/s2-questions-review.md`, and the
+  s2 ID tests allow exactly these. No other unit 1–16 question, key, hint or card changed.
+- **Key spread:** each of A–E is the key 20–36 times over the 138 L3 questions (A 26, B 29, C 29, D 28, E 26); units
+  1–16 keep their keys.
+- **Marking (s2 only, `docs/marking-3a3.md`):** `strictUnits` also reads capacity, mass, volume and time units, and the
+  typed amount must match an alt in the same unit ("350 L" for 350 mL, "120 hours" for 120 minutes and "6 cm" for
+  6 cm³ are "Check the unit."); a clock time in words ("3 o'clock", "half past 7") is right when it is one of the
+  question's own alts. Year 9 and s4 unchanged (marking-diff 0 changes; 73 894 Year 9, bank and s4 pairs marked as on
+  main).
+- **s2 is visible:** `ready: true`. It is in the course picker as "Years 3–4", opens from a saved course, syncs and
+  counts in the daily goal like s4. `keypad: false` stays; firestore.rules and indexes unchanged.
+- **Tests:** `sympy_s2_bank.py` 35 checks (3 new faults: an unlisted unit 14 change, a replacement without `replaces`,
+  every unit 17–23 key E); `s2-bank.test.js` 39 (visible course, 23 units, replacements, strict units for the new
+  kinds, time and chance forms, figure readings); `s2_ui.py` 192 (picker, start-up, daily goal, new typed forms, every
+  s2 figure screenshot at 320 px light and dark); `course-layer.test.js`, `course_ui.py`, `s4_ui.py`,
+  `figure_labels_ui.py`, `figures-2b4.test.js` and `y9_pixels_ui.py` updated for a third ready course (Year 9 still
+  pixel-identical to main with the new chip switched off; the picker checked on its own). Local full run: 69 of 69 suites passed.
+- **Docs:** `docs/s2-questions-review.md` (3a-3 sections, "Figure gaps (3a-3)", generated part for 23 units and the
+  replacements), new `docs/marking-3a3.md`, `docs/courses-design.md` 3.3, README, CLAUDE.md, tests/README.
+
 ## 2026-12-13 — Phase 2b-4: ruler, jug, kitchen scale and symmetry lines (engine only) — PR #33, branch `feature/figures-2b4`
 - **Three new figure types and dashed lines on a polygon** for `renderFig` (`docs/figures-2b4.md`). No question uses
   them yet; no question, ID, version or marking changes.

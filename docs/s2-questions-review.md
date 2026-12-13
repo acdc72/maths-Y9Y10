@@ -1,7 +1,8 @@
 # Stage 2 (Years 3–4) questions — review list
 
-Branches `feature/stage2-3a1` (Phase 3a-1, units 1–8, PR #31) and `feature/stage2-3a2` (Phase 3a-2, units 9–16). This
-file lists every question of the s2 course for the repo owner to solve by hand. Everything below the "generated" line is
+Branches `feature/stage2-3a1` (Phase 3a-1, units 1–8, PR #31), `feature/stage2-3a2` (Phase 3a-2, units 9–16, PR #32)
+and `feature/stage2-3a3` (Phase 3a-3, units 17–23, the figure swaps of units 11 and 14, s2 visible). This file lists
+every question of the s2 course for the repo owner to solve by hand. Everything below the "generated" line is
 written by `python tests/sympy_s2_bank.py --write`; edit the generator, never this part.
 
 ## Source and scope
@@ -14,8 +15,13 @@ written by `python tests/sympy_s2_bank.py --write`; edit the generator, never th
   algebra), then length, grid maps, angles, shapes and their features, combining and moving shapes, and area
   (Measurement and space). Units 1–8 are unchanged: every question, answer, option, key, hint and card is byte-identical
   (checked against main by `tests/sympy_s2_bank.py` and `tests/s2-bank.test.js`).
-- **Phase 3a-3:** units 17–23. All 23 unit numbers and titles are fixed (the table below), so a unit's number never
-  changes.
+- **Phase 3a-3:** units 17–23: objects, models and nets, capacity and volume, mass, time (Measurement and space), then
+  collecting data and drawing graphs, reading tables, dot plots and column graphs, and chance experiments (Statistics
+  and probability). All 23 unit numbers and titles are fixed (the table below), so a unit's number never changes. Units
+  1–16 are unchanged but for the 7 figure swaps listed in the generated "3a-3 changes" (3 ruler questions in unit 11, 4
+  lines-of-symmetry questions in unit 14); every other question, answer, option, key, hint and card of units 1–16 is
+  byte-identical to main (checked by `tests/sympy_s2_bank.py` and `tests/s2-bank.test.js`). s2 is now offered: it is in
+  the course picker, opens at start-up from a saved course, syncs and counts in the daily goal like s4.
 - **Parts and years:** each unit has the map's part: A = Year 3, B = Year 4, A/B = both (shown on the unit card as
   "Year 3", "Year 4" or "Years 3–4"). The map's check notes are followed: unit 6 (Part A) uses only the facts of 2, 4,
   5 and 10; all facts to 10 × 10 are in unit 7 (Part B); unit 14 is Part A (features and lines of symmetry) and has no
@@ -23,7 +29,12 @@ written by `python tests/sympy_s2_bank.py --write`; edit the generator, never th
 - **In scope only** (the map's "In scope" column): unit 9 uses halves, thirds, quarters and fifths; unit 10 adds eighths,
   sixths and tenths by halving, and quantities above 1; unit 11 uses m, cm and mm only (no km); unit 13 compares angles
   with a right angle and names acute, obtuse and straight angles, with no degrees; unit 16 counts squares, cm² and m²
-  (rows × squares in a row, no formula).
+  (rows × squares in a row, no formula). 3a-3: unit 18 uses L and mL, and volume only by counting 1 cm³ cubes; unit 19
+  uses kg and g, with "one and a half kilograms", "a quarter of a kilogram" and "three quarters of a kilogram" in words
+  (the map's note: fractions of a kg 1/2, 1/4, 3/4); unit 20 reads analogue and digital times and works with hours,
+  minutes and seconds and durations; unit 21 draws and reads graphs with a given scale (a picture graph's key, a column
+  graph's steps); unit 23 lists outcomes, records and compares results and uses the chance words, with no two-step
+  experiment. Every ruler is 10 cm or shorter (L1, and every ruler with mm marks).
 - **No NESA wording** and no NESA sample-test questions. Made-up first names from many backgrounds, Australian spelling
   (metres, centimetres), dollars and cents written $7.45. Every number of 4 or more digits is written with a thin space
   that never breaks a line (U+202F, narrow no-break space: 4 307, 36 450), everywhere in this course. (A plain thin
@@ -45,15 +56,21 @@ written by `python tests/sympy_s2_bank.py --write`; edit the generator, never th
   computed from a real mistake (shown in brackets below), and all 5 are different. Numeric options are listed in order
   (smallest first or largest first); text options keep their written order with the right one moved. The hint is a
   worked solution that ends with the right letter.
-- **Key spread:** each letter is the key 12 to 26 times across the 96 L3 questions of units 1–16. The keys of units 1–8
-  are placed first, on their own, exactly as in 3a-1 (A 7, B 11, C 11, D 12, E 7); units 9–16 are then balanced on top
-  of them, so no unit 1–8 key moved. The counts are in the generated part below.
+- **Key spread:** each letter is the key 20 to 36 times across the 138 L3 questions of units 1–23 (3a-3; before it, 12
+  to 26 across the 96 of units 1–16). The keys of units 1–8 are placed first, on their own, exactly as in 3a-1 (A 7, B
+  11, C 11, D 12, E 7); units 9–16 are then placed as in 3a-2, with the replaced questions still in their old places, so
+  no unit 1–16 key moved; last, the 2 new L3 questions of unit 14 and units 17–23 are balanced on top. The counts are in
+  the generated part below.
 - **Strategies:** every question has one of 19 tags: the 12 of the map's "Levels and strategies" sheet, the map's three
   unit strategies "Number line" (unit 3 number lines and decimal ordering; unit 9 and 10 fraction lines), "Think about
   the remainder" (sharing with a remainder) and "Scaling" ("$3 for 4" rates; unit 16 doubling a side), and "Work step by
   step" (a forward two-step question), and (PR #32 review) the map's unit strategies of units 10, 13 and 14: "Use the
   same-size whole", "Visualise" and "Count systematically". Before that review these questions had stand-in tags; the
-  30 retags are in the table "PR #32 review: retags" below.
+  30 retags are in the table "PR #32 review: retags" below. 3a-3 adds four of the map's unit strategies as new tags (23
+  in all): "Balance reasoning" (unit 19), "Read the scale" (units 18–22: jugs, dials, clocks, graph keys and scales),
+  "Find the missing value" (unit 22) and "Use the fraction" (unit 23). Unit 17's "Visualise" and unit 18's "Count in
+  layers" were already tags. Unit 20's map strategy "Work forward step by step" is the existing tag "Work step by step"
+  (the same idea; a second tag for it would split one strategy in two).
 
 ## Answers students type
 
@@ -91,14 +108,30 @@ Checked with the app's `markAnswer` for every question (`python tests/sympy_s2_b
   tenths also in words: "three quarters", "three-quarters", "two fifths"; a unit fraction also "a third", "a quarter".
   "What is each piece called?" also takes 1/2, "one half" and "one-half";
 - **turns (PR #32 review):** "half turn", "half-turn", "1/2 turn" and "a 1/2 turn" for a half turn (unit 15 L2) and
-  for the minute hand's 1/2 of a full turn (unit 13 L1).
+  for the minute hand's 1/2 of a full turn (unit 13 L1);
+- **capacity and mass (3a-3):** with and without the unit and the space, and the unit in words and US spelling: 350 mL,
+  350ml, 350, 350 millilitres, 350 milliliters; 3.5 kg, 3.5kg, 3.5 kilograms. When the question names the unit ("in
+  millilitres", "How many grams …") only that unit is accepted; when it does not, the other unit and the mixed form are
+  alts too (3.5 kg: 3 1/2 kg, 3 500 g; 350 mL: 0.35 L; 1 250 mL: 1.25 L and 1 L 250 mL where the question allows it);
+- **volume (3a-3):** 6 cm³, 6 cm3, 6, 6 cubic cm, 6 cubic centimetres, 6 cubic centimeters, 6 cubes;
+- **durations (3a-3):** 120 minutes, 120 min, 120 mins, 120; 60 seconds, 60 s, 60 sec, 60 secs; 24 hours, 24 h, 24 hr,
+  24 hrs; a duration in hours and minutes "1 h 40 min", "1 hour 40 minutes", "1 hr 40 mins", and "100 minutes" or
+  "100 min" when the question does not ask for minutes only;
+- **clock times (3a-3, `kind: "time"`):** 4:30 pm, 4.30 pm, 4:30pm, 16:30 (a time without am/pm gets the existing
+  "am or pm?" reply where the answer has one); 3:00 also "3 o'clock", "three o'clock" (with or without the apostrophe);
+  7:30 also "half past 7", "half past seven"; 10:15 also "quarter past 10", "a quarter past ten". The L1 that asks for a
+  digital time (8:45) takes no words;
+- **chance words (3a-3, `kind: "word"`):** certain, likely, unlikely, impossible, equally likely, even chance, each with
+  and without "it is" or "it's"; "equally likely" and "even chance" accept each other.
 
 Every form above is accepted through alts where the marking does not read it alone (".7", "12 cm2", "12 squares",
 "2 m 45 cm", "35 centimetres"). **One marking change (PR #32 review): strict units for s2.** The marking takes the unit
 off before it compares, so "35 m" was right for an answer of 35 cm. The course setting `strictUnits: true` (s2 only)
 now makes a typed length or area unit count: it must be the answer's or an alt's unit, or the answer is wrong with
 "Check the unit.". A bare number is marked as before; Year 9 and s4 are unchanged. The rule, the 21 questions whose
-wrong unit was right before, and the before/after examples are in `docs/marking-3a2.md`.
+wrong unit was right before, and the before/after examples are in `docs/marking-3a2.md`. **3a-3 extends it** to
+capacity, mass, volume and time units, and lets a clock time be typed in words where the question has word alts; both
+changes and the questions they affect are in `docs/marking-3a3.md`.
 
 ## Screen
 
@@ -107,7 +140,16 @@ s2 has `keypad: false` in `COURSES`: its Practice and Review mistakes cards show
 
 ## Figures
 
-Only existing figure types (docs/figures-2b2.md, docs/figures-2b3.md): 36 figures in all, 3 from 3a-1 and 33 from 3a-2:
+**3a-3:** 107 figures in all: the 36 below, 3 rulers and 4 polygons with dashed lines in units 11 and 14 (the swaps),
+and 64 in units 17–23: 9 cube models, 3 nets, 5 measuring jugs, 5 kitchen scale dials, 6 clocks, 5 picture graphs, 9
+column graphs, 9 dot plots, 8 tables, 3 two-way tables and 2 spinners (fraction circles). All are existing types (the
+measuring ones from docs/figures-2b4.md). A reading is data (docs/figures-2b4.md): a question that asks for a jug's
+level, a dial's reading, a bar's value or a table cell has that reading in the alt text. A regular polygon's alt text
+says its number of sides; for the hexagon and pentagon swaps that number is the shape the question names, not a worked
+answer (the owner asked for these figures; see "3a-3 decisions"). The unit 20 L3 clock shows 4:40, not 4:50: a minute
+hand on 10 or 11 crosses that two-digit number in the wide-font check.
+
+Before 3a-3: only existing figure types (docs/figures-2b2.md, docs/figures-2b3.md): 36 figures in all, 3 from 3a-1 and 33 from 3a-2:
 7 number lines (3 in unit 3; 4 in units 9 and 10, in fractions and mixed numbers), 2 fraction models, 6 grid maps,
 4 angle figures, 3 clocks, 2 regular polygons and 12 squares grids. The answer is never a printed tick number, a label,
 a marked cell or in the alt text. Two exceptions are by design: a clock's numbers are its scale (docs/figures-2b2.md
@@ -173,6 +215,37 @@ built in this PR.
 | 15 | L1 "Which letter looks the same after a half turn: Z, E or K?", L3 the six letters (words only) | letters as shapes | capital letters drawn as stroke shapes (not font text), with an optional half-turned or flipped copy beside each |
 | 15 | L3 "Two equal right-angled triangles … joined along a full side. Which shape can they NOT make?" (words only) | two polygons in one figure | a `polygon` figure with 2 or more shapes, each with its own points and tint, able to share a side |
 
+## 3a-3 decisions
+
+- **Replacements:** the 7 questions in "3a-3 changes" (generated below) get new IDs. s2 has never been offered, so no
+  student has progress on the old IDs. The s2 ID tests now allow exactly these: every other ID on main is still here,
+  each listed old ID is gone and its new ID is here, and the test passes before and after the merge.
+- **Unit 14 L3:** the rhombus riddle became "How many of the dashed lines are lines of symmetry?" (3 dashed lines on a
+  rhombus: 2 are) and the hexagon question "The dashed lines are 3 of the lines of symmetry … How many altogether?" (6).
+  Both stay multiple choice with 5 options from real mistakes. The rectangle L1 asks whether a dashed diagonal is a line
+  of symmetry (no); the pentagon L2 shows 2 of its lines and asks how many more (3).
+- **Unit 11:** the pencil/crayon question now reads both lengths off one ruler (8 cm and 5 cm, from 0); "Write 700 cm in
+  metres" became "How long is the leaf?" (0 to 6 cm); the three pieces of wood became an eraser from 2 cm to 6.5 cm on a
+  ruler with mm marks, answered in millimetres (45 mm). Every ruler is 10 cm long.
+- **Unit 20:** "Work forward step by step" is tagged "Work step by step" (see Strategies).
+- **Strict time units:** beyond the brief, s2 also checks time units (s, min, h and the words), so "120 hours" for 120
+  minutes is "Check the unit." like "120 m" (docs/marking-3a3.md).
+- **Unit 21 L3 halfway bar:** a column ending halfway between two grid lines needs a bar between lines, which the
+  column graph does not draw (every value sits on a grid line, docs/figures-2b.md); the question gives the bar in words.
+
+## Figure gaps (3a-3)
+
+These questions were written without the figure they would need, because no figure type draws it. No new figure type is
+built in this PR.
+
+| Unit | Question | Missing figure | What it would need |
+|---|---|---|---|
+| 17 | the pyramid questions (faces, vertices, straws and balls of clay) | a pyramid as a solid | a `solid` kind for a square or triangular pyramid (the nets are drawn with `net` instead) |
+| 19 | L2 "3 blocks that are all the same balance a 900 g mass" and the L3 balance riddles | a balance scale | a two-pan balance with objects and masses on each pan, level or tipped |
+| 21 | L1 and L2 tally questions ("3 groups of 5 and 4 more marks") | a tally chart | tally marks in groups of 5 (4 strokes and a cross-stroke), one row per category |
+| 21 | L3 "a bar ends halfway between two grid lines" | a column between grid lines | a column graph value between two grid lines (now every value sits on one) |
+| 23 | spinners with letters or colours ("5 equal parts with the letters A, B, …", red and blue parts) | a labelled spinner | a circle in equal parts, each with its own letter, number or colour name, and a pointer |
+
 <!-- generated by tests/sympy_s2_bank.py --write: everything below this line -->
 
 ## Units
@@ -195,21 +268,37 @@ built in this PR.
 | 14 | Shapes and their features | MA2-2DS-01 | A | Year 3 | 3a-2 | yes |
 | 15 | Combining, splitting and moving shapes | MA2-2DS-02 | A/B | Years 3–4 | 3a-2 | yes |
 | 16 | Area | MA2-2DS-03 | A/B | Years 3–4 | 3a-2 | yes |
-| 17 | Objects, models and nets | MA2-3DS-01 | A/B | Years 3–4 | 3a-3 | no |
-| 18 | Capacity and volume | MA2-3DS-02 | A/B | Years 3–4 | 3a-3 | no |
-| 19 | Mass | MA2-NSM-01 | A/B | Years 3–4 | 3a-3 | no |
-| 20 | Time | MA2-NSM-02 | A/B | Years 3–4 | 3a-3 | no |
-| 21 | Collecting data and drawing graphs | MA2-DATA-01 | A/B | Years 3–4 | 3a-3 | no |
-| 22 | Reading tables, dot plots and column graphs | MA2-DATA-02 | A/B | Years 3–4 | 3a-3 | no |
-| 23 | Chance experiments | MA2-CHAN-01 | A/B | Years 3–4 | 3a-3 | no |
+| 17 | Objects, models and nets | MA2-3DS-01 | A/B | Years 3–4 | 3a-3 | yes |
+| 18 | Capacity and volume | MA2-3DS-02 | A/B | Years 3–4 | 3a-3 | yes |
+| 19 | Mass | MA2-NSM-01 | A/B | Years 3–4 | 3a-3 | yes |
+| 20 | Time | MA2-NSM-02 | A/B | Years 3–4 | 3a-3 | yes |
+| 21 | Collecting data and drawing graphs | MA2-DATA-01 | A/B | Years 3–4 | 3a-3 | yes |
+| 22 | Reading tables, dot plots and column graphs | MA2-DATA-02 | A/B | Years 3–4 | 3a-3 | yes |
+| 23 | Chance experiments | MA2-CHAN-01 | A/B | Years 3–4 | 3a-3 | yes |
+
+## 3a-3 changes
+
+7 questions of units 11 and 14 were replaced by figure questions of the same level (Phase 3a-3: a ruler in unit 11, dashed lines on a
+polygon in unit 14). They were on main, but s2 had never been shown to a student, so a new ID loses no progress. Each new question
+takes the old one's place in its unit; the old ID is gone and no other unit 1–16 question changed (checked against origin/main).
+
+| Old → new | Unit | Level | Old question | New question | Answer | Figure |
+|---|---|---|---|---|---|---|
+| `s2-00vqo6x` → `s2-023l91f` | 11 | L1 | A pencil is 15 cm long. A crayon is 9 cm long. How much longer is the pencil? | How much longer is the pencil than the crayon? | 3 cm | ruler 0 to 10 cm; Pencil from 0 to 8 cm, Crayon from 0 to 5 cm (REQUIRED) |
+| `s2-1eqgo4b` → `s2-0vbn7n0` | 11 | L1 | Write 700 cm in metres. | How long is the leaf, in centimetres? | 6 cm | ruler 0 to 10 cm; Leaf from 0 to 6 cm (REQUIRED) |
+| `s2-0tgfeai` → `s2-0u70tnk` | 11 | L2 | Three pieces of wood are 45 cm, 30 cm and 25 cm long. They are put end to end. How long are they altogether, in metres? | How long is the eraser, in millimetres? | 45 mm | ruler 0 to 10 cm with mm marks; Eraser from 2 to 6.5 cm (REQUIRED) |
+| `s2-08sjb05` → `s2-1h03xhh` | 14 | L1 | How many lines of symmetry does a rectangle that is not a square have? | Is the dashed line a line of symmetry of rectangle ABCD? | no | polygon ABCD, 4 sides; dashed lines v1–v3 (v: a vertex, m: the midpoint of a side) (REQUIRED) |
+| `s2-1vctqle` → `s2-04fjsd7` | 14 | L2 | How many lines of symmetry does a regular pentagon have? | Two lines of symmetry of this regular pentagon are drawn dashed. How many more lines of symmetry does it have? | 3 | regular polygon, 5 sides, no labels; dashed lines v0–m2, v1–m3 (v: a vertex, m: the midpoint of a side) (REQUIRED) |
+| `s2-0uvzze2` → `s2-0xnm79h` | 14 | L3 | I have 4 sides. I have exactly 2 lines of symmetry and no right angles. What am I? | Rhombus ABCD has 3 dashed lines: AC, BD, and a line through the middles of sides AB and CD. How many of the dashed lines are lines of symmetry? | C: 2 | polygon ABCD, 4 sides; dashed lines v0–v2, v1–v3, m0–m2 (v: a vertex, m: the midpoint of a side) (REQUIRED) |
+| `s2-0hrcnx8` → `s2-17x8g2y` | 14 | L3 | How many lines of symmetry does a regular hexagon have? | The dashed lines are 3 of the lines of symmetry of this regular hexagon. How many lines of symmetry does it have altogether? | C: 6 | regular polygon, 6 sides, no labels; dashed lines v0–v3, v1–v4, v2–v5 (v: a vertex, m: the midpoint of a side) (REQUIRED) |
 
 ## Questions
 
-352 questions in 16 units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the
+506 questions in 23 units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the
 question's numbers in tests/sympy_s2_bank.py and parsed back to the same value. Every L3 question is multiple choice;
 the key is in bold and each wrong option shows the mistake it comes from.
 
-L3 keys: A 18, B 21, C 19, D 21, E 17 (units 1–8: A 7, B 11, C 11, D 12, E 7; units 9–16: A 11, B 10, C 8, D 9, E 10).
+L3 keys: A 26, B 29, C 29, D 28, E 26 (units 1–8: A 7, B 11, C 11, D 12, E 7; units 9–16: A 10, B 9, C 10, D 9, E 10; units 17–23: A 9, B 9, C 8, D 7, E 9).
 
 ### Unit 1 Whole numbers to 9 999 (MA2-RN-01, Part A, Year 3)
 
@@ -1846,19 +1935,21 @@ Summary cards: Metres, centimetres and millimetres; Changing metres to centimetr
 - **Alts:** metres, metre
 - **Hint:** A football field is very long. Millimetres and centimetres are too small. Use metres (m).
 
-#### `s2-00vqo6x` · L1 · Bar model
+#### `s2-023l91f` · L1 · Read the scale
 
-- **Question:** A pencil is 15 cm long. A crayon is 9 cm long. How much longer is the pencil?
+- **Question:** How much longer is the pencil than the crayon?
+- **Answer:** 3 cm
+- **Alts:** 3cm, 3, 3 centimetres, 3 centimeters
+- **Figure:** ruler 0 to 10 cm; Pencil from 0 to 8 cm, Crayon from 0 to 5 cm (REQUIRED)
+- **Hint:** Both start at 0 on the ruler. The pencil ends at 8 cm and the crayon ends at 5 cm. 8 − 5 = 3 cm longer.
+
+#### `s2-0vbn7n0` · L1 · Read the scale
+
+- **Question:** How long is the leaf, in centimetres?
 - **Answer:** 6 cm
 - **Alts:** 6cm, 6, 6 centimetres, 6 centimeters
-- **Hint:** Find the difference. 15 − 9 = 6. The pencil is 6 cm longer.
-
-#### `s2-1eqgo4b` · L1 · Convert units first
-
-- **Question:** Write 700 cm in metres.
-- **Answer:** 7 m
-- **Alts:** 7m, 7, 7 metres, 7 meters
-- **Hint:** 100 cm = 1 m. 700 ÷ 100 = 7, so 700 cm = 7 m.
+- **Figure:** ruler 0 to 10 cm; Leaf from 0 to 6 cm (REQUIRED)
+- **Hint:** The leaf starts at 0. Its other end is at 6 on the ruler. So the leaf is 6 cm long.
 
 #### `s2-058mgp2` · L2 · Convert units first
 
@@ -1902,12 +1993,13 @@ Summary cards: Metres, centimetres and millimetres; Changing metres to centimetr
 - **Alts:** 2.45m, 2.45, 2.45 metres, 2.45 meters, 2 m 45 cm, 2m 45cm, 2 metres 45 centimetres, 2 meters 45 centimeters
 - **Hint:** 200 cm = 2 m and 45 cm = 0.45 m. So 245 cm = 2.45 m.
 
-#### `s2-0tgfeai` · L2 · Convert units first
+#### `s2-0u70tnk` · L2 · Read the scale
 
-- **Question:** Three pieces of wood are 45 cm, 30 cm and 25 cm long. They are put end to end. How long are they altogether, in metres?
-- **Answer:** 1 m
-- **Alts:** 1m, 1, 1 metre, 1 meter
-- **Hint:** 45 + 30 + 25 = 100 cm. 100 cm = 1 m.
+- **Question:** How long is the eraser, in millimetres?
+- **Answer:** 45 mm
+- **Alts:** 45mm, 45, 45 millimetres, 45 millimeters
+- **Figure:** ruler 0 to 10 cm with mm marks; Eraser from 2 to 6.5 cm (REQUIRED)
+- **Hint:** The eraser does not start at 0: it starts at 2 cm. It ends at 6.5 cm, and 6.5 − 2 = 4.5 cm. 4.5 cm = 4.5 × 10 = 45 mm.
 
 #### `s2-0268hjs` · L2 · Convert units first
 
@@ -2319,12 +2411,13 @@ Summary cards: Naming shapes by their sides; Special quadrilaterals; Parallel si
 - **Alts:** a square, squares
 - **Hint:** 4 equal sides and 4 right angles: that is a square.
 
-#### `s2-08sjb05` · L1 · Count in layers / Visualise
+#### `s2-1h03xhh` · L1 · Count in layers / Visualise
 
-- **Question:** How many lines of symmetry does a rectangle that is not a square have?
-- **Answer:** 2
-- **Alts:** 2 line, 2 lines, 2 line of symmetry, 2 lines of symmetry
-- **Hint:** Fold it top to bottom: the halves match. Fold it left to right: they match. Folding along a diagonal does not match. So it has 2 lines of symmetry.
+- **Question:** Is the dashed line a line of symmetry of rectangle ABCD?
+- **Answer:** no
+- **Alts:** (none)
+- **Figure:** polygon ABCD, 4 sides; dashed lines v1–v3 (v: a vertex, m: the midpoint of a side) (REQUIRED)
+- **Hint:** Imagine folding the rectangle along the dashed line from B to D. Corner A does not land on corner C: the two halves do not match. So no: this diagonal is not a line of symmetry.
 
 #### `s2-1cade6t` · L1 · Count in layers / Visualise
 
@@ -2377,12 +2470,13 @@ Summary cards: Naming shapes by their sides; Special quadrilaterals; Parallel si
 - **Figure:** regular polygon, 6 sides, no labels (HELPFUL)
 - **Hint:** Each side of a regular hexagon is parallel to the side opposite it. 6 sides make 6 ÷ 2 = 3 pairs.
 
-#### `s2-1vctqle` · L2 · Count in layers / Visualise
+#### `s2-04fjsd7` · L2 · Count in layers / Visualise
 
-- **Question:** How many lines of symmetry does a regular pentagon have?
-- **Answer:** 5
-- **Alts:** 5 line, 5 lines, 5 line of symmetry, 5 lines of symmetry
-- **Hint:** Each line goes from a corner to the middle of the opposite side. There are 5 corners, so there are 5 lines of symmetry.
+- **Question:** Two lines of symmetry of this regular pentagon are drawn dashed. How many more lines of symmetry does it have?
+- **Answer:** 3
+- **Alts:** 3 line, 3 lines, 3 more line, 3 more lines, 3 line of symmetry, 3 lines of symmetry
+- **Figure:** regular polygon, 5 sides, no labels; dashed lines v0–m2, v1–m3 (v: a vertex, m: the midpoint of a side) (REQUIRED)
+- **Hint:** A regular pentagon has a line of symmetry from each corner to the middle of the opposite side: 5 lines. 2 of them are drawn. 5 − 2 = 3 more lines.
 
 #### `s2-0f11emc` · L2 · Count systematically
 
@@ -2405,19 +2499,21 @@ Summary cards: Naming shapes by their sides; Special quadrilaterals; Parallel si
 - **Alts:** a square, the square
 - **Hint:** A square has 4 lines of symmetry. A rectangle that is not a square has 2. So the square has more.
 
-#### `s2-0uvzze2` · L3 · Spot the structure
+#### `s2-0xnm79h` · L3 · Spot the structure
 
-- **Question:** I have 4 sides. I have exactly 2 lines of symmetry and no right angles. What am I?
-- **Options:** **A a rhombus** (right) · B a square (a square has 4 lines of symmetry and 4 right angles) · C a rectangle (a rectangle has right angles) · D a kite (a kite has only 1 line of symmetry) · E a parallelogram (a parallelogram (not a rhombus or rectangle) has no line of symmetry)
-- **Answer:** A
-- **Hint:** No right angles: not a square or a rectangle. A kite has 1 line of symmetry and a parallelogram has none. A rhombus folds along both diagonals: 2 lines. So the answer is A: a rhombus.
+- **Question:** Rhombus ABCD has 3 dashed lines: AC, BD, and a line through the middles of sides AB and CD. How many of the dashed lines are lines of symmetry?
+- **Options:** A 0 (thought a shape needs right angles to have a line of symmetry) · B 1 (found only one of the diagonals) · **C 2** (right) · D 3 (thought the line through the middles of two sides folds a rhombus, as it does a rectangle) · E 4 (gave the lines of symmetry of a square)
+- **Answer:** C
+- **Figure:** polygon ABCD, 4 sides; dashed lines v0–v2, v1–v3, m0–m2 (v: a vertex, m: the midpoint of a side) (REQUIRED)
+- **Hint:** Fold along AC: B lands on D. Fold along BD: A lands on C. Both diagonals are lines of symmetry. Fold along the line through the middles of AB and CD: the slanting sides do not match. So 2 of the dashed lines are lines of symmetry. So the answer is C: 2.
 
-#### `s2-0hrcnx8` · L3 · Count in layers / Visualise
+#### `s2-17x8g2y` · L3 · Count in layers / Visualise
 
-- **Question:** How many lines of symmetry does a regular hexagon have?
-- **Options:** A 12 (counted each line twice, once at each end) · **B 6** (right) · C 3 (counted only the lines through opposite corners) · D 2 (counted only the up-and-down and across lines) · E 1 (counted only the up-and-down line)
-- **Answer:** B
-- **Hint:** 3 lines go through opposite corners. 3 lines go through the middles of opposite sides. 3 + 3 = 6 lines of symmetry. So the answer is B: 6.
+- **Question:** The dashed lines are 3 of the lines of symmetry of this regular hexagon. How many lines of symmetry does it have altogether?
+- **Options:** A 3 (counted only the dashed lines) · B 4 (added only the line across the middle) · **C 6** (right) · D 9 (added one line for each side to the 3 dashed lines) · E 12 (counted each line twice, once at each end)
+- **Answer:** C
+- **Figure:** regular polygon, 6 sides, no labels; dashed lines v0–v3, v1–v4, v2–v5 (v: a vertex, m: the midpoint of a side) (REQUIRED)
+- **Hint:** The 3 dashed lines go through opposite corners. 3 more lines go through the middles of opposite sides. 3 + 3 = 6 lines of symmetry. So the answer is C: 6.
 
 #### `s2-0io4wss` · L3 · Work step by step
 
@@ -2774,4 +2870,1174 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 - **Options:** **A a square 5 cm by 5 cm** (right) · B a rectangle 6 cm by 4 cm (thought it is larger because 6 cm is longer than 5 cm) · C a rectangle 9 cm by 2 cm (added the sides: 9 + 2 is the most) · D a rectangle 12 cm by 1 cm (chose the longest side) · E a square 4 cm by 4 cm (picked a square without checking its size)
 - **Answer:** A
 - **Hint:** Work out each area: 5 × 5 = 25, 6 × 4 = 24, 9 × 2 = 18, 12 × 1 = 12, 4 × 4 = 16 (cm²). 25 cm² is the largest: the 5 cm by 5 cm square. So the answer is A: a square 5 cm by 5 cm.
+
+### Unit 17 Objects, models and nets (MA2-3DS-01, Part A/B, Years 3–4)
+
+Summary cards: Faces, edges and vertices; Prisms and pyramids; Nets; Opposite faces of a cube.
+
+#### `s2-1tpqjwp` · L1 · Visualise
+
+- **Question:** How many faces does a rectangular prism have?
+- **Answer:** 6
+- **Alts:** 6 face, 6 faces
+- **Hint:** Top and bottom: 2 faces. Front and back: 2 faces. Left and right: 2 faces. 2 + 2 + 2 = 6 faces.
+
+#### `s2-1f42bx9` · L1 · Visualise
+
+- **Question:** How many vertices (corners) does a cube have?
+- **Answer:** 8
+- **Alts:** 8 vertex, 8 vertices, 8 corner, 8 corners
+- **Hint:** 4 corners on the top face and 4 on the bottom face. 4 + 4 = 8 vertices.
+
+#### `s2-1i73ani` · L1 · Visualise
+
+- **Question:** How many faces does a triangular prism have?
+- **Answer:** 5
+- **Alts:** 5 face, 5 faces
+- **Hint:** 2 triangle ends and 3 rectangles joining them. 2 + 3 = 5 faces.
+
+#### `s2-0a5w22v` · L1 · Spot the structure
+
+- **Question:** A pyramid has a square base. What is it called?
+- **Answer:** square pyramid
+- **Alts:** a square pyramid, square-based pyramid, square based pyramid, a square-based pyramid, a square based pyramid
+- **Hint:** A pyramid is named after the shape of its base. The base is a square, so it is a square pyramid.
+
+#### `s2-0hznx1r` · L1 · Count in layers / Visualise
+
+- **Question:** Every cube in this model rests on the table or on another cube. How many cubes are there?
+- **Answer:** 4
+- **Alts:** 4 cube, 4 cubes
+- **Figure:** unit cubes, stack heights (back row first) 2, 1, 1 (REQUIRED)
+- **Hint:** Count each stack: 2, 1 and 1. 2 + 1 + 1 = 4 cubes.
+
+#### `s2-0wcjhr5` · L1 · Visualise
+
+- **Question:** Which object does this net fold into: a cube or a square pyramid?
+- **Answer:** square pyramid
+- **Alts:** a square pyramid, pyramid, a pyramid
+- **Figure:** net of a square pyramid (REQUIRED)
+- **Hint:** The net has 1 square and 4 triangles. The triangles fold up to meet at a point. It is a square pyramid.
+
+#### `s2-04u5aiy` · L1 · Visualise
+
+- **Question:** How many faces of a square pyramid are triangles?
+- **Answer:** 4
+- **Alts:** 4 face, 4 faces, 4 triangle, 4 triangles
+- **Hint:** The base is a square. One triangle stands on each of its 4 sides. So 4 faces are triangles.
+
+#### `s2-0mskh0g` · L1 · Spot the structure
+
+- **Question:** An object has 2 flat circle faces and one curved surface. Is it a cone, a cylinder or a sphere?
+- **Answer:** cylinder
+- **Alts:** a cylinder
+- **Hint:** A cone has only 1 circle face and a sphere has none. 2 circle faces and a curved surface: a cylinder.
+
+#### `s2-1fu4sab` · L2 · Visualise
+
+- **Question:** Max makes a cube from straws. Each edge is one straw. How many straws does he use?
+- **Answer:** 12
+- **Alts:** 12 straw, 12 straws
+- **Hint:** A cube has 4 edges on the top, 4 on the bottom and 4 going up the sides. 4 + 4 + 4 = 12 straws.
+
+#### `s2-1pr3ge4` · L2 · Visualise
+
+- **Question:** Lena makes a square pyramid from straws and balls of clay. A ball of clay goes at each corner. How many balls of clay does she need?
+- **Answer:** 5
+- **Alts:** 5 ball, 5 balls, 5 ball of clay, 5 balls of clay
+- **Hint:** The square base has 4 corners. The point at the top is 1 more corner. 4 + 1 = 5 balls of clay.
+
+#### `s2-008231w` · L2 · Count in layers / Visualise
+
+- **Question:** Every cube in this model rests on the table or on another cube, and some may be hidden. How many cubes are there?
+- **Answer:** 4
+- **Alts:** 4 cube, 4 cubes
+- **Figure:** unit cubes, stack heights (back row first) 2, 1 / 1, 0 (REQUIRED)
+- **Hint:** Count the stacks from the back: 2 and 1, then 1 at the front. 2 + 1 + 1 = 4 cubes. The cube under the top one is hidden.
+
+#### `s2-0t9qpn2` · L2 · Count in layers / Visualise
+
+- **Question:** How many more cubes would make this model into a large cube 2 cubes long, 2 wide and 2 high?
+- **Answer:** 3
+- **Alts:** 3 cube, 3 cubes
+- **Figure:** unit cubes, stack heights (back row first) 2, 1 / 1, 1 (REQUIRED)
+- **Hint:** A 2 by 2 by 2 cube has 2 × 2 × 2 = 8 cubes. The model has 2 + 1 + 1 + 1 = 5 cubes. 8 − 5 = 3 more cubes.
+
+#### `s2-1wt8vpp` · L2 · Visualise
+
+- **Question:** This net folds into a cube. Which face ends up opposite face A: B, C or E?
+- **Answer:** C
+- **Alts:** face C
+- **Figure:** cube net, faces E, A, B, C, D, F (REQUIRED)
+- **Hint:** A, B, C and D are in a row of 4. Faces two apart in the row end up opposite. A is opposite C.
+
+#### `s2-15i0men` · L2 · Work step by step
+
+- **Question:** A triangular prism and a square pyramid are side by side. How many faces do they have altogether?
+- **Answer:** 10
+- **Alts:** 10 face, 10 faces
+- **Hint:** Triangular prism: 2 triangles + 3 rectangles = 5 faces. Square pyramid: 1 square + 4 triangles = 5 faces. 5 + 5 = 10 faces.
+
+#### `s2-1qrc1yk` · L2 · Work step by step
+
+- **Question:** How many vertices do 2 triangular prisms have altogether?
+- **Answer:** 12
+- **Alts:** 12 vertex, 12 vertices, 12 corner, 12 corners
+- **Hint:** Each triangle end has 3 corners, so one prism has 3 + 3 = 6 vertices. 2 × 6 = 12 vertices.
+
+#### `s2-1rqet6s` · L2 · Visualise
+
+- **Question:** How many more edges than faces does a triangular prism have?
+- **Answer:** 4
+- **Alts:** 4 edge, 4 edges, 4 more edge, 4 more edges
+- **Hint:** Edges: 3 on each triangle end and 3 joining them: 3 + 3 + 3 = 9. Faces: 2 + 3 = 5. 9 − 5 = 4 more edges.
+
+#### `s2-0uvcjfk` · L3 · Visualise
+
+- **Question:** This net folds into a dice. The numbers on opposite faces add up to 7. Which number goes on the face marked ?
+- **Options:** A 6 (used the face at the top) · **B 5** (right) · C 4 (chose the face next to it on the right) · D 3 (chose the face next to it on the left) · E 2 (gave the number on the opposite face, not the one that makes 7 with it)
+- **Answer:** B
+- **Figure:** cube net, faces 1, 2, 3, ?, 4, 6 (REQUIRED)
+- **Hint:** Faces two apart in the row of 4 end up opposite. The ? face is opposite 2. 7 − 2 = 5. So the answer is B: 5.
+
+#### `s2-02fz8lu` · L3 · Count in layers / Visualise
+
+- **Question:** Every cube in this model rests on the table or on another cube. How many cubes are there, counting the hidden ones?
+- **Options:** A 4 (left out the bottom layer) · B 6 (counted only the bottom layer) · C 7 (left out the middle layer) · D 9 (left out the top layer) · **E 10** (right)
+- **Answer:** E
+- **Figure:** unit cubes, stack heights (back row first) 3, 2, 1 / 2, 1, 0 / 1, 0, 0 (REQUIRED)
+- **Hint:** Count in layers. Bottom layer: 6 cubes. Middle layer: 3 cubes. Top layer: 1 cube. 6 + 3 + 1 = 10 cubes. So the answer is E: 10.
+
+#### `s2-1dqp47z` · L3 · Visualise
+
+- **Question:** 4 cubes are joined in a row and put on a table. How many faces of the cubes can you see if you walk all the way round?
+- **Options:** A 12 (forgot the two end faces) · **B 14** (right) · C 18 (counted the faces on the table too) · D 20 (took away only the faces on the table) · E 24 (counted every face of every cube)
+- **Answer:** B
+- **Figure:** unit cubes, stack heights (back row first) 1, 1, 1, 1 (HELPFUL)
+- **Hint:** Top: 4 faces. Front: 4 faces. Back: 4 faces. The two ends: 2 faces. The faces that touch, and the bottoms, are hidden. 4 + 4 + 4 + 2 = 14 faces. So the answer is B: 14.
+
+#### `s2-0rfemnj` · L3 · Spot the structure
+
+- **Question:** A pyramid has a base with 6 sides (a hexagon). How many faces does it have?
+- **Options:** A 12 (gave the number of edges) · B 9 (mixed up a hexagon (6 sides) and an octagon (8 sides)) · C 8 (gave the faces of a hexagonal prism (2 bases)) · **D 7** (right) · E 6 (forgot the base)
+- **Answer:** D
+- **Hint:** One triangle stands on each of the 6 sides of the base. The base is 1 more face. 6 + 1 = 7 faces. So the answer is D: 7.
+
+#### `s2-1efywm0` · L3 · Work step by step
+
+- **Question:** Omar makes a triangular prism from straws and balls of clay: a straw for each edge and a ball for each corner. How many straws and balls does he use altogether?
+- **Options:** A 6 (counted only the balls of clay) · B 9 (counted only the straws) · C 11 (counted faces instead of edges) · **D 15** (right) · E 20 (used the edges and corners of a cube)
+- **Answer:** D
+- **Hint:** Edges: 3 + 3 + 3 = 9 straws. Corners: 3 + 3 = 6 balls. 9 + 6 = 15. So the answer is D: 15.
+
+#### `s2-1skqyxv` · L3 · Spot the structure
+
+- **Question:** On a dice, opposite faces add up to 7. You can see the faces 1, 2 and 3. What is the total of the three faces you cannot see?
+- **Options:** A 6 (added the faces you can see) · B 11 (found only two of the hidden faces) · **C 15** (right) · D 18 (took away only the 3) · E 21 (added all six faces)
+- **Answer:** C
+- **Hint:** The hidden faces are opposite 1, 2 and 3. 7 − 1 = 6, 7 − 2 = 5 and 7 − 3 = 4. 6 + 5 + 4 = 15. So the answer is C: 15.
+
+### Unit 18 Capacity and volume (MA2-3DS-02, Part A/B, Years 3–4)
+
+Summary cards: Litres and millilitres; Reading a measuring jug; Volume in cubic centimetres; Comparing capacities.
+
+#### `s2-1fk7eyo` · L1 · Convert units first
+
+- **Question:** Write 4 L in millilitres.
+- **Answer:** 4 000 mL
+- **Alts:** 4 000mL, 4 000, 4 000 millilitres, 4 000 milliliters, 4000 mL, 4000
+- **Hint:** 1 L = 1 000 mL. 4 × 1 000 = 4 000, so 4 L = 4 000 mL.
+
+#### `s2-1jtj9bu` · L1 · Read the scale
+
+- **Question:** How much water is in the jug, in millilitres?
+- **Answer:** 700 mL
+- **Alts:** 700mL, 700, 700 millilitres, 700 milliliters
+- **Figure:** measuring jug to 1 000 mL, numbered every 200 mL, marks every 100 mL, water at 700 mL (REQUIRED)
+- **Hint:** The numbers go up in 200 mL. There are 2 gaps between them, so each small mark is 100 mL. The water is one mark above 600. 600 + 100 = 700 mL.
+
+#### `s2-0xkzt5s` · L1 · Read the scale
+
+- **Question:** How much water is in this jug?
+- **Answer:** 350 mL
+- **Alts:** 350mL, 350, 350 millilitres, 350 milliliters, 0.35 L, 0.35L, 0.35 litres, 0.35 liters, .35 L
+- **Figure:** measuring jug to 500 mL, numbered every 100 mL, marks every 50 mL, water at 350 mL (REQUIRED)
+- **Hint:** The numbers go up in 100 mL. Each small mark is half of that: 50 mL. The water is halfway between 300 and 400. So there are 350 mL.
+
+#### `s2-1yp3p0n` · L1 · Convert units first
+
+- **Question:** Which unit would you use for the water in a bath: mL or L?
+- **Answer:** L
+- **Alts:** litres, litre, liters, liter
+- **Hint:** A bath holds a lot of water. Millilitres are for small amounts, like a spoonful. Use litres (L).
+
+#### `s2-1joq90y` · L1 · Count in layers / Visualise
+
+- **Question:** Each cube is 1 cm³. What is the volume of this shape?
+- **Answer:** 6 cm³
+- **Alts:** 6 cm3, 6, 6 cubic cm, 6 cubic centimetres, 6 cubic centimeters, 6 cubes
+- **Figure:** unit cubes, stack heights (back row first) 1, 1, 1 / 1, 1, 1 (REQUIRED)
+- **Hint:** There are 2 rows of 3 cubes. 2 × 3 = 6 cubes. The volume is 6 cm³.
+
+#### `s2-0b8sk4e` · L1 · Convert units first
+
+- **Question:** A bottle holds 2 L. A jug holds 1 500 mL. Which holds more: the bottle or the jug?
+- **Answer:** the bottle
+- **Alts:** bottle
+- **Hint:** 2 L = 2 000 mL. 2 000 mL is more than 1 500 mL. The bottle holds more.
+
+#### `s2-0pw86kw` · L1 · Convert units first
+
+- **Question:** Write 3 000 mL in litres.
+- **Answer:** 3 L
+- **Alts:** 3L, 3, 3 litres, 3 liters
+- **Hint:** 1 000 mL = 1 L. 3 000 ÷ 1 000 = 3, so 3 000 mL = 3 L.
+
+#### `s2-06871e0` · L1 · Work step by step
+
+- **Question:** A cup holds 250 mL. How much do 2 of these cups hold?
+- **Answer:** 500 mL
+- **Alts:** 500mL, 500, 500 millilitres, 500 milliliters, 0.5 L, 0.5L, 0.5 litres, 0.5 liters, .5 L, 1/2 L
+- **Hint:** 2 × 250 = 500. The 2 cups hold 500 mL.
+
+#### `s2-1mulfcv` · L2 · Convert units first
+
+- **Question:** A 2 L bottle of juice is poured into glasses that hold 400 mL each. How many glasses are filled?
+- **Answer:** 5
+- **Alts:** 5 glass, 5 glasses
+- **Hint:** 2 L = 2 000 mL. 2 000 ÷ 400 = 5. So 5 glasses are filled.
+
+#### `s2-1eeh869` · L2 · Read the scale
+
+- **Question:** How much more water is needed to fill this jug to 1 L?
+- **Answer:** 450 mL
+- **Alts:** 450mL, 450, 450 millilitres, 450 milliliters, 0.45 L, 0.45L, 0.45 litres, 0.45 liters, .45 L
+- **Figure:** measuring jug to 1 000 mL, numbered every 250 mL, marks every 50 mL, water at 550 mL (REQUIRED)
+- **Hint:** The numbers go up in 250 mL with 5 gaps, so each small mark is 50 mL. The water is at 500 + 50 = 550 mL. 1 L = 1 000 mL, and 1 000 − 550 = 450 mL.
+
+#### `s2-0q2o555` · L2 · Count in layers / Visualise
+
+- **Question:** Each cube is 1 cm³. Every cube rests on the table or on another cube. What is the volume of this block?
+- **Answer:** 12 cm³
+- **Alts:** 12 cm3, 12, 12 cubic cm, 12 cubic centimetres, 12 cubic centimeters, 12 cubes
+- **Figure:** unit cubes, stack heights (back row first) 2, 2, 2 / 2, 2, 2 (REQUIRED)
+- **Hint:** Each layer has 2 rows of 3 cubes: 2 × 3 = 6 cubes. There are 2 layers: 2 × 6 = 12 cubes. The volume is 12 cm³.
+
+#### `s2-1ln0nij` · L2 · Convert units first
+
+- **Question:** Write 1 L 250 mL in millilitres.
+- **Answer:** 1 250 mL
+- **Alts:** 1 250mL, 1 250, 1 250 millilitres, 1 250 milliliters, 1250 mL, 1250
+- **Hint:** 1 L = 1 000 mL. 1 000 + 250 = 1 250 mL.
+
+#### `s2-1fz7llw` · L2 · Convert units first
+
+- **Question:** A jug holds 1.5 L of water. Mia pours out 700 mL. How much water is left, in millilitres?
+- **Answer:** 800 mL
+- **Alts:** 800mL, 800, 800 millilitres, 800 milliliters
+- **Hint:** 1.5 L = 1 500 mL. 1 500 − 700 = 800. So 800 mL is left.
+
+#### `s2-0h70gja` · L2 · Read the scale
+
+- **Question:** How many litres of water are in this jug?
+- **Answer:** 1.75 L
+- **Alts:** 1.75L, 1.75, 1.75 litres, 1.75 liters, 1 3/4 L
+- **Figure:** measuring jug to 3 L, numbered every 1 L, marks every 0.25 L, water at 1.75 L (REQUIRED)
+- **Hint:** The numbers go up in 1 L with 4 gaps, so each small mark is a quarter of a litre (0.25 L). The water is 3 marks above 1 L. 1 + 0.75 = 1.75 L.
+
+#### `s2-0t65sx9` · L2 · Count in layers / Visualise
+
+- **Question:** Every cube rests on the table or on another cube. How many more cubes would make this model into a block 3 cubes long, 2 wide and 2 high?
+- **Answer:** 5
+- **Alts:** 5 cube, 5 cubes
+- **Figure:** unit cubes, stack heights (back row first) 2, 1, 2 / 1, 1, 0 (REQUIRED)
+- **Hint:** The block has 3 × 2 × 2 = 12 cubes. The model has 2 + 1 + 2 + 1 + 1 = 7 cubes. 12 − 7 = 5 more cubes.
+
+#### `s2-191pkua` · L2 · Convert units first
+
+- **Question:** Which holds more: 3 bottles of 600 mL, or a jug of 2 L?
+- **Answer:** the jug
+- **Alts:** jug, the 2 L jug, a jug of 2 L
+- **Hint:** 3 × 600 = 1 800 mL. 2 L = 2 000 mL. 2 000 mL is more, so the jug holds more.
+
+#### `s2-1o7g4p4` · L3 · Convert units first
+
+- **Question:** Ella fills a 2 L jug using a cup that holds 250 mL. How many cups of water does she pour in?
+- **Options:** A 4 (used only 1 L) · **B 8** (right) · C 80 (used 1 L = 10 000 mL) · D 125 (divided 250 by 2) · E 500 (multiplied 2 by 250)
+- **Answer:** B
+- **Hint:** 2 L = 2 000 mL. 2 000 ÷ 250 = 8. So she pours 8 cups. So the answer is B: 8.
+
+#### `s2-1tki1ma` · L3 · Count in layers / Visualise
+
+- **Question:** Each cube is 1 cm³ and every cube rests on the table or on another cube. What is the volume of this shape?
+- **Options:** A 8 cm³ (counted only the cubes in the top layer) · B 9 cm³ (counted the stacks, not the cubes) · **C 17 cm³** (right) · D 18 cm³ (thought every stack has 2 cubes) · E 34 cm³ (counted every cube twice)
+- **Answer:** C
+- **Figure:** unit cubes, stack heights (back row first) 2, 2, 2 / 2, 2, 2 / 2, 2, 1 (REQUIRED)
+- **Hint:** Bottom layer: 3 rows of 3 = 9 cubes. Top layer: 9 − 1 = 8 cubes (one corner has no top cube). 9 + 8 = 17 cm³. So the answer is C: 17 cm³.
+
+#### `s2-1fhh58e` · L3 · Read the scale
+
+- **Question:** The water in this jug is shared equally between 3 bottles. How much water goes in each bottle?
+- **Options:** A 225 mL (shared it between 4 bottles) · **B 300 mL** (right) · C 450 mL (shared it between 2 bottles) · D 900 mL (gave all the water) · E 2 700 mL (multiplied by 3)
+- **Answer:** B
+- **Figure:** measuring jug to 1 000 mL, numbered every 200 mL, marks every 50 mL, water at 900 mL (REQUIRED)
+- **Hint:** The numbers go up in 200 mL with 4 gaps, so each small mark is 50 mL. The water is at 800 + 100 = 900 mL. 900 ÷ 3 = 300 mL. So the answer is B: 300 mL.
+
+#### `s2-0vuz96a` · L3 · Convert units first
+
+- **Question:** Which amount is the most?
+- **Options:** **A 1.2 L** (right) · B 1 050 mL (compared 50 with 2 without changing the units) · C 1 L 30 mL (thought 30 mL is more than 0.2 L because 30 is more than 2) · D 1 100 mL (thought 1.2 L means 1 L 2 mL) · E 1 L 9 mL (read 1 L 9 mL as 1.9 L)
+- **Answer:** A
+- **Hint:** Change each one to millilitres: 1.2 L = 1 200 mL, 1 050 mL, 1 L 30 mL = 1 030 mL, 1 100 mL and 1 L 9 mL = 1 009 mL. 1 200 mL is the most. So 1.2 L is the most. So the answer is A: 1.2 L.
+
+#### `s2-0czpw29` · L3 · Convert units first
+
+- **Question:** A tank holds 10 L. It has 3 L 400 mL of water in it. How much more water is needed to fill it?
+- **Options:** A 13 400 mL (added instead of taking away) · B 7 600 mL (took 3 from 10 and 400 from 1 000 without regrouping) · C 7 400 mL (took away the litres but kept the 400 mL) · **D 6 600 mL** (right) · E 3 400 mL (gave the water already in the tank)
+- **Answer:** D
+- **Hint:** 10 L = 10 000 mL and 3 L 400 mL = 3 400 mL. 10 000 − 3 400 = 6 600. So 6 600 mL more is needed. So the answer is D: 6 600 mL.
+
+#### `s2-10dxpze` · L3 · Visualise
+
+- **Question:** A large cube is made from 1 cm cubes. It is 3 cubes long, 3 wide and 3 high. How many of the small cubes are hidden inside, not touching the outside?
+- **Options:** A 0 (thought every cube touches the outside) · **B 1** (right) · C 9 (counted the whole middle layer) · D 26 (gave the cubes on the outside) · E 27 (gave all the cubes)
+- **Answer:** B
+- **Hint:** The large cube has 3 × 3 × 3 = 27 cubes. Only the cube in the very middle of the middle layer touches no outside face. So 1 cube is hidden. So the answer is B: 1.
+
+### Unit 19 Mass (MA2-NSM-01, Part A/B, Years 3–4)
+
+Summary cards: Grams and kilograms; Reading a scale dial; Balancing; Comparing masses.
+
+#### `s2-06kb7vb` · L1 · Convert units first
+
+- **Question:** How many grams are in one and a half kilograms?
+- **Answer:** 1 500 g
+- **Alts:** 1 500g, 1 500, 1 500 grams, 1500 g, 1500
+- **Hint:** 1 kg = 1 000 g and half a kilogram = 500 g. 1 000 + 500 = 1 500 g.
+
+#### `s2-15fn59e` · L1 · Convert units first
+
+- **Question:** How many grams are in a quarter of a kilogram?
+- **Answer:** 250 g
+- **Alts:** 250g, 250, 250 grams
+- **Hint:** 1 kg = 1 000 g. A quarter of 1 000 is 1 000 ÷ 4 = 250. So a quarter of a kilogram is 250 g.
+
+#### `s2-0wx4fnp` · L1 · Read the scale
+
+- **Question:** How heavy is the bag of carrots, in grams?
+- **Answer:** 650 g
+- **Alts:** 650g, 650, 650 grams
+- **Figure:** scale dial to 1 000 g, numbered every 200 g, marks every 50 g, pointer at 650 g (REQUIRED)
+- **Hint:** The numbers go up in 200 g with 4 gaps, so each small mark is 50 g. The pointer is 1 mark past 600. 600 + 50 = 650 g.
+
+#### `s2-0whhq51` · L1 · Read the scale
+
+- **Question:** How heavy is the pumpkin?
+- **Answer:** 3.5 kg
+- **Alts:** 3.5kg, 3.5, 3.5 kilograms, 3 1/2 kg, 3 500 g, 3 500g, 3 500 grams, 3500 g, 3 kg 500 g, 3kg 500g, 3 kilograms 500 grams
+- **Figure:** scale dial to 5 kg, numbered every 1 kg, marks every 0.5 kg, pointer at 3.5 kg (REQUIRED)
+- **Hint:** The numbers go up in 1 kg with 2 gaps, so each small mark is half a kilogram. The pointer is halfway between 3 and 4. The pumpkin is 3.5 kg (three and a half kilograms).
+
+#### `s2-0n2b6s6` · L1 · Convert units first
+
+- **Question:** Write 2 kg in grams.
+- **Answer:** 2 000 g
+- **Alts:** 2 000g, 2 000, 2 000 grams, 2000 g, 2000
+- **Hint:** 1 kg = 1 000 g. 2 × 1 000 = 2 000, so 2 kg = 2 000 g.
+
+#### `s2-1jftu79` · L1 · Convert units first
+
+- **Question:** Which unit would you use for the mass of a big bag of potatoes: g or kg?
+- **Answer:** kg
+- **Alts:** kilograms, kilogram
+- **Hint:** A big bag of potatoes is heavy. Grams are for light things, like a pencil. Use kilograms (kg).
+
+#### `s2-06xn1pa` · L1 · Convert units first
+
+- **Question:** Write 3 000 g in kilograms.
+- **Answer:** 3 kg
+- **Alts:** 3kg, 3, 3 kilograms
+- **Hint:** 1 000 g = 1 kg. 3 000 ÷ 1 000 = 3, so 3 000 g = 3 kg.
+
+#### `s2-1gpghto` · L1 · Work step by step
+
+- **Question:** A book has a mass of 400 g. What is the mass of 2 of these books?
+- **Answer:** 800 g
+- **Alts:** 800g, 800, 800 grams, 0.8 kg, 0.8kg, 0.8 kilograms, .8 kg
+- **Hint:** 2 × 400 = 800. The 2 books have a mass of 800 g.
+
+#### `s2-0lv7dhf` · L2 · Convert units first
+
+- **Question:** Which is heavier: 1 kg 200 g or 1 050 g?
+- **Answer:** 1 kg 200 g
+- **Alts:** 1kg 200g, 1 kg 200g, 1 200 g, 1200 g, 1200g
+- **Hint:** 1 kg 200 g = 1 000 + 200 = 1 200 g. 1 200 g is more than 1 050 g. So 1 kg 200 g is heavier.
+
+#### `s2-0xeaoul` · L2 · Convert units first
+
+- **Question:** A bag of flour has a mass of 2 kg. Ravi uses 750 g. How much flour is left, in grams?
+- **Answer:** 1 250 g
+- **Alts:** 1 250g, 1 250, 1 250 grams, 1250 g, 1250
+- **Hint:** 2 kg = 2 000 g. 2 000 − 750 = 1 250. So 1 250 g is left.
+
+#### `s2-0757s3c` · L2 · Read the scale
+
+- **Question:** How much heavier than 1 kg is this parcel? Give your answer in grams.
+- **Answer:** 700 g
+- **Alts:** 700g, 700, 700 grams
+- **Figure:** scale dial to 2 000 g, numbered every 500 g, marks every 100 g, pointer at 1 700 g (REQUIRED)
+- **Hint:** The numbers go up in 500 g with 5 gaps, so each small mark is 100 g. The pointer is 2 marks past 1 500: 1 700 g. 1 700 − 1 000 = 700 g.
+
+#### `s2-1nmwkr4` · L2 · Convert units first
+
+- **Question:** Two melons each have a mass of three quarters of a kilogram. What is their total mass in grams?
+- **Answer:** 1 500 g
+- **Alts:** 1 500g, 1 500, 1 500 grams, 1500 g, 1500
+- **Hint:** Three quarters of a kilogram is 750 g. 750 + 750 = 1 500 g.
+
+#### `s2-1neyv3a` · L2 · Balance reasoning
+
+- **Question:** 4 tins that are all the same have a total mass of 2 kg. What is the mass of one tin, in grams?
+- **Answer:** 500 g
+- **Alts:** 500g, 500, 500 grams
+- **Hint:** 2 kg = 2 000 g. 2 000 ÷ 4 = 500. One tin is 500 g.
+
+#### `s2-05i8xjt` · L2 · Balance reasoning
+
+- **Question:** 3 blocks that are all the same balance a 900 g mass. What is the mass of one block?
+- **Answer:** 300 g
+- **Alts:** 300g, 300, 300 grams, 0.3 kg, 0.3kg, 0.3 kilograms, .3 kg
+- **Hint:** The 3 blocks together are 900 g. 900 ÷ 3 = 300. One block is 300 g.
+
+#### `s2-13jo5ir` · L2 · Read the scale
+
+- **Question:** How heavy is this bag of rice, in grams?
+- **Answer:** 1 750 g
+- **Alts:** 1 750g, 1 750, 1 750 grams, 1750 g, 1750
+- **Figure:** scale dial to 5 kg, numbered every 1 kg, marks every 0.25 kg, pointer at 1.75 kg (REQUIRED)
+- **Hint:** The numbers go up in 1 kg with 4 gaps, so each small mark is a quarter of a kilogram. The pointer is 3 marks past 1: 1 and three quarter kilograms. 1 000 + 750 = 1 750 g.
+
+#### `s2-0maom2j` · L2 · Convert units first
+
+- **Question:** A dog has a mass of 12 kg 300 g. A cat has a mass of 4 kg 500 g. How much heavier is the dog, in grams?
+- **Answer:** 7 800 g
+- **Alts:** 7 800g, 7 800, 7 800 grams, 7800 g, 7800
+- **Hint:** 12 kg 300 g = 12 300 g and 4 kg 500 g = 4 500 g. 12 300 − 4 500 = 7 800. The dog is 7 800 g heavier.
+
+#### `s2-0cyr3gj` · L3 · Balance reasoning
+
+- **Question:** 2 pineapples balance 6 apples. Each apple has a mass of 150 g. What is the mass of one pineapple?
+- **Options:** A 75 g (divided 150 by 2) · B 300 g (used 2 apples for each pineapple) · **C 450 g** (right) · D 900 g (gave the mass of both pineapples) · E 1 800 g (multiplied by 2 instead of dividing)
+- **Answer:** C
+- **Hint:** 6 apples: 6 × 150 = 900 g. The 2 pineapples are 900 g together. 900 ÷ 2 = 450 g. So the answer is C: 450 g.
+
+#### `s2-06xtd4k` · L3 · Work step by step
+
+- **Question:** A box of 5 mangoes has a mass of 1 kg 700 g. The empty box has a mass of 200 g. What is the mass of one mango?
+- **Options:** A 1 500 g (gave the mass of all the mangoes) · B 380 g (added the box instead of taking it away) · C 340 g (forgot to take away the box) · **D 300 g** (right) · E 140 g (took the box away from one mango)
+- **Answer:** D
+- **Hint:** 1 kg 700 g = 1 700 g. Mangoes: 1 700 − 200 = 1 500 g. 1 500 ÷ 5 = 300 g. So the answer is D: 300 g.
+
+#### `s2-0vfrz2g` · L3 · Read the scale
+
+- **Question:** The dial shows a bag of apples. 3 more apples of 120 g each are put in the bag. What will the dial show then?
+- **Options:** A 360 g (gave only the mass of the apples put in) · B 670 g (added only one apple) · C 850 g (used 100 g for each apple) · **D 910 g** (right) · E 960 g (read the pointer as 600)
+- **Answer:** D
+- **Figure:** scale dial to 1 000 g, numbered every 200 g, marks every 50 g, pointer at 550 g (REQUIRED)
+- **Hint:** The numbers go up in 200 g with 4 gaps, so each small mark is 50 g. The pointer is at 500 + 50 = 550 g. 3 × 120 = 360, and 550 + 360 = 910 g. So the answer is D: 910 g.
+
+#### `s2-0nkz7kc` · L3 · Convert units first
+
+- **Question:** Which mass is the heaviest?
+- **Options:** **A 2.5 kg** (right) · B 2 kg 50 g (thought 50 g is more than 0.5 kg because 50 is more than 5) · C 2 100 g (chose the biggest number without changing the units) · D two and a quarter kilograms (thought a quarter is more than a half) · E 2 kg 400 g (thought 2.5 kg means 2 kg 5 g)
+- **Answer:** A
+- **Hint:** Change each one to grams: 2 050 g, 2 500 g, 2 100 g, 2 250 g and 2 400 g. 2 500 g is the heaviest. So 2.5 kg is the heaviest. So the answer is A: 2.5 kg.
+
+#### `s2-0mu1q4v` · L3 · Balance reasoning
+
+- **Question:** 4 oranges have a mass of 1 kg. 5 lemons also have a mass of 1 kg. How much heavier is one orange than one lemon?
+- **Options:** A 1 g (took 4 from 5) · **B 50 g** (right) · C 200 g (gave the mass of one lemon) · D 250 g (gave the mass of one orange) · E 450 g (added the two masses)
+- **Answer:** B
+- **Hint:** One orange: 1 000 ÷ 4 = 250 g. One lemon: 1 000 ÷ 5 = 200 g. 250 − 200 = 50 g. So the answer is B: 50 g.
+
+#### `s2-04nxrpn` · L3 · Work step by step
+
+- **Question:** Lucas packs a bag of 18 kg for a trip. The limit is 20 kg. He adds 3 books of 750 g each. Which is true?
+- **Options:** A It is under the limit by 1 250 g. (added only one book) · B It is under the limit by 500 g. (added only 2 books) · C It is over the limit by 2 250 g. (gave the mass of the books) · D It is exactly at the limit. (thought 3 books of 750 g make 2 kg) · **E It is over the limit by 250 g.** (right)
+- **Answer:** E
+- **Hint:** 3 × 750 = 2 250 g. 18 kg = 18 000 g, and 18 000 + 2 250 = 20 250 g. 20 kg = 20 000 g, so the bag is 250 g over. So the answer is E: It is over the limit by 250 g..
+
+### Unit 20 Time (MA2-NSM-02, Part A/B, Years 3–4)
+
+Summary cards: Reading an analog clock; Units of time; How long something takes; am and pm.
+
+#### `s2-0yr0f67` · L1 · Read the scale
+
+- **Question:** What time does the clock show?
+- **Answer:** 3:00
+- **Alts:** 3 o'clock, three o'clock
+- **Figure:** clock, hands at 3:00 (REQUIRED)
+- **Hint:** The long hand points to 12: that means o'clock. The short hand points to 3. The time is 3 o'clock (3:00).
+
+#### `s2-1aaw1h4` · L1 · Read the scale
+
+- **Question:** What time does this clock show?
+- **Answer:** 7:30
+- **Alts:** half past 7, half past seven
+- **Figure:** clock, hands at 7:30 (REQUIRED)
+- **Hint:** The long hand points to 6: 6 × 5 = 30 minutes past. The short hand is halfway between 7 and 8. The time is half past 7 (7:30).
+
+#### `s2-0pl2l5p` · L1 · Read the scale
+
+- **Question:** Write the time shown on this clock.
+- **Answer:** 10:15
+- **Alts:** quarter past 10, a quarter past 10, quarter past ten, a quarter past ten
+- **Figure:** clock, hands at 10:15 (REQUIRED)
+- **Hint:** The long hand points to 3: 3 × 5 = 15 minutes past. The short hand is just past 10. The time is a quarter past 10 (10:15).
+
+#### `s2-1qsgw9h` · L1 · Convert units first
+
+- **Question:** How many minutes are in 2 hours?
+- **Answer:** 120 minutes
+- **Alts:** 120 min, 120 mins, 120
+- **Hint:** 1 hour = 60 minutes. 2 × 60 = 120 minutes.
+
+#### `s2-02tu55v` · L1 · Convert units first
+
+- **Question:** How many seconds are in 1 minute?
+- **Answer:** 60 seconds
+- **Alts:** 60 s, 60 sec, 60 secs, 60
+- **Hint:** 1 minute = 60 seconds.
+
+#### `s2-18brfpg` · L1 · Work step by step
+
+- **Question:** A TV show starts at 4:00 pm and lasts 30 minutes. What time does it end?
+- **Answer:** 4:30 pm
+- **Alts:** (none)
+- **Hint:** Count on 30 minutes from 4:00 pm. The show ends at 4:30 pm.
+
+#### `s2-06aqh2z` · L1 · Convert units first
+
+- **Question:** How many hours are in 1 day?
+- **Answer:** 24 hours
+- **Alts:** 24 h, 24 hr, 24 hrs, 24
+- **Hint:** There are 24 hours in 1 day.
+
+#### `s2-1lms7rd` · L1 · Read the scale
+
+- **Question:** What time does the clock show? Write it as a digital time.
+- **Answer:** 8:45
+- **Alts:** (none)
+- **Figure:** clock, hands at 8:45 (REQUIRED)
+- **Hint:** The long hand points to 9: 9 × 5 = 45 minutes past. The short hand is nearly at 9, so it is still 8 something. The time is 8:45.
+
+#### `s2-0hdiil4` · L2 · Work step by step
+
+- **Question:** Swimming starts at 3:50 pm and lasts 25 minutes. When does it finish?
+- **Answer:** 4:15 pm
+- **Alts:** (none)
+- **Hint:** 3:50 pm to 4:00 pm is 10 minutes. 25 − 10 = 15 minutes more. It finishes at 4:15 pm.
+
+#### `s2-19nj211` · L2 · Work step by step
+
+- **Question:** A movie starts at 2:30 pm and ends at 4:10 pm. How long is the movie?
+- **Answer:** 1 h 40 min
+- **Alts:** 1 h 40 mins, 1 h 40 minutes, 1 hr 40 min, 1 hr 40 mins, 1 hr 40 minutes, 1 hrs 40 min, 1 hrs 40 mins, 1 hrs 40 minutes, 1 hour 40 min, 1 hour 40 mins, 1 hour 40 minutes, 1 hour and 40 minutes, 1h 40min, 1h40min, 100 minutes, 100 min, 100 mins, 100
+- **Hint:** 2:30 pm to 3:30 pm is 1 hour. 3:30 pm to 4:10 pm is 40 minutes. The movie is 1 h 40 min (100 minutes).
+
+#### `s2-1war9ox` · L2 · Work step by step
+
+- **Question:** How many minutes are there from 8:40 am to 9:15 am?
+- **Answer:** 35 minutes
+- **Alts:** 35 min, 35 mins, 35
+- **Hint:** 8:40 am to 9:00 am is 20 minutes. 9:00 am to 9:15 am is 15 minutes. 20 + 15 = 35 minutes.
+
+#### `s2-0ujh7qd` · L2 · Work step by step
+
+- **Question:** Jack's bus leaves at 7:55 am. The trip takes 25 minutes. When does he arrive?
+- **Answer:** 8:20 am
+- **Alts:** (none)
+- **Hint:** 7:55 am to 8:00 am is 5 minutes. 25 − 5 = 20 minutes more. He arrives at 8:20 am.
+
+#### `s2-157evgw` · L2 · Work step by step
+
+- **Question:** This clock shows when Mia starts her homework. She works for 45 minutes. What time does she finish?
+- **Answer:** 3:20
+- **Alts:** (none)
+- **Figure:** clock, hands at 2:35 (REQUIRED)
+- **Hint:** The long hand points to 7: 35 minutes past. The short hand is between 2 and 3, so she starts at 2:35. 2:35 to 3:00 is 25 minutes, and 45 − 25 = 20 minutes more. She finishes at 3:20.
+
+#### `s2-1ehj06i` · L2 · Convert units first
+
+- **Question:** A song is 3 minutes and 20 seconds long. How many seconds is that?
+- **Answer:** 200 seconds
+- **Alts:** 200 s, 200 sec, 200 secs, 200
+- **Hint:** 3 minutes = 3 × 60 = 180 seconds. 180 + 20 = 200 seconds.
+
+#### `s2-0omue4f` · L2 · Convert units first
+
+- **Question:** Lunch is 1 hour and 15 minutes long. How many minutes is that?
+- **Answer:** 75 minutes
+- **Alts:** 75 min, 75 mins, 75
+- **Hint:** 1 hour = 60 minutes. 60 + 15 = 75 minutes.
+
+#### `s2-0z05vg3` · L2 · Work step by step
+
+- **Question:** A train leaves at 10:40 am and arrives at 1:05 pm. How long is the trip?
+- **Answer:** 2 h 25 min
+- **Alts:** 2 h 25 mins, 2 h 25 minutes, 2 hr 25 min, 2 hr 25 mins, 2 hr 25 minutes, 2 hrs 25 min, 2 hrs 25 mins, 2 hrs 25 minutes, 2 hours 25 min, 2 hours 25 mins, 2 hours 25 minutes, 2 hours and 25 minutes, 2h 25min, 2h25min, 145 minutes, 145 min, 145 mins, 145
+- **Hint:** 10:40 am to 11:00 am is 20 minutes. 11:00 am to 1:00 pm is 2 hours, then 5 more minutes. 2 h + 20 min + 5 min = 2 h 25 min (145 minutes).
+
+#### `s2-1vm4885` · L3 · Work step by step
+
+- **Question:** A cake goes into the oven at 5:35 pm and bakes for 1 hour and 40 minutes. When does it come out?
+- **Options:** **A 7:15 pm** (right) · B 6:75 pm (added the minutes without changing 60 minutes into an hour) · C 7:15 am (changed pm to am) · D 6:15 pm (added only the 40 minutes) · E 7:55 pm (thought 1 hour and 40 minutes is 140 minutes)
+- **Answer:** A
+- **Hint:** 5:35 pm plus 1 hour is 6:35 pm. 6:35 pm to 7:00 pm is 25 minutes, and 40 − 25 = 15 minutes more. It comes out at 7:15 pm. So the answer is A: 7:15 pm.
+
+#### `s2-1k394iw` · L3 · Working backwards
+
+- **Question:** Football training lasts 1 hour and 30 minutes. It ends at 5:10 pm. When did it start?
+- **Options:** A 4:40 pm (took away only the 30 minutes) · B 6:40 pm (added instead of taking away) · C 3:80 pm (took 1.30 from 5.10 as if they were decimals) · D 3:40 am (changed pm to am) · **E 3:40 pm** (right)
+- **Answer:** E
+- **Hint:** 5:10 pm take away 1 hour is 4:10 pm. 4:10 pm take away 30 minutes is 3:40 pm. So training started at 3:40 pm. So the answer is E: 3:40 pm.
+
+#### `s2-0ecfstp` · L3 · Convert units first
+
+- **Question:** Liam ran a race in 2 minutes and 15 seconds. Priya took 150 seconds. How many seconds faster was Liam?
+- **Options:** **A 15** (right) · B 30 (forgot the 15 seconds) · C 65 (used 100 seconds in a minute) · D 135 (gave Liam's time) · E 285 (added the two times)
+- **Answer:** A
+- **Hint:** 2 minutes and 15 seconds = 120 + 15 = 135 seconds. 150 − 135 = 15. Liam was 15 seconds faster. So the answer is A: 15.
+
+#### `s2-06plvea` · L3 · Read the scale
+
+- **Question:** What time is shown on this clock?
+- **Options:** A 5:40 (read the hour as 5 because the short hand is close to 5) · B 8:20 (mixed up the two hands) · C 4:20 (counted the minutes the wrong way round from 12) · D 5:20 (read "20 to 5" as 5:20) · **E 4:40** (right)
+- **Answer:** E
+- **Figure:** clock, hands at 4:40 (REQUIRED)
+- **Hint:** The long hand points to 8: 8 × 5 = 40 minutes past. The short hand has not reached 5 yet, so the hour is 4. The time is 4:40. So the answer is E: 4:40.
+
+#### `s2-0ed3840` · L3 · Work step by step
+
+- **Question:** A school day runs from 8:50 am to 3:10 pm. How long is that?
+- **Options:** **A 6 h 20 min** (right) · B 5 h 40 min (took 3:10 away from 8:50) · C 7 h 20 min (counted 8 am to 3 pm as 7 hours, then added 20 minutes) · D 6 h 60 min (took 8.50 from 15.10 as if they were decimals) · E 12 h (added 8:50 and 3:10)
+- **Answer:** A
+- **Hint:** 8:50 am to 9:00 am is 10 minutes. 9:00 am to 3:00 pm is 6 hours, and 3:00 pm to 3:10 pm is 10 minutes. 6 h + 10 min + 10 min = 6 h 20 min. So the answer is A: 6 h 20 min.
+
+#### `s2-0rra2ub` · L3 · Convert units first
+
+- **Question:** How many minutes are in a quarter of an hour plus half an hour?
+- **Options:** A 15 (gave only the quarter of an hour) · B 30 (gave only the half hour) · C 40 (thought a quarter of an hour is 10 minutes) · **D 45** (right) · E 75 (used 100 minutes in an hour)
+- **Answer:** D
+- **Hint:** A quarter of an hour is 60 ÷ 4 = 15 minutes. Half an hour is 60 ÷ 2 = 30 minutes. 15 + 30 = 45 minutes. So the answer is D: 45.
+
+### Unit 21 Collecting data and drawing graphs (MA2-DATA-01, Part A/B, Years 3–4)
+
+Summary cards: Tally marks; Column graphs and their scale; Picture graphs and their key; Drawing a graph.
+
+#### `s2-0586vxv` · L1 · Count systematically
+
+- **Question:** A tally has 3 groups of 5 and 4 more marks. What number does it show?
+- **Answer:** 19
+- **Alts:** (none)
+- **Hint:** Count the groups in fives: 5, 10, 15. Then add the 4 extra marks: 15 + 4 = 19.
+
+#### `s2-14l3d88` · L1 · Read the scale
+
+- **Question:** The picture graph shows the pets of some students. How many students have cats?
+- **Answer:** 6
+- **Alts:** 6 student, 6 students
+- **Figure:** picture graph, each circle 2 students: Dogs 8, Cats 6, Fish 3, Birds 4 (REQUIRED)
+- **Hint:** Each circle stands for 2 students. The Cats row has 3 circles. 3 × 2 = 6 students.
+
+#### `s2-0oygym3` · L1 · Read the scale
+
+- **Question:** The column graph shows the favourite fruit of some students. How many students chose banana?
+- **Answer:** 6
+- **Alts:** 6 student, 6 students
+- **Figure:** column graph (Number of students by Fruit, scale in 2s): Apple 10, Banana 6, Orange 8, Pear 4 (REQUIRED)
+- **Hint:** The scale goes up in 2s. The Banana bar reaches the grid line for 6. So 6 students chose banana.
+
+#### `s2-1cid1qi` · L1 · Read the scale
+
+- **Question:** In a picture graph, each circle stands for 5 cars. How many circles are needed to show 20 cars?
+- **Answer:** 4
+- **Alts:** 4 circle, 4 circles
+- **Hint:** Each circle is 5 cars. 20 ÷ 5 = 4. So 4 circles are needed.
+
+#### `s2-1h5xja0` · L1 · Read the scale
+
+- **Question:** The dot plot shows how many brothers and sisters some students have. Each dot is one student. How many students have 3 brothers and sisters?
+- **Answer:** 3
+- **Alts:** 3 student, 3 students
+- **Figure:** dot plot of Number of brothers and sisters, 0 to 5: 1 above 0, 4 above 1, 5 above 2, 3 above 3, 1 above 4 (REQUIRED)
+- **Hint:** Find 3 on the line. Count the dots above it: 3 dots. So 3 students have 3 brothers and sisters.
+
+#### `s2-10fejii` · L1 · Count systematically
+
+- **Question:** In a survey, 7 students chose red, 5 chose blue and 9 chose green. How many students answered the survey?
+- **Answer:** 21
+- **Alts:** 21 student, 21 students
+- **Hint:** Add the three groups. 7 + 5 + 9 = 21 students.
+
+#### `s2-0yaa8sv` · L1 · Read the scale
+
+- **Question:** The picture graph shows the books borrowed from a library. How many books were borrowed on Tuesday?
+- **Answer:** 7
+- **Alts:** 7 book, 7 books
+- **Figure:** picture graph, each circle 2 books: Monday 10, Tuesday 7, Wednesday 4 (REQUIRED)
+- **Hint:** Each circle stands for 2 books, so a half circle is 1 book. Tuesday has 3 whole circles and a half circle. 3 × 2 + 1 = 7 books.
+
+#### `s2-0q2l1zz` · L1 · Count systematically
+
+- **Question:** Sam asks 20 students for their favourite colour. What is a quick way to record each answer as he hears it: tally marks or full sentences?
+- **Answer:** tally marks
+- **Alts:** tally, a tally, tallies, tally mark
+- **Hint:** Writing a sentence for each answer is slow. A tally mark for each answer is quick, and the groups of 5 are easy to count. Use tally marks.
+
+#### `s2-1yta0lx` · L2 · Read the scale
+
+- **Question:** The picture graph shows how some students get to school. How many more students walk than ride a bike?
+- **Answer:** 8
+- **Alts:** 8 student, 8 students, 8 more student, 8 more students
+- **Figure:** picture graph, each circle 4 students: Walk 12, Bus 8, Car 10, Bike 4 (REQUIRED)
+- **Hint:** Each circle stands for 4 students. Walk: 3 circles = 12 students. Bike: 1 circle = 4 students. 12 − 4 = 8 more students.
+
+#### `s2-0pt5bqy` · L2 · Read the scale
+
+- **Question:** The column graph shows the favourite sport of some students. How many students were asked altogether?
+- **Answer:** 70
+- **Alts:** 70 student, 70 students
+- **Figure:** column graph (Number of students by Sport, scale in 5s): Soccer 25, Netball 15, Cricket 20, Tennis 10 (REQUIRED)
+- **Hint:** The scale goes up in 5s. Soccer 25, Netball 15, Cricket 20, Tennis 10. 25 + 15 + 20 + 10 = 70 students.
+
+#### `s2-13iskd8` · L2 · Read the scale
+
+- **Question:** Each circle in a picture graph stands for 4 students. How many circles show 18 students?
+- **Answer:** 4.5
+- **Alts:** 4.5 circle, 4.5 circles, 4 1/2
+- **Hint:** 18 ÷ 4 = 4 with 2 left over. 2 is half of 4, so draw a half circle. That is 4 and a half circles (4.5).
+
+#### `s2-0buuk0d` · L2 · Work step by step
+
+- **Question:** One tally shows 4 groups of 5 and 3 more marks. Another shows 2 groups of 5 and 4 more marks. What is the difference between them?
+- **Answer:** 9
+- **Alts:** (none)
+- **Hint:** First tally: 4 × 5 + 3 = 23. Second tally: 2 × 5 + 4 = 14. 23 − 14 = 9.
+
+#### `s2-0l1da92` · L2 · Count systematically
+
+- **Question:** The dot plot shows how many brothers and sisters some students have. Each dot is one student. How many students are in the survey?
+- **Answer:** 14
+- **Alts:** 14 student, 14 students
+- **Figure:** dot plot of Number of brothers and sisters, 0 to 5: 1 above 0, 4 above 1, 5 above 2, 3 above 3, 1 above 4 (REQUIRED)
+- **Hint:** Count the dots above each number: 1, 4, 5, 3 and 1. 1 + 4 + 5 + 3 + 1 = 14 students.
+
+#### `s2-06sjl68` · L2 · Read the scale
+
+- **Question:** The picture graph shows the tickets sold for a school play. How many tickets were sold on Friday and Sunday together?
+- **Answer:** 80
+- **Alts:** 80 ticket, 80 tickets
+- **Figure:** picture graph, each circle 10 tickets: Friday 35, Saturday 60, Sunday 45 (REQUIRED)
+- **Hint:** Each circle stands for 10 tickets, so a half circle is 5. Friday: 3 and a half circles = 35. Sunday: 4 and a half circles = 45. 35 + 45 = 80 tickets.
+
+#### `s2-1tmktnk` · L2 · Read the scale
+
+- **Question:** The column graph shows the favourite fruit of some students. How many more students chose the most popular fruit than the least popular?
+- **Answer:** 6
+- **Alts:** 6 student, 6 students, 6 more student, 6 more students
+- **Figure:** column graph (Number of students by Fruit, scale in 2s): Apple 10, Banana 6, Orange 8, Pear 4 (REQUIRED)
+- **Hint:** The scale goes up in 2s. The tallest bar is Apple, 10. The shortest is Pear, 4. 10 − 4 = 6 more students.
+
+#### `s2-0lhnp5a` · L2 · Read the scale
+
+- **Question:** A class has 6 dogs, 4 cats and 2 fish as pets. They draw a picture graph where each symbol stands for 2 pets. How many symbols do they draw altogether?
+- **Answer:** 6
+- **Alts:** 6 symbol, 6 symbols
+- **Hint:** Dogs: 6 ÷ 2 = 3 symbols. Cats: 4 ÷ 2 = 2 symbols. Fish: 2 ÷ 2 = 1 symbol. 3 + 2 + 1 = 6 symbols.
+
+#### `s2-1rfw1it` · L3 · Read the scale
+
+- **Question:** On a column graph the scale goes up in 4s. A bar ends halfway between the grid lines for 8 and 12. What number does the bar show?
+- **Options:** A 12 (read the grid line above) · **B 10** (right) · C 9 (thought halfway is one more than 8) · D 8 (read the grid line below) · E 6 (took half of 12)
+- **Answer:** B
+- **Hint:** The grid lines for 8 and 12 are 4 apart. Half of 4 is 2. 8 + 2 = 10. So the answer is B: 10.
+
+#### `s2-0jwv74c` · L3 · Read the scale
+
+- **Question:** The picture graph shows the colours of the cars in a car park. How many cars are there altogether?
+- **Options:** A 14 (counted the circles, not the cars) · B 15 (gave only the biggest row) · C 28 (used 2 cars for each circle) · **D 42** (right) · E 56 (used 4 cars for each circle)
+- **Answer:** D
+- **Figure:** picture graph, each circle 3 cars: Red 12, Blue 9, Green 6, Yellow 15 (REQUIRED)
+- **Hint:** Each circle stands for 3 cars. There are 4 + 3 + 2 + 5 = 14 circles. 14 × 3 = 42 cars. So the answer is D: 42.
+
+#### `s2-10wq2pf` · L3 · Read the scale
+
+- **Question:** Zara makes a picture graph. Each symbol stands for 4 children. How many symbols does she draw to show 26 children?
+- **Options:** A 26 symbols (drew one symbol for each child) · B 6 symbols (left out the half symbol) · C 7 symbols (rounded up to a whole symbol) · D 13 symbols (used 2 children for each symbol) · **E 6 and a half symbols** (right)
+- **Answer:** E
+- **Hint:** 26 ÷ 4 = 6 with 2 left over. 2 is half of 4, so the last symbol is a half symbol. She draws 6 and a half symbols. So the answer is E: 6 and a half symbols.
+
+#### `s2-1st3d2d` · L3 · Read the scale
+
+- **Question:** The dot plot shows the goals a team scored in each game. Each dot is one game. In how many games did the team score more than 2 goals?
+- **Options:** A 3 (counted the numbers with dots, not the dots) · B 4 (counted only the games with 3 goals) · **C 7** (right) · D 10 (counted the games with 2 goals or fewer) · E 12 (counted 2 goals too)
+- **Answer:** C
+- **Figure:** dot plot of Goals scored in a game, 0 to 6: 2 above 0, 3 above 1, 5 above 2, 4 above 3, 2 above 4, 1 above 6 (REQUIRED)
+- **Hint:** More than 2 goals means 3, 4, 5 or 6 goals. Dots: 4 above 3, 2 above 4, none above 5 and 1 above 6. 4 + 2 + 1 = 7 games. So the answer is C: 7.
+
+#### `s2-1e7n3aj` · L3 · Count systematically
+
+- **Question:** Ben uses tally marks in groups of 5. Which tally shows 38?
+- **Options:** **A 7 groups of 5 and 3 more marks** (right) · B 3 groups of 5 and 8 more marks (used the digits 3 and 8 as they are) · C 6 groups of 5 and 8 more marks (stopped at 30 and added 8) · D 7 groups of 5 and 8 more marks (used the 8 of 38 as the extra marks) · E 3 groups of 10 and 8 more marks (counted in tens instead of fives)
+- **Answer:** A
+- **Hint:** 7 groups of 5 are 7 × 5 = 35. 38 − 35 = 3 more marks. So the tally is 7 groups of 5 and 3 more marks. So the answer is A: 7 groups of 5 and 3 more marks.
+
+#### `s2-0ajb3x3` · L3 · Read the scale
+
+- **Question:** The column graph shows the books borrowed from a library each day. On which day were twice as many books borrowed as on Wednesday?
+- **Options:** A Tuesday (found 3 times as many) · B Thursday (read the Wednesday bar as 7) · C Friday (added 4 instead of doubling) · D Wednesday (chose the day in the question) · **E Monday** (right)
+- **Answer:** E
+- **Figure:** column graph (Number of books by Day, scale in 2s): Mon 12, Tue 18, Wed 6, Thu 14, Fri 10 (REQUIRED)
+- **Hint:** The scale goes up in 2s. Wednesday is 6. Twice 6 is 12. The Monday bar reaches 12. So the answer is E: Monday.
+
+### Unit 22 Reading tables, dot plots and column graphs (MA2-DATA-02, Part A/B, Years 3–4)
+
+Summary cards: Reading a table; Dot plots; Comparing; Finding a missing value.
+
+#### `s2-10it6vs` · L1 · Read the scale
+
+- **Question:** The table shows the pets of some students. How many students have a cat?
+- **Answer:** 7
+- **Alts:** 7 student, 7 students
+- **Figure:** table Pet / Number of students: Dog, 9; Cat, 7; Fish, 3; Bird, 2 (REQUIRED)
+- **Hint:** Find the Cat row. Read across: 7. So 7 students have a cat.
+
+#### `s2-1i7mk93` · L1 · Read the scale
+
+- **Question:** The dot plot shows how many pets some students have. Each dot is one student. How many students have exactly 1 pet?
+- **Answer:** 5
+- **Alts:** 5 student, 5 students
+- **Figure:** dot plot of Number of pets, 0 to 4: 3 above 0, 5 above 1, 4 above 2, 2 above 3 (REQUIRED)
+- **Hint:** Find 1 on the line. There are 5 dots above it. So 5 students have 1 pet.
+
+#### `s2-1u1era9` · L1 · Read the scale
+
+- **Question:** The column graph shows how some students travel to school. How many students come by car?
+- **Answer:** 9
+- **Alts:** 9 student, 9 students
+- **Figure:** column graph (Number of students by Travel, scale in 1s): Walk 8, Bus 5, Car 9, Bike 3 (REQUIRED)
+- **Hint:** Find the Car bar. Its top is on the grid line for 9. So 9 students come by car.
+
+#### `s2-0f15xn2` · L1 · Read the scale
+
+- **Question:** Look at the dot plot of pets again. Which number of pets has the most dots above it?
+- **Answer:** 1
+- **Alts:** (none)
+- **Figure:** dot plot of Number of pets, 0 to 4: 3 above 0, 5 above 1, 4 above 2, 2 above 3 (REQUIRED)
+- **Hint:** Count the dots: 3 above 0, 5 above 1, 4 above 2 and 2 above 3. 5 is the most. So 1 pet has the most dots.
+
+#### `s2-093fkqr` · L1 · Read the scale
+
+- **Question:** The table shows the pets of some students. Which pet do the most students have?
+- **Answer:** dog
+- **Alts:** dogs, a dog
+- **Figure:** table Pet / Number of students: Dog, 9; Cat, 7; Fish, 3; Bird, 2 (REQUIRED)
+- **Hint:** Compare the numbers: 9, 7, 3 and 2. 9 is the biggest, in the Dog row. So the most students have a dog.
+
+#### `s2-17k6oll` · L1 · Read the scale
+
+- **Question:** The column graph shows how some students travel to school. Which way of travelling has the fewest students?
+- **Answer:** bike
+- **Alts:** by bike, a bike, bikes, ride a bike, cycling
+- **Figure:** column graph (Number of students by Travel, scale in 1s): Walk 8, Bus 5, Car 9, Bike 3 (REQUIRED)
+- **Hint:** The shortest bar is the fewest students. The Bike bar reaches only 3. So bike has the fewest.
+
+#### `s2-0ff7o9m` · L1 · Read the scale
+
+- **Question:** The table shows the answers of some students to the question "Do you have a pet?". How many girls said yes?
+- **Answer:** 9
+- **Alts:** 9 girl, 9 girls
+- **Figure:** two-way table, rows Boys, Girls, Total; columns Yes, No, Total: 8, 5, 13 / 9, 6, 15 / 17, 11, 28 (REQUIRED)
+- **Hint:** Find the Girls row. Read across to the Yes column: 9. So 9 girls said yes.
+
+#### `s2-0qbrrs1` · L1 · Read the scale
+
+- **Question:** Look at the dot plot of pets again. How many students have no pets?
+- **Answer:** 3
+- **Alts:** 3 student, 3 students
+- **Figure:** dot plot of Number of pets, 0 to 4: 3 above 0, 5 above 1, 4 above 2, 2 above 3 (REQUIRED)
+- **Hint:** No pets means 0 pets. There are 3 dots above 0. So 3 students have no pets.
+
+#### `s2-0v71mpw` · L2 · Read the scale
+
+- **Question:** The table shows the pets of some students. How many more students have a dog than a bird?
+- **Answer:** 7
+- **Alts:** 7 student, 7 students, 7 more student, 7 more students
+- **Figure:** table Pet / Number of students: Dog, 9; Cat, 7; Fish, 3; Bird, 2 (REQUIRED)
+- **Hint:** Dog: 9. Bird: 2. 9 − 2 = 7 more students.
+
+#### `s2-0cmlj4c` · L2 · Read the scale
+
+- **Question:** The dot plot shows how many pets some students have. How many students have 2 or more pets?
+- **Answer:** 6
+- **Alts:** 6 student, 6 students
+- **Figure:** dot plot of Number of pets, 0 to 4: 3 above 0, 5 above 1, 4 above 2, 2 above 3 (REQUIRED)
+- **Hint:** 2 or more pets means 2 pets or 3 pets. Dots: 4 above 2 and 2 above 3. 4 + 2 = 6 students.
+
+#### `s2-1xmxp6f` · L2 · Read the scale
+
+- **Question:** The column graph shows how some students travel to school. How many students are in the survey altogether?
+- **Answer:** 25
+- **Alts:** 25 student, 25 students
+- **Figure:** column graph (Number of students by Travel, scale in 1s): Walk 8, Bus 5, Car 9, Bike 3 (REQUIRED)
+- **Hint:** Walk 8, Bus 5, Car 9, Bike 3. 8 + 5 + 9 + 3 = 25 students.
+
+#### `s2-084koq1` · L2 · Find the missing value
+
+- **Question:** The table shows the answers of some students to the question "Can you swim?". How many girls said no?
+- **Answer:** 6
+- **Alts:** 6 girl, 6 girls
+- **Figure:** two-way table, rows Boys, Girls, Total; columns Yes, No, Total: 7, 6, 13 / 10, ?, 16 / 17, 12, 29 (REQUIRED)
+- **Hint:** The Girls row adds up to 16. 10 girls said yes. 16 − 10 = 6 girls said no.
+
+#### `s2-0neb98y` · L2 · Find the missing value
+
+- **Question:** 28 students choose a fruit: 11 choose apples, 9 choose bananas and the rest choose grapes. How many students choose grapes?
+- **Answer:** 8
+- **Alts:** 8 student, 8 students
+- **Hint:** 11 + 9 = 20 students chose apples or bananas. 28 − 20 = 8. So 8 students choose grapes.
+
+#### `s2-1ac6bk9` · L2 · Read the scale
+
+- **Question:** The column graph shows the votes for a new team colour. How many fewer votes did blue get than red?
+- **Answer:** 6
+- **Alts:** 6 vote, 6 votes, 6 fewer vote, 6 fewer votes
+- **Figure:** column graph (Number of votes by Colour, scale in 2s): Red 14, Blue 8, Green 10, Yellow 6 (REQUIRED)
+- **Hint:** The scale goes up in 2s. Red 14 and Blue 8. 14 − 8 = 6 fewer votes.
+
+#### `s2-0lfx047` · L2 · Read the scale
+
+- **Question:** The dot plot shows the scores of some students in a quiz. Each dot is one student. How many students scored more than 3?
+- **Answer:** 6
+- **Alts:** 6 student, 6 students
+- **Figure:** dot plot of Score out of 6, 0 to 6: 2 above 1, 3 above 2, 4 above 3, 3 above 4, 2 above 5, 1 above 6 (REQUIRED)
+- **Hint:** More than 3 means 4, 5 or 6. Dots: 3 above 4, 2 above 5 and 1 above 6. 3 + 2 + 1 = 6 students.
+
+#### `s2-16413ba` · L2 · Find the missing value
+
+- **Question:** The table shows the favourite colours of 25 students. How many students chose blue?
+- **Answer:** 11
+- **Alts:** 11 student, 11 students
+- **Figure:** table Colour / Number of students: Red, 6; Blue, ?; Green, 8; Total, 25 (REQUIRED)
+- **Hint:** Red and green: 6 + 8 = 14. 25 − 14 = 11. So 11 students chose blue.
+
+#### `s2-1rfdlh9` · L3 · Find the missing value
+
+- **Question:** The table shows the favourite sport of 30 students. How many more students chose soccer than swimming?
+- **Options:** **A 1** (right) · B 5 (took tennis away from soccer) · C 11 (gave the number for swimming) · D 18 (took soccer away from the total) · E 19 (added soccer and tennis)
+- **Answer:** A
+- **Figure:** table Sport / Number of students: Soccer, 12; Swimming, ?; Tennis, 7; Total, 30 (REQUIRED)
+- **Hint:** Swimming: 30 − 12 − 7 = 11. Soccer: 12. 12 − 11 = 1 more student. So the answer is A: 1.
+
+#### `s2-0rpt0y7` · L3 · Work step by step
+
+- **Question:** The dot plot shows how many pets some students have. How many pets do the students have altogether?
+- **Options:** A 38 (counted each pet twice) · **B 19** (right) · C 14 (counted the students, not the pets) · D 11 (counted the students who have a pet) · E 6 (added the numbers under the dots)
+- **Answer:** B
+- **Figure:** dot plot of Number of pets, 0 to 4: 3 above 0, 5 above 1, 4 above 2, 2 above 3 (REQUIRED)
+- **Hint:** 5 students have 1 pet: 5. 4 students have 2 pets: 8. 2 students have 3 pets: 6. The 3 students with 0 pets add nothing. 5 + 8 + 6 = 19 pets. So the answer is B: 19.
+
+#### `s2-104itaq` · L3 · Find the missing value
+
+- **Question:** The table shows how some students get to school. How many girls walk?
+- **Options:** A 7 (took 9 away from 16 (the boys who take the bus)) · **B 8** (right) · C 14 (gave the total number of girls) · D 17 (gave the total who walk) · E 26 (added 9 and 17)
+- **Answer:** B
+- **Figure:** two-way table, rows Boys, Girls, Total; columns Walk, Bus, Total: 9, ?, 16 / ?, 6, ? / 17, ?, 30 (REQUIRED)
+- **Hint:** The Walk column adds up to 17. 9 boys walk. 17 − 9 = 8 girls walk. So the answer is B: 8.
+
+#### `s2-1geumqh` · L3 · Read the scale
+
+- **Question:** The column graph shows the books borrowed each day. How many more books were borrowed on the two busiest days than on the two quietest days?
+- **Options:** A 8 (compared only the busiest and the quietest day) · B 10 (took Wednesday as a quiet day) · **C 12** (right) · D 18 (gave the two quietest days) · E 30 (gave the two busiest days)
+- **Answer:** C
+- **Figure:** column graph (Number of books by Day, scale in 2s): Mon 14, Tue 8, Wed 12, Thu 16, Fri 10 (REQUIRED)
+- **Hint:** The busiest days are Thursday 16 and Monday 14: 16 + 14 = 30. The quietest days are Tuesday 8 and Friday 10: 8 + 10 = 18. 30 − 18 = 12 more books. So the answer is C: 12.
+
+#### `s2-0iugvd7` · L3 · Find the missing value
+
+- **Question:** 24 students chose a colour: 7 red, 5 blue, 4 green and the rest yellow. In a column graph with a scale that goes up in 2s, how many grid lines high is the yellow bar?
+- **Options:** A 16 (multiplied by 2 instead of dividing) · B 12 (forgot the green students and the scale) · C 8 (gave the number of students, not grid lines) · D 6 (forgot the green students) · **E 4** (right)
+- **Answer:** E
+- **Hint:** Yellow: 24 − 7 − 5 − 4 = 8 students. Each grid line is 2 students. 8 ÷ 2 = 4 grid lines. So the answer is E: 4.
+
+#### `s2-1mwcfny` · L3 · Read the scale
+
+- **Question:** The table shows the favourite fruit of two classes. For which fruit is the difference between the two classes the biggest?
+- **Options:** **A Banana** (right) · B Apple (chose the biggest number for Class 3A) · C Pear (chose the smallest difference) · D Apple and Banana (added the two classes and chose the biggest totals) · E None: the two classes are the same (compared the class totals (24 each))
+- **Answer:** A
+- **Figure:** table Fruit / Class 3A / Class 3B: Apple, 8, 6; Banana, 5, 9; Pear, 4, 4; Grape, 7, 5 (REQUIRED)
+- **Hint:** Differences: Apple 8 − 6 = 2, Banana 9 − 5 = 4, Pear 4 − 4 = 0, Grape 7 − 5 = 2. 4 is the biggest. So Banana has the biggest difference. So the answer is A: Banana.
+
+### Unit 23 Chance experiments (MA2-CHAN-01, Part A/B, Years 3–4)
+
+Summary cards: Outcomes; Chance words; Recording results; Predicting.
+
+#### `s2-0s1l8kw` · L1 · List systematically
+
+- **Question:** You roll a normal dice. How many different outcomes are possible?
+- **Answer:** 6
+- **Alts:** 6 outcome, 6 outcomes
+- **Hint:** A normal dice can land on 1, 2, 3, 4, 5 or 6. That is 6 outcomes.
+
+#### `s2-0j9c2e1` · L1 · Use the fraction
+
+- **Question:** This spinner has 5 equal parts and 2 of them are shaded. Is landing on a shaded part likely or unlikely?
+- **Answer:** unlikely
+- **Alts:** it is unlikely, it's unlikely, its unlikely
+- **Figure:** fraction circle, 5 equal parts, 2 shaded (HELPFUL)
+- **Hint:** 2 parts out of 5 are shaded. That is less than half of the spinner. So landing on a shaded part is unlikely.
+
+#### `s2-1q5n3ra` · L1 · Spot the structure
+
+- **Question:** You roll a normal dice. Is rolling a 7 certain, likely, unlikely or impossible?
+- **Answer:** impossible
+- **Alts:** it is impossible, it's impossible, its impossible
+- **Hint:** A normal dice has only 1 to 6 on it. There is no 7, so rolling a 7 is impossible.
+
+#### `s2-18uuis9` · L1 · Spot the structure
+
+- **Question:** A bag has only red marbles in it. You take one without looking. Is it certain, likely, unlikely or impossible that it is red?
+- **Answer:** certain
+- **Alts:** it is certain, it's certain, its certain
+- **Hint:** Every marble in the bag is red. Whichever one you take, it must be red. So it is certain.
+
+#### `s2-1grx74n` · L1 · Spot the structure
+
+- **Question:** You toss a coin. Is getting heads more likely than, less likely than or equally likely as getting tails?
+- **Answer:** equally likely
+- **Alts:** it is equally likely, it's equally likely, its equally likely, even chance, it is even chance, it's even chance, its even chance, an even chance, it is an even chance, it's an even chance, its an even chance
+- **Hint:** A coin has 2 sides: heads and tails. Each side has the same chance. So heads and tails are equally likely.
+
+#### `s2-0jggr5z` · L1 · Spot the structure
+
+- **Question:** A bag has 9 blue counters and 1 yellow counter. You take one without looking. Which colour are you more likely to get?
+- **Answer:** blue
+- **Alts:** a blue counter, blue counter, blue one, the blue one, blue counters
+- **Hint:** There are 9 blue counters and only 1 yellow one. There are more blue counters to pick from. So you are more likely to get blue.
+
+#### `s2-06guluh` · L1 · List systematically
+
+- **Question:** A spinner has the numbers 1 to 8 on 8 equal parts. How many different outcomes are possible?
+- **Answer:** 8
+- **Alts:** 8 outcome, 8 outcomes
+- **Hint:** The spinner can land on 1, 2, 3, 4, 5, 6, 7 or 8. That is 8 outcomes.
+
+#### `s2-0gtr0vj` · L1 · Read the scale
+
+- **Question:** Kai spins a spinner 20 times and records the results in the table. Which colour did it land on more often?
+- **Answer:** blue
+- **Alts:** on blue
+- **Figure:** table Colour / Number of times: Red, 7; Blue, 13 (REQUIRED)
+- **Hint:** Red: 7 times. Blue: 13 times. 13 is more than 7. So it landed on blue more often.
+
+#### `s2-099zqro` · L2 · Use the fraction
+
+- **Question:** A spinner has 4 equal parts and 1 part is shaded. You spin it 20 times. About how many times should it land on the shaded part?
+- **Answer:** 5
+- **Alts:** 5 time, 5 times
+- **Figure:** fraction circle, 4 equal parts, 1 shaded (HELPFUL)
+- **Hint:** 1 part out of 4 is shaded: one quarter of the spinner. A quarter of 20 is 20 ÷ 4 = 5. So about 5 times.
+
+#### `s2-0452ovh` · L2 · Find the missing value
+
+- **Question:** A coin is tossed 30 times. It lands on heads 17 times. How many times does it land on tails?
+- **Answer:** 13
+- **Alts:** 13 time, 13 times
+- **Hint:** Every toss is heads or tails. 30 − 17 = 13. So it lands on tails 13 times.
+
+#### `s2-099n7u7` · L2 · List systematically
+
+- **Question:** You roll a normal dice. How many of the possible outcomes are even numbers?
+- **Answer:** 3
+- **Alts:** 3 outcome, 3 outcomes, 3 number, 3 numbers
+- **Hint:** List the outcomes: 1, 2, 3, 4, 5, 6. The even ones are 2, 4 and 6. That is 3 outcomes.
+
+#### `s2-03pc23m` · L2 · Spot the structure
+
+- **Question:** A bag has 5 red, 3 green and 2 yellow marbles. You take one without looking. Which colour are you least likely to get?
+- **Answer:** yellow
+- **Alts:** a yellow marble, yellow marble, the yellow one, yellow marbles
+- **Hint:** There are 5 red, 3 green and only 2 yellow marbles. The fewest marbles are yellow. So yellow is the least likely.
+
+#### `s2-1dzmn40` · L2 · Find the missing value
+
+- **Question:** A spinner is spun 50 times. It lands on red 18 times and on blue 21 times. Every other spin lands on green. How many times does it land on green?
+- **Answer:** 11
+- **Alts:** 11 time, 11 times
+- **Hint:** 18 + 21 = 39 spins are red or blue. 50 − 39 = 11. So it lands on green 11 times.
+
+#### `s2-1c7bgc8` · L2 · List systematically
+
+- **Question:** A spinner has 5 equal parts with the letters A, B, C, D and E. Is landing on a vowel (A or E) likely or unlikely?
+- **Answer:** unlikely
+- **Alts:** it is unlikely, it's unlikely, its unlikely
+- **Hint:** The vowels are A and E: 2 parts out of 5. That is less than half of the spinner. So landing on a vowel is unlikely.
+
+#### `s2-0x06ns2` · L2 · Read the scale
+
+- **Question:** Mei rolls a dice 30 times and records the results in the table. How many times does she roll a number more than 4?
+- **Answer:** 12
+- **Alts:** 12 time, 12 times
+- **Figure:** table Number rolled / Number of times: 1, 4; 2, 6; 3, 5; 4, 3; 5, 7; 6, 5 (REQUIRED)
+- **Hint:** More than 4 means 5 or 6. 5: 7 times. 6: 5 times. 7 + 5 = 12 times.
+
+#### `s2-0diwske` · L2 · Use the fraction
+
+- **Question:** A class has 12 students who walk to school and 12 who come by car. One student is chosen without looking. What is the chance that the student walks?
+- **Answer:** even chance
+- **Alts:** it is even chance, it's even chance, its even chance, equally likely, it is equally likely, it's equally likely, its equally likely, an even chance, it is an even chance, it's an even chance, its an even chance
+- **Hint:** 12 walk and 12 come by car: the two groups are the same size. Half of the class walks. So there is an even chance (equally likely).
+
+#### `s2-0ydf7um` · L3 · Use the fraction
+
+- **Question:** A spinner has 10 equal parts: 5 red, 3 blue and 2 green. It is spun 60 times. About how many times should it land on blue?
+- **Options:** A 3 (gave the number of blue parts) · B 6 (found one tenth of 60, not three tenths) · **C 18** (right) · D 20 (thought each of the 3 colours has the same chance) · E 30 (used half)
+- **Answer:** C
+- **Hint:** 3 parts out of 10 are blue: three tenths. One tenth of 60 is 6, so three tenths is 3 × 6 = 18. So about 18 times. So the answer is C: 18.
+
+#### `s2-084xtzd` · L3 · Spot the structure
+
+- **Question:** Which of these is impossible?
+- **Options:** A rolling a 6 on a normal dice (thought 6 is the hardest number to roll) · B taking a blue marble from a bag of 9 red and 1 blue (thought unlikely means impossible) · C tossing heads 3 times in a row (thought it cannot happen because it is unusual) · D rolling an even number on a normal dice (thought only odd numbers can come up) · **E rolling a 0 on a normal dice** (right)
+- **Answer:** E
+- **Hint:** A normal dice has 1 to 6 on it. There is no 0, so rolling a 0 cannot happen. The other things are unlikely or likely, but they can happen. So the answer is E: rolling a 0 on a normal dice.
+
+#### `s2-1qq4qfk` · L3 · Spot the structure
+
+- **Question:** Sam tosses a coin 20 times and gets 14 heads. He says the next toss is more likely to be tails. Which is true?
+- **Options:** **A No: heads and tails are still equally likely.** (right) · B Yes: tails is due after so many heads. (thought the coin remembers the last tosses) · C Yes: tails came up less, so it must catch up. (thought results must even out on the next toss) · D No: heads is more likely now. (thought heads is on a lucky streak) · E No: tails is impossible now. (thought unlikely means impossible)
+- **Answer:** A
+- **Hint:** A coin does not remember what happened before. Each toss has the same 2 outcomes, heads and tails, with the same chance. So heads and tails are still equally likely. So the answer is A: No: heads and tails are still equally likely..
+
+#### `s2-1y3pta2` · L3 · Spot the structure
+
+- **Question:** A bag has 4 red, 4 blue and 2 green counters. You take one without looking. Which is true?
+- **Options:** A Green is impossible. (thought unlikely means impossible) · B Red is certain. (thought the most likely colour is certain) · C Green is more likely than red. (thought fewer counters means a better chance) · D All three colours are equally likely. (thought 3 colours means each has the same chance) · **E Red and blue are equally likely.** (right)
+- **Answer:** E
+- **Hint:** There are 4 red and 4 blue counters: the same number. So red and blue are equally likely. Green has only 2, so it is less likely, but still possible. So the answer is E: Red and blue are equally likely..
+
+#### `s2-15cuzej` · L3 · Use the fraction
+
+- **Question:** A normal dice is rolled 60 times. About how many times would you expect to roll a 5?
+- **Options:** A 5 (gave the number on the dice) · B 6 (thought 6 outcomes means 6 times) · **C 10** (right) · D 12 (divided by 5 instead of 6) · E 30 (thought it is an even chance)
+- **Answer:** C
+- **Hint:** A dice has 6 equal outcomes, so a 5 comes up about one sixth of the time. 60 ÷ 6 = 10. So about 10 times. So the answer is C: 10.
+
+#### `s2-0ql5xvt` · L3 · Use the fraction
+
+- **Question:** Ruby's spinner has 4 equal parts: 2 red, 1 blue and 1 yellow. She spins it 40 times. About how many more reds than blues should she expect?
+- **Options:** A 0 (thought red and blue are equally likely) · B 1 (compared the parts, not the spins) · **C 10** (right) · D 20 (gave the number of reds) · E 30 (added the reds and the blues)
+- **Answer:** C
+- **Hint:** Red is 2 parts out of 4: half of 40 = 20. Blue is 1 part out of 4: a quarter of 40 = 10. 20 − 10 = 10 more reds. So the answer is C: 10.
 

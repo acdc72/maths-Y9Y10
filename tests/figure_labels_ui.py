@@ -397,15 +397,16 @@ def course_checks(pg, tag=''):
     # the Phase 2b rules: no label on another label, a line, a tick, a dot or the axis; every text inside the viewBox. On
     # --live before Phase 3a-1 there is nothing to check.
     if pg.evaluate("!!courseById('s2')"):
+        s2was = pg.evaluate("courseById('s2').ready")   # Phase 3a-3: s2 is ready; before it, ready is set in this page only
         pg.evaluate("courseById('s2').ready=true;switchCourse('s2')"); pg.wait_for_function("ACTIVE.id==='s2'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
-        n_s2 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        n_s2 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&q.fig.t!=='freqtable').length")   # a table is HTML text, not an SVG figure
         ms2 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('s2-')]; os2 = [f for f in pg.evaluate(OWN) if f['id'].startswith('s2-')]
         bads2 = [(f['id'], m) for f in ms2 + os2 for m in f['bad']]
         for i, m in bads2: print(f'  {i}: {m}')
         okt(n_s2 >= 3 and len(ms2) == n_s2 and len(os2) == n_s2 and not bads2,
            f'Stage 2: every s2 figure ({len(ms2)} of {n_s2}, {sum(f["n"] for f in ms2)} labels) has no label on another label, a line, a tick, a dot or the axis' + (f' — {len(bads2)} problems' if bads2 else ''))
         MEAS['s2' + tag] = geo_checks(pg, 's2-', okt, 'Stage 2')
-        pg.evaluate("courseById('s2').ready=false"); back_to_y9(pg)
+        pg.evaluate(f"courseById('s2').ready={'true' if s2was else 'false'}"); back_to_y9(pg)
     else:
         okt(True, 'Stage 2: this page has no s2 course yet (main before Phase 3a-1): nothing to check')
 
