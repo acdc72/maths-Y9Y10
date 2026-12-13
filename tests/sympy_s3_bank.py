@@ -118,17 +118,25 @@ def card(icon, title, summary, idea, worked, mistake):
     CUR['concepts'].append(dict(icon=icon, title=title, summary=summary,
         detail=f'<p>{idea}</p><div class="worked">{worked}</div><div class="tip">{mistake[0].upper() + mistake[1:]}</div>'))
 
-def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None, u=None, unrounded=None):
+def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None, u=None, unrounded=None, form=None, simplest=False):
     """A typed question. kind: num (a whole number, a decimal or a negative number) | money | pct (a percentage: val is
     the number of percent; the question says "as a percentage", so the bare number is an alt) | temp (a temperature in
     °C) | frac | mixed | word (val is the answer word; accept: other correct forms; wrong: typical wrong forms) | meas (an
     amount in the unit u the question names: m, km, cm, mm, kg, g, L, mL or s). noun: (singular, plural) of the thing
-    a count answer counts. unrounded: for a rounding question, the value before rounding (a wrong form)."""
+    a count answer counts. unrounded: for a rounding question, the value before rounding (a wrong form). form: "fraction"
+    (the right value as a decimal gets "Give it as a fraction."); simplest: an unsimplified fraction gets "Correct value,
+    but give it in simplest form." (docs/marking-2a.md)."""
     e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, accept=accept or [], wrong=wrong or [], mc=None, noun=noun,
              u=u, unrounded=unrounded)
     if kind == 'mixed': e['mixed'] = True; e['form'] = 'mixed'
+    if form: e['form'] = form
+    if simplest: e['simplest'] = True
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
     BANK.append(e); CUR['questionPool'].append(e)
+
+def D3(v):
+    """A decimal written with exactly 3 places (0.370), for options that compare thousandths."""
+    t = f'{float(R(v)):.3f}'; assert R(t) == R(v), v; return t
 
 def opt_text(v, fmt):
     if isinstance(v, str): return v
@@ -136,6 +144,7 @@ def opt_text(v, fmt):
     if fmt == 'frac': return F(v)
     if fmt == 'pct': return f'{G(v)}%'
     if fmt == '°C': return f'{G(v)} °C'
+    if fmt == '3dp': return D3(v)
     if fmt in MEAS_W: return f'{G(v)} {fmt}'
     return G(v)
 
@@ -441,7 +450,7 @@ best = min(d3, key=lambda z: abs(z - R(1, 2)))
 MC('Put the digits 3, 0 and 7 after "0." in any order, using each once. Which decimal is closest to 0.5?', best,
    [(best, None), (max(d3), 'made the largest decimal'), (min(d3), 'made the smallest decimal'),
     (min(z for z in d3 if z > R(1, 2)), 'took the smallest decimal above 0.5'), (R('0.307'), 'put the digits in the order given')],
-   f'The decimals are {", ".join(G(z) for z in sorted(d3))}.\n0.37 is 0.13 below 0.5; 0.703 is 0.203 above.\nSo the closest is {G(best)}', 'Guess and check')
+   f'The decimals are {", ".join(D3(z) for z in sorted(d3))}.\n0.370 is 0.130 below 0.5; 0.703 is 0.203 above.\nSo the closest is {D3(best)}', 'Guess and check', fmt='3dp')
 ord_r = '0.085, 0.5, 0.508, 0.58'
 MC('Which list is in order from smallest to largest?', 'right',
    [(ord_r, 'right', None), ('0.5, 0.58, 0.085, 0.508', 'w1', 'read the digits after the point as whole numbers'),
@@ -479,7 +488,7 @@ card('🏷️', 'Discounts', 'Find the discount, then take it away.',
      f'$60 with 25% off\n25% of $60 = ${60 // 4}\n$60 − ${60 // 4} = ${60 - 60 // 4}', 'stopping at the discount ($15) and forgetting to take it away.')
 Q('L1', 'What is 3/4 as a percentage?', 75, kind='pct', strat='Spot the structure', h='3/4 = 75/100.\nSo it is 75%.')
 Q('L1', 'Write 40% as a decimal.', R(40, 100), strat='Spot the structure', h='40% = 40/100 = 0.40 = 0.4.')
-Q('L1', 'Write 10% as a fraction.', R(1, 10), kind='frac', strat='Spot the structure', h='10% = 10/100.\nIn simplest form that is 1/10.')
+Q('L1', 'Write 10% as a fraction.', R(1, 10), kind='frac', form='fraction', simplest=True, strat='Spot the structure', h='10% = 10/100.\nIn simplest form that is 1/10.')
 Q('L1', 'What is 50% of 86?', R(86, 2), strat='Spot the structure', h='50% is a half.\nHalf of 86 is 43.')
 Q('L1', 'What is 10% of 250?', R(250, 10), strat='Spot the structure', h='10% is a tenth.\n250 ÷ 10 = 25.')
 Q('L1', 'What is 25% of 64?', R(64, 4), strat='Spot the structure', h='25% is a quarter.\n64 ÷ 4 = 16.')
@@ -796,7 +805,7 @@ hat, cash = 14, 1000
 MC(f'Hats cost $14 each. A school has {M(cash)} to spend. It buys as many hats as it can. How many dollars are left over?', cash % hat,
    [(cash % hat, None), (hat * (cash // hat), 'gave the dollars spent'), (cash // hat, 'gave the number of hats'), (cash // hat + 1, 'rounded the number of hats up'),
     (cash - hat * 70, 'stopped at 70 hats')],
-   f'Halve both: {G(cash)} ÷ 14 → {cash // 2} ÷ 7 = {cash // 2 // 7} remainder {cash // 2 % 7}, so {cash // hat} hats.\n14 × {cash // hat} = {hat * (cash // hat)}, and {G(cash)} − {hat * (cash // hat)} = {cash % hat}.\nSo ${cash % hat} is left over', 'Think about the remainder')
+   f'Halve both: {G(cash)} ÷ 14 → {cash // 2} ÷ 7 = {cash // 2 // 7} remainder {cash // 2 % 7}, so {cash // hat} hats.\nHalving changes the remainder, so find it from the original numbers.\n14 × {cash // hat} = {hat * (cash // hat)}, and {G(cash)} − {hat * (cash // hat)} = {cash % hat}.\nSo ${cash % hat} is left over', 'Think about the remainder')
 dv = R(4368, 28)
 MC(f'What is {G(4368)} ÷ 28? Simplify first.', dv,
    [(dv, None), (R(4368, 14), 'divided by 14, not 28'), (R(4368, 56), 'halved 28 but doubled it back too far'), (R(4368 // 4, 1), 'stopped at 1 092 ÷ 7'.replace('1 092', G(1092))),
@@ -810,7 +819,7 @@ bt, crate, days = 2450, 24, 4
 MC(f'A factory makes {G(bt)} bottles a day. They are packed 24 to a crate. How many full crates are packed in {days} days?', bt * days // crate,
    [(bt * days // crate, None), (bt * days // crate + 1, 'rounded up, but the last crate is not full'), (bt // crate, 'worked out one day only'),
     (bt * days, 'gave the number of bottles'), (bt * days % crate, 'gave the remainder')],
-   f'{G(bt)} × 4 = {G(bt * days)} bottles.\nHalve both twice: {G(bt * days)} ÷ 24 → {G(bt * days // 4)} ÷ 6 = {bt * days // 4 // 6} remainder {bt * days // 4 % 6}.\n24 × {bt * days // crate} = {G(crate * (bt * days // crate))}, so {bt * days % crate} bottles are left over.\nOnly full crates count: {bt * days // crate}', 'Think about the remainder')
+   f'{G(bt)} × 4 = {G(bt * days)} bottles.\nHalve both twice: {G(bt * days)} ÷ 24 → {G(bt * days // 4)} ÷ 6 = {bt * days // 4 // 6} remainder {bt * days // 4 % 6}.\nHalving changes the remainder, so find it from the original numbers.\n24 × {bt * days // crate} = {G(crate * (bt * days // crate))}, so {bt * days % crate} bottles are left over.\nOnly full crates count: {bt * days // crate}', 'Think about the remainder')
 
 # ============================================================================ key placement
 KEYS = place_keys(BANK)
@@ -859,6 +868,7 @@ def item(e):
     else: o['a'] = e['a']; o['alts'] = e['alts']
     if e.get('mixed'): o['mixed'] = True
     if e.get('form'): o['form'] = e['form']
+    if e.get('simplest'): o['simplest'] = True
     o['h'] = hint(e).replace('\n', '<br>')
     if e['kind'] == 'word': o['kind'] = 'word'; o['accept'] = [e['a']] + e['alts']
     o['strategy'] = e['strategy']

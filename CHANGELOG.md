@@ -25,12 +25,19 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Figures:** 4, existing types only: 3 number lines (units 2, 3), 1 hundred grid (`squares`, unit 4). No figure gaps.
   The protractor figure for unit 15 is to be decided before Phase 3b-2.
 - **New strategy tags:** "Lowest common multiple" and "Simplify before calculating" (25 in all).
-- **Tests:** new `tests/sympy_s3_bank.py` (check mode, 37/37), `tests/s3-bank.test.js` (32/32), `tests/s3_ui.py`
+- **Tests:** new `tests/sympy_s3_bank.py` (check mode, 37/37), `tests/s3-bank.test.js` (34/34), `tests/s3_ui.py`
   (136/136), all in run-all (with main's copies under `--live` once main has them). The figure suites
   (2b, 2b2, 2b3, 2b4) and `figure_labels_ui.py` (both fonts) now cover s3. `s2-bank.test.js` allows a hidden course
   after s2. ID stability: `S3_BASE_REF=origin/main` skips with a note (main has no `content/s3.js`);
-  `S3_BASE_REF=<branch head>` (a synthetic after-merge main) checks all 176 IDs: 32/32 both ways; `sympy_s3_bank.py` 37/37 both ways. s2 and s4 content,
+  `S3_BASE_REF=<branch head>` (a synthetic after-merge main) checks all 176 IDs: 32/32 both ways (34/34 after the review fixes, with `S3_BASE_REF=origin/main` and `S3_BASE_REF=efb7100`: every ID as in efb7100); `sympy_s3_bank.py` 37/37 both ways. s2 and s4 content,
   versions and docs byte-identical; `sympy_s2_bank.py` 35/35, `sympy_s4_bank.py` 31/31. Local full run: 72 of 72 suites passed (Stage 2 192/192 and Stage 4 257/257 in the browser, Year 9 pixel-identical 25/25, figure labels 87/87 with every s3 figure in both fonts).
+- **PR #36 review fixes** (generator only, no question text changed, so every s3 ID is as in efb7100):
+  "Write 10% as a fraction." has `form: "fraction"` and `simplest: true` ("0.1" → "Give it as a fraction.", "10/100" →
+  "Correct value, but give it in simplest form.", "1/10" and "one tenth" right); the options of "Put the digits 3, 0 and
+  7 after "0." …" are written with 3 decimal places (0.037, 0.307, 0.370, 0.703, 0.730; key C and order kept), and so
+  are the six decimals in its hint; the unit 8 hats and bottles hints add "Halving changes the remainder, so find it
+  from the original numbers."; the figure suites keep their "// Stage 2 (Phase 3a-2)" comment on the s2 line.
+  `s3-bank.test.js` checks the three replies and the 3-place options. Content version `bc49925047`.
 - **Docs:** docs/s3-questions-review.md, docs/marking-3b1.md, docs/courses-design.md Part 4, README, CLAUDE.md,
   tests/README (72 suites locally, 73 with `--live`).
 

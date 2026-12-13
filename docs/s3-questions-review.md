@@ -41,7 +41,9 @@ the generator, never that part.
   answer also takes "−5°C", "−5 degrees" and the bare number.
 - A decimal takes a missing leading zero (.36) and extra trailing zeros (0.360) unless the question asks for a number
   of decimal places.
-- A fraction answer takes its words too where they are short ("three quarters").
+- A fraction answer takes its words too where they are short ("three quarters"). "Write 10% as a fraction." asks for
+  the fraction in simplest form (`form: "fraction"`, `simplest: true`, docs/marking-2a.md): "0.1" gets "Give it as a
+  fraction.", "10/100" gets "Correct value, but give it in simplest form.", "1/10" and "one tenth" are right.
 - A percentage answer is written 25%; "25 %", "25 percent" and "25 per cent" are right. Every percentage question says
   "as a percentage", so the bare "25" is right too. A typed "%" on an answer that is not a percentage is wrong: "0.4%"
   for 0.4 and "8%" for $8 (docs/marking-3b1.md).
@@ -539,9 +541,9 @@ Summary cards: Thousandths; Comparing decimals; Halfway on a number line.
 #### `s3-197cog3` · L3 · Guess and check
 
 - **Question:** Put the digits 3, 0 and 7 after "0." in any order, using each once. Which decimal is closest to 0.5?
-- **Options:** A 0.037 (made the smallest decimal) · B 0.307 (put the digits in the order given) · **C 0.37** (right) · D 0.703 (took the smallest decimal above 0.5) · E 0.73 (made the largest decimal)
+- **Options:** A 0.037 (made the smallest decimal) · B 0.307 (put the digits in the order given) · **C 0.370** (right) · D 0.703 (took the smallest decimal above 0.5) · E 0.730 (made the largest decimal)
 - **Answer:** C
-- **Hint:** The decimals are 0.037, 0.073, 0.307, 0.37, 0.703, 0.73. 0.37 is 0.13 below 0.5; 0.703 is 0.203 above. So the closest is 0.37. So the answer is C: 0.37.
+- **Hint:** The decimals are 0.037, 0.073, 0.307, 0.370, 0.703, 0.730. 0.370 is 0.130 below 0.5; 0.703 is 0.203 above. So the closest is 0.370. So the answer is C: 0.370.
 
 #### `s3-1f39fz6` · L3 · Number line
 
@@ -1339,7 +1341,7 @@ Summary cards: × and ÷ by 10, 100, 1 000; Simplify before dividing; 4 digits
 - **Question:** Hats cost $14 each. A school has $1 000 to spend. It buys as many hats as it can. How many dollars are left over?
 - **Options:** **A 6** (right) · B 20 (stopped at 70 hats) · C 71 (gave the number of hats) · D 72 (rounded the number of hats up) · E 994 (gave the dollars spent)
 - **Answer:** A
-- **Hint:** Halve both: 1 000 ÷ 14 → 500 ÷ 7 = 71 remainder 3, so 71 hats. 14 × 71 = 994, and 1 000 − 994 = 6. So $6 is left over. So the answer is A: 6.
+- **Hint:** Halve both: 1 000 ÷ 14 → 500 ÷ 7 = 71 remainder 3, so 71 hats. Halving changes the remainder, so find it from the original numbers. 14 × 71 = 994, and 1 000 − 994 = 6. So $6 is left over. So the answer is A: 6.
 
 #### `s3-1tki47y` · L3 · Simplify before calculating
 
@@ -1360,5 +1362,5 @@ Summary cards: × and ÷ by 10, 100, 1 000; Simplify before dividing; 4 digits
 - **Question:** A factory makes 2 450 bottles a day. They are packed 24 to a crate. How many full crates are packed in 4 days?
 - **Options:** A 8 (gave the remainder) · B 102 (worked out one day only) · **C 408** (right) · D 409 (rounded up, but the last crate is not full) · E 9 800 (gave the number of bottles)
 - **Answer:** C
-- **Hint:** 2 450 × 4 = 9 800 bottles. Halve both twice: 9 800 ÷ 24 → 2 450 ÷ 6 = 408 remainder 2. 24 × 408 = 9 792, so 8 bottles are left over. Only full crates count: 408. So the answer is C: 408.
+- **Hint:** 2 450 × 4 = 9 800 bottles. Halve both twice: 9 800 ÷ 24 → 2 450 ÷ 6 = 408 remainder 2. Halving changes the remainder, so find it from the original numbers. 24 × 408 = 9 792, so 8 bottles are left over. Only full crates count: 408. So the answer is C: 408.
 

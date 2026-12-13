@@ -165,6 +165,15 @@ ok(others.length > 1000 && !pctHit.length, `"%" rule: s3 only — no form of any
 const pq = typed.find(q => q.a === "0.4"), pp = typed.find(q => /%$/.test(q.a));
 ok(pq && app.markAnswer("0.4%", pq) === "wrong" && app.markAnswer("40%", pq) === "wrong" && app.markAnswer("0.40", pq) === "right" && pp && app.markAnswer(pp.a, pp) === "right" && app.markAnswer(pp.a.replace("%", " per cent"), pp) === "right",
   '"%" rule: in s3 "0.4%" and "40%" are wrong for 0.4 (40% as a decimal), "0.40" is right, and a percentage answer still takes "%" and "per cent"');
+// PR #36 review: "Write 10% as a fraction." takes only the fraction in simplest form; the digits question shows every
+// option with 3 decimal places
+const fq = typed.find(q => q.q === "Write 10% as a fraction.");
+const fr = fq && ["0.1", "10/100", "1/10", "one tenth"].map(f => app.markAnswer(f, fq));
+ok(fq && fq.form === "fraction" && fq.simplest === true && fr.join() === "fraction,simplest,right,right",
+  `fraction form: for "Write 10% as a fraction." "0.1" gets "Give it as a fraction.", "10/100" "Correct value, but give it in simplest form.", "1/10" and "one tenth" are right (${fr})`);
+const dq = Q.find(q => /^Put the digits 3, 0 and 7 after "0\."/.test(q.q));
+ok(dq && dq.mc.join() === "0.037,0.307,0.370,0.703,0.730" && dq.mc.every(o => /^0\.\d{3}$/.test(o)) && dq.a === "C" && /0\.037, 0\.073, 0\.307, 0\.370, 0\.703, 0\.730/.test(dq.h),
+  `3 decimal places: the options of "Put the digits 3, 0 and 7 after "0." …" each have 3 places (${dq && dq.mc.join(", ")}; key ${dq && dq.a}), and so do the six decimals in its hint`);
 // cross-check
 const col = [];
 for (const u of U) for (const l of ["L1", "L2"]) { const g = u.questionPool.filter(q => q.s === l && !q.mc);
