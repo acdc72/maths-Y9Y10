@@ -215,7 +215,7 @@ function allFigures(A, root) {
   const out = [], add = (w, f) => { if (f) out.push([w, f]); };
   A.CHAPTERS.forEach(ch => { ch.questionPool.forEach(q => add(`Year 9 ${q.id}`, q.fig)); (ch.concepts || []).forEach((c, k) => (c.figs || []).forEach((f, j) => add(`Year 9 ch ${ch.id} card ${k} fig ${j}`, f))); });
   (A.ASSESSMENT || []).forEach(q => add(`bank ${q.id}`, q.fig));
-  for (const [nm, rel] of [["s4", "content/s4.js"], ["s2", "content/s2.js"], ["fxf", "tests/fixtures/fx-figures-2b.js"], ["fxg", "tests/fixtures/fx-figures-2b2.js"], ["fxh", "tests/fixtures/fx-figures-2b3.js"]])
+  for (const [nm, rel] of [["s4", "content/s4.js"], ["s2", "content/s2.js"], ["s3", "content/s3.js"], ["fxf", "tests/fixtures/fx-figures-2b.js"], ["fxg", "tests/fixtures/fx-figures-2b2.js"], ["fxh", "tests/fixtures/fx-figures-2b3.js"]])
     content(rel, root).forEach(u => { u.questionPool.forEach((q, i) => add(`${nm} unit ${u.id} q${i + 1}`, q.fig)); (u.concepts || []).forEach((c, k) => (c.figs || []).forEach((f, j) => add(`${nm} unit ${u.id} card ${k} fig ${j}`, f))); });
   return out;
 }
@@ -309,7 +309,7 @@ let mainTree = null;
 function mainFigures() {   // main's own content files (git archive), so a content change on the branch is not compared with main's engine
   if (!REF) return [];
   const tmp = path.join(ROOT, "tests", "output", "f2b4-main"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-  for (const rel of ["content/s4.js", "content/s2.js", "tests/fixtures/fx-figures-2b.js", "tests/fixtures/fx-figures-2b2.js", "tests/fixtures/fx-figures-2b3.js"]) {
+  for (const rel of ["content/s4.js", "content/s2.js", "content/s3.js", "tests/fixtures/fx-figures-2b.js", "tests/fixtures/fx-figures-2b2.js", "tests/fixtures/fx-figures-2b3.js"]) {
     try { const t = execSync(`git show ${REF}:${rel}`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), t); } catch (e) {} }
   mainTree = tmp; return allFigures(M0, tmp);
 }

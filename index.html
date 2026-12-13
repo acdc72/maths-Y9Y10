@@ -330,11 +330,13 @@ let CHBYID=new Map(CHAPTERS.map(ch=>[ch.id,ch]));
 // loaded only when the course is chosen, ?v=<version> = the first 10 hex of the file's sha256, checked by
 // tests/course-layer.test.js); its practice set (questions per level) and level names; the features it has.
 // s2 (Years 3–4) is ready from Phase 3a-3: offered in the picker, synced and counted in the daily goal like s4 (docs/courses-design.md 3). keypad:false hides the maths keypad and its tip (young students). strictUnits:true: a typed unit (length, area, volume, capacity, mass, time) must be the answer's (unitClash).
+// s3 (Years 5–6, Phase 3b-1: units 1–8) is not ready until Phase 3b-3: never offered, opened, synced or counted (every route checks ready). keypad:false and strictUnits:true as s2; strictPercent:true: a typed "%" must be the answer's (pctClash, docs/marking-3b1.md).
 const COURSES=[
   {id:'y9',title:'Year 9 Maths Review',navTitle:'Year 9 Review',short:'Year 9',ready:true,inline:true,ability:true,unitWord:'chapters',
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
-  {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'}];
+  {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
+  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:false,keypad:false,strictUnits:true,strictPercent:true,file:'content/s3.js',version:'bc49925047',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -2366,7 +2368,7 @@ function formNudge(val,q){if(q.form!=='fraction'&&!(q.form==='mixed'&&q.mixed))r
 // but for its am/pm), 'fraction' or 'mixed' (the right value in the wrong form, see form above). 'simplest', 'ampm',
 // 'fraction' and 'mixed' are not mistakes; they use up the first try.
 // A multiple-choice question is answered only by tapping a choice (checkChoice), never by typed text.
-function markAnswer(val,q){const r=markPlain(val,q);return r==='right'&&unitClash(val,q)?'unit':r;}
+function markAnswer(val,q){const r=markPlain(val,q);return r==='right'&&unitClash(val,q)?'unit':r==='right'&&pctClash(val,q)?'wrong':r;}
 function markPlain(val,q){
   if(!q||q.mc)return 'wrong';
   if(q.kind==='word')return wordMatch(val,q)?'right':'wrong';
@@ -2376,7 +2378,7 @@ function markPlain(val,q){
   if(q.simplest&&notSimplest(val,q))return 'simplest';
   return markTyped(val,q)?'right':'wrong';}
 function isCorrect(val,q){return markAnswer(val,q)==='right';}
-// strictUnits (a course setting; s2 only, docs/marking-3a2.md): the marker strips units, so "4 mm" equals 4 cm. In such a
+// strictUnits (a course setting; s2 and s3, docs/marking-3a2.md): the marker strips units, so "4 mm" equals 4 cm. In such a
 // course a length or area unit the student types (mm, cm, m, km, their squares, the words, US spellings, "sq cm", "cm
 // squared"; Phase 3a-3: volume, capacity, mass and time units too) must be one the answer or an alt has, or the answer is
 // wrong ('unit': "Check the unit."). A bare number is
@@ -2396,6 +2398,13 @@ function unitClash(val,q){const k=q&&typeof q.id==='string'&&/^([a-z][a-z0-9]*)-
   const got=unitsIn(val);if(!got)return false;
   // Phase 3a-3: the typed amount must equal an alt written in the same unit ("350 L" is not 0.35 L, although both say L)
   return ![q.a,...(q.alts||[]),...(q.accept||[])].some(z=>unitsIn(z)===got&&markPlain(val,Object.assign({},q,{a:z,alts:[],accept:[z]}))==='right');}
+// strictPercent (a course setting; s3 only, docs/marking-3b1.md): the marker strips "%", so "0.25%" equals 0.25 and "8%"
+// equals $8. In such a course a typed "%" (or "percent", "per cent") is right only when the answer or an alt has one; a
+// percentage answer typed without "%" is marked as before (its question says "as a percentage"). A question's course is
+// its ID prefix, as for strictUnits, so Year 9, s4 and s2 are not affected.
+const PCT_TOK=/%|\bper\s*cent\b/i;
+function pctClash(val,q){const k=q&&typeof q.id==='string'&&/^([a-z][a-z0-9]*)-/.exec(q.id),c=k&&courseById(k[1]);if(!c||!c.strictPercent||q.mc)return false;
+  return PCT_TOK.test(String(val))&&![q.a,...(q.alts||[]),...(q.accept||[])].some(z=>PCT_TOK.test(String(z)));}
 // the replies for the right value in the wrong form (not mistakes: no mistakes book, no dispute link; the first try is used)
 const NUDGE={simplest:'Correct value, but give it in simplest form.',ampm:'Add am or pm.',fraction:'Give it as a fraction.',mixed:'Give it as a mixed number.'};
 function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right',why=res==='unit'?'Check the unit.':'check your working, or tap the hint.';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(NUDGE[res]){fb.className='q-feedback show near';fb.textContent=NUDGE[res];card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — ${why}<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}

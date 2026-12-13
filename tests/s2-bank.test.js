@@ -51,8 +51,8 @@ const wait = ms => new Promise(r => realTimeout(r, ms));
 (async () => {
 // ---------- registry (Phase 3a-3): s2 is ready, after Year 9 and s4
 ok(C && C.ready === true && C.title === "Years 3–4 Review" && C.navTitle === "Years 3–4" && C.short === "Years 3–4" && C.file === "content/s2.js" && C.unitWord === "units"
-  && C.keypad === false && C.strictUnits === true && app.COURSES.map(c => c.id).join() === "y9,s4,s2",
-  "registry: s2 after s4, \"Years 3–4 Review\" (short \"Years 3–4\"), from content/s2.js, ready: true, keypad: false, strictUnits: true");
+  && C.keypad === false && C.strictUnits === true && app.COURSES.map(c => c.id).slice(0, 3).join() === "y9,s4,s2" && app.COURSES.slice(3).every(c => !c.ready),
+  "registry: s2 after s4 (later courses not ready: Phase 3b-1 adds s3, hidden), \"Years 3–4 Review\" (short \"Years 3–4\"), from content/s2.js, ready: true, keypad: false, strictUnits: true");
 const visibleBad = A => {
   const out = [], c = A.courseById("s2");
   if (A.readyCourses().map(x => x.id).join() !== "y9,s4,s2") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
