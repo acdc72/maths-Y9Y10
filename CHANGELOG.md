@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 3b-1: Stage 3 course, units 1–8 (hidden) — branch `feature/stage3-3b1`
+## 2026-12-14 — Phase 3b-1: Stage 3 course, units 1–8 (hidden) — PR #36, branch `feature/stage3-3b1`
 
 - **New course `s3`, "Years 5–6 Review"** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`;
   docs/courses-design.md Part 4). All 24 Stage 3 units of the owner's content map are in the spec (numbers, titles,
