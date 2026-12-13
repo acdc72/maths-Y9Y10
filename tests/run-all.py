@@ -82,7 +82,7 @@ SUITES = [
     ('Phase 2b-2 geometry and number figures: data and drawing rules, nets folded, fixture answers (deliberate faults)', [NODE, 'figures-2b2.test.js', html]),
     ('Phase 2b-3 grid maps, squares and side-by-side columns: data and drawing rules, bad input, fixture answers, column graphs = main (deliberate faults)', [NODE, 'figures-2b3.test.js', html]),
     ('Phase 2b-4 ruler, jug, kitchen scale dial and polygon dashed lines: scale and drawing rules, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b4.test.js', html]),
-    ('Stage 2 bank in the app (hidden course, IDs, multiple choice, key spread, marking, student forms, practice set, figures, faults)', [NODE, 's2-bank.test.js', html]),
+    ('Stage 2 bank in the app (visible course, 23 units, IDs and replacements, multiple choice, key spread, marking, strict units, student forms, practice set, figures, faults)', [NODE, 's2-bank.test.js', html]),
     ('sympy: every Stage 2 answer, alt and option (generated files, version, faults)', [PY, 'sympy_s2_bank.py', html]),
 ]
 if not args.no_browser:
@@ -113,7 +113,7 @@ if not args.no_browser:
         ('Browser: Phase 2b-2 geometry and number figures (fixture course, 4 devices, light and dark)', [PY, 'figures_2b2_ui.py', url]),
         ('Browser: Phase 2b-3 grid maps, squares and side-by-side columns (fixture course, 4 devices, light and dark)', [PY, 'figures_2b3_ui.py', url]),
         ('Browser: Phase 2b-4 ruler, jug, kitchen scale dial and dashed lines (fixture course, 4 devices, light and dark)', [PY, 'figures_2b4_ui.py', url]),
-        ('Browser: Stage 2 course (hidden, opened directly: unit years, practice, multiple choice, hint, Summary, gallery)', [PY, 's2_ui.py', url, shots]),
+        ('Browser: Stage 2 course (visible: picker, start-up, daily goal, 23 unit years, practice, multiple choice, hint, Summary, gallery)', [PY, 's2_ui.py', url, shots]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 

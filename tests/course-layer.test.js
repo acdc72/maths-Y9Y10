@@ -25,7 +25,7 @@ const tick = (ms = 15) => new Promise(r => setTimeout(r, ms));
 // real: the registry as index.html has it (Year 9 and s4 ready). Otherwise s4 is switched off in this copy only, so the
 // Phase 0b checks (one ready course, equal to main's) still test a Year 9 only app.
 function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0, real = false } = {}) {
-  if (!real) code = code.replace(/(\{id:'s4',[^}]*?)ready:true/, "$1ready:false");
+  if (!real) code = code.replace(/(\{id:'s4',[^}]*?)ready:true/, "$1ready:false").replace(/(\{id:'s2',[^}]*?)ready:true/, "$1ready:false");   // Phase 3a-3: s2 too
   const els = {};
   const mk = id => ({ id, style: {}, textContent: "", innerHTML: "", value: "", hidden: false, classList: { toggle() {}, add() {}, remove() {} }, append(...k) { this.kids = k; }, set className(v) {}, appendChild() {}, querySelectorAll: () => [], setAttribute() {}, remove() {}, select() {} });
   const el = id => els[id] || (els[id] = mk(id));
@@ -75,16 +75,18 @@ function boot(code, { store = {}, cloud = {}, fixture = false, delay = 0, real =
   let b = boot(CODE, { real: true }); b.A.renderHome();
   const reg = b.A.COURSES.find(c => c.id === "s4");
   if (reg && reg.ready) {
-    ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === "y9,s4" && reg.title === "Years 7–8 Review" && reg.short === "Years 7–8", "registry: y9 (inline) and s4 (content/s4.js, \"Years 7–8 Review\") are ready");
+    // Phase 3a-3: s2 is ready too (an index.html before it, such as main's with --live before the merge, has y9 and s4 only)
+    const s2r = !!(b.A.COURSES.find(c => c.id === "s2") || {}).ready, nr = s2r ? 3 : 2;
+    ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === (s2r ? "y9,s4,s2" : "y9,s4") && reg.title === "Years 7–8 Review" && reg.short === "Years 7–8", `registry: y9 (inline), s4 (content/s4.js, "Years 7–8 Review")${s2r ? " and s2 (content/s2.js, \"Years 3–4 Review\")" : ""} are ready`);
     const pk = b.els.coursePick.innerHTML;
-    ok((pk.match(/data-course=/g) || []).length === 2 && /aria-pressed="true"[^>]*data-course="y9"/.test(pk) && />Years 7–8</.test(pk), "picker: Year 9 (pressed) and Years 7–8");
+    ok((pk.match(/data-course=/g) || []).length === nr && /aria-pressed="true"[^>]*data-course="y9"/.test(pk) && />Years 7–8</.test(pk) && (!s2r || />Years 3–4</.test(pk)), `picker: Year 9 (pressed), Years 7–8${s2r ? ", Years 3–4" : ""}`);
     b = boot(CODE, { real: true, store: { courseCurrent: "s4" } }); await tick(40);
     // (Phase 1b adds the Year 8 units; with --live before a merge the page and its content file are main's, Year 7 only)
     ok(b.A.ACTIVE.id === "s4" && b.A.CHAPTERS.length >= 10 && b.A.CHAPTERS.slice(0, 10).every(u => u.year === 7) && b.A.CHAPTERS.slice(10).every(u => u.year === 8) && b.A.QBYID.size === 22 * b.A.CHAPTERS.length,
       `start-up: courseCurrent s4 opens the s4 course (${b.A.CHAPTERS.length} units, Year 7 then Year 8, ${b.A.QBYID.size} questions)`);
   } else ok(true, "registry: s4 is not ready in this index.html (main before Phase 1a)");
   b = boot(CODE); b.A.renderHome();
-  ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === "y9" && s4, "registry with s4 switched off (test copy): only y9 ready");
+  ok(b.A.COURSES.filter(c => c.ready).map(c => c.id).join() === "y9" && s4, "registry with s4 and s2 switched off (test copy): only y9 ready");
   ok(b.A.coursePickHtml() === "" && b.els.coursePick.innerHTML === "", "one ready course: no picker");
   ok(b.document.title === "Year 9 Maths Review" && /chapters complete$/.test(b.els.progressLabel.textContent), "one ready course: same title and \"chapters complete\" label");
   ok(b.els.abilitySlot.innerHTML !== "", "Year 9: the ability test card is still on the home page");

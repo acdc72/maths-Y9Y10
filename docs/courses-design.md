@@ -572,7 +572,7 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 
 ## Part 3 — Stage 2 course (`s2`, "Years 3–4 Review")
 
-### 3.1 Phase 3a-1 (branch `feature/stage2-3a1`): units 1–8, hidden
+### 3.1 Phase 3a-1 (branch `feature/stage2-3a1`): units 1–8, hidden (until 3a-3)
 
 - **Source.** The owner's Stage 2 content map (a spreadsheet kept out of the repo, under `tests/output/`): the 23
   Stage 2 rows of its "Content map" sheet in sheet order are units 1–23. All 23 numbers, titles, strands, outcomes and
@@ -613,7 +613,7 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   code changed for this: every route already checks `ready`. Only the tests (and the gallery, from a test) open it,
   by setting `ready` in their own page.
 
-### 3.2 Phase 3a-2 (branch `feature/stage2-3a2`): units 9–16, hidden
+### 3.2 Phase 3a-2 (branch `feature/stage2-3a2`): units 9–16, hidden (until 3a-3)
 
 - **Units.** 9 Unit fractions on a number line (A), 10 Equivalent fractions; fractions above 1 (B), 11 Length (A/B),
   12 Position on grid maps (B), 13 Angles (A/B), 14 Shapes and their features (A: features and lines of symmetry, no
@@ -647,7 +647,45 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **PR #32 review.** Unit 13 L2 "A triangle has one right angle. Can it also have an obtuse angle?" (it needs the angle
   sum of a triangle) is replaced by "Which angle is acute: a, b or c?" with an angle figure.
 
-### 3.3 Plan
+### 3.3 Phase 3a-3 (branch `feature/stage2-3a3`): units 17–23, figure swaps, s2 visible
 
-- **3a-3:** units 17–23 (Measurement and space, Statistics and probability), the time answer fix ("3 o'clock" and
-  "3" both right for a whole-hour answer, for every course, through the marking diff), then `ready: true`.
+- **Complete.** 17 Objects, models and nets, 18 Capacity and volume, 19 Mass, 20 Time (Measurement and space), 21
+  Collecting data and drawing graphs, 22 Reading tables, dot plots and column graphs, 23 Chance experiments
+  (Statistics and probability), all Part A/B: 154 more questions, 506 in all (23 units × 8 L1 + 8 L2 + 6 L3, 138 L3
+  multiple choice), 3–4 Summary cards a unit. The same generator, rules and review fixes as 3a-1 and 3a-2; the map's
+  "In scope" and "Check notes" are followed (volume only by counting 1 cm³ cubes, fractions of a kilogram 1/2, 1/4, 3/4
+  in words in unit 19, no two-step chance experiment, every ruler 10 cm or shorter).
+- **Figure swaps.** The figure gaps of 3a-2 that Phase 2b-4 filled: 3 unit 11 questions became ruler questions (one
+  object not starting at 0) and the 4 words-only symmetry questions of unit 14 became polygon questions with dashed
+  lines, each at its old level (the 2 L3 still multiple choice). Each new question has `replaces` in the generator and
+  takes the old one's place; the old IDs are gone and are listed old → new in "3a-3 changes" in
+  `docs/s2-questions-review.md`. s2 had never been offered, so no progress is lost. The ID tests allow exactly these:
+  every other s2 ID on main is still here, and they pass before and after the merge. No other unit 1–16 question,
+  key, hint or card changed (checked against main by the sympy suite and `s2-bank.test.js`).
+- **Key spread.** Each of A–E is the key 20 to 36 times across the 138 L3 questions (A 26, B 29, C 29, D 28, E 26).
+  Units 1–16 keep their keys: `place_keys` places units 1–8, then 9–16 with the replaced questions in their old places,
+  then the 2 new unit 14 L3 questions and units 17–23.
+- **Answer kinds** in the generator: `cap` (mL, L), `mass` (g, kg), `vol` (cm³), `dur` (s, min, h; "1 h 40 min") and
+  `time` (a clock time, `kind: "time"` in the app, with "3 o'clock", "half past 7", "a quarter past 10" alts where the
+  question allows words). When a question names the unit to answer in, only that unit is an alt; otherwise the other
+  unit and the mixed form are too (3.5 kg: 3 1/2 kg, 3 500 g). Chance words are `kind: "word"`.
+- **Marking (`docs/marking-3a3.md`).** `strictUnits` now also reads capacity, mass, volume and time units, and the
+  typed amount must match an alt written in the same unit ("350 L" is not 0.35 L); a clock time in words is right when
+  it is one of the question's own alts. Year 9 and s4 marking are unchanged (marking-diff: 0 changes).
+- **Strategies.** 23 tags: the map's unit strategies "Balance reasoning" (19), "Read the scale" (21, also used for
+  jugs, dials and clocks), "Find the missing value" (22) and "Use the fraction" (23) are new; unit 20's "Work forward
+  step by step" is the existing "Work step by step".
+- **Figures.** 107 s2 figures, all existing types: 64 new in units 17–23 (cubes, nets, jugs, dials, clocks, picture
+  and column graphs, dot plots, tables, two-way tables, spinners as fraction circles) and the 7 swaps. Figures the
+  units would need but the engine lacks (a pyramid solid, a balance scale, a tally chart, a column between grid lines,
+  a labelled spinner) are listed under "Figure gaps (3a-3)".
+- **Visible.** `ready: true`: s2 is in the course picker after Year 9 and Years 7–8, a saved `courseCurrent` of s2 opens
+  it, it syncs to `users/{uid}/courses/s2` and counts toward the account-wide daily goal exactly like s4, and the parent
+  view lists it for a student with s2 data. No app code changed for this (every route checks only `ready`), and
+  firestore.rules do not restrict course IDs, so they are unchanged. `keypad: false` stays. The tests that expected s2
+  hidden now check the visible behaviour, and Year 9 and s4 are checked to behave as before (picker order, start-up,
+  pixel-identical Year 9 screens with the new chip switched off for the comparison).
+
+### 3.4 Plan
+
+- Figure types for the 3a-3 gaps, if wanted (each its own engine phase, like 2b-4).

@@ -1,9 +1,12 @@
 """Stage 2 (Years 3-4) course bank: the only source of the s2 content (docs/courses-design.md section 3).
 
 Phase 3a-1: units 1-8 (Number and algebra: place value, additive and multiplicative relations). Phase 3a-2: units 9-16
-(fractions, then Measurement and space: length, grid maps, angles, shapes, moving shapes, area). All 23 units are in
-UNITS_SPEC so their numbers never change; units 17-23 come in Phase 3a-3. Units 1-8 are unchanged by 3a-2: their keys are
-placed first, on their own, exactly as in 3a-1 (place_keys), and a check compares them with origin/main's content/s2.js.
+(fractions, then Measurement and space: length, grid maps, angles, shapes, moving shapes, area). Phase 3a-3: units 17-23
+(objects and nets, capacity and volume, mass, time, then Statistics and probability: data, graphs, tables, chance) and
+7 figure swaps in units 11 and 14 (a question with replaces= takes the place of the retired one above it). All 23 units
+are in UNITS_SPEC so their numbers never change. No change moves an earlier unit's key: place_keys places units 1-8,
+then 9-16 with the retired questions in their old places, then the rest; a check compares units 1-16 question by
+question with origin/main's content/s2.js and allows only the listed replacements.
 
 Each unit has 8 L1 (school level), 8 L2 (two steps) and 6 L3 (OC level) questions, and 3 or 4 Summary cards. Every
 question is written here with its numbers as Python values; its answer is computed from those numbers with sympy, and
@@ -18,10 +21,10 @@ Usage (from the repo root or tests/):
                                            up to date
   python tests/sympy_s2_bank.py --write    write content/s2.js, the s2 version in index.html and the review doc
 Deliberate faults (always run in check mode): a wrong answer, a missing hint, a wrong level count, a wrong multiple-
-choice key, a stale version, two equal options, a bad key spread, an ungrouped 5-digit number, a changed unit 1-8 question,
-the answer drawn in a figure.
+choice key, a stale version, two equal options, a bad key spread, an ungrouped 5-digit number, a changed unit 2 hint,
+the answer drawn in a figure, a changed unit 14 question not listed, a replacement without replaces, every unit 17-23 key E.
 """
-import hashlib, json, os, re, subprocess, sys
+import hashlib, json, math, os, re, subprocess, sys
 from sympy import Rational, Integer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -41,7 +44,10 @@ STRATEGIES = ['Working backwards', 'Bar model', 'List systematically', 'Spot the
               # the content map's unit strategies that are not in that list (PR #31 review), and a forward two-step one
               'Number line', 'Think about the remainder', 'Scaling', 'Work step by step',
               # PR #32 review: the map's unit strategies of units 10, 13 and 14
-              'Use the same-size whole', 'Visualise', 'Count systematically']
+              'Use the same-size whole', 'Visualise', 'Count systematically',
+              # Phase 3a-3: the map's unit strategies of units 19, 21, 22 and 23 (unit 20's "Work forward step by step" is
+              # "Work step by step", added in 3a-1 for a forward two-step question)
+              'Balance reasoning', 'Read the scale', 'Find the missing value', 'Use the fraction']
 LEVELS = {'L1': 8, 'L2': 8, 'L3': 6}
 PICK = {'L1': 6, 'L2': 5, 'L3': 4}
 LEVEL_NAMES = {'L1': 'Level 1 — School level', 'L2': 'Level 2 — Two-step', 'L3': 'Level 3 — OC level'}
@@ -73,7 +79,7 @@ UNITS_SPEC = [
     ('Reading tables, dot plots and column graphs', 'MA2-DATA-02', SP, 'A/B'),
     ('Chance experiments', 'MA2-CHAN-01', SP, 'A/B'),
 ]
-BUILT = list(range(1, 17))   # the units with content: 1-8 (Phase 3a-1) and 9-16 (Phase 3a-2)
+BUILT = list(range(1, 24))   # the units with content: 1-8 (Phase 3a-1), 9-16 (Phase 3a-2) and 17-23 (Phase 3a-3)
 PHASE_OF = lambda i: '3a-1' if i <= 8 else '3a-2' if i <= 16 else '3a-3'
 N_UNITS = len(BUILT); N_Q = N_UNITS * sum(LEVELS.values())
 
@@ -131,6 +137,8 @@ def word_forms(n):
 
 # ============================================================================ the bank
 UNITS = []; BANK = []; CUR = None
+ORDER = []     # every question written, in order, including the retired ones a Phase 3a-3 question replaces (for place_keys)
+RETIRED = []   # Phase 3a-3: the unit 11 and 14 questions replaced by figure questions (kept here so units 9-16 keep their keys)
 def unit(i):
     global CUR
     title, outcome, strand, part = UNITS_SPEC[i - 1]
@@ -143,18 +151,30 @@ def card(icon, title, summary, idea, worked, mistake):
     CUR['concepts'].append(dict(icon=icon, title=title, summary=summary,
         detail=f'<p>{idea}</p><div class="worked">{worked}</div><div class="tip">{mistake[0].upper() + mistake[1:]}</div>'))
 
-def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None, unit=None, mcm=False, also=None):
+def Q(s, q, val, kind='num', h='', strat=None, fig=None, accept=None, wrong=None, noun=None, unit=None, mcm=False, also=None, only=False, words=False,
+      replaces=None, retired=False):
     """A typed question. kind: num (a whole number or a decimal) | money | word (val is the answer word; accept: the
     other correct forms; wrong: typical wrong forms). noun: (singular, plural) of the thing the answer counts, named in
     the question: "<answer> <noun>" is an alt in both forms ("1 marble", "1 marbles"); more pairs may follow.
     Phase 3a-2 kinds: frac (a fraction, 3/4; accept: word forms where the question allows them) | mixed (a mixed number,
     1 3/4, only when the question asks for one: 7/4 then gets the reply "Give it as a mixed number") | len (a length; unit
-    cm, m or mm; mcm: "2 m 45 cm" is an alt too) | area (unit cm², m² or squares) | cell (a grid map cell, C4)."""
+    cm, m or mm; mcm: "2 m 45 cm" is an alt too) | area (unit cm², m² or squares) | cell (a grid map cell, C4).
+    Phase 3a-3 kinds: cap (capacity; unit mL or L) | mass (unit g or kg) | vol (cm³) | dur (a duration; unit s, min or h; in
+    minutes of an hour or more: "1 h 40 min" and "100 minutes") | time (a clock time, val (hour, minute, 'am'/'pm'/None);
+    words: "3 o'clock", "half past 7", "a quarter past 10", "a quarter to 9" are alts too). only: the question names the unit
+    to answer in ("in grams"), so only that unit's forms are alts; without it the same amount in the other unit is an alt
+    too (1.5 kg: 1 1/2 kg, 1500 g, 1 kg 500 g). replaces: the text of the question this one replaces (Phase 3a-3: a new
+    ID, listed in the review list); retired: an old question kept only for its place in place_keys, not in the bank."""
     e = dict(unit=CUR['id'], s=s, q=q, val=val, kind=kind, h=h, strategy=strat, fig=fig, accept=accept or [], wrong=wrong or [], mc=None, noun=noun,
-             u=unit, mcm=mcm)
+             u=unit, mcm=mcm, only=only, words=words, replaces=replaces)
     if kind == 'mixed': e['mixed'] = True; e['form'] = 'mixed'
     e['a'], e['alts'] = answer_forms(e); e['w'] = wrong_forms(e)
     if also: e['also'] = list(also); e['alts'] += [z for z in also if z not in e['alts']]   # extra alts with a unit (PR #32 review)
+    add_q(e, retired)
+
+def add_q(e, retired):
+    ORDER.append(e)
+    if retired: e['retired'] = True; RETIRED.append(e); return
     BANK.append(e); CUR['questionPool'].append(e)
 
 def opt_text(v, fmt):
@@ -162,10 +182,10 @@ def opt_text(v, fmt):
     if fmt == 'money': return M(v)
     if fmt == 'frac': return F(v)
     if fmt == 'mixed': return MX(v)
-    if fmt in ('cm', 'm', 'mm', 'cm²', 'm²'): return f'{G(v)} {fmt}'
+    if fmt in ('cm', 'm', 'mm', 'cm²', 'm²', 'mL', 'L', 'g', 'kg', 'cm³'): return f'{G(v)} {fmt}'
     return G(v)
 
-def MC(q, val, options, h, strat, fmt='num', fig=None):
+def MC(q, val, options, h, strat, fmt='num', fig=None, replaces=None, retired=False):
     """A multiple-choice question (every L3): options = [(value, reason)], the right one with reason None; values are
     computed numbers (or text, or a truth value with the text given as (text, value, reason)). Numeric options are
     listed in order, smallest first or largest first (whichever spreads the keys: see place_keys); text options in the
@@ -175,8 +195,76 @@ def MC(q, val, options, h, strat, fmt='num', fig=None):
         if len(o) == 3: opts.append(dict(text=o[0], v=o[1], why=o[2]))
         else: opts.append(dict(text=opt_text(o[0], fmt), v=o[0], why=o[1]))
     e = dict(unit=CUR['id'], s='L3', q=q, val=val, kind='mc', h=h, strategy=strat, fig=fig, accept=[], wrong=[], opts=opts, fmt=fmt,
-             numeric=all(len(o) == 2 and not isinstance(o[0], (str, bool, tuple)) for o in options))
-    BANK.append(e); CUR['questionPool'].append(e)
+             numeric=all(len(o) == 2 and not isinstance(o[0], (str, bool, tuple)) for o in options), replaces=replaces)
+    add_q(e, retired)
+
+# Phase 3a-3 measures: capacity, mass, volume, durations and clock times (docs/marking-3a3.md)
+MEAS_WORD = {'mL': ('millilitre', 'millilitres'), 'L': ('litre', 'litres'), 'g': ('gram', 'grams'), 'kg': ('kilogram', 'kilograms')}
+US_MEAS = {'millilitre': 'milliliter', 'millilitres': 'milliliters', 'litre': 'liter', 'litres': 'liters'}
+OTHER_UNIT = {'mL': ('L', R(1, 1000)), 'L': ('mL', R(1000)), 'g': ('kg', R(1, 1000)), 'kg': ('g', R(1000))}
+TO_SMALL = {'mL': ('mL', R(1)), 'L': ('mL', R(1000)), 'g': ('g', R(1)), 'kg': ('g', R(1000))}
+BIG_OF = {'mL': 'L', 'g': 'kg'}
+def exact_dec(v):
+    """v has an exact decimal of at most 3 places (so G can write it)."""
+    v = R(v); q_ = v.q
+    for f_ in (2, 5):
+        while q_ % f_ == 0: q_ //= f_
+    return q_ == 1 and (v * 1000).q == 1
+def meas_forms(v, u):
+    """v in the one unit u: 250 mL, 250mL, 250, 250 millilitres (and the US spelling); .5 L; 1 1/2 kg for a half or a quarter."""
+    v = R(v); g_ = G(v); w_ = MEAS_WORD[u][0 if v == 1 else 1]
+    out = [f'{g_} {u}', f'{g_}{u}', g_, f'{g_} {w_}'] + ([f'{g_} {US_MEAS[w_]}'] if w_ in US_MEAS else [])
+    if TS in g_: out += [f'{plain(v)} {u}', plain(v)]
+    if 0 < v < 1: out += [f'{g_[1:]} {u}', g_[1:]]
+    if v.q in (2, 4): out += [f'{MX(v)} {u}']
+    return out
+def meas_compound(v, u):
+    """1 kg 500 g, 1kg 500g, 1 kilogram 500 grams, for an amount over 1 000 of the small unit that is not a whole big unit."""
+    su, k_ = TO_SMALL[u]; sv = R(v) * k_
+    if sv <= 1000 or sv.q != 1 or sv % 1000 == 0: return []
+    b_, r_ = divmod(int(sv), 1000); bu = BIG_OF[su]; bw = MEAS_WORD[bu][0 if b_ == 1 else 1]; sw = MEAS_WORD[su][0 if r_ == 1 else 1]
+    out = [f'{b_} {bu} {r_} {su}', f'{b_}{bu} {r_}{su}', f'{b_} {bw} {r_} {sw}']
+    if bw in US_MEAS: out.append(f'{b_} {US_MEAS[bw]} {r_} {US_MEAS[sw]}')
+    return out
+DUR_WORD = {'s': ('second', 'seconds'), 'min': ('minute', 'minutes'), 'h': ('hour', 'hours')}
+DUR_AB = {'s': ['s', 'sec', 'secs'], 'min': ['min', 'mins'], 'h': ['h', 'hr', 'hrs']}
+def dur_forms(v, u):
+    return [f'{v} {DUR_WORD[u][0 if v == 1 else 1]}'] + [f'{v} {ab}' for ab in DUR_AB[u]] + [str(v)]
+def dur_hm(v):
+    """A duration of an hour or more in minutes as hours and minutes: every way of writing "1 h 40 min"."""
+    h_, m_ = divmod(int(v), 60); hw = 'hour' if h_ == 1 else 'hours'; mw = 'minute' if m_ == 1 else 'minutes'
+    out = []
+    for H in ['h', 'hr', 'hrs', hw]:
+        for M in ['min', 'mins', mw]: out.append(f'{h_} {H} {m_} {M}')
+    out += [f'{h_} {hw} and {m_} {mw}', f'{h_}h {m_}min', f'{h_}h{m_}min']
+    # owner's last alts: the minutes without a unit or with "m", and "and" with "min"
+    out += [f'{h_} {hw} {m_}', f'{h_} hr {m_}', f'{h_} h {m_}', f'{h_}h{m_}m', f'{h_}h {m_}m', f'{h_} h {m_} m', f'{h_} {hw} and {m_} min']
+    return list(dict.fromkeys(out))
+def time_text(h_, m_, ap=None): return f'{h_}:{m_:02d}' + (f' {ap}' if ap else '')
+def time_words(h_, m_):
+    """o'clock, half past, a quarter past and a quarter to, in figures and in words."""
+    nx = h_ % 12 + 1
+    if m_ == 0: return [f"{h_} o'clock", f"{ONES[h_]} o'clock", f'{h_} oclock', str(h_)]   # owner's last alts: the bare hour, no apostrophe
+    if m_ == 30: return [f'half past {h_}', f'half past {ONES[h_]}']
+    if m_ == 15: return [f'quarter past {h_}', f'a quarter past {h_}', f'quarter past {ONES[h_]}', f'a quarter past {ONES[h_]}']
+    if m_ == 45: return [f'quarter to {nx}', f'a quarter to {nx}', f'quarter to {ONES[nx]}', f'a quarter to {ONES[nx]}']
+    return []
+def clock_add(t, mins):
+    """A clock time (hour 1-12, minute, 'am'/'pm'/None) plus a number of minutes (negative: minus). Without am/pm it wraps at 12."""
+    h_, m_, ap = t
+    t_ = (h_ % 12) * 60 + m_ + (720 if ap == 'pm' else 0) + mins
+    t_ %= 720 if ap is None else 1440
+    hh, mm = divmod(t_, 60)
+    return (hh % 12 or 12, mm, None if ap is None else ('pm' if hh >= 12 else 'am'))
+def clock_diff(t1, t2):
+    """Minutes from clock time t1 to the later time t2 (both with am/pm, the same day)."""
+    m_ = lambda t: (t[0] % 12) * 60 + t[1] + (720 if t[2] == 'pm' else 0)
+    return m_(t2) - m_(t1)
+def hm_text(v):
+    """A duration in minutes as the options write it: 6 h 20 min, 12 h, 45 min."""
+    h_, m_ = divmod(int(v), 60)
+    return (f'{h_} h' if h_ else '') + (' ' if h_ and m_ else '') + (f'{m_} min' if m_ or not h_ else '')
+re_unit = lambda z: bool(re.search(r'[a-zA-Z]', z))
 
 def answer_forms(e):
     v, kd = e['val'], e['kind']
@@ -218,6 +306,27 @@ def answer_forms(e):
         raise ValueError(u)
     if kd == 'cell':                                # C4 (c4 and C 4 are right in the marking already)
         return v, []
+    if kd in ('cap', 'mass'):                       # 250 mL: 250mL, 250, 250 millilitres; and 0.25 L unless the question names the unit
+        v = R(v); u = e['u']; f_ = meas_forms(v, u); alts = f_[1:]
+        if not e['only']:
+            ou, k_ = OTHER_UNIT[u]
+            if exact_dec(v * k_): alts += [z for z in meas_forms(v * k_, ou) if re_unit(z) and z not in alts]
+            alts += [z for z in meas_compound(v, u) if z not in alts]
+        return f_[0], alts
+    if kd == 'vol':                                 # 12 cm³: 12 cm3, 12, 12 cubic cm, 12 cubic centimetres, 12 cubes
+        v = R(v); g_ = G(v)
+        alts = [f'{g_} cm3', g_, f'{g_} cubic cm', f'{g_} cubic centimetres', f'{g_} cubic centimeters', f'{g_} cubes']
+        if TS in g_: alts += [f'{plain(v)} cm³', plain(v)]
+        return f'{g_} cm³', alts
+    if kd == 'dur':                                 # 45 minutes: 45 min, 45 mins, 45; 1 h 40 min: 1 hour 40 minutes, 100 minutes
+        v = int(v); u = e['u']
+        if u != 'min' or e['only'] or v < 60: f_ = dur_forms(v, u); return f_[0], f_[1:]
+        h_, m_ = divmod(v, 60)
+        if m_ == 0: f_ = dur_forms(h_, 'h'); return f_[0], f_[1:] + dur_forms(v, 'min')
+        f_ = dur_hm(v); return f_[0], f_[1:] + dur_forms(v, 'min')
+    if kd == 'time':                                # 8:35 pm (the marking reads 8.35 pm, 20:35); 3:00 also "3 o'clock" where words are allowed
+        h_, m_, ap = v
+        return time_text(h_, m_, ap), (time_words(h_, m_) if e['words'] and not ap else [])
     raise ValueError(kd)
 
 NUM_WORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
@@ -243,6 +352,13 @@ def wrong_forms(e):
     if kd == 'len': v = R(v); return [f'{G(v + 1)} {e["u"]}', f'{G(v * 10)} {e["u"]}']
     if kd == 'area': v = R(v); return [G(v + 1), f'{G(v * 2)} squares']
     if kd == 'cell': return [cell_move(v, 1, 0) if v[0] != COLS[-1] else cell_move(v, -1, 0), cell_move(v, 0, 1)]
+    if kd in ('cap', 'mass'): v = R(v); return [f'{G(v * 10)} {e["u"]}', f'{G(v)} {OTHER_UNIT[e["u"]][0]}']
+    if kd == 'vol': v = R(v); return [G(v + 1), f'{G(v)} cm²']
+    if kd == 'dur':
+        v = int(v); u = e['u']; ou = {'s': 'min', 'min': 'h', 'h': 'min'}[u]
+        return [f'{v + 1} {DUR_WORD[u][1]}', f'{v} {DUR_WORD[ou][1]}']
+    if kd == 'time':
+        h_, m_, ap = v; return [time_text(h_ % 12 + 1, m_, ap), time_text(h_, (m_ + 5) % 60, ap)]
     return []
 
 def NL(lo, hi, step, every=None, need='R', ask=None, pts=None):
@@ -859,6 +975,90 @@ def SQ(w, h, shapes, unit=None, line=None, need='R'):
     if unit: f['unit'] = unit
     return f
 
+# ============================================================================ Phase 3a-3 figure helpers (units 11, 14, 17-23)
+def jn(v):
+    """A number for a figure's data (JSON): a whole number stays whole, a decimal is a float."""
+    v = R(v); return int(v) if v.q == 1 else float(v)
+def RU(cm, objs, mm=False, need='R'):
+    """A ruler (docs/figures-2b4.md 2a): objs = (from, to, label) in cm."""
+    f = {'t': 'ruler', 'need': need, 'cm': cm}
+    if mm: f['mm'] = True
+    f['objs'] = [{'from': jn(a_), 'to': jn(b_), 'l': l_} for a_, b_, l_ in objs]; return f
+def JUG(mx, major, minor, level, unit=None, need='R'):
+    """A measuring jug (docs/figures-2b4.md 2b), every amount in mL; unit 'L' numbers the scale in litres."""
+    f = {'t': 'jug', 'need': need, 'max': jn(mx), 'major': jn(major), 'minor': jn(minor)}
+    if unit: f['unit'] = unit
+    f['level'] = jn(level); return f
+def DIAL(mx, major, minor, val, unit, need='R'):
+    """A kitchen scale dial (docs/figures-2b4.md 2c), in g or kg."""
+    return {'t': 'dial', 'need': need, 'max': jn(mx), 'major': jn(major), 'minor': jn(minor), 'val': jn(val), 'unit': unit}
+def CLK(h, m, need='R'): return {'t': 'clock', 'need': need, 'h': h, 'm': m}
+def CUBES(h, need='R'): return {'t': 'cubes', 'need': need, 'h': h}
+def cube_count(h): return sum(sum(r_) for r_ in h)
+def NETCUBE(cells, need='R'):
+    """A cube net on a 4 × 3 grid of unit squares; cells: (row, col, label)."""
+    return {'t': 'net', 'need': need, 'solid': 'cube', 'cols': [1, 1, 1, 1], 'rows': [1, 1, 1], 'cells': [[r_, c_, l_] for r_, c_, l_ in cells]}
+def cube_opposite(cells, at):
+    """The face opposite `at` when a cross-shaped cube net (a row of 4, one square above and one below) is folded: in the
+    row, faces two apart are opposite; the square above is opposite the square below."""
+    row = sorted(c_ for r_, c_, _ in cells if r_ == 1); top = [c_ for r_, c_, _ in cells if r_ == 0]; bot = [c_ for r_, c_, _ in cells if r_ == 2]
+    assert row == [0, 1, 2, 3] and len(top) == 1 and len(bot) == 1, cells
+    r_, c_ = at
+    if r_ == 0: return (2, bot[0])
+    if r_ == 2: return (0, top[0])
+    return (1, (c_ + 2) % 4)
+def COL(cats, vals, step, x, y, need='R'): return {'t': 'column', 'need': need, 'cats': cats, 'vals': vals, 'step': step, 'x': x, 'y': y}
+def PIC(cats, vals, per, unit, need='R'): return {'t': 'picture', 'need': need, 'cats': cats, 'vals': vals, 'per': per, 'unit': unit}
+def DOT(lo, hi, counts, title, need='R'): return {'t': 'dotplot', 'need': need, 'from': lo, 'to': hi, 'step': 1, 'counts': {str(k_): v_ for k_, v_ in counts.items()}, 'title': title}
+def TAB(head, rows, need='R'): return {'t': 'freqtable', 'need': need, 'head': head, 'rows': [[str(r_[0])] + list(r_[1:]) for r_ in rows]}
+def TW(rows, cols, cells, need='R'): return {'t': 'twoway', 'need': need, 'corner': '', 'rows': rows, 'cols': cols, 'cells': cells}
+def POLY(need='R', regular=None, pts=None, names=None, sym=None):
+    f = {'t': 'polygon', 'need': need}
+    if regular: f['regular'] = regular
+    if pts: f['pts'] = pts
+    if names: f['names'] = names
+    if sym: f['sym'] = sym
+    return f
+def poly_pts(f):
+    """The polygon's vertices as the engine places them (f2polyPts)."""
+    if f.get('regular'):
+        n_ = f['regular']; return [(math.cos(math.radians(-90 - 180 / n_ + 360 * k_ / n_)), math.sin(math.radians(-90 - 180 / n_ + 360 * k_ / n_))) for k_ in range(n_)]
+    return [tuple(map(float, q_)) for q_ in f['pts']]
+def sym_end(P, t):
+    """A dashed line's end: v<k> is vertex k, m<k> the midpoint of side k (from vertex k to vertex k + 1)."""
+    k_ = int(t[1:])
+    if t[0] == 'v': return P[k_]
+    a_, b_ = P[k_], P[(k_ + 1) % len(P)]; return ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2)
+def is_sym(f, line):
+    """True when the line through the two ends is a line of symmetry: reflecting every vertex in it gives the same vertices."""
+    P = poly_pts(f); A, B = sym_end(P, line[0]), sym_end(P, line[1])
+    dx, dy = B[0] - A[0], B[1] - A[1]; L2 = dx * dx + dy * dy
+    def refl(q_):
+        t_ = ((q_[0] - A[0]) * dx + (q_[1] - A[1]) * dy) / L2; fx, fy = A[0] + t_ * dx, A[1] + t_ * dy
+        return (2 * fx - q_[0], 2 * fy - q_[1])
+    return all(any(abs(r_[0] - q_[0]) < 1e-9 and abs(r_[1] - q_[1]) < 1e-9 for q_ in P) for r_ in map(refl, P))
+def all_sym(f):
+    """Every line of symmetry of the polygon (as v/m ends), each line once."""
+    n_ = len(poly_pts(f)); ends = [f'v{k_}' for k_ in range(n_)] + [f'm{k_}' for k_ in range(n_)]; out = []; seen = []
+    P = poly_pts(f)
+    for i_, a_ in enumerate(ends):
+        for b_ in ends[i_ + 1:]:
+            if not is_sym(f, [a_, b_]): continue
+            A, B = sym_end(P, a_), sym_end(P, b_)
+            if any(abs((B[0] - A[0]) * (q_[1] - A[1]) - (B[1] - A[1]) * (q_[0] - A[0])) < 1e-9 and abs((B[0] - A[0]) * (r_[1] - A[1]) - (B[1] - A[1]) * (r_[0] - A[0])) < 1e-9 for q_, r_ in seen): continue
+            seen.append((A, B)); out.append([a_, b_])
+    return out
+def chance(w):
+    """A chance word: with and without "it is" (it's, its); "even chance" and "equally likely" mean the same."""
+    ws = [w] + {'even chance': ['equally likely', 'an even chance'], 'equally likely': ['even chance', 'an even chance'], 'unlikely': ['not likely']}.get(w, [])
+    out = []
+    for z in ws: out += [z, f'it is {z}', f"it's {z}", f'its {z}']
+    if w in ('even chance', 'equally likely'):   # owner's last alts
+        out += ['50/50', '50-50', '50 50', 'fifty-fifty', 'fifty fifty', 'a 50/50 chance']
+    return list(dict.fromkeys(out))
+CHANCE_WRONG = {'likely': ['unlikely', 'certain'], 'unlikely': ['likely', 'impossible'], 'impossible': ['unlikely', 'certain'], 'certain': ['likely', 'impossible'],
+                'equally likely': ['likely', 'unlikely'], 'even chance': ['likely', 'unlikely']}
+
 # ============================================================================ Unit 9 Unit fractions on a number line (Year 3)
 unit(9)
 card('🍕', 'Unit fractions', 'One whole cut into equal parts: each part is a unit fraction.',
@@ -1048,8 +1248,15 @@ Q('L1', 'Write 40 mm in centimetres.', R(40, 10), 'len', unit='cm', strat='Conve
 Q('L1', 'Which unit would you use to measure the length of a football field: mm, cm or m?', 'm', 'word', accept=['m', 'metres', 'metre'], wrong=['cm', 'mm'],
   strat='Convert units first', h='A football field is very long.\nMillimetres and centimetres are too small.\nUse metres (m).')
 Q('L1', 'A pencil is 15 cm long. A crayon is 9 cm long. How much longer is the pencil?', 15 - 9, 'len', unit='cm', strat='Bar model',
-  h='Find the difference.\n15 − 9 = 6.\nThe pencil is 6 cm longer.')
-Q('L1', 'Write 700 cm in metres.', R(700, 100), 'len', unit='m', strat='Convert units first', h='100 cm = 1 m.\n700 ÷ 100 = 7, so 700 cm = 7 m.')
+  h='Find the difference.\n15 − 9 = 6.\nThe pencil is 6 cm longer.', retired=True)
+# Phase 3a-3: the figure swaps of units 11 and 14 (docs/s2-questions-review.md, "3a-3 changes"): each new question takes the place of the one above it
+ru1 = RU(10, [(0, 8, 'Pencil'), (0, 5, 'Crayon')])
+Q('L1', 'How much longer is the pencil than the crayon?', 8 - 5, 'len', unit='cm', strat='Read the scale', fig=ru1,
+  replaces='A pencil is 15 cm long. A crayon is 9 cm long. How much longer is the pencil?',
+  h='Both start at 0 on the ruler.\nThe pencil ends at 8 cm and the crayon ends at 5 cm.\n8 − 5 = 3 cm longer.')
+Q('L1', 'Write 700 cm in metres.', R(700, 100), 'len', unit='m', strat='Convert units first', h='100 cm = 1 m.\n700 ÷ 100 = 7, so 700 cm = 7 m.', retired=True)
+Q('L1', 'How long is the leaf, in centimetres?', 6, 'len', unit='cm', strat='Read the scale', fig=RU(10, [(0, 6, 'Leaf')]), replaces='Write 700 cm in metres.',
+  h='The leaf starts at 0.\nIts other end is at 6 on the ruler.\nSo the leaf is 6 cm long.')
 Q('L2', 'Which is longest: 1.4 m, 145 cm or 1 m 38 cm?', '145 cm', 'word', accept=['145 cm', '145cm', '145 centimetres', '145'], wrong=['1.4 m', '1 m 38 cm'],
   strat='Convert units first', h='Change them all to centimetres.\n1.4 m = 140 cm and 1 m 38 cm = 138 cm.\n145 cm is the longest.')
 Q('L2', 'A rope is 2 m long. Sam cuts off 65 cm. How much rope is left, in centimetres?', 2 * 100 - 65, 'len', unit='cm', strat='Convert units first',
@@ -1061,7 +1268,11 @@ Q('L2', 'A snail crawls 8 mm every minute. How far does it crawl in 5 minutes? G
   h='8 × 5 = 40 mm.\n10 mm = 1 cm, so 40 mm = 4 cm.')
 Q('L2', 'Write 245 cm in metres.', R(245, 100), 'len', unit='m', mcm=True, strat='Convert units first', h='200 cm = 2 m and 45 cm = 0.45 m.\nSo 245 cm = 2.45 m.')
 Q('L2', 'Three pieces of wood are 45 cm, 30 cm and 25 cm long. They are put end to end. How long are they altogether, in metres?', R(45 + 30 + 25, 100), 'len', unit='m',
-  strat='Convert units first', h='45 + 30 + 25 = 100 cm.\n100 cm = 1 m.')
+  strat='Convert units first', h='45 + 30 + 25 = 100 cm.\n100 cm = 1 m.', retired=True)
+er0, er1 = R(2), R('6.5')
+Q('L2', 'How long is the eraser, in millimetres?', (er1 - er0) * 10, 'len', unit='mm', strat='Read the scale', fig=RU(10, [(er0, er1, 'Eraser')], mm=True),
+  replaces='Three pieces of wood are 45 cm, 30 cm and 25 cm long. They are put end to end. How long are they altogether, in metres?',
+  h=f'The eraser does not start at 0: it starts at 2 cm.\nIt ends at 6.5 cm, and 6.5 − 2 = 4.5 cm.\n4.5 cm = 4.5 × 10 = {G((er1 - er0) * 10)} mm.')
 Q('L2', 'A path is 9 m long. Each tile is 50 cm long. How many tiles fit along the path, end to end?', R(9 * 100, 50), strat='Convert units first',
   noun=('tile', 'tiles'), h='9 m = 900 cm.\n900 ÷ 50 = 18.\nSo 18 tiles fit.')
 bm = R(2 * 100 + 40, 30)
@@ -1291,7 +1502,11 @@ Q('L1', 'How many corners does a hexagon have?', 6, strat='Count systematically'
 Q('L1', 'Which shape has 4 equal sides and 4 right angles?', 'square', 'word', accept=['square', 'a square', 'squares'], wrong=['rectangle', 'rhombus'],
   strat='Spot the structure', h='4 equal sides and 4 right angles: that is a square.')
 Q('L1', 'How many lines of symmetry does a rectangle that is not a square have?', 2, strat='Count in layers / Visualise', noun=('line', 'lines', 'line of symmetry', 'lines of symmetry'),
-  h='Fold it top to bottom: the halves match. Fold it left to right: they match.\nFolding along a diagonal does not match.\nSo it has 2 lines of symmetry.')
+  h='Fold it top to bottom: the halves match. Fold it left to right: they match.\nFolding along a diagonal does not match.\nSo it has 2 lines of symmetry.', retired=True)
+rc = POLY(pts=[[0, 0], [7, 0], [7, 4], [0, 4]], names=['A', 'B', 'C', 'D'], sym=[['v1', 'v3']])
+Q('L1', 'Is the dashed line a line of symmetry of rectangle ABCD?', 'yes' if is_sym(rc, rc['sym'][0]) else 'no', 'word', accept=['no'], wrong=['yes'],
+  strat='Count in layers / Visualise', fig=rc, replaces='How many lines of symmetry does a rectangle that is not a square have?',
+  h='Imagine folding the rectangle along the dashed line from B to D.\nCorner A does not land on corner C: the two halves do not match.\nSo no: this diagonal is not a line of symmetry.')
 Q('L1', 'How many lines of symmetry does a square have?', 4, strat='Count in layers / Visualise', noun=('line', 'lines', 'line of symmetry', 'lines of symmetry'),
   h='Up and down, across, and along both diagonals.\nSo a square has 4 lines of symmetry.')
 Q('L1', 'What is a shape with 4 straight sides called?', 'quadrilateral', 'word', accept=['quadrilateral', 'a quadrilateral', 'quadrilaterals'], wrong=['pentagon', 'triangle'],
@@ -1309,7 +1524,12 @@ Q('L2', 'Jack draws 2 triangles and 3 squares. How many corners do his shapes ha
 Q('L2', 'How many pairs of parallel sides does a regular hexagon have?', 6 // 2, strat='Count in layers / Visualise', noun=('pair', 'pairs'),
   fig={'t': 'polygon', 'need': 'H', 'regular': 6}, h='Each side of a regular hexagon is parallel to the side opposite it.\n6 sides make 6 ÷ 2 = 3 pairs.')
 Q('L2', 'How many lines of symmetry does a regular pentagon have?', 5, strat='Count in layers / Visualise', noun=('line', 'lines', 'line of symmetry', 'lines of symmetry'),
-  h='Each line goes from a corner to the middle of the opposite side.\nThere are 5 corners, so there are 5 lines of symmetry.')
+  h='Each line goes from a corner to the middle of the opposite side.\nThere are 5 corners, so there are 5 lines of symmetry.', retired=True)
+pg5 = POLY(regular=5); pg5['sym'] = all_sym(pg5)[:2]; pg5n = len(all_sym(POLY(regular=5)))
+Q('L2', 'Two lines of symmetry of this regular pentagon are drawn dashed. How many more lines of symmetry does it have?', pg5n - len(pg5['sym']),
+  strat='Count in layers / Visualise', noun=('line', 'lines', 'more line', 'more lines', 'line of symmetry', 'lines of symmetry'), fig=pg5,
+  replaces='How many lines of symmetry does a regular pentagon have?',
+  h=f'A regular pentagon has a line of symmetry from each corner to the middle of the opposite side: {pg5n} lines.\n2 of them are drawn.\n{pg5n} − 2 = {pg5n - 2} more lines.')
 Q('L2', 'How many of these capital letters have a line of symmetry: A, F, H, J?', 2, strat='Count systematically', noun=('letter', 'letters'),
   h='A folds down the middle. H folds down the middle and across.\nF and J do not fold onto themselves.\nSo 2 letters: A and H.')
 Q('L2', 'A shape has 4 sides. Only 2 of its sides are parallel. Could it be a rectangle?', 'no', 'word', accept=['no'], wrong=['yes'], strat='Spot the structure',
@@ -1319,11 +1539,24 @@ Q('L2', 'Which has more lines of symmetry: a square or a rectangle that is not a
 MC('I have 4 sides. I have exactly 2 lines of symmetry and no right angles. What am I?', True,
    [('a square', False, 'a square has 4 lines of symmetry and 4 right angles'), ('a rectangle', False, 'a rectangle has right angles'), ('a rhombus', True, None),
     ('a kite', False, 'a kite has only 1 line of symmetry'), ('a parallelogram', False, 'a parallelogram (not a rhombus or rectangle) has no line of symmetry')],
-   'No right angles: not a square or a rectangle.\nA kite has 1 line of symmetry and a parallelogram has none.\nA rhombus folds along both diagonals: 2 lines.', 'Spot the structure')
+   'No right angles: not a square or a rectangle.\nA kite has 1 line of symmetry and a parallelogram has none.\nA rhombus folds along both diagonals: 2 lines.', 'Spot the structure', retired=True)
+rh = POLY(pts=[[0, 0], [5, 0], [8, 4], [3, 4]], names=['A', 'B', 'C', 'D'], sym=[['v0', 'v2'], ['v1', 'v3'], ['m0', 'm2']])
+rhn = sum(1 for l_ in rh['sym'] if is_sym(rh, l_))
+MC('Rhombus ABCD has 3 dashed lines: AC, BD, and a line through the middles of sides AB and CD. How many of the dashed lines are lines of symmetry?', rhn,
+   [(R(rhn), None), (R(3), 'thought the line through the middles of two sides folds a rhombus, as it does a rectangle'), (R(1), 'found only one of the diagonals'),
+    (R(0), 'thought a shape needs right angles to have a line of symmetry'), (R(4), 'gave the lines of symmetry of a square')],
+   'Fold along AC: B lands on D. Fold along BD: A lands on C. Both diagonals are lines of symmetry.\nFold along the line through the middles of AB and CD: the slanting sides do not match.\nSo 2 of the dashed lines are lines of symmetry.',
+   'Spot the structure', fig=rh, replaces='I have 4 sides. I have exactly 2 lines of symmetry and no right angles. What am I?')
 MC('How many lines of symmetry does a regular hexagon have?', 6,
    [(R(6), None), (R(3), 'counted only the lines through opposite corners'), (R(2), 'counted only the up-and-down and across lines'),
     (R(12), 'counted each line twice, once at each end'), (R(1), 'counted only the up-and-down line')],
-   '3 lines go through opposite corners.\n3 lines go through the middles of opposite sides.\n3 + 3 = 6 lines of symmetry.', 'Count in layers / Visualise')
+   '3 lines go through opposite corners.\n3 lines go through the middles of opposite sides.\n3 + 3 = 6 lines of symmetry.', 'Count in layers / Visualise', retired=True)
+hx6 = POLY(regular=6); hx6all = all_sym(hx6); hx6['sym'] = [l_ for l_ in hx6all if l_[0][0] == 'v' and l_[1][0] == 'v']; hxn = len(hx6all)
+MC('The dashed lines are 3 of the lines of symmetry of this regular hexagon. How many lines of symmetry does it have altogether?', hxn,
+   [(R(hxn), None), (R(len(hx6['sym'])), 'counted only the dashed lines'), (R(2 * hxn), 'counted each line twice, once at each end'),
+    (R(len(hx6['sym']) + 6), 'added one line for each side to the 3 dashed lines'), (R(len(hx6['sym']) + 1), 'added only the line across the middle')],
+   f'The 3 dashed lines go through opposite corners.\n3 more lines go through the middles of opposite sides.\n3 + 3 = {hxn} lines of symmetry.', 'Count in layers / Visualise', fig=hx6,
+   replaces='How many lines of symmetry does a regular hexagon have?')
 sd = 3 * 3 + 2 * 4 + 5
 MC('Hana draws 3 triangles, 2 squares and 1 pentagon. How many sides do her shapes have altogether?', sd,
    [(R(sd), None), (R(3 + 2 + 1), 'counted the shapes, not the sides'), (R(3 * 3 + 2 * 4 + 4), 'thought a pentagon has 4 sides'),
@@ -1534,6 +1767,609 @@ MC('Which has the largest area?', True,
    'Work out each area: 5 × 5 = 25, 6 × 4 = 24, 9 × 2 = 18, 12 × 1 = 12, 4 × 4 = 16 (cm²).\n25 cm² is the largest: the 5 cm by 5 cm square.', 'Spot the structure')
 assert big == (5, 5)
 
+# ============================================================================ Unit 17 Objects, models and nets (Years 3-4)
+unit(17)
+card('🧊', 'Faces, edges and vertices', 'A face is flat, an edge is where two faces meet, a vertex is a corner.',
+     'Count each kind carefully, including the ones at the back that you cannot see in a picture.',
+     f'A rectangular prism (a box):\n{6} faces, {12} edges, {8} vertices',
+     'counting only the edges you can see in a drawing.')
+card('🔺', 'Prisms and pyramids', 'A prism has two matching ends; a pyramid has one base and a point on top.',
+     'The ends of a prism are joined by rectangles. The faces of a pyramid that are not the base are triangles that meet at one point.',
+     f'A triangular prism:\n2 triangle ends + 3 rectangles\n= {2 + 3} faces',
+     'calling a pyramid a prism because both can have triangles.')
+card('📦', 'Nets', 'A net is a flat shape that folds up into an object.',
+     'A cube net is 6 squares joined edge to edge. Not every 6 squares will fold into a cube: check that no two faces would land on top of each other.',
+     'A net of a square pyramid:\n1 square base + 4 triangles\nThe triangles fold up and meet at the top',
+     'thinking any 6 squares joined together will fold into a cube.')
+card('🎲', 'Opposite faces of a cube', 'In a row of 4 squares on a cube net, squares two apart are opposite.',
+     'When the net folds, the square above the row and the square below it also end up opposite each other.',
+     'A row of 4 squares: P, Q, R, S.\nP is opposite R\nQ is opposite S',
+     'thinking two squares that touch on the net end up opposite.')
+Q('L1', 'How many faces does a rectangular prism have?', 6, strat='Visualise', noun=('face', 'faces'),
+  h='Top and bottom: 2 faces.\nFront and back: 2 faces.\nLeft and right: 2 faces.\n2 + 2 + 2 = 6 faces.')
+Q('L1', 'How many vertices (corners) does a cube have?', 4 + 4, strat='Visualise', noun=('vertex', 'vertices', 'corner', 'corners'),
+  h='4 corners on the top face and 4 on the bottom face.\n4 + 4 = 8 vertices.')
+Q('L1', 'How many faces does a triangular prism have?', 2 + 3, strat='Visualise', noun=('face', 'faces'),
+  h='2 triangle ends and 3 rectangles joining them.\n2 + 3 = 5 faces.')
+Q('L1', 'A pyramid has a square base. What is it called?', 'square pyramid', 'word',
+  accept=['square pyramid', 'a square pyramid', 'square-based pyramid', 'square based pyramid', 'a square-based pyramid', 'a square based pyramid'], wrong=['cube', 'triangular prism'],
+  strat='Spot the structure', h='A pyramid is named after the shape of its base.\nThe base is a square, so it is a square pyramid.')
+c1 = [[2, 1, 1]]
+Q('L1', 'Every cube in this model rests on the table or on another cube. How many cubes are there?', cube_count(c1), strat='Count in layers / Visualise', noun=('cube', 'cubes'),
+  fig=CUBES(c1), h='Count each stack: 2, 1 and 1.\n2 + 1 + 1 = 4 cubes.')
+Q('L1', 'Which object does this net fold into: a cube or a square pyramid?', 'square pyramid', 'word', accept=['square pyramid', 'a square pyramid', 'pyramid', 'a pyramid'],
+  wrong=['cube', 'a cube'], strat='Visualise', fig={'t': 'net', 'need': 'R', 'solid': 'pyramid', 'a': 6, 's': 5},
+  h='The net has 1 square and 4 triangles.\nThe triangles fold up to meet at a point.\nIt is a square pyramid.')
+Q('L1', 'How many faces of a square pyramid are triangles?', 4, strat='Visualise', noun=('face', 'faces', 'triangle', 'triangles'),
+  h='The base is a square.\nOne triangle stands on each of its 4 sides.\nSo 4 faces are triangles.')
+Q('L1', 'An object has 2 flat circle faces and one curved surface. Is it a cone, a cylinder or a sphere?', 'cylinder', 'word', accept=['cylinder', 'a cylinder'],
+  wrong=['cone', 'sphere'], strat='Spot the structure', h='A cone has only 1 circle face and a sphere has none.\n2 circle faces and a curved surface: a cylinder.')
+Q('L2', 'Max makes a cube from straws. Each edge is one straw. How many straws does he use?', 4 + 4 + 4, strat='Visualise', noun=('straw', 'straws'),
+  h='A cube has 4 edges on the top, 4 on the bottom and 4 going up the sides.\n4 + 4 + 4 = 12 straws.')
+Q('L2', 'Lena makes a square pyramid from straws and balls of clay. A ball of clay goes at each corner. How many balls of clay does she need?', 4 + 1, strat='Visualise',
+  noun=('ball', 'balls', 'ball of clay', 'balls of clay'), h='The square base has 4 corners.\nThe point at the top is 1 more corner.\n4 + 1 = 5 balls of clay.')
+c2 = [[2, 1], [1, 0]]
+Q('L2', 'Every cube in this model rests on the table or on another cube, and some may be hidden. How many cubes are there?', cube_count(c2), strat='Count in layers / Visualise',
+  noun=('cube', 'cubes'), fig=CUBES(c2), h=f'Count the stacks from the back: 2 and 1, then 1 at the front.\n2 + 1 + 1 = {cube_count(c2)} cubes.\nThe cube under the top one is hidden.')
+c3 = [[2, 1], [1, 1]]
+Q('L2', 'How many more cubes would make this model into a large cube 2 cubes long, 2 wide and 2 high?', 2 * 2 * 2 - cube_count(c3), strat='Count in layers / Visualise',
+  noun=('cube', 'cubes'), fig=CUBES(c3),
+  h=f'A 2 by 2 by 2 cube has 2 × 2 × 2 = 8 cubes.\nThe model has 2 + 1 + 1 + 1 = {cube_count(c3)} cubes.\n8 − {cube_count(c3)} = {8 - cube_count(c3)} more cubes.')
+n1 = [(0, 1, 'E'), (1, 0, 'A'), (1, 1, 'B'), (1, 2, 'C'), (1, 3, 'D'), (2, 1, 'F')]
+opp_l = next(l_ for r_, c_, l_ in n1 if (r_, c_) == cube_opposite(n1, (1, 0)))
+Q('L2', 'This net folds into a cube. Which face ends up opposite face A: B, C or E?', opp_l, 'word', accept=[opp_l, f'face {opp_l}'], wrong=['B', 'E'], strat='Visualise',
+  fig=NETCUBE(n1), h=f'A, B, C and D are in a row of 4.\nFaces two apart in the row end up opposite.\nA is opposite {opp_l}.')
+Q('L2', 'A triangular prism and a square pyramid are side by side. How many faces do they have altogether?', (2 + 3) + (1 + 4), strat='Work step by step', noun=('face', 'faces'),
+  h='Triangular prism: 2 triangles + 3 rectangles = 5 faces.\nSquare pyramid: 1 square + 4 triangles = 5 faces.\n5 + 5 = 10 faces.')
+Q('L2', 'How many vertices do 2 triangular prisms have altogether?', 2 * (3 + 3), strat='Work step by step', noun=('vertex', 'vertices', 'corner', 'corners'),
+  h='Each triangle end has 3 corners, so one prism has 3 + 3 = 6 vertices.\n2 × 6 = 12 vertices.')
+Q('L2', 'How many more edges than faces does a triangular prism have?', (3 + 3 + 3) - (2 + 3), strat='Visualise', noun=('edge', 'edges', 'more edge', 'more edges'),
+  h='Edges: 3 on each triangle end and 3 joining them: 3 + 3 + 3 = 9.\nFaces: 2 + 3 = 5.\n9 − 5 = 4 more edges.')
+d1 = [(0, 1, '1'), (1, 0, '2'), (1, 1, '3'), (1, 2, '?'), (1, 3, '4'), (2, 1, '6')]
+d_opp = int(next(l_ for r_, c_, l_ in d1 if (r_, c_) == cube_opposite(d1, (1, 2)))); dq = 7 - d_opp
+MC('This net folds into a dice. The numbers on opposite faces add up to 7. Which number goes on the face marked ?', dq,
+   [(R(dq), None), (R(3), 'chose the face next to it on the left'), (R(4), 'chose the face next to it on the right'),
+    (R(d_opp), 'gave the number on the opposite face, not the one that makes 7 with it'), (R(7 - 1), 'used the face at the top')],
+   f'Faces two apart in the row of 4 end up opposite.\nThe ? face is opposite {d_opp}.\n7 − {d_opp} = {dq}.', 'Visualise', fig=NETCUBE(d1))
+c4 = [[3, 2, 1], [2, 1, 0], [1, 0, 0]]
+lay = [sum(1 for r_ in c4 for v_ in r_ if v_ >= k_) for k_ in (1, 2, 3)]
+MC('Every cube in this model rests on the table or on another cube. How many cubes are there, counting the hidden ones?', cube_count(c4),
+   [(R(cube_count(c4)), None), (R(lay[0]), 'counted only the bottom layer'), (R(lay[0] + lay[1]), 'left out the top layer'),
+    (R(lay[0] + lay[2]), 'left out the middle layer'), (R(lay[1] + lay[2]), 'left out the bottom layer')],
+   f'Count in layers.\nBottom layer: {lay[0]} cubes. Middle layer: {lay[1]} cubes. Top layer: {lay[2]} cube.\n{lay[0]} + {lay[1]} + {lay[2]} = {cube_count(c4)} cubes.',
+   'Count in layers / Visualise', fig=CUBES(c4))
+nr = 4; seen = nr * 3 + 2
+MC('4 cubes are joined in a row and put on a table. How many faces of the cubes can you see if you walk all the way round?', seen,
+   [(R(seen), None), (R(nr * 6), 'counted every face of every cube'), (R(nr * 5), 'took away only the faces on the table'),
+    (R(nr * 4 + 2), 'counted the faces on the table too'), (R(nr * 3), 'forgot the two end faces')],
+   f'Top: {nr} faces. Front: {nr} faces. Back: {nr} faces.\nThe two ends: 2 faces. The faces that touch, and the bottoms, are hidden.\n{nr} + {nr} + {nr} + 2 = {seen} faces.',
+   'Visualise', fig=CUBES([[1, 1, 1, 1]], need='H'))
+hx = 6 + 1
+MC('A pyramid has a base with 6 sides (a hexagon). How many faces does it have?', hx,
+   [(R(hx), None), (R(6), 'forgot the base'), (R(6 + 2), 'gave the faces of a hexagonal prism (2 bases)'), (R(6 * 2), 'gave the number of edges'),
+    (R(8 + 1), 'mixed up a hexagon (6 sides) and an octagon (8 sides)')],
+   'One triangle stands on each of the 6 sides of the base.\nThe base is 1 more face.\n6 + 1 = 7 faces.', 'Spot the structure')
+st_ = (3 + 3 + 3) + (3 + 3)
+MC('Omar makes a triangular prism from straws and balls of clay: a straw for each edge and a ball for each corner. How many straws and balls does he use altogether?', st_,
+   [(R(st_), None), (R(9), 'counted only the straws'), (R(6), 'counted only the balls of clay'), (R(5 + 6), 'counted faces instead of edges'),
+    (R(12 + 8), 'used the edges and corners of a cube')],
+   f'Edges: 3 + 3 + 3 = 9 straws.\nCorners: 3 + 3 = 6 balls.\n9 + 6 = {st_}.', 'Work step by step')
+hid = (7 - 1) + (7 - 2) + (7 - 3)
+MC('On a dice, opposite faces add up to 7. You can see the faces 1, 2 and 3. What is the total of the three faces you cannot see?', hid,
+   [(R(hid), None), (R(1 + 2 + 3), 'added the faces you can see'), (R(21), 'added all six faces'), (R((7 - 1) + (7 - 2)), 'found only two of the hidden faces'),
+    (R(21 - 3), 'took away only the 3')],
+   f'The hidden faces are opposite 1, 2 and 3.\n7 − 1 = 6, 7 − 2 = 5 and 7 − 3 = 4.\n6 + 5 + 4 = {hid}.', 'Spot the structure')
+
+# ============================================================================ Unit 18 Capacity and volume (Years 3-4)
+unit(18)
+card('🥛', 'Litres and millilitres', f'1 L = {G(1000)} mL.',
+     'Capacity is how much a container holds. Use litres (L) for big containers like a bucket and millilitres (mL) for small ones like a spoon.',
+     f'Write 3 L in millilitres.\n3 × {G(1000)} = {G(3 * 1000)}\nSo 3 L = {G(3 * 1000)} mL',
+     f'thinking 1 L is 100 mL instead of {G(1000)} mL.')
+card('🫗', 'Reading a measuring jug', 'Work out what each small mark is worth first.',
+     'Find two numbered marks next to each other. Count the gaps between them and share the difference equally.',
+     f'The numbers go up in 200 mL and there are 4 gaps between them.\n200 ÷ 4 = {200 // 4}\nEach small mark is {200 // 4} mL',
+     'counting each small mark as 1 mL or 10 mL without checking.')
+card('🧊', 'Volume in cubic centimetres', 'Volume is how many 1 cm cubes fill a shape: cm³.',
+     'A cube with edges 1 cm long has a volume of 1 cubic centimetre (1 cm³). Count the cubes layer by layer.',
+     f'2 layers, each 3 rows of 4 cubes.\nOne layer: 3 × 4 = {3 * 4} cubes\n2 layers: 2 × {3 * 4} = {2 * 3 * 4} cm³',
+     'counting only the cubes you can see on the outside.')
+card('⚖️', 'Comparing capacities', 'Change both amounts to millilitres first.',
+     f'To compare 1.5 L and {G(1200)} mL, write 1.5 L as {G(1500)} mL. Then compare the numbers.',
+     f'Which is more: 1.5 L or {G(1200)} mL?\n1.5 L = {G(1500)} mL\n{G(1500)} mL is more than {G(1200)} mL, so 1.5 L is more',
+     f'thinking {G(1200)} mL is more because {G(1200)} is bigger than 1.5.')
+Q('L1', 'Write 4 L in millilitres.', 4 * 1000, 'cap', unit='mL', only=True, strat='Convert units first', h=f'1 L = {G(1000)} mL.\n4 × {G(1000)} = {G(4000)}, so 4 L = {G(4000)} mL.')
+Q('L1', 'How much water is in the jug, in millilitres?', 700, 'cap', unit='mL', only=True, strat='Read the scale', fig=JUG(1000, 200, 100, 700),
+  h='The numbers go up in 200 mL. There are 2 gaps between them, so each small mark is 100 mL.\nThe water is one mark above 600.\n600 + 100 = 700 mL.')
+Q('L1', 'How much water is in this jug?', 350, 'cap', unit='mL', strat='Read the scale', fig=JUG(500, 100, 50, 350),
+  h='The numbers go up in 100 mL. Each small mark is half of that: 50 mL.\nThe water is halfway between 300 and 400.\nSo there are 350 mL.')
+Q('L1', 'Which unit would you use for the water in a bath: mL or L?', 'L', 'word', accept=['L', 'litres', 'litre', 'liters', 'liter'], wrong=['mL', 'millilitres'],
+  strat='Convert units first', h='A bath holds a lot of water.\nMillilitres are for small amounts, like a spoonful.\nUse litres (L).')
+v1 = [[1, 1, 1], [1, 1, 1]]
+Q('L1', 'Each cube is 1 cm³. What is the volume of this shape?', cube_count(v1), 'vol', strat='Count in layers / Visualise', fig=CUBES(v1),
+  h='There are 2 rows of 3 cubes.\n2 × 3 = 6 cubes.\nThe volume is 6 cm³.')
+Q('L1', f'A bottle holds 2 L. A jug holds {G(1500)} mL. Which holds more: the bottle or the jug?', 'the bottle', 'word', accept=['bottle', 'the bottle'],
+  wrong=['the jug', 'jug'], strat='Convert units first', h=f'2 L = {G(2000)} mL.\n{G(2000)} mL is more than {G(1500)} mL.\nThe bottle holds more.')
+Q('L1', f'Write {G(3000)} mL in litres.', R(3000, 1000), 'cap', unit='L', only=True, strat='Convert units first', h=f'{G(1000)} mL = 1 L.\n{G(3000)} ÷ {G(1000)} = 3, so {G(3000)} mL = 3 L.')
+Q('L1', 'A cup holds 250 mL. How much do 2 of these cups hold?', 2 * 250, 'cap', unit='mL', strat='Work step by step', h='2 × 250 = 500.\nThe 2 cups hold 500 mL.')
+Q('L2', 'A 2 L bottle of juice is poured into glasses that hold 400 mL each. How many glasses are filled?', R(2 * 1000, 400), strat='Convert units first', noun=('glass', 'glasses'),
+  h=f'2 L = {G(2000)} mL.\n{G(2000)} ÷ 400 = 5.\nSo 5 glasses are filled.')
+Q('L2', 'How much more water is needed to fill this jug to 1 L?', 1000 - 550, 'cap', unit='mL', strat='Read the scale', fig=JUG(1000, 250, 50, 550),
+  h=f'The numbers go up in 250 mL with 5 gaps, so each small mark is 50 mL.\nThe water is at 500 + 50 = 550 mL.\n1 L = {G(1000)} mL, and {G(1000)} − 550 = 450 mL.')
+v2 = [[2, 2, 2], [2, 2, 2]]
+Q('L2', 'Each cube is 1 cm³. Every cube rests on the table or on another cube. What is the volume of this block?', cube_count(v2), 'vol', strat='Count in layers / Visualise',
+  fig=CUBES(v2), h='Each layer has 2 rows of 3 cubes: 2 × 3 = 6 cubes.\nThere are 2 layers: 2 × 6 = 12 cubes.\nThe volume is 12 cm³.')
+Q('L2', 'Write 1 L 250 mL in millilitres.', 1000 + 250, 'cap', unit='mL', only=True, strat='Convert units first', h=f'1 L = {G(1000)} mL.\n{G(1000)} + 250 = {G(1250)} mL.')
+Q('L2', 'A jug holds 1.5 L of water. Mia pours out 700 mL. How much water is left, in millilitres?', R('1.5') * 1000 - 700, 'cap', unit='mL', only=True,
+  strat='Convert units first', h=f'1.5 L = {G(1500)} mL.\n{G(1500)} − 700 = 800.\nSo 800 mL is left.')
+Q('L2', 'How many litres of water are in this jug?', R(1750, 1000), 'cap', unit='L', only=True, strat='Read the scale', fig=JUG(3000, 1000, 250, 1750, unit='L'),
+  h='The numbers go up in 1 L with 4 gaps, so each small mark is a quarter of a litre (0.25 L).\nThe water is 3 marks above 1 L.\n1 + 0.75 = 1.75 L.')
+v3 = [[2, 1, 2], [1, 1, 0]]
+Q('L2', 'Every cube rests on the table or on another cube. How many more cubes would make this model into a block 3 cubes long, 2 wide and 2 high?', 3 * 2 * 2 - cube_count(v3),
+  strat='Count in layers / Visualise', noun=('cube', 'cubes'), fig=CUBES(v3),
+  h=f'The block has 3 × 2 × 2 = 12 cubes.\nThe model has 2 + 1 + 2 + 1 + 1 = {cube_count(v3)} cubes.\n12 − {cube_count(v3)} = {12 - cube_count(v3)} more cubes.')
+Q('L2', 'Which holds more: 3 bottles of 600 mL, or a jug of 2 L?', 'the jug', 'word', accept=['jug', 'the jug', 'the 2 L jug', 'a jug of 2 L'], wrong=['the bottles', 'bottles'],
+  strat='Convert units first', h=f'3 × 600 = {G(1800)} mL.\n2 L = {G(2000)} mL.\n{G(2000)} mL is more, so the jug holds more.')
+cu = R(2 * 1000, 250)
+MC('Ella fills a 2 L jug using a cup that holds 250 mL. How many cups of water does she pour in?', cu,
+   [(cu, None), (R(1000, 250), 'used only 1 L'), (R(2 * 10000, 250), f'used 1 L = {G(10000)} mL'), (R(2 * 250), 'multiplied 2 by 250'), (R(250, 2), 'divided 250 by 2')],
+   f'2 L = {G(2000)} mL.\n{G(2000)} ÷ 250 = 8.\nSo she pours 8 cups.', 'Convert units first')
+v4 = [[2, 2, 2], [2, 2, 2], [2, 2, 1]]
+MC('Each cube is 1 cm³ and every cube rests on the table or on another cube. What is the volume of this shape?', cube_count(v4),
+   [(R(cube_count(v4)), None), (R(9 * 2), 'thought every stack has 2 cubes'), (R(9), 'counted the stacks, not the cubes'),
+    (R(sum(1 for r_ in v4 for x_ in r_ if x_ == 2)), 'counted only the cubes in the top layer'), (R(2 * cube_count(v4)), 'counted every cube twice')],
+   f'Bottom layer: 3 rows of 3 = 9 cubes.\nTop layer: 9 − 1 = 8 cubes (one corner has no top cube).\n9 + 8 = {cube_count(v4)} cm³.', 'Count in layers / Visualise', fig=CUBES(v4), fmt='cm³')
+sh = R(900, 3)
+MC('The water in this jug is shared equally between 3 bottles. How much water goes in each bottle?', sh,
+   [(sh, None), (R(900), 'gave all the water'), (R(900 * 3), 'multiplied by 3'), (R(900, 2), 'shared it between 2 bottles'), (R(900, 4), 'shared it between 4 bottles')],
+   'The numbers go up in 200 mL with 4 gaps, so each small mark is 50 mL.\nThe water is at 800 + 100 = 900 mL.\n900 ÷ 3 = 300 mL.', 'Read the scale',
+   fig=JUG(1000, 200, 50, 900), fmt='mL')
+MC('Which amount is the most?', True,
+   [('1.2 L', True, None), (f'{G(1050)} mL', False, 'compared 50 with 2 without changing the units'),
+    ('1 L 30 mL', False, 'thought 30 mL is more than 0.2 L because 30 is more than 2'), (f'{G(1100)} mL', False, 'thought 1.2 L means 1 L 2 mL'),
+    ('1 L 9 mL', False, 'read 1 L 9 mL as 1.9 L')],
+   f'Change each one to millilitres: 1.2 L = {G(1200)} mL, {G(1050)} mL, 1 L 30 mL = {G(1030)} mL, {G(1100)} mL and 1 L 9 mL = {G(1009)} mL.\n{G(1200)} mL is the most.\nSo 1.2 L is the most.',
+   'Convert units first')
+tk = 10 * 1000 - (3 * 1000 + 400)
+MC('A tank holds 10 L. It has 3 L 400 mL of water in it. How much more water is needed to fill it?', tk,
+   [(R(tk), None), (R(7 * 1000 + 400), 'took away the litres but kept the 400 mL'), (R(7 * 1000 + 600), f'took 3 from 10 and 400 from {G(1000)} without regrouping'),
+    (R(13 * 1000 + 400), 'added instead of taking away'), (R(3 * 1000 + 400), 'gave the water already in the tank')],
+   f'10 L = {G(10000)} mL and 3 L 400 mL = {G(3400)} mL.\n{G(10000)} − {G(3400)} = {G(6600)}.\nSo {G(6600)} mL more is needed.', 'Convert units first', fmt='mL')
+MC('A large cube is made from 1 cm cubes. It is 3 cubes long, 3 wide and 3 high. How many of the small cubes are hidden inside, not touching the outside?', 1,
+   [(R(1), None), (R(0), 'thought every cube touches the outside'), (R(3 * 3 * 3), 'gave all the cubes'), (R(3 * 3 * 3 - 1), 'gave the cubes on the outside'),
+    (R(3 * 3), 'counted the whole middle layer')],
+   f'The large cube has 3 × 3 × 3 = 27 cubes.\nOnly the cube in the very middle of the middle layer touches no outside face.\nSo 1 cube is hidden.', 'Visualise')
+
+# ============================================================================ Unit 19 Mass (Years 3-4)
+unit(19)
+card('⚖️', 'Grams and kilograms', f'1 kg = {G(1000)} g.',
+     f'Half a kilogram is 500 g, a quarter of a kilogram is 250 g and three quarters of a kilogram is 750 g.',
+     f'One and a half kilograms in grams:\n1 kg = {G(1000)} g and half a kilogram = 500 g\n{G(1000)} + 500 = {G(1500)} g',
+     f'thinking 1 kg is 100 g instead of {G(1000)} g.')
+card('🎯', 'Reading a scale dial', 'Work out what each small mark is worth, then count on from a number.',
+     'Find two numbers next to each other on the dial. Count the gaps between them and share the difference equally.',
+     f'The numbers go up in 200 g with 4 gaps between them.\n200 ÷ 4 = {200 // 4}\nEach small mark is {200 // 4} g',
+     'reading the number before the pointer and forgetting the small marks after it.')
+card('🪨', 'Balancing', 'When a balance is level, both sides have the same mass.',
+     'If several of the same object balance a known mass, share that mass equally between them.',
+     f'4 pears balance 600 g.\nOne pear: 600 ÷ 4 = {600 // 4} g',
+     'forgetting that objects that are all the same have the same mass.')
+card('📏', 'Comparing masses', 'Change every mass to grams first.',
+     f'To compare 1 kg 200 g and {G(1050)} g, write 1 kg 200 g as {G(1200)} g.',
+     f'Which is heavier: 1 kg 200 g or {G(1050)} g?\n1 kg 200 g = {G(1200)} g\n{G(1200)} g is more, so 1 kg 200 g is heavier',
+     'thinking 1 kg 200 g is lighter because 200 is less than 1 050.'.replace('1 050', G(1050)))
+Q('L1', 'How many grams are in one and a half kilograms?', R(3, 2) * 1000, 'mass', unit='g', only=True, strat='Convert units first',
+  h=f'1 kg = {G(1000)} g and half a kilogram = 500 g.\n{G(1000)} + 500 = {G(1500)} g.')
+Q('L1', 'How many grams are in a quarter of a kilogram?', R(1, 4) * 1000, 'mass', unit='g', only=True, strat='Convert units first',
+  h=f'1 kg = {G(1000)} g.\nA quarter of {G(1000)} is {G(1000)} ÷ 4 = 250.\nSo a quarter of a kilogram is 250 g.')
+Q('L1', 'How heavy is the bag of carrots, in grams?', 650, 'mass', unit='g', only=True, strat='Read the scale', fig=DIAL(1000, 200, 50, 650, 'g'),
+  h='The numbers go up in 200 g with 4 gaps, so each small mark is 50 g.\nThe pointer is 1 mark past 600.\n600 + 50 = 650 g.')
+Q('L1', 'How heavy is the pumpkin?', R(7, 2), 'mass', unit='kg', strat='Read the scale', fig=DIAL(5, 1, R(1, 2), R(7, 2), 'kg'),
+  h='The numbers go up in 1 kg with 2 gaps, so each small mark is half a kilogram.\nThe pointer is halfway between 3 and 4.\nThe pumpkin is 3.5 kg (three and a half kilograms).')
+Q('L1', 'Write 2 kg in grams.', 2 * 1000, 'mass', unit='g', only=True, strat='Convert units first', h=f'1 kg = {G(1000)} g.\n2 × {G(1000)} = {G(2000)}, so 2 kg = {G(2000)} g.')
+Q('L1', 'Which unit would you use for the mass of a big bag of potatoes: g or kg?', 'kg', 'word', accept=['kg', 'kilograms', 'kilogram'], wrong=['g', 'grams'],
+  strat='Convert units first', h='A big bag of potatoes is heavy.\nGrams are for light things, like a pencil.\nUse kilograms (kg).')
+Q('L1', f'Write {G(3000)} g in kilograms.', R(3000, 1000), 'mass', unit='kg', only=True, strat='Convert units first', h=f'{G(1000)} g = 1 kg.\n{G(3000)} ÷ {G(1000)} = 3, so {G(3000)} g = 3 kg.')
+Q('L1', 'A book has a mass of 400 g. What is the mass of 2 of these books?', 2 * 400, 'mass', unit='g', strat='Work step by step', h='2 × 400 = 800.\nThe 2 books have a mass of 800 g.')
+Q('L2', f'Which is heavier: 1 kg 200 g or {G(1050)} g?', '1 kg 200 g', 'word', accept=['1 kg 200 g', '1kg 200g', '1 kg 200g', f'{G(1200)} g', '1200 g', '1200g'],
+  wrong=[f'{G(1050)} g', '1050 g'], strat='Convert units first', h=f'1 kg 200 g = {G(1000)} + 200 = {G(1200)} g.\n{G(1200)} g is more than {G(1050)} g.\nSo 1 kg 200 g is heavier.')
+Q('L2', 'A bag of flour has a mass of 2 kg. Ravi uses 750 g. How much flour is left, in grams?', 2 * 1000 - 750, 'mass', unit='g', only=True, strat='Convert units first',
+  h=f'2 kg = {G(2000)} g.\n{G(2000)} − 750 = {G(1250)}.\nSo {G(1250)} g is left.')
+Q('L2', 'How much heavier than 1 kg is this parcel? Give your answer in grams.', 1700 - 1000, 'mass', unit='g', only=True, strat='Read the scale', fig=DIAL(2000, 500, 100, 1700, 'g'),
+  h=f'The numbers go up in 500 g with 5 gaps, so each small mark is 100 g.\nThe pointer is 2 marks past {G(1500)}: {G(1700)} g.\n{G(1700)} − {G(1000)} = 700 g.')
+Q('L2', 'Two melons each have a mass of three quarters of a kilogram. What is their total mass in grams?', 2 * R(3, 4) * 1000, 'mass', unit='g', only=True, strat='Convert units first',
+  h=f'Three quarters of a kilogram is 750 g.\n750 + 750 = {G(1500)} g.')
+Q('L2', '4 tins that are all the same have a total mass of 2 kg. What is the mass of one tin, in grams?', R(2 * 1000, 4), 'mass', unit='g', only=True, strat='Balance reasoning',
+  h=f'2 kg = {G(2000)} g.\n{G(2000)} ÷ 4 = 500.\nOne tin is 500 g.')
+Q('L2', '3 blocks that are all the same balance a 900 g mass. What is the mass of one block?', R(900, 3), 'mass', unit='g', strat='Balance reasoning',
+  h='The 3 blocks together are 900 g.\n900 ÷ 3 = 300.\nOne block is 300 g.')
+Q('L2', 'How heavy is this bag of rice, in grams?', R(7, 4) * 1000, 'mass', unit='g', only=True, strat='Read the scale', fig=DIAL(5, 1, R(1, 4), R(7, 4), 'kg'),
+  h=f'The numbers go up in 1 kg with 4 gaps, so each small mark is a quarter of a kilogram.\nThe pointer is 3 marks past 1: 1 and three quarter kilograms.\n{G(1000)} + 750 = {G(1750)} g.')
+Q('L2', 'A dog has a mass of 12 kg 300 g. A cat has a mass of 4 kg 500 g. How much heavier is the dog, in grams?', (12 * 1000 + 300) - (4 * 1000 + 500), 'mass', unit='g', only=True,
+  strat='Convert units first', h=f'12 kg 300 g = {G(12300)} g and 4 kg 500 g = {G(4500)} g.\n{G(12300)} − {G(4500)} = {G(7800)}.\nThe dog is {G(7800)} g heavier.')
+pa = R(6 * 150, 2)
+MC('2 pineapples balance 6 apples. Each apple has a mass of 150 g. What is the mass of one pineapple?', pa,
+   [(pa, None), (R(6 * 150), 'gave the mass of both pineapples'), (R(2 * 150), 'used 2 apples for each pineapple'), (R(150, 2), 'divided 150 by 2'),
+    (R(6 * 150 * 2), 'multiplied by 2 instead of dividing')],
+   '6 apples: 6 × 150 = 900 g.\nThe 2 pineapples are 900 g together.\n900 ÷ 2 = 450 g.', 'Balance reasoning', fmt='g')
+mg = R(1700 - 200, 5)
+MC('A box of 5 mangoes has a mass of 1 kg 700 g. The empty box has a mass of 200 g. What is the mass of one mango?', mg,
+   [(mg, None), (R(1700, 5), 'forgot to take away the box'), (R(1700 + 200, 5), 'added the box instead of taking it away'),
+    (R(1700 - 200), 'gave the mass of all the mangoes'), (R(1700, 5) - 200, 'took the box away from one mango')],
+   f'1 kg 700 g = {G(1700)} g.\nMangoes: {G(1700)} − 200 = {G(1500)} g.\n{G(1500)} ÷ 5 = 300 g.', 'Work step by step', fmt='g')
+ap = 550 + 3 * 120
+MC('The dial shows a bag of apples. 3 more apples of 120 g each are put in the bag. What will the dial show then?', ap,
+   [(R(ap), None), (R(550 + 120), 'added only one apple'), (R(600 + 3 * 120), 'read the pointer as 600'), (R(3 * 120), 'gave only the mass of the apples put in'),
+    (R(550 + 3 * 100), 'used 100 g for each apple')],
+   'The numbers go up in 200 g with 4 gaps, so each small mark is 50 g.\nThe pointer is at 500 + 50 = 550 g.\n3 × 120 = 360, and 550 + 360 = 910 g.', 'Read the scale',
+   fig=DIAL(1000, 200, 50, 550, 'g'), fmt='g')
+MC('Which mass is the heaviest?', True,
+   [('2 kg 50 g', False, 'thought 50 g is more than 0.5 kg because 50 is more than 5'), ('2.5 kg', True, None), (f'{G(2100)} g', False, 'chose the biggest number without changing the units'),
+    ('two and a quarter kilograms', False, 'thought a quarter is more than a half'), ('2 kg 400 g', False, 'thought 2.5 kg means 2 kg 5 g')],
+   f'Change each one to grams: {G(2050)} g, {G(2500)} g, {G(2100)} g, {G(2250)} g and {G(2400)} g.\n{G(2500)} g is the heaviest.\nSo 2.5 kg is the heaviest.', 'Convert units first')
+og = R(1000, 4) - R(1000, 5)
+MC('4 oranges have a mass of 1 kg. 5 lemons also have a mass of 1 kg. How much heavier is one orange than one lemon?', og,
+   [(og, None), (R(5 - 4), 'took 4 from 5'), (R(1000, 4) + R(1000, 5), 'added the two masses'), (R(1000, 4), 'gave the mass of one orange'), (R(1000, 5), 'gave the mass of one lemon')],
+   f'One orange: {G(1000)} ÷ 4 = 250 g.\nOne lemon: {G(1000)} ÷ 5 = 200 g.\n250 − 200 = 50 g.', 'Balance reasoning', fmt='g')
+lim, bag, bk = 20 * 1000, 18 * 1000, 750
+lt = lambda m_: f'It is over the limit by {G(m_ - lim)} g.' if m_ > lim else f'It is under the limit by {G(lim - m_)} g.' if m_ < lim else 'It is exactly at the limit.'
+MC('Lucas packs a bag of 18 kg for a trip. The limit is 20 kg. He adds 3 books of 750 g each. Which is true?', True,
+   [(lt(bag + 3 * bk), True, None), (lt(bag + bk), False, 'added only one book'), (lt(bag + 2 * bk), False, 'added only 2 books'),
+    (f'It is over the limit by {G(3 * bk)} g.', False, 'gave the mass of the books'), (lt(bag + 2000), False, 'thought 3 books of 750 g make 2 kg')],
+   f'3 × 750 = {G(2250)} g.\n18 kg = {G(18000)} g, and {G(18000)} + {G(2250)} = {G(20250)} g.\n20 kg = {G(20000)} g, so the bag is {G(20250 - 20000)} g over.', 'Work step by step')
+
+# ============================================================================ Unit 20 Time (Years 3-4)
+unit(20)
+card('🕒', 'Reading an analog clock', 'The short hand shows the hour; the long hand shows the minutes.',
+     'Each number on the clock is 5 minutes for the long hand: 1 is 5 minutes past, 2 is 10 minutes past, and so on round to 12.',
+     'The long hand points to 9 and the short hand is just before 5.\n9 × 5 = 45 minutes past 4\nThe time is 4:45 (a quarter to 5)',
+     'reading the hour from the long hand instead of the short hand.')
+card('⏱️', 'Units of time', '60 seconds = 1 minute, 60 minutes = 1 hour, 24 hours = 1 day.',
+     'To change hours to minutes, multiply by 60. To change minutes to seconds, multiply by 60 again.',
+     f'How many minutes are in 3 hours?\n3 × 60 = {3 * 60}\nThere are {3 * 60} minutes in 3 hours',
+     'using 100 minutes in an hour, as if time were a decimal.')
+card('⏳', 'How long something takes', "Count on to the next o'clock, then count on to the end.",
+     'Jump to the next whole hour first, then add the whole hours, then the minutes that are left.',
+     f'From 9:45 to 10:30.\n9:45 to 10:00 is 15 minutes, and 10:00 to 10:30 is 30 minutes\n15 + 30 = {15 + 30} minutes',
+     'taking 9.45 away from 10.30 as if they were decimals, which gives 85 minutes.')
+card('🌙', 'am and pm', 'am is from midnight to midday; pm is from midday to midnight.',
+     'When a time passes 12 midday, am changes to pm. When it passes 12 midnight, pm changes to am.',
+     '11:30 am plus 1 hour\n= 12:30 pm (it is now after midday)',
+     'keeping am after the time has passed 12 midday.')
+Q('L1', 'What time does the clock show?', (3, 0, None), 'time', words=True, strat='Read the scale', fig=CLK(3, 0),
+  h="The long hand points to 12: that means o'clock.\nThe short hand points to 3.\nThe time is 3 o'clock (3:00).")
+Q('L1', 'What time does this clock show?', (7, 30, None), 'time', words=True, strat='Read the scale', fig=CLK(7, 30),
+  h='The long hand points to 6: 6 × 5 = 30 minutes past.\nThe short hand is halfway between 7 and 8.\nThe time is half past 7 (7:30).')
+Q('L1', 'Write the time shown on this clock.', (10, 15, None), 'time', words=True, strat='Read the scale', fig=CLK(10, 15),
+  h='The long hand points to 3: 3 × 5 = 15 minutes past.\nThe short hand is just past 10.\nThe time is a quarter past 10 (10:15).')
+Q('L1', 'How many minutes are in 2 hours?', 2 * 60, 'dur', unit='min', only=True, strat='Convert units first', h='1 hour = 60 minutes.\n2 × 60 = 120 minutes.')
+Q('L1', 'How many seconds are in 1 minute?', 60, 'dur', unit='s', only=True, strat='Convert units first', h='1 minute = 60 seconds.')
+Q('L1', 'A TV show starts at 4:00 pm and lasts 30 minutes. What time does it end?', clock_add((4, 0, 'pm'), 30), 'time', strat='Work step by step',
+  h='Count on 30 minutes from 4:00 pm.\nThe show ends at 4:30 pm.')
+Q('L1', 'How many hours are in 1 day?', 24, 'dur', unit='h', only=True, strat='Convert units first', h='There are 24 hours in 1 day.')
+Q('L1', 'What time does the clock show? Write it as a digital time.', (8, 45, None), 'time', strat='Read the scale', fig=CLK(8, 45),
+  h='The long hand points to 9: 9 × 5 = 45 minutes past.\nThe short hand is nearly at 9, so it is still 8 something.\nThe time is 8:45.')
+Q('L2', 'Swimming starts at 3:50 pm and lasts 25 minutes. When does it finish?', clock_add((3, 50, 'pm'), 25), 'time', strat='Work step by step',
+  h='3:50 pm to 4:00 pm is 10 minutes.\n25 − 10 = 15 minutes more.\nIt finishes at 4:15 pm.')
+Q('L2', 'A movie starts at 2:30 pm and ends at 4:10 pm. How long is the movie?', clock_diff((2, 30, 'pm'), (4, 10, 'pm')), 'dur', unit='min', strat='Work step by step',
+  h='2:30 pm to 3:30 pm is 1 hour.\n3:30 pm to 4:10 pm is 40 minutes.\nThe movie is 1 h 40 min (100 minutes).')
+Q('L2', 'How many minutes are there from 8:40 am to 9:15 am?', clock_diff((8, 40, 'am'), (9, 15, 'am')), 'dur', unit='min', only=True, strat='Work step by step',
+  h='8:40 am to 9:00 am is 20 minutes.\n9:00 am to 9:15 am is 15 minutes.\n20 + 15 = 35 minutes.')
+Q('L2', "Jack's bus leaves at 7:55 am. The trip takes 25 minutes. When does he arrive?", clock_add((7, 55, 'am'), 25), 'time', strat='Work step by step',
+  h='7:55 am to 8:00 am is 5 minutes.\n25 − 5 = 20 minutes more.\nHe arrives at 8:20 am.')
+Q('L2', 'This clock shows when Mia starts her homework. She works for 45 minutes. What time does she finish?', clock_add((2, 35, None), 45), 'time', strat='Work step by step', fig=CLK(2, 35),
+  h='The long hand points to 7: 35 minutes past. The short hand is between 2 and 3, so she starts at 2:35.\n2:35 to 3:00 is 25 minutes, and 45 − 25 = 20 minutes more.\nShe finishes at 3:20.')
+Q('L2', 'A song is 3 minutes and 20 seconds long. How many seconds is that?', 3 * 60 + 20, 'dur', unit='s', only=True, strat='Convert units first',
+  h='3 minutes = 3 × 60 = 180 seconds.\n180 + 20 = 200 seconds.')
+Q('L2', 'Lunch is 1 hour and 15 minutes long. How many minutes is that?', 60 + 15, 'dur', unit='min', only=True, strat='Convert units first',
+  h='1 hour = 60 minutes.\n60 + 15 = 75 minutes.')
+Q('L2', 'A train leaves at 10:40 am and arrives at 1:05 pm. How long is the trip?', clock_diff((10, 40, 'am'), (1, 5, 'pm')), 'dur', unit='min', strat='Work step by step',
+  h='10:40 am to 11:00 am is 20 minutes.\n11:00 am to 1:00 pm is 2 hours, then 5 more minutes.\n2 h + 20 min + 5 min = 2 h 25 min (145 minutes).')
+ck = clock_add((5, 35, 'pm'), 60 + 40)
+MC('A cake goes into the oven at 5:35 pm and bakes for 1 hour and 40 minutes. When does it come out?', True,
+   [(time_text(*ck), True, None), (f'{5 + 1}:{35 + 40} pm', False, 'added the minutes without changing 60 minutes into an hour'),
+    (time_text(ck[0], ck[1], 'am'), False, 'changed pm to am'), (time_text(*clock_add((5, 35, 'pm'), 40)), False, 'added only the 40 minutes'),
+    (time_text(*clock_add((5, 35, 'pm'), 140)), False, 'thought 1 hour and 40 minutes is 140 minutes')],
+   '5:35 pm plus 1 hour is 6:35 pm.\n6:35 pm to 7:00 pm is 25 minutes, and 40 − 25 = 15 minutes more.\nIt comes out at 7:15 pm.', 'Work step by step')
+fb = clock_add((5, 10, 'pm'), -(60 + 30))
+MC('Football training lasts 1 hour and 30 minutes. It ends at 5:10 pm. When did it start?', True,
+   [(time_text(*fb), True, None), (time_text(*clock_add((5, 10, 'pm'), -30)), False, 'took away only the 30 minutes'),
+    (time_text(*clock_add((5, 10, 'pm'), 90)), False, 'added instead of taking away'),
+    (f'{(510 - 130) // 100}:{(510 - 130) % 100} pm', False, 'took 1.30 from 5.10 as if they were decimals'), (time_text(fb[0], fb[1], 'am'), False, 'changed pm to am')],
+   '5:10 pm take away 1 hour is 4:10 pm.\n4:10 pm take away 30 minutes is 3:40 pm.\nSo training started at 3:40 pm.', 'Working backwards')
+r1, r2 = 2 * 60 + 15, 150
+MC('Liam ran a race in 2 minutes and 15 seconds. Priya took 150 seconds. How many seconds faster was Liam?', r2 - r1,
+   [(R(r2 - r1), None), (R(215 - r2), 'used 100 seconds in a minute'), (R(r1), "gave Liam's time"), (R(r1 + r2), 'added the two times'), (R(r2 - 2 * 60), 'forgot the 15 seconds')],
+   f'2 minutes and 15 seconds = 120 + 15 = {r1} seconds.\n{r2} − {r1} = {r2 - r1}.\nLiam was {r2 - r1} seconds faster.', 'Convert units first')
+MC('What time is shown on this clock?', True,
+   [(time_text(4, 40), True, None), ('5:40', False, 'read the hour as 5 because the short hand is close to 5'), ('8:20', False, 'mixed up the two hands'),
+    ('4:20', False, 'counted the minutes the wrong way round from 12'), ('5:20', False, 'read "20 to 5" as 5:20')],
+   f'The long hand points to 8: 8 × 5 = {8 * 5} minutes past.\nThe short hand has not reached 5 yet, so the hour is 4.\nThe time is {time_text(4, 40)}.', 'Read the scale', fig=CLK(4, 40))
+# (4:40, not 4:50: a minute hand on 10 or 11 crosses that two-digit number in the wide-font check, figure_labels_ui.py)
+sd_ = clock_diff((8, 50, 'am'), (3, 10, 'pm'))
+MC('A school day runs from 8:50 am to 3:10 pm. How long is that?', True,
+   [(hm_text(sd_), True, None), (hm_text((8 * 60 + 50) - (3 * 60 + 10)), False, 'took 3:10 away from 8:50'),
+    (hm_text((15 - 8) * 60 + 20), False, 'counted 8 am to 3 pm as 7 hours, then added 20 minutes'),
+    (f'{(1510 - 850) // 100} h {(1510 - 850) % 100} min', False, 'took 8.50 from 15.10 as if they were decimals'),
+    (hm_text((8 * 60 + 50) + (3 * 60 + 10)), False, 'added 8:50 and 3:10')],
+   '8:50 am to 9:00 am is 10 minutes.\n9:00 am to 3:00 pm is 6 hours, and 3:00 pm to 3:10 pm is 10 minutes.\n6 h + 10 min + 10 min = 6 h 20 min.', 'Work step by step')
+qh = 15 + 30
+MC('How many minutes are in a quarter of an hour plus half an hour?', qh,
+   [(R(qh), None), (R(25 + 50), 'used 100 minutes in an hour'), (R(30), 'gave only the half hour'), (R(15), 'gave only the quarter of an hour'),
+    (R(10 + 30), 'thought a quarter of an hour is 10 minutes')],
+   'A quarter of an hour is 60 ÷ 4 = 15 minutes.\nHalf an hour is 60 ÷ 2 = 30 minutes.\n15 + 30 = 45 minutes.', 'Convert units first')
+
+# ============================================================================ Unit 21 Collecting data and drawing graphs (Years 3-4)
+unit(21)
+card('✏️', 'Tally marks', 'Tally marks are drawn in groups of 5: four lines and a fifth line across them.',
+     'Groups of 5 make tallies quick to count: count in fives, then add the marks left over.',
+     f'A tally has 3 groups of 5 and 2 more marks.\n5 + 5 + 5 = 15, then 15 + 2\n= {3 * 5 + 2}',
+     'counting the line across a group as a sixth mark.')
+card('📊', 'Column graphs and their scale', 'Read the scale on the side before you read a bar.',
+     'The numbers on the side of a column graph may go up in 2s, 5s or 10s. Find the grid line at the top of the bar and read its number.',
+     f'The scale goes up in 2s and a bar reaches the third grid line.\n3 × 2 = {3 * 2}\nThe bar shows {3 * 2}',
+     'counting grid lines as if each one were worth 1.')
+card('🔵', 'Picture graphs and their key', 'The key tells you what one symbol stands for.',
+     'A half symbol stands for half of the key. Multiply the number of whole symbols by the key, then add the half.',
+     f'Each circle stands for 4 students. A row has 3 and a half circles.\n3 × 4 = 12 and half of 4 is 2\n12 + 2 = {12 + 2} students',
+     'counting the symbols instead of using the key.')
+card('🧮', 'Drawing a graph', 'Choose a scale or key that fits the biggest number.',
+     'Start the scale at 0. If the biggest number is 36, a scale in 5s up to 40 fits on the page.',
+     f'Each symbol stands for 2 students. How many symbols show 9 students?\n9 ÷ 2 = 4 and a half\nDraw 4 whole symbols and a half symbol',
+     'starting the scale at a number other than 0.')
+Q('L1', 'A tally has 3 groups of 5 and 4 more marks. What number does it show?', 3 * 5 + 4, strat='Count systematically',
+  h='Count the groups in fives: 5, 10, 15.\nThen add the 4 extra marks: 15 + 4 = 19.')
+p1 = PIC(['Dogs', 'Cats', 'Fish', 'Birds'], [8, 6, 3, 4], 2, 'students')
+Q('L1', 'The picture graph shows the pets of some students. How many students have cats?', 6, strat='Read the scale', fig=p1, noun=('student', 'students'),
+  h='Each circle stands for 2 students.\nThe Cats row has 3 circles.\n3 × 2 = 6 students.')
+c1_ = COL(['Apple', 'Banana', 'Orange', 'Pear'], [10, 6, 8, 4], 2, 'Fruit', 'Number of students')
+Q('L1', 'The column graph shows the favourite fruit of some students. How many students chose banana?', 6, strat='Read the scale', fig=c1_, noun=('student', 'students'),
+  h='The scale goes up in 2s.\nThe Banana bar reaches the grid line for 6.\nSo 6 students chose banana.')
+Q('L1', 'In a picture graph, each circle stands for 5 cars. How many circles are needed to show 20 cars?', R(20, 5), strat='Read the scale', noun=('circle', 'circles'),
+  h='Each circle is 5 cars.\n20 ÷ 5 = 4.\nSo 4 circles are needed.')
+d1_ = DOT(0, 5, {0: 1, 1: 4, 2: 5, 3: 3, 4: 1}, 'Number of brothers and sisters')
+Q('L1', 'The dot plot shows how many brothers and sisters some students have. Each dot is one student. How many students have 3 brothers and sisters?', 3,
+  strat='Read the scale', fig=d1_, noun=('student', 'students'), h='Find 3 on the line.\nCount the dots above it: 3 dots.\nSo 3 students have 3 brothers and sisters.')
+Q('L1', 'In a survey, 7 students chose red, 5 chose blue and 9 chose green. How many students answered the survey?', 7 + 5 + 9, strat='Count systematically',
+  noun=('student', 'students'), h='Add the three groups.\n7 + 5 + 9 = 21 students.')
+p2 = PIC(['Monday', 'Tuesday', 'Wednesday'], [10, 7, 4], 2, 'books')
+Q('L1', 'The picture graph shows the books borrowed from a library. How many books were borrowed on Tuesday?', 7, strat='Read the scale', fig=p2, noun=('book', 'books'),
+  h='Each circle stands for 2 books, so a half circle is 1 book.\nTuesday has 3 whole circles and a half circle.\n3 × 2 + 1 = 7 books.')
+Q('L1', 'Sam asks 20 students for their favourite colour. What is a quick way to record each answer as he hears it: tally marks or full sentences?', 'tally marks', 'word',
+  accept=['tally marks', 'tally', 'a tally', 'tallies', 'tally mark'], wrong=['full sentences', 'sentences'], strat='Count systematically',
+  h='Writing a sentence for each answer is slow.\nA tally mark for each answer is quick, and the groups of 5 are easy to count.\nUse tally marks.')
+p3 = PIC(['Walk', 'Bus', 'Car', 'Bike'], [12, 8, 10, 4], 4, 'students')
+Q('L2', 'The picture graph shows how some students get to school. How many more students walk than ride a bike?', 12 - 4, strat='Read the scale', fig=p3,
+  noun=('student', 'students', 'more student', 'more students'), h='Each circle stands for 4 students.\nWalk: 3 circles = 12 students. Bike: 1 circle = 4 students.\n12 − 4 = 8 more students.')
+c2_ = COL(['Soccer', 'Netball', 'Cricket', 'Tennis'], [25, 15, 20, 10], 5, 'Sport', 'Number of students')
+Q('L2', 'The column graph shows the favourite sport of some students. How many students were asked altogether?', 25 + 15 + 20 + 10, strat='Read the scale', fig=c2_,
+  noun=('student', 'students'), h='The scale goes up in 5s.\nSoccer 25, Netball 15, Cricket 20, Tennis 10.\n25 + 15 + 20 + 10 = 70 students.')
+Q('L2', 'Each circle in a picture graph stands for 4 students. How many circles show 18 students?', R(18, 4), strat='Read the scale', also=['4 1/2', '4 and a half', 'four and a half'],
+  noun=('circle', 'circles'), h='18 ÷ 4 = 4 with 2 left over.\n2 is half of 4, so draw a half circle.\nThat is 4 and a half circles (4.5).')
+Q('L2', 'One tally shows 4 groups of 5 and 3 more marks. Another shows 2 groups of 5 and 4 more marks. What is the difference between them?', (4 * 5 + 3) - (2 * 5 + 4),
+  strat='Work step by step', h='First tally: 4 × 5 + 3 = 23.\nSecond tally: 2 × 5 + 4 = 14.\n23 − 14 = 9.')
+Q('L2', 'The dot plot shows how many brothers and sisters some students have. Each dot is one student. How many students are in the survey?', 1 + 4 + 5 + 3 + 1,
+  strat='Count systematically', fig=d1_, noun=('student', 'students'), h='Count the dots above each number: 1, 4, 5, 3 and 1.\n1 + 4 + 5 + 3 + 1 = 14 students.')
+p4 = PIC(['Friday', 'Saturday', 'Sunday'], [35, 60, 45], 10, 'tickets')
+Q('L2', 'The picture graph shows the tickets sold for a school play. How many tickets were sold on Friday and Sunday together?', 35 + 45, strat='Read the scale', fig=p4,
+  noun=('ticket', 'tickets'), h='Each circle stands for 10 tickets, so a half circle is 5.\nFriday: 3 and a half circles = 35. Sunday: 4 and a half circles = 45.\n35 + 45 = 80 tickets.')
+Q('L2', 'The column graph shows the favourite fruit of some students. How many more students chose the most popular fruit than the least popular?', 10 - 4,
+  strat='Read the scale', fig=c1_, noun=('student', 'students', 'more student', 'more students'),
+  h='The scale goes up in 2s.\nThe tallest bar is Apple, 10. The shortest is Pear, 4.\n10 − 4 = 6 more students.')
+Q('L2', 'A class has 6 dogs, 4 cats and 2 fish as pets. They draw a picture graph where each symbol stands for 2 pets. How many symbols do they draw altogether?',
+  R(6, 2) + R(4, 2) + R(2, 2), strat='Read the scale', noun=('symbol', 'symbols'),
+  h='Dogs: 6 ÷ 2 = 3 symbols. Cats: 4 ÷ 2 = 2 symbols. Fish: 2 ÷ 2 = 1 symbol.\n3 + 2 + 1 = 6 symbols.')
+MC('On a column graph the scale goes up in 4s. A bar ends halfway between the grid lines for 8 and 12. What number does the bar show?', R(8 + 12, 2),
+   [(R(10), None), (R(9), 'thought halfway is one more than 8'), (R(12), 'read the grid line above'), (R(8), 'read the grid line below'), (R(12, 2), 'took half of 12')],
+   'The grid lines for 8 and 12 are 4 apart.\nHalf of 4 is 2.\n8 + 2 = 10.', 'Read the scale')
+p5 = PIC(['Red', 'Blue', 'Green', 'Yellow'], [12, 9, 6, 15], 3, 'cars')
+nc = (12 + 9 + 6 + 15) // 3
+MC('The picture graph shows the colours of the cars in a car park. How many cars are there altogether?', 12 + 9 + 6 + 15,
+   [(R(42), None), (R(nc), 'counted the circles, not the cars'), (R(nc * 2), 'used 2 cars for each circle'), (R(nc * 4), 'used 4 cars for each circle'),
+    (R(15), 'gave only the biggest row')],
+   f'Each circle stands for 3 cars.\nThere are 4 + 3 + 2 + 5 = {nc} circles.\n{nc} × 3 = 42 cars.', 'Read the scale', fig=p5)
+MC('Zara makes a picture graph. Each symbol stands for 4 children. How many symbols does she draw to show 26 children?', True,
+   [('6 and a half symbols', True, None), ('26 symbols', False, 'drew one symbol for each child'), ('6 symbols', False, 'left out the half symbol'),
+    ('7 symbols', False, 'rounded up to a whole symbol'), ('13 symbols', False, 'used 2 children for each symbol')],
+   '26 ÷ 4 = 6 with 2 left over.\n2 is half of 4, so the last symbol is a half symbol.\nShe draws 6 and a half symbols.', 'Read the scale')
+d2_ = DOT(0, 6, {0: 2, 1: 3, 2: 5, 3: 4, 4: 2, 6: 1}, 'Goals scored in a game')
+gt = 4 + 2 + 1
+MC('The dot plot shows the goals a team scored in each game. Each dot is one game. In how many games did the team score more than 2 goals?', gt,
+   [(R(gt), None), (R(gt + 5), 'counted 2 goals too'), (R(3), 'counted the numbers with dots, not the dots'), (R(4), 'counted only the games with 3 goals'),
+    (R(2 + 3 + 5), 'counted the games with 2 goals or fewer')],
+   'More than 2 goals means 3, 4, 5 or 6 goals.\nDots: 4 above 3, 2 above 4, none above 5 and 1 above 6.\n4 + 2 + 1 = 7 games.', 'Read the scale', fig=d2_)
+MC('Ben uses tally marks in groups of 5. Which tally shows 38?', True,
+   [('7 groups of 5 and 3 more marks', True, None), ('3 groups of 5 and 8 more marks', False, 'used the digits 3 and 8 as they are'),
+    ('6 groups of 5 and 8 more marks', False, 'stopped at 30 and added 8'), ('7 groups of 5 and 8 more marks', False, 'used the 8 of 38 as the extra marks'),
+    ('3 groups of 10 and 8 more marks', False, 'counted in tens instead of fives')],
+   '7 groups of 5 are 7 × 5 = 35.\n38 − 35 = 3 more marks.\nSo the tally is 7 groups of 5 and 3 more marks.', 'Count systematically')
+c3_ = COL(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], [12, 18, 6, 14, 10], 2, 'Day', 'Number of books')
+MC('The column graph shows the books borrowed from a library each day. On which day were twice as many books borrowed as on Wednesday?', True,
+   [('Monday', True, None), ('Tuesday', False, 'found 3 times as many'), ('Thursday', False, 'read the Wednesday bar as 7'),
+    ('Friday', False, 'added 4 instead of doubling'), ('Wednesday', False, 'chose the day in the question')],
+   'The scale goes up in 2s. Wednesday is 6.\nTwice 6 is 12.\nThe Monday bar reaches 12.', 'Read the scale', fig=c3_)
+
+# ============================================================================ Unit 22 Reading tables, dot plots and column graphs (Years 3-4)
+unit(22)
+card('📑', 'Reading a table', 'Find the right row, then read across to the right column.',
+     'The first column says what each row is about. The heading at the top says what the numbers count.',
+     'A table has the row "Cat" and the number 7 under "Number of students".\nRead across the Cat row\n7 students have a cat',
+     'reading the number from the row above or below by mistake.')
+card('⚫', 'Dot plots', 'Each dot stands for one thing; count the dots above a number.',
+     'The number under the dots is a value (like 2 pets). The number of dots says how many have that value.',
+     f'There are 4 dots above "2" on a dot plot of pets.\n4 students have 2 pets each\nThat is 4 × 2 = {4 * 2} pets',
+     'reading the number under the dots as the number of students.')
+card('↕️', 'Comparing', 'How many more: take the smaller number away from the bigger one.',
+     'Read both numbers from the table or graph first, then find the difference.',
+     f'Soccer 12 and tennis 7.\n12 − 7 = {12 - 7}\n{12 - 7} more students chose soccer',
+     'adding the two numbers when the question asks how many more.')
+card('🔍', 'Finding a missing value', 'Take the parts you know away from the total.',
+     'If a table gives a total, the numbers in it must add up to that total. Use it to find a number that is missing.',
+     f'30 students: 12 and 9 are given, one number is missing.\n12 + 9 = 21\n30 − 21 = {30 - 21}',
+     'forgetting one of the numbers you were given.')
+t1 = TAB(['Pet', 'Number of students'], [['Dog', 9], ['Cat', 7], ['Fish', 3], ['Bird', 2]])
+Q('L1', 'The table shows the pets of some students. How many students have a cat?', 7, strat='Read the scale', fig=t1, noun=('student', 'students'),
+  h='Find the Cat row.\nRead across: 7.\nSo 7 students have a cat.')
+d1_ = DOT(0, 4, {0: 3, 1: 5, 2: 4, 3: 2}, 'Number of pets')
+Q('L1', 'The dot plot shows how many pets some students have. Each dot is one student. How many students have exactly 1 pet?', 5, strat='Read the scale', fig=d1_,
+  noun=('student', 'students'), h='Find 1 on the line.\nThere are 5 dots above it.\nSo 5 students have 1 pet.')
+c1_ = COL(['Walk', 'Bus', 'Car', 'Bike'], [8, 5, 9, 3], 1, 'Travel', 'Number of students')
+Q('L1', 'The column graph shows how some students travel to school. How many students come by car?', 9, strat='Read the scale', fig=c1_, noun=('student', 'students'),
+  h='Find the Car bar.\nIts top is on the grid line for 9.\nSo 9 students come by car.')
+Q('L1', 'Look at the dot plot of pets again. Which number of pets has the most dots above it?', 1, strat='Read the scale', fig=d1_,
+  h='Count the dots: 3 above 0, 5 above 1, 4 above 2 and 2 above 3.\n5 is the most.\nSo 1 pet has the most dots.')
+Q('L1', 'The table shows the pets of some students. Which pet do the most students have?', 'dog', 'word', accept=['dog', 'dogs', 'a dog'], wrong=['cat', 'fish'],
+  strat='Read the scale', fig=t1, h='Compare the numbers: 9, 7, 3 and 2.\n9 is the biggest, in the Dog row.\nSo the most students have a dog.')
+Q('L1', 'The column graph shows how some students travel to school. Which way of travelling has the fewest students?', 'bike', 'word',
+  accept=['bike', 'by bike', 'a bike', 'bikes', 'ride a bike', 'cycling'], wrong=['bus', 'walk'], strat='Read the scale', fig=c1_,
+  h='The shortest bar is the fewest students.\nThe Bike bar reaches only 3.\nSo bike has the fewest.')
+w1 = TW(['Boys', 'Girls', 'Total'], ['Yes', 'No', 'Total'], [[8, 5, 13], [9, 6, 15], [17, 11, 28]])
+Q('L1', 'The table shows the answers of some students to the question "Do you have a pet?". How many girls said yes?', 9, strat='Read the scale', fig=w1,
+  noun=('girl', 'girls'), h='Find the Girls row.\nRead across to the Yes column: 9.\nSo 9 girls said yes.')
+Q('L1', 'Look at the dot plot of pets again. How many students have no pets?', 3, strat='Read the scale', fig=d1_, noun=('student', 'students'),
+  h='No pets means 0 pets.\nThere are 3 dots above 0.\nSo 3 students have no pets.')
+Q('L2', 'The table shows the pets of some students. How many more students have a dog than a bird?', 9 - 2, strat='Read the scale', fig=t1,
+  noun=('student', 'students', 'more student', 'more students'), h='Dog: 9. Bird: 2.\n9 − 2 = 7 more students.')
+Q('L2', 'The dot plot shows how many pets some students have. How many students have 2 or more pets?', 4 + 2, strat='Read the scale', fig=d1_, noun=('student', 'students'),
+  h='2 or more pets means 2 pets or 3 pets.\nDots: 4 above 2 and 2 above 3.\n4 + 2 = 6 students.')
+Q('L2', 'The column graph shows how some students travel to school. How many students are in the survey altogether?', 8 + 5 + 9 + 3, strat='Read the scale', fig=c1_,
+  noun=('student', 'students'), h='Walk 8, Bus 5, Car 9, Bike 3.\n8 + 5 + 9 + 3 = 25 students.')
+w2 = TW(['Boys', 'Girls', 'Total'], ['Yes', 'No', 'Total'], [[7, 6, 13], [10, '?', 16], [17, 12, 29]])
+Q('L2', 'The table shows the answers of some students to the question "Can you swim?". How many girls said no?', 16 - 10, strat='Find the missing value', fig=w2,
+  noun=('girl', 'girls'), h='The Girls row adds up to 16.\n10 girls said yes.\n16 − 10 = 6 girls said no.')
+Q('L2', '28 students choose a fruit: 11 choose apples, 9 choose bananas and the rest choose grapes. How many students choose grapes?', 28 - 11 - 9, strat='Find the missing value',
+  noun=('student', 'students'), h='11 + 9 = 20 students chose apples or bananas.\n28 − 20 = 8.\nSo 8 students choose grapes.')
+c2_ = COL(['Red', 'Blue', 'Green', 'Yellow'], [14, 8, 10, 6], 2, 'Colour', 'Number of votes')
+Q('L2', 'The column graph shows the votes for a new team colour. How many fewer votes did blue get than red?', 14 - 8, strat='Read the scale', fig=c2_,
+  noun=('vote', 'votes', 'fewer vote', 'fewer votes'), h='The scale goes up in 2s.\nRed 14 and Blue 8.\n14 − 8 = 6 fewer votes.')
+d2_ = DOT(0, 6, {1: 2, 2: 3, 3: 4, 4: 3, 5: 2, 6: 1}, 'Score out of 6')
+Q('L2', 'The dot plot shows the scores of some students in a quiz. Each dot is one student. How many students scored more than 3?', 3 + 2 + 1, strat='Read the scale', fig=d2_,
+  noun=('student', 'students'), h='More than 3 means 4, 5 or 6.\nDots: 3 above 4, 2 above 5 and 1 above 6.\n3 + 2 + 1 = 6 students.')
+t2 = TAB(['Colour', 'Number of students'], [['Red', 6], ['Blue', '?'], ['Green', 8], ['Total', 25]])
+Q('L2', 'The table shows the favourite colours of 25 students. How many students chose blue?', 25 - 6 - 8, strat='Find the missing value', fig=t2, noun=('student', 'students'),
+  h='Red and green: 6 + 8 = 14.\n25 − 14 = 11.\nSo 11 students chose blue.')
+t3 = TAB(['Sport', 'Number of students'], [['Soccer', 12], ['Swimming', '?'], ['Tennis', 7], ['Total', 30]])
+sw = 30 - 12 - 7
+MC('The table shows the favourite sport of 30 students. How many more students chose soccer than swimming?', 12 - sw,
+   [(R(12 - sw), None), (R(sw), 'gave the number for swimming'), (R(12 - 7), 'took tennis away from soccer'), (R(12 + 7), 'added soccer and tennis'),
+    (R(30 - 12), 'took soccer away from the total')],
+   f'Swimming: 30 − 12 − 7 = {sw}.\nSoccer: 12.\n12 − {sw} = {12 - sw} more student.', 'Find the missing value', fig=t3)
+pets = sum(k_ * v_ for k_, v_ in {0: 3, 1: 5, 2: 4, 3: 2}.items())
+MC('The dot plot shows how many pets some students have. How many pets do the students have altogether?', pets,
+   [(R(pets), None), (R(3 + 5 + 4 + 2), 'counted the students, not the pets'), (R(0 + 1 + 2 + 3), 'added the numbers under the dots'),
+    (R(5 + 4 + 2), 'counted the students who have a pet'), (R(2 * pets), 'counted each pet twice')],
+   f'5 students have 1 pet: 5. 4 students have 2 pets: 8. 2 students have 3 pets: 6.\nThe 3 students with 0 pets add nothing.\n5 + 8 + 6 = {pets} pets.', 'Work step by step', fig=d1_)
+w3 = TW(['Boys', 'Girls', 'Total'], ['Walk', 'Bus', 'Total'], [[9, '?', 16], ['?', 6, '?'], [17, '?', 30]])
+gw = 17 - 9
+MC('The table shows how some students get to school. How many girls walk?', gw,
+   [(R(gw), None), (R(16 - 9), 'took 9 away from 16 (the boys who take the bus)'), (R(17), 'gave the total who walk'), (R(30 - 16), 'gave the total number of girls'),
+    (R(9 + 17), 'added 9 and 17')],
+   f'The Walk column adds up to 17.\n9 boys walk.\n17 − 9 = {gw} girls walk.', 'Find the missing value', fig=w3)
+c3_ = COL(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], [14, 8, 12, 16, 10], 2, 'Day', 'Number of books')
+bz = (16 + 14) - (8 + 10)
+MC('The column graph shows the books borrowed each day. How many more books were borrowed on the two busiest days than on the two quietest days?', bz,
+   [(R(bz), None), (R(16 - 8), 'compared only the busiest and the quietest day'), (R(16 + 14), 'gave the two busiest days'), (R(8 + 10), 'gave the two quietest days'),
+    (R((16 + 14) - (8 + 12)), 'took Wednesday as a quiet day')],
+   f'The busiest days are Thursday 16 and Monday 14: 16 + 14 = 30.\nThe quietest days are Tuesday 8 and Friday 10: 8 + 10 = 18.\n30 − 18 = {bz} more books.', 'Read the scale', fig=c3_)
+ye = 24 - 7 - 5 - 4
+MC('24 students chose a colour: 7 red, 5 blue, 4 green and the rest yellow. In a column graph with a scale that goes up in 2s, how many grid lines high is the yellow bar?', R(ye, 2),
+   [(R(ye, 2), None), (R(ye), 'gave the number of students, not grid lines'), (R(ye * 2), 'multiplied by 2 instead of dividing'), (R(24 - 7 - 5, 2), 'forgot the green students'),
+    (R(24 - 7 - 5), 'forgot the green students and the scale')],
+   f'Yellow: 24 − 7 − 5 − 4 = {ye} students.\nEach grid line is 2 students.\n{ye} ÷ 2 = {ye // 2} grid lines.', 'Find the missing value')
+t4 = TAB(['Fruit', 'Class 3A', 'Class 3B'], [['Apple', 8, 6], ['Banana', 5, 9], ['Pear', 4, 4], ['Grape', 7, 5]])
+MC('The table shows the favourite fruit of two classes. For which fruit is the difference between the two classes the biggest?', True,
+   [('Banana', True, None), ('Apple', False, 'chose the biggest number for Class 3A'), ('Pear', False, 'chose the smallest difference'),
+    ('Apple and Banana', False, 'added the two classes and chose the biggest totals'), ('None: the two classes are the same', False, 'compared the class totals (24 each)')],
+   'Differences: Apple 8 − 6 = 2, Banana 9 − 5 = 4, Pear 4 − 4 = 0, Grape 7 − 5 = 2.\n4 is the biggest.\nSo Banana has the biggest difference.', 'Read the scale', fig=t4)
+
+# ============================================================================ Unit 23 Chance experiments (Years 3-4)
+unit(23)
+card('🎲', 'Outcomes', 'An outcome is one thing that can happen.',
+     'List every outcome before you decide how likely something is. A normal dice has the outcomes 1, 2, 3, 4, 5 and 6.',
+     f'A spinner has 3 equal parts: red, blue and yellow.\nOutcomes: red, blue, yellow\nThat is {3} outcomes',
+     'forgetting one of the outcomes when you list them.')
+card('🌦️', 'Chance words', 'impossible, unlikely, even chance, likely, certain.',
+     'Impossible means it cannot happen. Certain means it must happen. Even chance (equally likely) means it is as likely to happen as not.',
+     'A spinner has 4 equal parts and 3 are shaded.\nMore than half of it is shaded\nLanding on a shaded part is likely',
+     'thinking unlikely means impossible: an unlikely thing can still happen.')
+card('📝', 'Recording results', 'Record each result with a tally, then compare the totals.',
+     'Results from a real experiment do not come out exactly as you expect, and each try does not depend on the one before.',
+     f'A coin is tossed 20 times: 12 heads and 8 tails.\n12 − 8 = {12 - 8}\nHeads came up {12 - 8} more times',
+     'thinking the next toss must be tails because there have been more heads.')
+card('🔮', 'Predicting', 'Use the fraction of the spinner to predict the results.',
+     'If half of a spinner is red, about half of the spins should land on red. The real result will be close, but maybe not exact.',
+     f'Half of a spinner is red. It is spun 30 times.\nHalf of 30 is {30 // 2}\nExpect about {30 // 2} reds',
+     'expecting the result to be exactly the prediction every time.')
+Q('L1', 'You roll a normal dice. How many different outcomes are possible?', 6, strat='List systematically', noun=('outcome', 'outcomes'),
+  h='A normal dice can land on 1, 2, 3, 4, 5 or 6.\nThat is 6 outcomes.')
+Q('L1', 'This spinner has 5 equal parts and 2 of them are shaded. Is landing on a shaded part likely or unlikely?', 'unlikely', 'word', accept=chance('unlikely'),
+  wrong=CHANCE_WRONG['unlikely'], strat='Use the fraction', fig=FR('circle', 5, 2, need='H'),
+  h='2 parts out of 5 are shaded.\nThat is less than half of the spinner.\nSo landing on a shaded part is unlikely.')
+Q('L1', 'You roll a normal dice. Is rolling a 7 certain, likely, unlikely or impossible?', 'impossible', 'word', accept=chance('impossible'), wrong=CHANCE_WRONG['impossible'],
+  strat='Spot the structure', h='A normal dice has only 1 to 6 on it.\nThere is no 7, so rolling a 7 is impossible.')
+Q('L1', 'A bag has only red marbles in it. You take one without looking. Is it certain, likely, unlikely or impossible that it is red?', 'certain', 'word',
+  accept=chance('certain'), wrong=CHANCE_WRONG['certain'], strat='Spot the structure', h='Every marble in the bag is red.\nWhichever one you take, it must be red.\nSo it is certain.')
+Q('L1', 'You toss a coin. Is getting heads more likely than, less likely than or equally likely as getting tails?', 'equally likely', 'word', accept=chance('equally likely'),
+  wrong=['more likely', 'less likely'], strat='Spot the structure', h='A coin has 2 sides: heads and tails.\nEach side has the same chance.\nSo heads and tails are equally likely.')
+Q('L1', 'A bag has 9 blue counters and 1 yellow counter. You take one without looking. Which colour are you more likely to get?', 'blue', 'word',
+  accept=['blue', 'a blue counter', 'blue counter', 'blue one', 'the blue one', 'blue counters'], wrong=['yellow', 'a yellow counter'], strat='Spot the structure',
+  h='There are 9 blue counters and only 1 yellow one.\nThere are more blue counters to pick from.\nSo you are more likely to get blue.')
+Q('L1', 'A spinner has the numbers 1 to 8 on 8 equal parts. How many different outcomes are possible?', 8, strat='List systematically', noun=('outcome', 'outcomes'),
+  h='The spinner can land on 1, 2, 3, 4, 5, 6, 7 or 8.\nThat is 8 outcomes.')
+t1 = TAB(['Colour', 'Number of times'], [['Red', 7], ['Blue', 13]])
+Q('L1', 'Kai spins a spinner 20 times and records the results in the table. Which colour did it land on more often?', 'blue', 'word', accept=['blue', 'on blue'],
+  wrong=['red', 'on red'], strat='Read the scale', fig=t1, h='Red: 7 times. Blue: 13 times.\n13 is more than 7.\nSo it landed on blue more often.')
+sp = R(1, 4) * 20
+Q('L2', 'A spinner has 4 equal parts and 1 part is shaded. You spin it 20 times. About how many times should it land on the shaded part?', sp, strat='Use the fraction',
+  fig=FR('circle', 4, 1, need='H'), noun=('time', 'times'), h='1 part out of 4 is shaded: one quarter of the spinner.\nA quarter of 20 is 20 ÷ 4 = 5.\nSo about 5 times.')
+Q('L2', 'A coin is tossed 30 times. It lands on heads 17 times. How many times does it land on tails?', 30 - 17, strat='Find the missing value', noun=('time', 'times'),
+  h='Every toss is heads or tails.\n30 − 17 = 13.\nSo it lands on tails 13 times.')
+Q('L2', 'You roll a normal dice. How many of the possible outcomes are even numbers?', len([n_ for n_ in range(1, 7) if n_ % 2 == 0]), strat='List systematically',
+  noun=('outcome', 'outcomes', 'number', 'numbers'), h='List the outcomes: 1, 2, 3, 4, 5, 6.\nThe even ones are 2, 4 and 6.\nThat is 3 outcomes.')
+Q('L2', 'A bag has 5 red, 3 green and 2 yellow marbles. You take one without looking. Which colour are you least likely to get?', 'yellow', 'word',
+  accept=['yellow', 'a yellow marble', 'yellow marble', 'the yellow one', 'yellow marbles'], wrong=['red', 'green'], strat='Spot the structure',
+  h='There are 5 red, 3 green and only 2 yellow marbles.\nThe fewest marbles are yellow.\nSo yellow is the least likely.')
+Q('L2', 'A spinner is spun 50 times. It lands on red 18 times and on blue 21 times. Every other spin lands on green. How many times does it land on green?', 50 - 18 - 21,
+  strat='Find the missing value', noun=('time', 'times'), h='18 + 21 = 39 spins are red or blue.\n50 − 39 = 11.\nSo it lands on green 11 times.')
+Q('L2', 'A spinner has 5 equal parts with the letters A, B, C, D and E. Is landing on a vowel (A or E) likely or unlikely?', 'unlikely', 'word', accept=chance('unlikely'),
+  wrong=CHANCE_WRONG['unlikely'], strat='List systematically', h='The vowels are A and E: 2 parts out of 5.\nThat is less than half of the spinner.\nSo landing on a vowel is unlikely.')
+t2 = TAB(['Number rolled', 'Number of times'], [['1', 4], ['2', 6], ['3', 5], ['4', 3], ['5', 7], ['6', 5]])
+Q('L2', 'Mei rolls a dice 30 times and records the results in the table. How many times does she roll a number more than 4?', 7 + 5, strat='Read the scale', fig=t2,
+  noun=('time', 'times'), h='More than 4 means 5 or 6.\n5: 7 times. 6: 5 times.\n7 + 5 = 12 times.')
+Q('L2', 'A class has 12 students who walk to school and 12 who come by car. One student is chosen without looking. What is the chance that the student walks?', 'even chance', 'word',
+  accept=chance('even chance'), wrong=CHANCE_WRONG['even chance'], strat='Use the fraction',
+  h='12 walk and 12 come by car: the two groups are the same size.\nHalf of the class walks.\nSo there is an even chance (equally likely).')
+bl = R(3, 10) * 60
+MC('A spinner has 10 equal parts: 5 red, 3 blue and 2 green. It is spun 60 times. About how many times should it land on blue?', bl,
+   [(bl, None), (R(3), 'gave the number of blue parts'), (R(60, 10), 'found one tenth of 60, not three tenths'), (R(60, 3), 'thought each of the 3 colours has the same chance'),
+    (R(60, 2), 'used half')],
+   '3 parts out of 10 are blue: three tenths.\nOne tenth of 60 is 6, so three tenths is 3 × 6 = 18.\nSo about 18 times.', 'Use the fraction')
+MC('Which of these is impossible?', True,
+   [('rolling a 0 on a normal dice', True, None), ('rolling a 6 on a normal dice', False, 'thought 6 is the hardest number to roll'),
+    ('taking a blue marble from a bag of 9 red and 1 blue', False, 'thought unlikely means impossible'),
+    ('tossing heads 3 times in a row', False, 'thought it cannot happen because it is unusual'),
+    ('rolling an even number on a normal dice', False, 'thought only odd numbers can come up')],
+   'A normal dice has 1 to 6 on it.\nThere is no 0, so rolling a 0 cannot happen.\nThe other things are unlikely or likely, but they can happen.', 'Spot the structure')
+MC('Sam tosses a coin 20 times and gets 14 heads. He says the next toss is more likely to be tails. Which is true?', True,
+   [('No: heads and tails are still equally likely.', True, None), ('Yes: tails is due after so many heads.', False, 'thought the coin remembers the last tosses'),
+    ('Yes: tails came up less, so it must catch up.', False, 'thought results must even out on the next toss'),
+    ('No: heads is more likely now.', False, 'thought heads is on a lucky streak'), ('No: tails is impossible now.', False, 'thought unlikely means impossible')],
+   'A coin does not remember what happened before.\nEach toss has the same 2 outcomes, heads and tails, with the same chance.\nSo heads and tails are still equally likely.', 'Spot the structure')
+MC('A bag has 4 red, 4 blue and 2 green counters. You take one without looking. Which is true?', True,
+   [('Red and blue are equally likely.', True, None), ('Green is impossible.', False, 'thought unlikely means impossible'),
+    ('Red is certain.', False, 'thought the most likely colour is certain'), ('Green is more likely than red.', False, 'thought fewer counters means a better chance'),
+    ('All three colours are equally likely.', False, 'thought 3 colours means each has the same chance')],
+   'There are 4 red and 4 blue counters: the same number.\nSo red and blue are equally likely.\nGreen has only 2, so it is less likely, but still possible.', 'Spot the structure')
+fv = R(1, 6) * 60
+MC('A normal dice is rolled 60 times. About how many times would you expect to roll a 5?', fv,
+   [(fv, None), (R(5), 'gave the number on the dice'), (R(60, 5), 'divided by 5 instead of 6'), (R(60, 2), 'thought it is an even chance'), (R(6), 'thought 6 outcomes means 6 times')],
+   'A dice has 6 equal outcomes, so a 5 comes up about one sixth of the time.\n60 ÷ 6 = 10.\nSo about 10 times.', 'Use the fraction')
+rb = R(2, 4) * 40 - R(1, 4) * 40
+MC("Ruby's spinner has 4 equal parts: 2 red, 1 blue and 1 yellow. She spins it 40 times. About how many more reds than blues should she expect?", rb,
+   [(rb, None), (R(1), 'compared the parts, not the spins'), (R(2, 4) * 40, 'gave the number of reds'), (R(2, 4) * 40 + R(1, 4) * 40, 'added the reds and the blues'),
+    (R(0), 'thought red and blue are equally likely')],
+   'Red is 2 parts out of 4: half of 40 = 20.\nBlue is 1 part out of 4: a quarter of 40 = 10.\n20 − 10 = 10 more reds.', 'Use the fraction')
+
 # ============================================================================ key placement
 def place_keys(bank, base=None):
     """Put the options of every multiple-choice question in order and set its key. Numeric options go smallest first or
@@ -1569,15 +2405,21 @@ def place_keys(bank, base=None):
         e['mc'] = [o['text'] for o in order]; e['alts'] = []; e['w'] = []
         e['h_full'] = e['h'].rstrip('.') + f'.\nSo the answer is {e["a"]}: {right["text"]}.'
     return cnt
-KEYS_1_8 = place_keys([e for e in BANK if e['unit'] <= 8])
-place_keys([e for e in BANK if e['unit'] > 8], KEYS_1_8)
+KEYS_1_8 = place_keys([e for e in ORDER if e['unit'] <= 8])
+# Phase 3a-3: units 9-16 are placed as in 3a-2, with the retired questions in their old places (so no unit 1-16 key moves);
+# then the replacements and units 17-23 are balanced on top of the counts without the retired questions.
+KEYS_1_16 = place_keys([e for e in ORDER if 9 <= e['unit'] <= 16 and not e.get('replaces')], KEYS_1_8)
+for e in RETIRED:
+    if e['kind'] == 'mc': KEYS_1_16[e['a']] -= 1
+KEYS_ALL = place_keys([e for e in ORDER if (e.get('replaces') and not e.get('retired')) or e['unit'] >= 17], KEYS_1_16)
 
 # ============================================================================ checks
 def parse_num(s):
     t = str(s).replace(TS, '').replace(' ', '').replace(',', '').replace('$', '').replace('−', '-')
     return R(t)
 
-UNIT_RE = re.compile(r'\s*(square centimet(?:re|er)s|square met(?:re|er)s|square units|squares|cm squared|m squared|square cm|square m|sq cm|sq m|'
+UNIT_RE = re.compile(r'\s*(cm³|cm3|millilit(?:re|er)s?|lit(?:re|er)s?|kilograms?|grams?|mL|kg|g|L|'
+                     r'square centimet(?:re|er)s|square met(?:re|er)s|square units|squares|cm squared|m squared|square cm|square m|sq cm|sq m|'
                      r'centimet(?:re|er)s?|millimet(?:re|er)s?|met(?:re|er)s?|cm²|cm2|m²|m2|cm|mm|m)$')
 def parse_any(s):
     """A typed number with a unit, a fraction or a mixed number, parsed (Phase 3a-2): "35 cm", "12 cm²", "1 3/4", "3/8",
@@ -1590,18 +2432,62 @@ def parse_any(s):
     if m_: return R(m_.group(1)) + R(int(m_.group(2)), int(m_.group(3)))
     return parse_num(t)
 
+MEAS_RE = {'mL': r'ml|millilit(?:re|er)s?', 'L': r'l|lit(?:re|er)s?', 'g': r'g|grams?', 'kg': r'kg|kilograms?'}
+def parse_meas(s, u):
+    """A typed capacity or mass in the small unit (mL or g): "1 kg 500 g", "1 1/2 kg", "1.5 kg", "1500 g", "1500" (in u)."""
+    t = str(s).replace(TS, '').strip().lower(); su, k_ = TO_SMALL[u]; bu = BIG_OF[su]
+    big, small = MEAS_RE[bu], MEAS_RE[su]
+    m_ = re.fullmatch(rf'(\d+)\s*(?:{big})\s+(\d+)\s*(?:{small})', t)
+    if m_: return R(m_.group(1)) * 1000 + R(m_.group(2))
+    for uu, kk in ((bu, 1000), (su, 1)):
+        m_ = re.fullmatch(rf'(\d+\s+\d+/\d+|\d+/\d+|\.\d+|\d+(?:\.\d+)?)\s*(?:{MEAS_RE[uu]})', t)
+        if m_: return parse_any(m_.group(1)) * kk
+    return parse_any(t) * k_
+def parse_dur(s, u):
+    """A typed duration in the unit u: "1 h 40 min", "1 hour and 40 minutes", "100 minutes", "100"."""
+    t = str(s).strip().lower(); H, M_, S_ = r'h|hrs?|hours?', r'min|mins|minutes?', r's|secs?|seconds?'
+    k_ = {'s': {'s': 1, 'min': 60, 'h': 3600}, 'min': {'min': 1, 'h': 60}, 'h': {'h': 1}}[u]
+    m_ = re.fullmatch(rf'(\d+)\s*(?:{H})\s*(?:and\s+)?(\d+)\s*(?:{M_}|m)?', t)
+    if m_: return R(int(m_.group(1)) * 60 + int(m_.group(2))) / (60 if u == 'h' else 1) * (60 if u == 's' else 1)
+    for uu, rx in (('h', H), ('min', M_), ('s', S_)):
+        m_ = re.fullmatch(rf'(\d+)\s*(?:{rx})', t)
+        if m_: return R(m_.group(1)) * k_[uu]
+    return parse_num(t)
+def parse_time(s):
+    """A typed clock time: (hour 1-12, minute, am/pm or None), from "8:35 pm", "3:00", "3 o'clock", "half past 7", "a quarter to 9"."""
+    t = str(s).strip().lower().replace('’', "'")
+    m_ = re.fullmatch(r'(\d{1,2})[:.](\d{2})\s*([ap]m)?', t)
+    if m_: return (int(m_.group(1)), int(m_.group(2)), m_.group(3))
+    wv = lambda w: int(w) if w.isdigit() else ONES.index(w)
+    m_ = re.fullmatch(r"(\w+) o'?clock", t)
+    if m_: return (wv(m_.group(1)), 0, None)
+    if re.fullmatch(r'\d{1,2}', t): return (int(t), 0, None)   # the bare hour of a whole-hour time
+    m_ = re.fullmatch(r'(?:a )?(half|quarter) past (\w+)', t)
+    if m_: return (wv(m_.group(2)), 30 if m_.group(1) == 'half' else 15, None)
+    m_ = re.fullmatch(r'(?:a )?quarter to (\w+)', t)
+    if m_: h_ = wv(m_.group(1)); return ((h_ - 2) % 12 + 1, 45, None)
+    raise ValueError(s)
+def small_val(e): return R(e['val']) * TO_SMALL[e['u']][1]
+
 def same_value(e, s):
     """Parse a typed answer or alt back and compare it with the computed value."""
     try:
         if e['kind'] == 'word': return s.strip().lower() in [z.lower() for z in [e['val']] + e['accept']]
         if e['kind'] == 'cell': return s.replace(' ', '').upper() == e['val']
-        if s in e.get('also', ()): return parse_any(s) == R(e['val'])
+        if e['kind'] in ('cap', 'mass'): return parse_meas(s, e['u']) == small_val(e)
+        if e['kind'] == 'vol': return parse_num(re.sub(r'\s*(cm³|cm3|cubic cm|cubic centimet(?:re|er)s|cubes)$', '', s.replace(TS, ''))) == R(e['val'])
+        if e['kind'] == 'dur': return parse_dur(s, e['u']) == R(e['val'])
+        if e['kind'] == 'time': return parse_time(s) == tuple(e['val'])
+        if s in e.get('also', ()):
+            m_ = re.fullmatch(r'(\w+) and a half', s)   # "4 and a half", "four and a half"
+            if m_: return (int(m_.group(1)) if m_.group(1).isdigit() else NUM_WORD.index(m_.group(1))) + R(1, 2) == R(e['val'])
+            return parse_any(s) == R(e['val'])
         if e['kind'] == 'frac' and s in e['accept']: return True
         if e['kind'] in ('frac', 'mixed', 'len', 'area'):
-            for nn in e.get('noun') or ():
+            for nn in sorted(e.get('noun') or (), key=len, reverse=True):
                 if s.endswith(' ' + nn): s = s[:-len(nn) - 1]; break
             return parse_any(s) == R(e['val'])
-        for nn in e.get('noun') or ():           # "<answer> <noun>": the noun must be the question's own, then the number
+        for nn in sorted(e.get('noun') or (), key=len, reverse=True):   # "<answer> <noun>": the question's own noun, then the number
             if s.endswith(' ' + nn): s = s[:-len(nn) - 1]; break
         return parse_num(s) == R(e['val'])
     except Exception:
@@ -1614,6 +2500,7 @@ def opt_value_ok(e, o):
     except Exception: return False
 
 def qid(e): return 's2-' + hash_id('s2|' + (e.get('idq') or e['q']))
+def old_qid(q, idq=None): return 's2-' + hash_id('s2|' + (idq or q))
 
 def hint(e): return e.get('h_full') or e['h']
 def item(e):
@@ -1624,6 +2511,7 @@ def item(e):
     if e.get('form'): o['form'] = e['form']
     o['h'] = hint(e).replace('\n', '<br>')
     if e['kind'] == 'word': o['kind'] = 'word'; o['accept'] = [e['a']] + e['alts']
+    if e['kind'] == 'time': o['kind'] = 'time'
     o['strategy'] = e['strategy']
     if e['fig']: o['fig'] = e['fig']
     return o
@@ -1663,7 +2551,27 @@ def fig_summary(f):
     if f['t'] == 'clock': return f"clock, hands at {f['h']}:{f['m']:02d}" + nd
     if f['t'] == 'angpoint':
         return 'angles at a point, rays at ' + ', '.join(f'{r_}°' for r_ in f['rays']) + '; labels ' + ', '.join(l_ for l_ in f['labels'] if l_) + (', a straight line' if f.get('lines') else '') + nd
-    if f['t'] == 'polygon': return (f"regular polygon, {f['regular']} sides, no labels" if f.get('regular') else f"polygon, {len(f['pts'])} sides") + nd
+    if f['t'] == 'polygon':
+        s = f"regular polygon, {f['regular']} sides" + ('' if f.get('names') else ', no labels') if f.get('regular') else f"polygon {''.join(f.get('names') or [])}, {len(f['pts'])} sides".replace('polygon , ', 'polygon, ')
+        if f.get('sym'): s += '; dashed lines ' + ', '.join(f'{a_}–{b_}' for a_, b_ in f['sym']) + ' (v: a vertex, m: the midpoint of a side)'
+        return s + nd
+    if f['t'] == 'ruler':
+        return f"ruler 0 to {f['cm']} cm" + (' with mm marks' if f.get('mm') else '') + '; ' + ', '.join(f"{o_['l']} from {G(R(str(o_['from'])))} to {G(R(str(o_['to'])))} cm" for o_ in f['objs']) + nd
+    if f['t'] == 'jug':
+        L_ = f.get('unit') == 'L'; v_ = lambda z: (G(R(str(z)) / 1000) + ' L') if L_ else (G(R(str(z))) + ' mL')
+        return f"measuring jug to {v_(f['max'])}, numbered every {v_(f['major'])}, marks every {v_(f['minor'])}, water at {v_(f['level'])}" + nd
+    if f['t'] == 'dial':
+        v_ = lambda z: f"{G(R(str(z)))} {f['unit']}"
+        return f"scale dial to {v_(f['max'])}, numbered every {v_(f['major'])}, marks every {v_(f['minor'])}, pointer at {v_(f['val'])}" + nd
+    if f['t'] == 'cubes': return 'unit cubes, stack heights (back row first) ' + ' / '.join(', '.join(map(str, r_)) for r_ in f['h']) + nd
+    if f['t'] == 'net':
+        if f['solid'] == 'pyramid': return 'net of a square pyramid' + nd
+        return 'cube net, faces ' + ', '.join(c_[2] for c_ in f['cells'] if len(c_) > 2) + nd
+    if f['t'] == 'column': return f"column graph ({f['y']} by {f['x']}, scale in {f['step']}s): " + ', '.join(f'{c_} {v_}' for c_, v_ in zip(f['cats'], f['vals'])) + nd
+    if f['t'] == 'picture': return f"picture graph, each circle {f['per']} {f['unit']}: " + ', '.join(f'{c_} {v_}' for c_, v_ in zip(f['cats'], f['vals'])) + nd
+    if f['t'] == 'dotplot': return f"dot plot of {f['title']}, {f['from']} to {f['to']}: " + ', '.join(f'{v_} above {k_}' for k_, v_ in f['counts'].items()) + nd
+    if f['t'] == 'freqtable': return 'table ' + ' / '.join(f['head']) + ': ' + '; '.join(', '.join(str(c_) for c_ in r_) for r_ in f['rows']) + nd
+    if f['t'] == 'twoway': return 'two-way table, rows ' + ', '.join(f['rows']) + '; columns ' + ', '.join(f['cols']) + ': ' + ' / '.join(', '.join(str(c_) for c_ in r_) for r_ in f['cells']) + nd
     if f['t'] == 'squares':
         s = f"squares grid {f['w']} × {f['h']}, " + ', '.join((f"shape {sh['l']}" if sh.get('l') else 'a shape') + f" of {G(sq_area(sh['rows']))} squares" for sh in f['shapes'])
         if f.get('line'): s += ', a dashed line ' + ', '.join(f'{k_} = {v_}' for k_, v_ in f['line'].items())
@@ -1680,7 +2588,16 @@ def review_part():
            f'{len(BANK)} questions in {len(UNITS)} units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the',
            "question's numbers in tests/sympy_s2_bank.py and parsed back to the same value. Every L3 question is multiple choice;",
            'the key is in bold and each wrong option shows the mistake it comes from.', '',
-           'L3 keys: ' + ', '.join(f'{L_} {n_}' for L_, n_ in keys.items()) + f' (units 1–8: {kp(1, 8)}; units 9–16: {kp(9, 16)}).', '']
+           'L3 keys: ' + ', '.join(f'{L_} {n_}' for L_, n_ in keys.items()) + f' (units 1–8: {kp(1, 8)}; units 9–16: {kp(9, 16)}; units 17–23: {kp(17, 23)}).', '']
+    rp = [e for e in BANK if e.get('replaces')]
+    if rp:
+        md[md.index('## Questions'):md.index('## Questions')] = (['## 3a-3 changes', '',
+            f'{len(rp)} questions of units 11 and 14 were replaced by figure questions of the same level (Phase 3a-3: a ruler in unit 11, dashed lines on a',
+            'polygon in unit 14). They were on main, but s2 had never been shown to a student, so a new ID loses no progress. Each new question',
+            'takes the old one\'s place in its unit; the old ID is gone and no other unit 1–16 question changed (checked against origin/main).', '',
+            '| Old → new | Unit | Level | Old question | New question | Answer | Figure |', '|---|---|---|---|---|---|---|']
+            + [f"| `{old_qid(e['replaces'])}` → `{qid(e)}` | {e['unit']} | {e['s']} | {esc_md(e['replaces'])} | {esc_md(e['q'])} | "
+               + (f"{e['a']}: {esc_md(next(o['text'] for o in e['opts'] if o['why'] is None))}" if e['kind'] == 'mc' else esc_md(e['a'])) + f" | {esc_md(fig_summary(e['fig']))} |" for e in rp] + [''])
     for u in UNITS:
         md += [f"### {u['num']} {u['title']} ({u['outcome']}, Part {u['part']}, {u['year']})", '',
                'Summary cards: ' + '; '.join(c_['title'] for c_ in u['concepts']) + '.', '']
@@ -1706,7 +2623,7 @@ NODE_MC = r"""
 const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');const code=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/,'');
 const A=new Function('document','localStorage','firebase','console',code+';return{markAnswer,figAlt,renderFig};')({getElementById:()=>null},{getItem:()=>null,setItem(){}},undefined,{warn(){},error(){},log(){}});
 const qs=JSON.parse(fs.readFileSync(0,'utf8'));
-process.stdout.write(JSON.stringify(qs.map(q=>({typed:A.markAnswer(q.a,q),fig:q.fig?(()=>{try{const s=A.renderFig(q.fig);return{ok:/<svg/.test(s),alt:A.figAlt(q.fig)||''};}catch(e){return{ok:false,alt:String(e)}}})():null}))));"""
+process.stdout.write(JSON.stringify(qs.map(q=>({typed:A.markAnswer(q.a,q),fig:q.fig?(()=>{try{const s=A.renderFig(q.fig);return{ok:/<svg|<table/.test(s),alt:A.figAlt(q.fig)||''};}catch(e){return{ok:false,alt:String(e)}}})():null}))));"""
 
 MARK_HTML = [HTML]
 def student_forms(e):
@@ -1743,6 +2660,34 @@ def student_forms(e):
                               (f'{g_} sq m', True), (f'{g_} m', False), (f'{g_} cm²', False)]
     elif e['kind'] == 'cell':                     # C4, c4, C 4
         out += [(v, True), (v.lower(), True), (v[0] + ' ' + v[1:], True), (v[0].lower() + ' ' + v[1:], True), (cell_move(v, 0, 1), False)]
+    elif e['kind'] in ('cap', 'mass'):            # Phase 3a-3: 250 mL, 250ml, 250, 250 millilitres; 250 L is "Check the unit."; 0.25 L where allowed
+        v = R(v); u = e['u']; g_ = G(v); ou, k_ = OTHER_UNIT[u]; w_ = MEAS_WORD[u][0 if v == 1 else 1]
+        out += [(f'{g_} {u}', True), (f'{g_}{u.lower()}', True), (f'{g_} {u.lower()}', True), (g_, True), (f'{g_} {w_}', True), (f'{G(v + 1)} {u}', False), (f'{g_} {ou}', False)]
+        if w_ in US_MEAS: out.append((f'{g_} {US_MEAS[w_]}', True))
+        if exact_dec(v * k_): out.append((f'{G(v * k_)} {ou}', not e['only']))
+        if v.q in (2, 4): out.append((f'{MX(v)} {u}', True))
+        out += [(z, not e['only']) for z in meas_compound(v, u)[:1]]
+        out += [(f'{g_} {"cm" if u in ("mL", "L") else "m"}', False)]
+    elif e['kind'] == 'vol':                      # 12 cm³, 12 cm3, 12, 12 cubic centimetres, 12 cubes; 12 cm² and 12 cm are "Check the unit."
+        v = R(v); g_ = G(v)
+        out += [(f'{g_} cm³', True), (f'{g_} cm3', True), (f'{g_}cm3', True), (g_, True), (f'{g_} cubic centimetres', True), (f'{g_} cubic cm', True), (f'{g_} cubes', True),
+                (f'{g_} cm²', False), (f'{g_} cm', False), (f'{g_} mL', False), (f'{G(v + 1)} cm³', False)]
+    elif e['kind'] == 'dur':                      # 45 min, 45 mins, 45 minutes, 45; 1 h 40 min, 1 hour 40 minutes, 100 minutes; 45 hours and 45 m are wrong
+        v = int(v); u = e['u']; ou = {'s': 'minutes', 'min': 'hours', 'h': 'minutes'}[u]
+        out += [(f'{v} {DUR_WORD[u][1]}', True), (f'{v} {DUR_AB[u][0]}', True), (f'{v}{DUR_AB[u][0]}', True), (str(v), True), (f'{v} {ou}', False), (f'{v + 1} {DUR_WORD[u][1]}', False)]
+        if u == 'min': out += [(f'{v} mins', True), (f'{v} m', False)]
+        if u == 'min' and not e['only'] and v >= 60:
+            h_, m_ = divmod(v, 60)
+            if m_: out += [(f'{h_} h {m_} min', True), (f'{h_} hr {m_} min', True), (f'{h_} {"hour" if h_ == 1 else "hours"} {m_} minutes', True),
+                           (f'{h_} h {m_ + 1} min', False), (f'{h_}.{m_}', False)]
+        if u == 'min' and e['only'] and v >= 60: h_, m_ = divmod(v, 60); out += [(f'{h_} h {m_} min', False)]
+    elif e['kind'] == 'time':                     # 8:35 pm, 8.35 pm, 8:35pm, 20:35; 3:00, 3.00, 3 o'clock, three o'clock, half past 7, a quarter to 9
+        h_, m_, ap = v; t_ = time_text(h_, m_, ap); out += [(t_, True), (t_.replace(':', '.'), True), (t_.replace(' ', ''), True), (time_text(h_ % 12 + 1, m_, ap), False)]
+        if ap: out += [(f'{h_ % 12 + 12}:{m_:02d}' if ap == 'pm' else f'{h_ % 12:02d}:{m_:02d}', True), (time_text(h_, m_, 'am' if ap == 'pm' else 'pm'), False), (time_text(h_, m_), False)]
+        if e['words'] and not ap:
+            out += [(z, True) for z in time_words(h_, m_)] + [(z.upper(), True) for z in time_words(h_, m_)[:1]]
+            out += [(z.replace("'", '’'), True) for z in time_words(h_, m_) if "'" in z] + [(z.replace("o'clock", 'oclock'), True) for z in time_words(h_, m_) if "'" in z]
+            out += [(z, False) for z in time_words(h_ % 12 + 1, m_)[:1]]
     return out
 
 def run_checks(bank, units, content_text, html_text, doc_text):
@@ -1755,7 +2700,7 @@ def run_checks(bank, units, content_text, html_text, doc_text):
     chk(f'units: units 1–{BUILT[-1]} in order, with the content map\'s titles, outcomes, strands and parts; year from the part (A Year 3, B Year 4, A/B Years 3–4); 23 units in the spec',
         len(UNITS_SPEC) == 23 and [(u['id'], u['num'], u['title'], u['outcome'], u['strand'], u['part'], u['year']) for u in units]
         == [(i_, f'Unit {i_}', *UNITS_SPEC[i_ - 1][:3], UNITS_SPEC[i_ - 1][3], YEAR_OF[UNITS_SPEC[i_ - 1][3]]) for i_ in BUILT])
-    typed = [e for e in bank if e['kind'] != 'mc']; mcs = [e for e in bank if e['kind'] == 'mc']
+    typed = [e for e in bank if e['kind'] != 'mc']; mcs = [e for e in bank if e['kind'] == 'mc']; ids = [qid(e) for e in bank]
     bad = [f"{e['unit']} {e['s']} {e['q'][:40]}: {z}" for e in typed for z in [e['a']] + e['alts'] if not same_value(e, z)]
     chk('sympy: every typed answer and alt parses back to the computed value', not bad, '; '.join(bad[:5]))
     chk('levels: every L3 question is multiple choice and no L1 or L2 question is', all((e['kind'] == 'mc') == (e['s'] == 'L3') for e in bank))
@@ -1769,20 +2714,38 @@ def run_checks(bank, units, content_text, html_text, doc_text):
         if not all(opt_value_ok(e, o) for o in e['opts']): mbad.append(f"{qid(e)} an option text is not its value")
     chk('multiple choice: 5 different options, a key A–E, exactly one option equal to the computed answer (the key), every wrong option from a named mistake', not mbad, '; '.join(mbad[:5]))
     keys = {L_: sum(1 for e in mcs if e['a'] == L_) for L_ in 'ABCDE'}
-    chk(f'key spread: each of A–E is the key 12 to 26 times across the {len(mcs)} L3 questions of units 1–16 ({", ".join(f"{k_} {v_}" for k_, v_ in keys.items())})',
-        len(mcs) == 6 * N_UNITS and all(12 <= v_ <= 26 for v_ in keys.values()), json.dumps(keys))
+    chk(f'key spread: each of A–E is the key 20 to 36 times across the {len(mcs)} L3 questions of units 1–23 ({", ".join(f"{k_} {v_}" for k_, v_ in keys.items())})',
+        len(mcs) == 6 * N_UNITS and all(20 <= v_ <= 36 for v_ in keys.values()), json.dumps(keys))
     old = unit_lines(BASE_S2) if BASE_S2 else {}
     new = unit_lines(content_js(units))
-    gone = [i_ for i_ in range(1, 9) if old.get(i_) != new.get(i_)]
-    chk('units 1–8 unchanged: every unit 1–8 line of content/s2.js (questions, answers, alts, options, keys, hints, cards) is byte-identical to origin/main\'s'
-        + ('' if BASE_S2 else ' (origin/main has no content/s2.js: skipped)'), not BASE_S2 or (len(old) >= 8 and not gone), f'changed: units {gone}')
+    repl = {old_qid(e['replaces']): qid(e) for e in bank if e.get('replaces')}
+    gone = []
+    for i_ in range(1, 17):
+        if old.get(i_) == new.get(i_): continue
+        a_, b_ = json.loads(old[i_]) if i_ in old else None, json.loads(new[i_]) if i_ in new else None
+        if not a_ or not b_ or {k_: v_ for k_, v_ in a_.items() if k_ != 'questionPool'} != {k_: v_ for k_, v_ in b_.items() if k_ != 'questionPool'} \
+                or len(a_['questionPool']) != len(b_['questionPool']):
+            gone.append(f'unit {i_}'); continue
+        gone += [f'unit {i_} {old_qid(x_["q"], x_.get("idq"))}' for x_, y_ in zip(a_['questionPool'], b_['questionPool'])
+                 if x_ != y_ and repl.get(old_qid(x_['q'], x_.get('idq'))) != old_qid(y_['q'], y_.get('idq'))]
+    chk(f'units 1–16 unchanged: every question (text, answer, alts, options, key, hint, figure) and Summary card of units 1–16 is byte-identical to origin/main\'s content/s2.js, but the {len(repl)} replacements listed in "3a-3 changes" (old → new, in the old place)'
+        + ('' if BASE_S2 else ' (origin/main has no content/s2.js: skipped)'), not BASE_S2 or (len(old) >= 16 and not gone), f'changed: {gone[:4]}')
+    rbad = []
+    for e in bank:
+        if not e.get('replaces'): continue
+        o_ = next((z for z in RETIRED if z['q'] == e['replaces']), None)
+        if not o_ or o_['unit'] != e['unit'] or o_['s'] != e['s'] or (o_['kind'] == 'mc') != (e['kind'] == 'mc'): rbad.append(f"{qid(e)} not the same unit and level as the question it replaces")
+        if not e['fig'] or e['unit'] not in (11, 14): rbad.append(f"{qid(e)} a replacement without a figure or outside units 11 and 14")
+        if old_qid(e['replaces']) in ids or old_qid(e['replaces']) == qid(e): rbad.append(f"{qid(e)} the old ID {old_qid(e['replaces'])} is still here")
+    n11, n14 = (sum(1 for e in bank if e.get('replaces') and e['unit'] == u_) for u_ in (11, 14))
+    chk(f'replacements (3a-3): {n11} in unit 11 (ruler figures) and {n14} in unit 14 (lines of symmetry on a polygon), each at the level of the question it replaces (L3 still multiple choice), each with its figure; every old ID gone, every new ID new',
+        n11 == 3 and n14 == 4 and len(RETIRED) == 7 and not rbad, '; '.join(rbad[:4]))
     chk('every question has a hint; every multiple-choice hint names the right option and says why', all(str(e['h']).strip() for e in bank)
         and all(f"answer is {e['a']}:" in hint(e) for e in mcs), '; '.join(e['q'][:40] for e in bank if not str(e['h']).strip()))
     chk(f'strategy tags: every question has one from the {len(STRATEGIES)} tags of the content map', all(e['strategy'] in STRATEGIES for e in bank),
         '; '.join(f"{qid(e)} {e['strategy']}" for e in bank if e['strategy'] not in STRATEGIES))
     chk('Summary cards: 3 or 4 per unit, each with the idea, a worked example and a common mistake',
         all(3 <= len(u['concepts']) <= 4 and all('<p>' in c_['detail'] and 'class="worked"' in c_['detail'] and re.search(r'class="tip">[^<]{10,}', c_['detail']) for c_ in u['concepts']) for u in units))
-    ids = [qid(e) for e in bank]
     y9 = set(i_['id'] for i_ in json.load(open(os.path.join(HERE, 'ids-y9.json'), encoding='utf-8')).get('ids', []))
     chk('IDs: unique, start with "s2-", none is a Year 9 ID', len(set(ids)) == len(ids) and all(i.startswith('s2-') for i in ids) and not (set(ids) & y9),
         f'{len(set(ids))} unique of {len(ids)}')
@@ -1844,15 +2807,31 @@ def run_checks(bank, units, content_text, html_text, doc_text):
             if e['fig']:
                 ans = ans_text(e) if e['fig']['t'] != 'clock' else ''   # a clock's numbers are its scale (docs/figures-2b2.md 3.6)
                 if ans and re.search(r'(?<![\w])' + re.escape(ans) + r'(?![\w])', e['q']): ans = ''   # a labelled choice the question names
+                if ans and ans.lower() in fig_readings(e['fig']): ans = ''   # a reading of the figure (Phase 3a-3)
+                alt_ = re.sub(r'\b(vertex|side) \d+|with \d+ sides', '', g_['fig']['alt'])   # Phase 3a-3: a polygon without names calls its corners "vertex 1", "vertex 2"; its number of sides is its shape
                 if not g_['fig']['ok']: gbad.append(f"{qid(e)} figure not drawn")
-                elif ans and re.search(r'(?<![\w.])' + re.escape(ans) + r'(?![\w/])', g_['fig']['alt'], re.I): gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
-    chk('figures: every figure is drawn by renderFig, and the answer is not in its alt text', not gbad, '; '.join(gbad[:4]))
+                elif ans and re.search(r'(?<![\w.])' + re.escape(ans) + r'(?![\w/])', alt_, re.I): gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
+    chk('figures: every figure is drawn by renderFig, and the answer is not in its alt text (unless it is a reading of the figure: a bar, a table cell, a jug level, a dial reading)', not gbad, '; '.join(gbad[:4]))
     chk('content/s2.js equals the --write output', content_text == content_js(units))
     mm = S2_RE.search(html_text)
     chk('index.html: the s2 version in COURSES = sha256(content/s2.js)[:10]', bool(mm) and mm.group(2) == version_of(content_text), mm.group(2) if mm else 'no s2 entry')
     chk('docs/s2-questions-review.md: the generated part is up to date', MARKER in doc_text and doc_text.split(MARKER, 1)[1] == review_part().split(MARKER, 1)[1])
     return res
-FIG_TYPES = {'numberline', 'fraction', 'gridmap', 'angpoint', 'clock', 'polygon', 'squares', 'rectilinear', 'circle'}
+FIG_TYPES = {'numberline', 'fraction', 'gridmap', 'angpoint', 'clock', 'polygon', 'squares', 'rectilinear', 'circle',
+             'ruler', 'jug', 'dial', 'cubes', 'net', 'column', 'picture', 'dotplot', 'twoway', 'freqtable'}   # Phase 3a-3: the measuring, solid and data types
+def fig_readings(f):
+    """What a data or measuring figure shows as data: a bar's or a row's value and its name, a number on a dot plot's line
+    and the dots above it, a table cell, a jug's level, a dial's reading, the end of an object that starts at 0. A question
+    that asks for one of them reads it from the figure, so it is in the alt text (docs/figures-2b4.md 1: readings are data)."""
+    t = f['t']; out = []
+    if t in ('column', 'picture'): out += [G(v_) for v_ in f['vals']] + list(f['cats'])
+    if t == 'dotplot': out += [str(k_) for k_ in f['counts']] + [str(v_) for v_ in f['counts'].values()]
+    if t == 'freqtable': out += [str(c_) for r_ in f['rows'] for c_ in r_]
+    if t == 'twoway': out += [str(c_) for r_ in f['cells'] for c_ in r_] + list(f['rows']) + list(f['cols'])
+    if t == 'jug': lv = R(str(f['level'])); out.append(G(lv / 1000) if f.get('unit') == 'L' else G(lv))
+    if t == 'dial': out.append(G(R(str(f['val']))))
+    if t == 'ruler': out += [G(R(str(o_['to']))) for o_ in f['objs'] if o_['from'] == 0]
+    return [z.lower() for z in out]
 def fig_texts(f):
     """Every text a figure draws (labels, names, side and angle labels), for the answer check."""
     out = []
@@ -1868,11 +2847,12 @@ def ans_text(e):
     """The answer as a student reads it, without its unit: the right option of a multiple-choice question."""
     if e['kind'] == 'mc':
         t_ = next(o['text'] for o in e['opts'] if o['why'] is None)
-        return re.sub(r'\s*(cm²|m²|cm|mm|m)$', '', t_.lstrip('$'))
+        return re.sub(r'\s*(cm²|m²|cm³|cm|mm|m|mL|L|kg|g)$', '', t_.lstrip('$'))
     v = e['val']
     if e['kind'] in ('word', 'cell'): return str(v)
     if e['kind'] == 'frac': return F(v)
     if e['kind'] == 'mixed': return MX(v)
+    if e['kind'] == 'time': return time_text(v[0], v[1])
     return G(R(v))
 def unit_lines(text):
     """content/s2.js: {unit id: its line}."""
@@ -1882,7 +2862,9 @@ except Exception: BASE_S2 = ''
 COMMON_WORDS = {'Angles', 'Can', 'Could', 'Do', 'Does', 'Flips', 'Follow', 'Give', 'It', 'On', 'Only', 'Posts', 'Rectangle', 'Shapes', 'They', 'When',
                 'You', 'Make', 'Start', 'For', 'He', 'She', 'Who', 'What', 'Write', 'Which', 'How', 'Use', 'Put', 'In', 'Is', 'Each', 'The', 'Ten', 'Four', 'Three', 'Two', 'One', 'Five', 'Six', 'Seven',
                 'Eight', 'Nine', 'Then', 'Point', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Together', 'Shape', 'Cinema', 'At', 'Pens', 'Eggs',
-                'Muffins', 'Apples', 'Stickers', 'There', 'If', 'Every', 'All', 'My', 'Its', 'Mei', 'Jun', 'Max', 'Lucas', 'Leo', 'Count', 'Ten'}
+                'Muffins', 'Apples', 'Stickers', 'There', 'If', 'Every', 'All', 'My', 'Its', 'Mei', 'Jun', 'Max', 'Lucas', 'Leo', 'Count', 'Ten',
+                # Phase 3a-3
+                'About', 'An', 'Another', 'Football', 'Friday', 'Look', 'Lunch', 'Rhombus', 'Swimming', 'This', 'Wednesday'}
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -1928,6 +2910,14 @@ if __name__ == '__main__':
                 e['h_full'] = e['h'] + f".\nSo the answer is A: {e['opts'][0]['text']}."
     def ungrouped(B, U): e = next(z for z in B if TS in z['q']); e['q'] = e['q'].replace(TS, '', 1)
     def unit1_changed(B, U): e = next(z for z in B if z['unit'] == 2 and z['kind'] == 'mc'); e['h_full'] = e['h_full'].replace('So the answer', 'So, the answer')
+    def unit14_changed(B, U): e = next(z for z in B if z['unit'] == 14 and z['s'] == 'L1' and not z.get('replaces')); e['q'] = e['q'].replace('?', ' exactly?')
+    def unlisted(B, U): e = next(z for z in B if z.get('replaces')); e['replaces'] = None
+    def keys_crowded(B, U):
+        for e in B:
+            if e['kind'] == 'mc' and e['unit'] >= 17 and e['a'] != 'E':
+                k_ = 'ABCDE'.index(e['a']); e['opts'][4], e['opts'][k_] = e['opts'][k_], e['opts'][4]; e['mc'] = [o['text'] for o in e['opts']]; e['a'] = 'E'
+                e['h_full'] = e['h'] + f".\nSo the answer is E: {e['opts'][4]['text']}."
+
     def drawn_answer(B, U): e = next(z for z in B if z['fig'] and z['fig']['t'] == 'numberline' and z['fig'].get('ask') and z['unit'] > 8); e['fig'] = dict(e['fig'], every=1); e['fig'].pop('ask')   # every tick numbered, no '?': the answer is printed
     names = [r_[0] for r_ in results]
     pick = lambda pre_: next(n_ for n_ in names if n_.startswith(pre_))
@@ -1935,7 +2925,10 @@ if __name__ == '__main__':
               ('a wrong level count', level_count, pick('counts:')), ('a wrong multiple-choice key', wrong_key, pick('multiple choice:')),
               ('a stale version', stale_version, pick('index.html: the s2 version')), ('two equal options', equal_options, pick('multiple choice:')),
               ('every key moved to A', key_spread, pick('key spread')), ('a 4-digit number without its thin space', ungrouped, pick('numbers:')),
-              ('a changed hint in unit 2', unit1_changed, pick('units 1–8 unchanged')), ('the answer printed on a number line', drawn_answer, pick('figures: existing types'))]
+              ('a changed hint in unit 2', unit1_changed, pick('units 1–16 unchanged')), ('the answer printed on a number line', drawn_answer, pick('figures: existing types')),
+              ('a changed unit 14 question not listed as a replacement', unit14_changed, pick('units 1–16 unchanged')),
+              ('a replacement without its "replaces" entry', unlisted, pick('replacements (3a-3)')),
+              ('every unit 17–23 key moved to E', keys_crowded, pick('key spread'))]
     fres = []
     for name, mut, expect in FAULTS:
         got = faulty(mut); stem = expect.split(' (')[0]
