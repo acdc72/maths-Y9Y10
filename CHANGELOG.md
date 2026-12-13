@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 3a-3: Stage 2 course, units 17–23, figure swaps, s2 visible — branch `feature/stage2-3a3`
+## 2026-12-13 — Phase 3a-3: Stage 2 course, units 17–23, figure swaps, s2 visible — PR #34, branch `feature/stage2-3a3`
 - **Units 17–23** of the Stage 2 course (`content/s2.js`, written only by `python tests/sympy_s2_bank.py --write`):
   17 Objects, models and nets, 18 Capacity and volume, 19 Mass, 20 Time, 21 Collecting data and drawing graphs, 22
   Reading tables, dot plots and column graphs, 23 Chance experiments. 154 new questions (506 in all), 8 L1 + 8 L2 + 6 L3
