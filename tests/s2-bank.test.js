@@ -51,13 +51,14 @@ const wait = ms => new Promise(r => realTimeout(r, ms));
 (async () => {
 // ---------- registry (Phase 3a-3): s2 is ready, after Year 9 and s4
 ok(C && C.ready === true && C.title === "Years 3–4 Review" && C.navTitle === "Years 3–4" && C.short === "Years 3–4" && C.file === "content/s2.js" && C.unitWord === "units"
-  && C.keypad === false && C.strictUnits === true && app.COURSES.map(c => c.id).slice(0, 3).join() === "y9,s4,s2" && app.COURSES.slice(3).every(c => !c.ready),
-  "registry: s2 after s4 (later courses not ready: Phase 3b-1 adds s3, hidden), \"Years 3–4 Review\" (short \"Years 3–4\"), from content/s2.js, ready: true, keypad: false, strictUnits: true");
+  && C.keypad === false && C.strictUnits === true && app.COURSES.map(c => c.id).slice(0, 3).join() === "y9,s4,s2" && app.COURSES.slice(3).every(c => c.id === "s3"),
+  "registry: s2 after s4 (then only s3: hidden in Phases 3b-1 and 3b-2, ready from 3b-3), \"Years 3–4 Review\" (short \"Years 3–4\"), from content/s2.js, ready: true, keypad: false, strictUnits: true");
 const visibleBad = A => {
   const out = [], c = A.courseById("s2");
-  if (A.readyCourses().map(x => x.id).join() !== "y9,s4,s2") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
+  const no3 = ids => ids.filter(x => x !== "s3");   // s3 follows s2 when it is ready (Phase 3b-3; tests/s3-bank.test.js checks it)
+  if (no3(A.readyCourses().map(x => x.id)).join() !== "y9,s4,s2") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
   const chips = [...A.coursePickHtml().matchAll(/data-course="([a-z0-9]+)"/g)].map(m => m[1]);
-  if (chips.join() !== "y9,s4,s2" || !/>Years 3–4</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
+  if (no3(chips).join() !== "y9,s4,s2" || !/>Years 3–4</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
   if (!A.parentCourses({ courses: { s2: { progress: { 1: true } } } }).includes(c)) out.push("not in the Parent view for a student with s2 data");
   if (A.parentCourses({}).map(x => x.id).join() !== "y9") out.push("in the Parent view for a student without s2 data");
   return out;

@@ -172,11 +172,13 @@ and escaped before it is shown. It is read only and shows:
   (`strictUnits`: length and area, `docs/marking-3a2.md`; capacity, mass, volume and time, and clock times in words,
   `docs/marking-3a3.md`). Its content is written only by `python tests/sympy_s2_bank.py --write`; the review list is
   `docs/s2-questions-review.md` (with the "Figure gaps" lists of figures that do not exist yet).
-- A Stage 3 course, "Years 5–6 Review" (`s3`, `content/s3.js`), being built: units 1–16 of 24 (Phases 3b-1 and
-  3b-2, 352 questions, every Level 3 question multiple choice). It is hidden (`ready: false`) until Phase 3b-3: not in the
-  picker, never opened, synced or counted. No maths keypad; a typed unit must be the right one (`strictUnits`), and a
-  typed "%" must be the answer's (`strictPercent`, `docs/marking-3b1.md`). Its content is written only by
-  `python tests/sympy_s3_bank.py --write`; the review list is `docs/s3-questions-review.md`.
+- A Stage 3 course, "Years 5–6 Review" (`s3`, `content/s3.js`): 24 units (Phases 3b-1 to 3b-3, 528 questions, every
+  Level 3 question multiple choice). It is offered in the picker as "Years 5–6" (Phase 3b-3), syncs and counts in the
+  daily goal like Years 3–4, and has no maths keypad. A typed unit must be the right one (`strictUnits`; hectares, cubic
+  metres, kilolitres and tonnes too, `strictMeasures`), a value is right only through a form of its own kind, "%" or
+  not (`strictPercent`, `docs/marking-3b1.md`, `docs/marking-3b3.md`), and a question that asks for 24-hour or 12-hour
+  time takes only that clock (`clock`). Its content is written only by `python tests/sympy_s3_bank.py --write`; the
+  review list is `docs/s3-questions-review.md` (with "Figure gaps (3b-3)").
 
 ## Run locally
 

@@ -433,8 +433,10 @@ def course_checks(pg, tag=''):
         okt(True, 'Stage 2: this page has no s2 course yet (main before Phase 3a-1): nothing to check')
     # Phase 3b-1 (docs/courses-design.md Part 4): every figure of the Stage 3 course (s3, not ready until Phase 3b-3: opened
     # here as the tests open the fixture courses; number lines and squares; from 3b-2 also coordinate grids, angles,
-    # rulers, rectilinear shapes, polygons and a grid map) under the same rules (MEASURE_S3: a light grid line may end
-    # under a tick number's halo, 1 unit clear of its ink). On --live before Phase 3b-1 there is nothing to check.
+    # rulers, rectilinear shapes, polygons and a grid map; from 3b-3, when s3 is ready, also parallelograms, triangles,
+    # solids, nets, a jug, a dial, a clock, column and picture graphs, dot plots, line graphs and timelines; tables are
+    # HTML, not drawn) under the same rules (MEASURE_S3: a light grid line may end under a tick number's halo, 1 unit clear
+    # of its ink). On --live before Phase 3b-1 there is nothing to check.
     if pg.evaluate("!!courseById('s3')"):
         s3was = pg.evaluate("courseById('s3').ready")
         pg.evaluate("courseById('s3').ready=true;switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)

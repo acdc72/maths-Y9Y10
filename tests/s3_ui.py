@@ -1,20 +1,27 @@
-"""Browser checks for the Stage 3 course, Phase 3b-1 (docs/courses-design.md Part 4), on 320 px, iPhone, iPad and laptop,
-light and dark, signed out:
-  - s3 is hidden (ready: false): the picker shows only Year 9, Years 7–8 and Years 3–4; switchCourse('s3') is refused; a
-    saved courseCurrent of s3 does not open it (Year 9 opens);
-  - opened directly, as the tests open the fixture courses (ready set true in this page only): its title, 8 unit cards
-    with no "Year" headings, each card showing its year ("Year 5", "Year 6" or "Years 5–6"), "0 / 16 units complete";
+"""Browser checks for the Stage 3 course, Phases 3b-1 to 3b-3 (docs/courses-design.md Part 4), on 320 px, iPhone, iPad and
+laptop, light and dark, signed out:
+  - Phase 3b-3: s3 is offered (ready: true): a saved courseCurrent of s3 opens it; the picker shows Year 9, Years 7–8,
+    Years 3–4 and Years 5–6 (pressed), every chip inside the screen at 320 px (they may wrap), no sideways scroll; a right
+    answer in s3 counts toward today's daily goal (the account-wide history). With --live before the merge, main's page
+    still hides s3: then the hidden checks of 3b-1 and 3b-2 run instead (the picker without s3, switchCourse('s3')
+    refused, Year 9 opens) and s3 is opened directly, as the tests open the fixture courses;
+  - its title, 24 unit cards (16 before the merge) with no "Year" headings, each card showing its year ("Year 5",
+    "Year 6" or "Years 5–6"), "0 / 24 units complete";
   - a practice set of 6 L1 + 5 L2 + 4 L3 labelled "Level 1/2/3"; every L3 card has 5 tap buttons A–E (at least 44 px
     tall) and no text box; the first tap answers and locks all five buttons; the keys A–E answer;
   - typed answers as a student types them: "4,060,012" for 4 060 012, "-3" (hyphen) for −3, ".007" for 0.007,
-    "75 percent" for 75%, "30" for $30; "0.4%" is wrong for 0.4 (the s3 "%" rule);
+    "75 percent" for 75%, "30" for $30; "0.4%" is wrong for 0.4 (the s3 "%" rule); Phase 3b-3: "1740" and "17:40 hours"
+    right and "5:40 pm" wrong for a 24-hour time, "8:25am" right and "08:25" wrong for a 12-hour time, "1 hour 45 minutes"
+    right for 1 h 45 min, "6 hectares" right and "6 m²" "Check the unit." for 6 ha, "5 tonnes" right and "5 kg" "Check the
+    unit." for 5 t, "37.5%" and "0.375" right and "37.5" wrong for 3/8;
   - no maths keypad and no "Tip: you can also type …" line (keypad: false);
   - the hint opens with its worked steps on separate lines; the Summary cards (worked example, common mistake);
   - every s3 figure (number lines, squares, fraction bars, coordinate grids, angles, rulers, rectilinear shapes, polygons,
-    a grid map) inside the screen with alt text; the gallery shows every s3 figure;
+    a grid map; 3b-3: parallelograms, triangles, solids, nets, a jug, a dial, a clock, tables, column and picture graphs,
+    dot plots, line graphs, timelines) inside the screen with alt text; the gallery shows every s3 figure;
   - no sideways scroll, no page errors; switching back to Year 9 changes nothing.
-Screenshots at 320 px, light and dark (tests/output, not committed): the s3 home, a practice set, a multiple-choice card
-after a tap, a hint, a Summary card and a figure.
+Screenshots at 320 px, light and dark (tests/output, not committed): the picker, the s3 home, a practice set, a
+multiple-choice card after a tap, a hint, a Summary card, a figure, and (3b-3) every figure of units 17–24.
 Usage: python s3_ui.py [url] [screenshots_dir]"""
 import os, sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -51,17 +58,29 @@ with sync_playwright() as p:
                 has = pg.evaluate("typeof COURSES!=='undefined'&&!!COURSES.find(c=>c.id==='s3')")
                 if not has:  # --live tests main before Phase 3b-1
                     ok(True, 'this page has no s3 course yet (main before Phase 3b-1): nothing to check'); ctx.close(); break
-            # ---- hidden
-            s = pg.evaluate(STATE)
-            ok(pg.evaluate("ACTIVE.id") == 'y9' and s['chips'] == ['y9', 's4', 's2'] and s['h1'] == 'Year 9 Maths Review' and not s['scroll'],
-               f'{tag}: s3 is hidden: a saved courseCurrent of s3 opens Year 9, and the picker shows only Year 9, Years 7–8 and Years 3–4')
-            ok(pg.evaluate("switchCourse('s3')") is False and pg.evaluate("ACTIVE.id") == 'y9', f"{tag}: switchCourse('s3') is refused and Year 9 stays open")
-            # ---- opened directly (test only)
-            pg.evaluate("COURSES.find(c=>c.id==='s3').ready=true;switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=8000); pg.wait_for_timeout(200)
+            visible = pg.evaluate("COURSES.find(c=>c.id==='s3').ready")
+            if visible:
+                # ---- visible (Phase 3b-3): the saved course opens; four chips, all on screen
+                pg.wait_for_function("ACTIVE.id==='s3'", timeout=8000); pg.wait_for_timeout(200)
+                s = pg.evaluate(STATE)
+                chip = pg.evaluate("""[...document.querySelectorAll('#coursePick [data-course]')].map(b=>{const r=b.getBoundingClientRect();return{t:b.textContent,on:b.getAttribute('aria-pressed'),l:r.left,r:r.right,w:b.scrollWidth<=b.clientWidth+1}})""")
+                ok(s['chips'] == ['y9', 's4', 's2', 's3'] and [c_['t'] for c_ in chip] == ['Year 9', 'Years 7–8', 'Years 3–4', 'Years 5–6'] and [c_['on'] for c_ in chip] == ['false', 'false', 'false', 'true']
+                   and all(c_['l'] >= 0 and c_['r'] <= w and c_['w'] for c_ in chip) and not s['scroll'],
+                   f'{tag}: a saved courseCurrent of s3 opens s3; the picker shows Year 9, Years 7–8, Years 3–4 and Years 5–6 (pressed), every chip on screen and not cut off, no sideways scroll')
+                if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-picker.png'))
+                nu = 24
+            else:
+                # ---- hidden (main before Phase 3b-3, with --live)
+                s = pg.evaluate(STATE)
+                ok(pg.evaluate("ACTIVE.id") == 'y9' and s['chips'] == ['y9', 's4', 's2'] and s['h1'] == 'Year 9 Maths Review' and not s['scroll'],
+                   f'{tag}: s3 is hidden (main before Phase 3b-3): a saved courseCurrent of s3 opens Year 9, and the picker shows only Year 9, Years 7–8 and Years 3–4')
+                ok(pg.evaluate("switchCourse('s3')") is False and pg.evaluate("ACTIVE.id") == 'y9', f"{tag}: switchCourse('s3') is refused and Year 9 stays open")
+                pg.evaluate("COURSES.find(c=>c.id==='s3').ready=true;switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=8000); pg.wait_for_timeout(200)
+                nu = 16
             s = pg.evaluate(STATE); parts = pg.evaluate("CHAPTERS.map(u=>u.year)")
-            ok(s['h1'] == 'Years 5–6 Review' and s['title'] == 'Years 5–6 Review' and s['cards'] == 16 and not s['groups'] and s['label'] == '0 / 16 units complete' and not s['scroll'],
-               f'{tag}: s3 opened directly: its title, 16 unit cards, no "Year" headings, "0 / 16 units complete"')
-            ok(s['years'] == parts and parts == ['Year 5', 'Year 6'] * 4 + ['Year 6', 'Year 5', 'Year 6', 'Year 5', 'Year 6'] + ['Years 5–6'] * 3,
+            ok(s['h1'] == 'Years 5–6 Review' and s['title'] == 'Years 5–6 Review' and s['cards'] == nu and not s['groups'] and s['label'] == f'0 / {nu} units complete' and not s['scroll'],
+               f'{tag}: s3 open: its title, {nu} unit cards, no "Year" headings, "0 / {nu} units complete"')
+            ok(s['years'] == parts and parts == (['Year 5', 'Year 6'] * 4 + ['Year 6', 'Year 5', 'Year 6', 'Year 5', 'Year 6'] + ['Years 5–6'] * 3 + ['Year 5', 'Year 6'] + ['Years 5–6'] * 6)[:nu],
                f'{tag}: each unit card shows its year ({", ".join(y_ or "-" for y_ in s["years"])})')
             if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-home.png'))
             # ---- practice
@@ -74,8 +93,11 @@ with sync_playwright() as p:
             ok(all(c_['n'] == 5 and c_['ls'] == 'ABCDE' and c_['dis'] == 0 and c_['h'] >= 44 and not c_['input'] for c_ in cards),
                f'{tag}: every L3 card has 5 tap buttons A–E, at least 44 px tall ({min(c_["h"] for c_ in cards):.0f}), no text box')
             keys = pg.evaluate("currentQuestions.slice(11).map(q=>q.a)")
+            h0 = pg.evaluate("history[sydneyDate()]||0")
             pg.click(f'#mc_11_{keys[0]}'); pg.wait_for_timeout(80); c_ = pg.evaluate(MC, 11)
             ok('correct' in c_['cls'] and c_['dis'] == 5 and c_['pressed'] == keys[0] and 'Correct' in c_['fb'], f'{tag}: a right tap ({keys[0]}) is marked right and locks all five buttons')
+            dg = pg.evaluate("""(()=>({h:history[sydneyDate()]||0,ls:JSON.parse(localStorage.getItem('y9history')||'{}')[sydneyDate()]||0}))()""")
+            ok(dg['h'] == h0 + 1 and dg['ls'] == h0 + 1, f'{tag}: the right answer in s3 counts toward today\'s daily goal ({h0} → {dg["h"]}, saved in the account-wide history)')
             if dev == 'phone320': pg.locator('#qc_11').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-mc-right.png'))
             wl = next(L_ for L_ in 'ABCDE' if L_ != keys[1])
             pg.click(f'#mc_12_{wl}'); pg.wait_for_timeout(80); c1 = pg.evaluate(MC, 12)
@@ -98,6 +120,22 @@ with sync_playwright() as p:
             kp = pg.evaluate(KP)
             ok(kp['bar'] == 0 and not kp['tipText'] and kp['inputs'] == 6, f'{tag}: no maths keypad and no "Tip: you can also type …" line; the answer boxes work')
             if dev == 'phone320': pg.locator('#qc_1').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-typed.png'))
+            if nu == 24:
+                # Phase 3b-3: times, durations, measures and probabilities as a student types them (docs/marking-3b3.md)
+                TQ3 = r"""(()=>{const t=CHAPTERS.flatMap(u=>u.questionPool).filter(q=>!q.mc),f=(re,c)=>t.find(q=>re.test(q.a)&&(c==null||q.clock===c)&&(!q.a.includes('/')||(q.alts||[]).includes('37.5%')));
+                  const qs=[f(/^17:40$/,24),f(/^17:40$/,24),f(/^17:40$/,24),f(/^8:25 am$/,12),f(/^8:25 am$/,12),f(/^1 h 45 min$/),f(/^6 ha$/),f(/^6 ha$/),f(/^5 t$/),f(/^5 t$/),f(/^3\/8$/),f(/^3\/8$/),f(/^3\/8$/)];
+                  currentQuestions=qs;buildQuestions();return qs.map(q=>q&&q.a)})()"""
+                tq = pg.evaluate(TQ3); pg.wait_for_timeout(120)
+                f3 = [('1740', 'right'), ('17:40 hours', 'right'), ('5:40 pm', 'wrong'), ('8:25am', 'right'), ('08:25', 'wrong'), ('1 hour 45 minutes', 'right'),
+                      ('6 hectares', 'right'), ('6 m²', 'unit'), ('5 tonnes', 'right'), ('5 kg', 'unit'), ('37.5%', 'right'), ('0.375', 'right'), ('37.5', 'wrong')]
+                got = []
+                for i_, (f_, want) in enumerate(f3):
+                    pg.fill(f'#qi_{i_}', f_); pg.press(f'#qi_{i_}', 'Enter'); pg.wait_for_timeout(60)
+                    cls = pg.evaluate(f"document.getElementById('qc_{i_}').className"); fb = pg.evaluate(f"(document.getElementById('qf_{i_}')||{{}}).textContent||''")
+                    got.append(('correct' in cls) if want == 'right' else ('correct' not in cls and ('Check the unit' in fb) == (want == 'unit')))
+                ok(all(tq) and all(got), f'{tag}: Phase 3b-3 typed forms: ' + ', '.join(f'"{f_}" {wt}' for f_, wt in f3) + f' ({", ".join(str(z) for z in dict.fromkeys(tq))})'
+                   + ('' if all(got) else f' — failed: {[f3[i_][0] for i_, g_ in enumerate(got) if not g_]}'))
+                if dev == 'phone320': pg.locator('#qc_7').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-unit.png'))
             # hint
             pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(150)
             pg.click('#hb_11'); pg.wait_for_timeout(100)
@@ -114,12 +152,18 @@ with sync_playwright() as p:
             # every figure and the gallery
             nf = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
             pg.evaluate("openChapter(CHBYID.get(3));switchTab('practice');currentQuestions=CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig);buildQuestions()"); pg.wait_for_timeout(200)
-            fc = pg.evaluate("""[...document.querySelectorAll('#tabPractice .q-card')].map(c=>{const s=c.querySelector('figure svg');const r=s&&s.getBoundingClientRect();return s?{w:r.width,l:r.left,r:r.right,alt:!!s.getAttribute('aria-label')}:null})""")
+            # an SVG figure has its alt text in aria-label; a table figure (3b-3: timetables) is read as a table, named by its caption
+            fc = pg.evaluate("""[...document.querySelectorAll('#tabPractice .q-card')].map(c=>{const s=c.querySelector('figure svg')||c.querySelector('figure table');const r=s&&s.getBoundingClientRect();
+              return s?{w:r.width,l:r.left,r:r.right,alt:s.tagName==='TABLE'?!!(s.querySelector('caption')||{}).textContent:!!s.getAttribute('aria-label')}:null})""")
             ok(nf >= 3 and len(fc) == nf and all(f_ and f_['w'] > 100 and f_['l'] >= -0.5 and f_['r'] <= w + 0.5 and f_['alt'] for f_ in fc) and pg.evaluate(NOSCROLL),
                f'{tag}: all {nf} s3 figures are drawn inside the screen with alt text')
             if dev == 'phone320': pg.locator('#qc_0').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-figure.png'))
+            if dev == 'phone320' and nu == 24:   # Phase 3b-3: every figure of units 17-24, one screenshot each
+                ids = pg.evaluate("currentQuestions.map((q,i)=>[i,q.id,CHAPTERS.find(u=>u.questionPool.includes(q)).id])")
+                for i_, qid_, un in ids:
+                    if un >= 17: pg.locator(f'#qc_{i_} figure').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-u{un}-{qid_}.png'))
             pg.evaluate('renderGallery()'); pg.wait_for_timeout(200)
-            g = pg.evaluate("""()=>{const it=[...document.querySelectorAll('.gal-item[id^="g_s3-"]')];return{n:it.length,drawn:it.filter(e=>e.querySelector('svg[role="img"]')).length,
+            g = pg.evaluate("""()=>{const it=[...document.querySelectorAll('.gal-item[id^="g_s3-"]')];return{n:it.length,drawn:it.filter(e=>e.querySelector('svg[role="img"],table.fig-table')).length,
               lvl:it.every(e=>/· Level [123] ·/.test(e.querySelector('.dispute-meta').textContent))}}""")
             ok(g['n'] == nf and g['drawn'] == nf and g['lvl'] and pg.evaluate(NOSCROLL), f'{tag}: the gallery shows every s3 figure ({g["n"]}), drawn, labelled "Level n"')
             # back to Year 9
