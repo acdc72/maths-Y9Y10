@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 3b-2: Stage 3 course, units 9–16 (hidden) — branch `feature/stage3-3b2`
+## 2026-12-14 — Phase 3b-2: Stage 3 course, units 9–16 (hidden) — PR #37, branch `feature/stage3-3b2`
 
 - **Units 9–16 of `s3`** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`; docs/courses-design.md
   4.3): order of operations, comparing and adding fractions, related denominators and fractions of amounts,
