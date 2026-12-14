@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Picker order and topics by year, branch `fix/picker-order-year-groups`
+## 2026-12-15 — Picker order and topics by year — PR #41, branch `fix/picker-order-year-groups`
 
 - **Picker order** (UI only, no content change): the course picker and the Parent view's course chips show the courses
   youngest first, Years 3–4, Years 5–6, Years 7–8, Year 9 (`PICK_ORDER` in `index.html`; `readyCourses()` sorts by it).
