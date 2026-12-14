@@ -119,6 +119,7 @@ if not args.no_browser:
     ('Browser: Phase 2b-5 timeline (fixture course, 4 devices, light and dark)', [PY, 'figures_2b5_ui.py', url]),
         ('Browser: Stage 2 course (visible: picker, start-up, daily goal, 23 unit years, practice, multiple choice, hint, Summary, gallery)', [PY, 's2_ui.py', url, shots]),
         ('Browser: Stage 3 course (visible: picker of 4 at 320 px, start-up, daily goal; 24 unit years, practice, multiple choice, typed forms, hint, Summary, figures, gallery)', [PY, 's3_ui.py', url, shots]),
+        ('Browser: every table figure (Year 9, s4, s2, s3, fixtures) fits its figure box at 320 px, light and dark', [PY, 'table_fit_ui.py', url]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 

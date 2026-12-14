@@ -3406,7 +3406,7 @@ Summary cards: Units of mass; Choosing the unit; Comparing masses; Unit rate.
 
 - **Question:** Which unit is best for the mass of a truck: g, kg or t?
 - **Answer:** t
-- **Alts:** tonnes, tonne, in tonnes
+- **Alts:** tonnes, tonne, in tonnes, tons, ton
 - **Hint:** A truck is very heavy: thousands of kilograms. Tonnes (t) are used for very heavy things.
 
 #### `s3-1l7iajo` · L1 · Read the scale
@@ -3681,7 +3681,7 @@ Summary cards: 24-hour time; Midnight and noon; Duration; Timetables.
 - **Question:** Lily gets to Hill station at 8:35 am and catches the next train. At what time does she reach City station?
 - **Options:** A 08:55 (read the times of Train A, which left Hill at 08:12) · B 09:55 (read the times of Train C) · C 09:01 (read the row for Bay) · D 08:42 (gave the time the train leaves Hill) · **E 09:25** (right)
 - **Answer:** E
-- **Figure:** train timetable: table Station / Train A / Train B / Train C: Hill, 08:12, 08:42, 09:12; Bay, 08:31, 09:01, 09:31; City, 08:55, 09:25, 09:55 (REQUIRED)
+- **Figure:** train timetable: columns A, B, C under the heading Train; table Station / A / B / C: Hill, 08:12, 08:42, 09:12; Bay, 08:31, 09:01, 09:31; City, 08:55, 09:25, 09:55 (REQUIRED)
 - **Hint:** 8:35 am = 08:35. Train A left Hill at 08:12, so the next train is Train B at 08:42. Train B reaches City at 09:25. So the answer is E: 09:25.
 
 #### `s3-0jx7jnp` · L3 · Convert units first
@@ -3738,7 +3738,7 @@ Summary cards: Scales; Picture graphs with a key; Line graphs; Timelines.
 - **Question:** The timeline shows events in Leo’s life. The dot marked ? shows when he went on his first camp. How old was he?
 - **Answer:** 11
 - **Alts:** 11 year old, 11 years old
-- **Figure:** timeline 0 to 12 (Age (years)), marks every 1, numbered every 2: Started school at 5, Learnt to swim at 9, ? at 11 (position given) (REQUIRED)
+- **Figure:** timeline 0 to 12 (Age (years)), marks every 1, numbered every 2: Started school at 5, Learnt to swim at 9, ? at 11 (REQUIRED)
 - **Hint:** The marks go up in 1 year, numbered every 2 years. The ? is one mark after 10. So Leo was 11.
 
 #### `s3-0q61ny2` · L1 · Read the scale
@@ -3753,7 +3753,7 @@ Summary cards: Scales; Picture graphs with a key; Line graphs; Timelines.
 
 - **Question:** In a picture graph, each symbol stands for 6 cars. How many symbols show 21 cars?
 - **Answer:** 3.5
-- **Alts:** 3 1/2, 3½, 3 and a half, 3 and 1/2, three and a half
+- **Alts:** 3 1/2, 3½, 3 and a half, 3 and 1/2, three and a half, 3.5 symbols, 3 1/2 symbols, 3 and a half symbols
 - **Hint:** 21 ÷ 6 = 3 remainder 3. 3 is half of 6, so half a symbol. 3½ symbols.
 
 #### `s3-1usry1f` · L1 · Read the scale

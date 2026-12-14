@@ -354,7 +354,9 @@ def prob_forms(e):
 def half_forms(e):
     v = R(e['val']); w_ = int(v)
     assert v.q == 2 and w_ >= 1, v
-    return G(v), [f'{w_} 1/2', f'{w_}½', f'{w_} and a half', f'{w_} and 1/2', f'{NUM_WORD[w_]} and a half']
+    alts = [f'{w_} 1/2', f'{w_}½', f'{w_} and a half', f'{w_} and 1/2', f'{NUM_WORD[w_]} and a half']
+    if 'symbol' in e['q']: alts += [f'{z} symbols' for z in (G(v), f'{w_} 1/2', f'{w_} and a half')]   # PR #39 review: a symbol count with its noun
+    return G(v), alts
 
 def new_answer_forms(e):
     kd = e['kind']
@@ -429,7 +431,7 @@ def parse_prob(s, e):
     return parse_any(t)
 
 def parse_half(s, e):
-    t = s.replace('½', ' 1/2').replace(' and a half', ' 1/2').replace(' and 1/2', ' 1/2')
+    t = re.sub(r'\s+symbols$', '', s).replace('½', ' 1/2').replace(' and a half', ' 1/2').replace(' and 1/2', ' 1/2')
     for k_, w_ in enumerate(NUM_WORD): t = re.sub(rf'^{w_}\b', str(k_), t)
     return parse_any(t.strip())
 
@@ -1957,7 +1959,7 @@ Q('L1', 'Write 4 kg in grams.', 4000, 'mass', u='g', only=True, strat='Convert u
 Q('L1', f'Write {G(3500)} g in kilograms.', R(3500, 1000), 'mass', u='kg', only=True, strat='Convert units first',
   h=f'Divide by {G(1000)}.\n{G(3500)} ÷ {G(1000)} = 3.5 kg.')
 Q('L1', 'Write 2 t in kilograms.', 2000, 'mass', u='kg', only=True, strat='Convert units first', h=f'1 t = {G(1000)} kg.\n2 × {G(1000)} = {G(2000)} kg.')
-Q('L1', 'Which unit is best for the mass of a truck: g, kg or t?', 't', kind='word', accept=['tonnes', 'tonne', 'in tonnes'],
+Q('L1', 'Which unit is best for the mass of a truck: g, kg or t?', 't', kind='word', accept=['tonnes', 'tonne', 'in tonnes', 'tons', 'ton'],
   wrong=['kg', 'g', 'kilograms'], strat='Spot the structure', h='A truck is very heavy: thousands of kilograms.\nTonnes (t) are used for very heavy things.')
 Q('L1', 'How heavy is the bag of potatoes?', 1300, 'mass', u='g', also=['kg'], strat='Read the scale', fig=S2.DIAL(2000, 500, 100, 1300, 'g'),
   h=f'The numbers go up in 500 g. There are 4 small marks between them, so each mark is 100 g.\nThe pointer is 3 marks past {G(1000)}.\n{G(1000)} + 300 = {G(1300)} g.')
@@ -2071,7 +2073,7 @@ MC('A ferry trip takes 3 h 50 min. The ferry arrives at 01:15. At what time did 
    [(t24(dep), t24(dep), None), ('22:25', '22:25', 'counted back only 2 h 50 min'), ('21:35', '21:35', 'counted back 3 h 40 min'),
     ('05:05', '05:05', 'added the time instead of counting back'), ('9:25', '9:25', 'gave a 12-hour time without am or pm')],
    f'01:15 − 1 h 15 min = 00:00 (midnight).\n3 h 50 min − 1 h 15 min = 2 h 35 min more.\n00:00 − 2 h 35 min = {t24(dep)} the day before', 'Working backwards')
-TRN = {'t': 'freqtable', 'need': 'R', 'caption': 'Train timetable', 'head': ['Station', 'Train A', 'Train B', 'Train C'],
+TRN = {'t': 'freqtable', 'need': 'R', 'caption': 'Train timetable', 'group': 'Train', 'compact': True, 'head': ['Station', 'A', 'B', 'C'],
        'rows': [['Hill', '08:12', '08:42', '09:12'], ['Bay', '08:31', '09:01', '09:31'], ['City', '08:55', '09:25', '09:55']]}
 MC('Lily gets to Hill station at 8:35 am and catches the next train. At what time does she reach City station?', '09:25',
    [('09:25', '09:25', None), ('08:55', '08:55', 'read the times of Train A, which left Hill at 08:12'), ('09:55', '09:55', 'read the times of Train C'),
@@ -2114,7 +2116,10 @@ Q('L1', 'Which type of graph is best to show how a puppy’s mass changes over 1
   h='The mass changes over time.\nA line graph shows change over time.')
 LEO = {'t': 'timeline', 'need': 'R', 'from': 0, 'to': 12, 'step': 1, 'every': 2, 'unit': 'Age (years)',
        'events': [{'at': 5, 'l': 'Started school'}, {'at': 9, 'l': 'Learnt to swim'}, {'at': 11, 'l': '?', 'pos': True}]}
-Q('L1', 'The timeline shows events in Leo’s life. The dot marked ? shows when he went on his first camp. How old was he?', 11, strat='Read the scale', fig=LEO,
+# PR #39 review: this question reads the ?'s position, so its own copy of the timeline has no pos: true (the alt text says
+# only that the ? is on the line); the other two questions on the timeline keep pos: true
+LEO_Q = {**LEO, 'events': [{k_: v_ for k_, v_ in ev.items() if k_ != 'pos'} for ev in LEO['events']]}
+Q('L1', 'The timeline shows events in Leo’s life. The dot marked ? shows when he went on his first camp. How old was he?', 11, strat='Read the scale', fig=LEO_Q,
   noun=('year old', 'years old'), h='The marks go up in 1 year, numbered every 2 years.\nThe ? is one mark after 10.\nSo Leo was 11.')
 GOALS = S2.DOT(0, 4, {0: 2, 1: 3, 2: 4, 3: 2, 4: 1}, 'Goals scored in a game')
 Q('L1', 'The dot plot shows the goals a team scored in each game. In how many games did the team score 2 goals?', 4, strat='Read the scale', fig=GOALS,
@@ -2341,7 +2346,7 @@ def fig_summary(f):
     if f['t'] == 'timeline':
         return (f"timeline {f['from']} to {f['to']} ({f['unit']}), marks every {f['step']}, numbered every {f['every']}: "
                 + ', '.join(f"{e_['l']} at {e_['at']}" + (' (position given)' if e_.get('pos') else '') for e_ in f['events']) + nd)
-    if f['t'] == 'freqtable' and f.get('caption'): return f"{f['caption'].lower()}: " + S2.fig_summary(f)
+    if f['t'] == 'freqtable' and f.get('caption'): return f"{f['caption'].lower()}: " + (f"columns {', '.join(f['head'][1:])} under the heading {f['group']}; " if f.get('group') else '') + S2.fig_summary(f)
     return S2.fig_summary(f)
 def review_part():
     md = [MARKER, '', '## Units', '', '| Unit | Title | Outcome | Part | Year | Phase | Built |', '|---|---|---|---|---|---|---|']

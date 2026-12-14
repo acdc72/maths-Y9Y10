@@ -31,8 +31,19 @@ before the branch workflow in `CLAUDE.md` was adopted.
   after-merge commit); `s3_ui.py` 144/144; `figure_labels_ui.py` 93/93 (every new s3 figure, both fonts). The
   Phase 2b-2 suite treats a net's face letters as names (a "which face" answer is one of them). Screenshots of every
   unit 17–24 figure at 320 px, light and dark, in tests/output (not committed).
+- **Review fixes (PR #39):** no question text, answer, option, key or hint changed.
+  - The train timetable (unit 22 L3) fits the 246 px figure box of a 320 px card (241 px; it was 280). Its columns are
+    "A", "B", "C" under one "Train" heading, with narrower cells. These are two new optional `freqtable` fields, `group`
+    (a heading over every column but the first) and `compact` (cells padded 10 px instead of 16 px). A table without
+    them is drawn as before.
+  - New suite `table_fit_ui.py`: every table figure in every course and fixture fits its figure box at 320 px, light
+    and dark (y9 2, s4 11, s2 8, s3 3; the fixtures have none). Only the train timetable failed it before the fix.
+  - Unit 23 L1 "… first camp. How old was he?" has its own copy of the timeline without `pos: true`, so its alt text
+    says only "An event marked ? is on the line."; the other two questions keep `pos: true`.
+  - Alts: "tons" and "ton" for the truck's unit (unit 21); "3.5 symbols", "3 1/2 symbols" and "3 and a half symbols"
+    for the picture-graph symbol count (unit 23).
 - **After PR #38's merge:** `python tests/run-all.py --live` passed 75/75 (main `c31522f`); local on main 74/74.
-  This branch: full local run 74 of 74 suites passed (the suite count is unchanged: no new suite, the s3 suites grew).
+  This branch: full local run 75 of 75 suites passed (74 plus the new `table_fit_ui.py`).
 
 ## 2026-12-14 — Phase 2b-5: timeline figure (engine only) — PR #38, branch `feature/figures-2b5`
 
