@@ -698,8 +698,8 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   "Content map" sheet in sheet order are units 1–24. All 24 numbers, titles, strands, outcomes and parts are in
   `UNITS_SPEC` in `tests/sympy_s3_bank.py`, so a unit's number never changes. Parts: A = Year 5, B = Year 6,
   A/B = Years 5–6.
-- **Phases.** 3b-1 builds units 1–8 (Number and algebra), 3b-2 units 9–16, 3b-3 units 17–24. s3 stays hidden
-  (`ready: false`) until 3b-3, which makes it visible as 3a-3 did for s2.
+- **Phases.** 3b-1 builds units 1–8 (Number and algebra), 3b-2 units 9–16, 3b-3 units 17–24. s3 was hidden
+  (`ready: false`) until 3b-3, which made it visible as 3a-3 did for s2 (4.4).
 - **Protractor.** No protractor figure. Unit 15 uses angpoint with given sizes; protractor reading is a known gap
   (repo owner, Phase 3b-2).
 
@@ -768,3 +768,44 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   angle rules), units 1–8 unchanged. New deliberate faults: an unknown angle labelled with its size, a grid point
   labelled with its coordinates, a changed unit 1–8 question. `figure_labels_ui.py` measures the s3 grids with
   `MEASURE_S3` (5.13); figures-2b4 allows its new kinds in s3.
+
+### 4.4 Phase 3b-3 (branch `feature/stage3-3b3`): units 17–24, s3 complete and visible
+
+- **Units** (the map's rows): 17 Area of rectangles (MA3-2DS-02, A), 18 Area of parallelograms and triangles
+  (MA3-2DS-03, B), 19 Prisms, pyramids and nets (MA3-3DS-01, A/B), 20 Volume and capacity (MA3-3DS-02, A/B), 21 Mass
+  (MA3-NSM-01, A/B), 22 12- and 24-hour time; duration (MA3-NSM-02, A/B), 23 Graphs with scales; line graphs and
+  timelines (MA3-DATA-01, MA3-DATA-02, A/B), 24 Chance experiments; probability from 0 to 1 (MA3-CHAN-01, A/B). Units
+  17–22 are Measurement and space, 23–24 Statistics and probability. In scope as the map says: cm², m² and hectares;
+  areas by splitting and rearranging; volume in cm³ and m³, capacity units and displacement (the map's tank-in-litres
+  question kept as an L2 skill with new numbers; unit 20's Summary teaches 1 cm³ = 1 mL); choosing and converting g,
+  kg and t; 12- and 24-hour time, timetables and durations; scales, line graphs and timelines; equally likely
+  outcomes, probability as a fraction, decimal or percentage, observed vs expected, and no two-step experiments.
+- **Levels.** 176 more questions (528 in all), 8 L1 + 8 L2 + 6 L3 a unit. Keys of units 17–24: A 8, B 8, C 14, D 9,
+  E 9 (5 to 14 each); units 1–16 unchanged (A 19, B 19, C 22, D 18, E 18); all 144: A 27, B 27, C 36, D 27, E 27
+  (22 to 36 each). `place_keys` places units 1–8, then 9–16, exactly as before, then 17–24.
+- **Units 1–16 unchanged** (byte-identical to main `c31522f`; checked by the sympy suite and `s3-bank.test.js` against
+  the base ref, with deliberate faults for a changed unit 1–8 and 9–16 question).
+- **Answer kinds and marking** (`docs/marking-3b3.md`): areas, volumes, capacities and masses with their units (alts in
+  the other unit of the family unless the question names one); durations as in s2; times with `clock: 24` or
+  `clock: 12`; probabilities with their decimal, "%" and "1 in n" forms; chance words; half symbols. Marker changes,
+  each s3-only: `strictMeasures` (ha, m³, kL and t read as units; a bare number right only in the answer's own unit),
+  the `clock` field, and the "%" rule made two-way (a value right only through a form of its own kind). Year 9, s4 and
+  s2: marking-diff 0 changes; every Year 9, s4 and s2 form (47 355) marked as by main's page.
+- **Strategies.** 32 tags: six new from the map ("Subtract areas", "Split and rearrange", "Displacement", "Unit rate",
+  "Find the rate", "Expected = probability × trials").
+- **Figures** (existing types only, 40 new): `quad`, `tri` and `rtri` for areas (to scale, base and height marked), a
+  `squares` figure and a rectilinear shape (17, 18); five nets (19); three `solid` boxes and cubes and a jug (20); a
+  dial (21); a clock and three timetables (`freqtable` with a caption, 22); column graphs, picture graphs with
+  many-to-one keys and half symbols, dot plots, line graphs and timelines (23; ages rather than years, so no 4-digit
+  numbers); a fraction circle as a one-colour spinner (24). Figure gaps (3b-3), listed in `docs/s3-questions-review.md`
+  and written in words: a spinner with several colours, a pyramid as a solid, a balance scale; and the known protractor
+  gap (unit 15).
+- **Visible.** `ready: true` (still `keypad: false`, `strictUnits`, `strictPercent`): the picker shows Year 9, Years
+  7–8, Years 3–4 and Years 5–6 (they wrap at 320 px; nothing cut off), a saved `courseCurrent` of s3 opens it, and s3
+  is saved, synced and counted in the daily goal exactly like s2 (no code names s3). No change to `firestore.rules`.
+  The tests that expected s3 hidden now check it visible, and check Year 9, s4 and s2 as before (`course-layer`,
+  `course_ui`, `s2-bank`, `s2_ui`, `s4_ui`; `y9_pixels_ui` handles the new chip as it did s2's). With `--live` before the
+  merge, main's page still hides s3, so each such check runs the hidden form there.
+- **Tests.** The s3 suites cover all 24 units; new checks for the new kinds, the key spread over 144, the side-by-side
+  marking of Year 9, s4 and s2, and the visible course; `figure_labels_ui.py` measures every new s3 figure in both
+  fonts; `s3_ui.py` takes a 320 px screenshot of every figure of units 17–24 in light and dark.

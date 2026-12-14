@@ -365,11 +365,14 @@ function drawnProblems(f, html) {
 // the answer never printed (tick numbers aside), and never in the alt text, unless it is a value given in the data
 function dataNums(f) { const out = new Set(); const walk = (x, k) => { if (["t", "need", "solid", "model", "fmt"].includes(k)) return; if (Array.isArray(x)) x.forEach(v => walk(v)); else if (x && typeof x === "object") Object.entries(x).forEach(([kk, v]) => walk(v, kk)); else if (x != null && fparse(String(x))) out.add(fstr(fparse(String(x)))); }; walk(f); return out; }
 const answers = q => [q.mc ? q.mc["ABCDE".indexOf(q.a)] : q.a, ...(q.alts || [])].map(s => String(s).replace(/−/g, "-").replace(/\s+/g, " ").trim());
+// a net's face letters are names, like a grid point's letter: a "which face" answer is one of them (Phase 3b-3, s3 unit 19)
+const faceNames = f => f.t === "net" ? (f.cells || []).map(c => c[2]).filter(Boolean) : [];
+const answersOf = q => answers(q).filter(a => !faceNames(q.fig).includes(a));
 function answerPrinted(q, html) {  // a label equal to the answer once its degree sign or unit is taken off; tick numbers and a clock's numbers are the scale
-  const ans = answers(q); return texts(html).filter(t => !/\bftk\b/.test(t.class || "") && !/^n\d+$/.test(t["data-role"] || "")).map(t => t.s.replace(/−/g, "-").trim().replace(/°$/, "").replace(/\s*(mm|cm|m|km)$/, "")).filter(s => ans.some(a => s === a || s.split(/[\s=:(),]+/).includes(a))).map(s => `"${s}"`); }
+  const ans = answersOf(q); return texts(html).filter(t => !/\bftk\b/.test(t.class || "") && !/^n\d+$/.test(t["data-role"] || "")).map(t => t.s.replace(/−/g, "-").trim().replace(/°$/, "").replace(/\s*(mm|cm|m|km)$/, "")).filter(s => ans.some(a => s === a || s.split(/[\s=:(),]+/).includes(a))).map(s => `"${s}"`); }
 function answerInAlt(q, alt) {
   const ok = dataNums(q.fig), A = String(alt).replace(/−/g, "-"), out = [];
-  for (const a of answers(q)) {
+  for (const a of answersOf(q)) {
     const re = new RegExp(`(^|[^\\w./])${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w/]|\\.\\d)`);
     if (re.test(A) && !(fparse(a) && ok.has(fstr(fparse(a))))) out.push(`"${a}"`);
   }

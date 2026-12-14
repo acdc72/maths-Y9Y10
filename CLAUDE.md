@@ -132,10 +132,12 @@
   keeps both.
 - Stage 3 (`s3`, docs/courses-design.md Part 4): `content/s3.js` is written only by `python tests/sympy_s3_bank.py
   --write` (it also writes the s3 version and docs/s3-questions-review.md), which imports the s2 and s4 helpers and
-  leaves s2 and s4 byte-identical. 24 units from the map (3b-1 = 1–8, 3b-2 = 9–16, 3b-3 = 17–24); s3 stays hidden
-  (`ready: false`) until 3b-3. Every L3 is multiple choice with 5 options from real mistakes, each letter the key 5 to
-  14 times across the 48 L3 questions of each phase (and 14 to 24 times across units 1–16; a later phase never moves an
-  earlier unit's key: place_keys places the earlier units first); U+202F thousands separator. A percentage answer's
+  leaves s2 and s4 byte-identical. 24 units from the map (3b-1 = 1–8, 3b-2 = 9–16, 3b-3 = 17–24); s3 is offered
+  (`ready: true`, Phase 3b-3: picker, sync, daily goal like s2). Every L3 is multiple choice with 5 options from real
+  mistakes, each letter the key 5 to 14 times across the 48 L3 questions of each phase and 22 to 36 times across all
+  144 (a later phase never moves an earlier unit's key: place_keys places the earlier units first); U+202F thousands
+  separator. A time question says "24-hour time" or "12-hour time" and has `clock: 24` or `clock: 12`; a question that
+  names its unit takes only that unit, otherwise the same amount in another unit is an alt (docs/marking-3b3.md). A percentage answer's
   question says "as a percentage"; a "Round …" question's unrounded value is a wrong form. A later phase leaves every
   earlier unit byte-identical to main (checked against the base ref). No protractor figure: unit 15 uses `angpoint`
   with given sizes, each angle drawn to scale (within 1°), the unknown labelled with a letter or "?" and never its size
@@ -189,8 +191,11 @@
   alt in that unit, or the answer is wrong ("Check the unit."); the course is found from the question's ID prefix, so
   Year 9 and s4 are not affected. A `kind: "time"` answer typed in words ("3 o'clock", "half past 7") is right only
   when it is one of the question's own alts. A course may set `strictPercent: true` (s3 only, docs/marking-3b1.md):
-  there a typed "%", "percent" or "per cent" is wrong unless the answer or an alt has one; Year 9, s4 and s2 are
-  not affected.
+  there a typed "%", "percent" or "per cent" is right only against a "%" form, and a number typed without one is
+  not right only through a "%" form (docs/marking-3b3.md). `strictMeasures: true` (s3 only) reads ha, m³, kL and t as
+  units and takes a bare number only in the answer's own unit; a question's `clock: 24` or `clock: 12` takes only that
+  clock's forms. Year 9, s4 and s2 are not affected (s3-bank.test.js compares every Year 9, s4 and s2 form with the
+  base ref's page).
 
 ## Course rules (docs/courses-design.md)
 - Year 9 question IDs never change: tests/ids-y9.json is the snapshot

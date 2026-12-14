@@ -62,7 +62,10 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .concept-body .tip{background:color-mix(in srgb,var(--warn) 10%,var(--surface2));border-left:3px solid var(--warn);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:.85rem;}
 .concept-body .tip::before{content:"⚠️ Common mistake: ";font-weight:700;}
 .formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:14px 16px;}
-.fig{margin:0 0 12px;max-width:100%;overflow-x:auto;}.fig-table{border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--border);color:var(--text);}.fig-table caption{caption-side:top;text-align:left;font-size:.78rem;font-weight:700;color:var(--text);padding:0 0 4px;}.fig-table th,.fig-table td{padding:7px 16px;border-bottom:1px solid var(--border);text-align:center;}.fig-table thead th{font-size:.78rem;font-weight:700;color:var(--text);}.fig-table tbody tr:last-child>*{border-bottom:none;}.fig-stemleaf th:first-child{border-right:2px solid var(--text);text-align:right;}.fig-stemleaf thead th:last-child{text-align:left;}.fig-stemleaf td{text-align:left;font-family:monospace;font-size:1rem;word-spacing:.45em;white-space:nowrap;}.fig figcaption{font-size:.78rem;color:var(--text);margin-top:4px;}.concept-body .worked .fig{white-space:normal;font-family:'Segoe UI',system-ui,sans-serif;margin:2px 0 8px;}
+.fig{margin:0 0 12px;max-width:100%;overflow-x:auto;}.fig-table{border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--border);color:var(--text);}.fig-table caption{caption-side:top;text-align:left;font-size:.78rem;font-weight:700;color:var(--text);padding:0 0 4px;}.fig-table th,.fig-table td{padding:7px 16px;border-bottom:1px solid var(--border);text-align:center;}.fig-table thead th{font-size:.78rem;font-weight:700;color:var(--text);}.fig-table tbody tr:last-child>*{border-bottom:none;}
+/* PR #39 review: a table figure with compact: true (a timetable with several time columns) has narrower cells, so it
+   fits the 246 px figure box of a 320 px card; group: a heading over every column but the first */
+.fig-table.fig-compact th,.fig-table.fig-compact td{padding:7px 10px;}.fig-stemleaf th:first-child{border-right:2px solid var(--text);text-align:right;}.fig-stemleaf thead th:last-child{text-align:left;}.fig-stemleaf td{text-align:left;font-family:monospace;font-size:1rem;word-spacing:.45em;white-space:nowrap;}.fig figcaption{font-size:.78rem;color:var(--text);margin-top:4px;}.concept-body .worked .fig{white-space:normal;font-family:'Segoe UI',system-ui,sans-serif;margin:2px 0 8px;}
 :root{--fig-u:#3049c9;}@media(prefers-color-scheme:dark){:root{--fig-u:#a9b8ff;}}.fig-svg svg{display:block;max-width:100%;height:auto;color:var(--text);overflow:visible;}.fig-svg .fs{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;}.fig-svg .fg{stroke:var(--muted);stroke-width:1.5;}.fig-svg .fd{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:5 4;}.fig-svg .fa{fill:none;stroke:currentColor;stroke-width:1.5;}.fig-svg text{font-size:18px;font-family:'Segoe UI',system-ui,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--fig-halo,var(--surface));stroke-width:4px;stroke-linejoin:round;}.fig-svg .fsh{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:none;}.fig-svg .fdim{stroke:var(--muted);stroke-width:1.2;}.fig-sm svg{max-width:min(100%,170px);margin:0 auto;}.fig-svg figcaption{text-align:center;font-weight:700;}.fig-grid.fig-grid-wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(250px,calc(50% - 8px))),1fr));gap:4px 16px;}.fig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 12px;margin:8px 0;}.fig-grid .fig{margin:0;}.fig-svg .fu{fill:var(--fig-u);font-weight:700;}.fig-svg .fp{font-weight:700;}.fig-svg .fn{font-size:13px;fill:var(--muted);stroke:none;}
 .fig-svg .fgl{stroke:color-mix(in srgb,var(--muted) 38%,transparent);stroke-width:1;}
 .fig-svg .fax{stroke:currentColor;stroke-width:1.5;}
@@ -330,13 +333,13 @@ let CHBYID=new Map(CHAPTERS.map(ch=>[ch.id,ch]));
 // loaded only when the course is chosen, ?v=<version> = the first 10 hex of the file's sha256, checked by
 // tests/course-layer.test.js); its practice set (questions per level) and level names; the features it has.
 // s2 (Years 3–4) is ready from Phase 3a-3: offered in the picker, synced and counted in the daily goal like s4 (docs/courses-design.md 3). keypad:false hides the maths keypad and its tip (young students). strictUnits:true: a typed unit (length, area, volume, capacity, mass, time) must be the answer's (unitClash).
-// s3 (Years 5–6, Phase 3b-1: units 1–8) is not ready until Phase 3b-3: never offered, opened, synced or counted (every route checks ready). keypad:false and strictUnits:true as s2; strictPercent:true: a typed "%" must be the answer's (pctClash, docs/marking-3b1.md).
+// s3 (Years 5–6, 24 units) is ready from Phase 3b-3: offered in the picker, synced and counted in the daily goal like s2 (docs/courses-design.md Part 4). keypad:false and strictUnits:true as s2; strictPercent:true: a typed "%" must be the answer's, and a bare number is not right only through a "%" alt (pctClash, docs/marking-3b1.md, docs/marking-3b3.md); strictMeasures:true: hectares, cubic metres, kilolitres and tonnes are units too, and a bare number must be right in the answer's own unit (unitClash, docs/marking-3b3.md).
 const COURSES=[
   {id:'y9',title:'Year 9 Maths Review',navTitle:'Year 9 Review',short:'Year 9',ready:true,inline:true,ability:true,unitWord:'chapters',
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
-  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:false,keypad:false,strictUnits:true,strictPercent:true,file:'content/s3.js',version:'c758b8cd98',unitWord:'units'}];
+  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,file:'content/s3.js',version:'1eb4ed1cfc',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -2225,7 +2228,7 @@ function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return 
 // sizes them for F2_WIDE times the estimated width. Every data, geometry and number figure (Phase 2b) and every figure of
 // a course other than Year 9; Year 9's figures stay as they are (tests/y9_pixels_ui.py).
 let FIG_WIDE=false;
-function renderFig(f){if(!f)return '';FIG_WIDE=!!FIG2B[f.t]||(typeof ACTIVE!=='undefined'&&!!ACTIVE&&!ACTIVE.inline);if(FIG2B[f.t])return f2ok(f)?FIG2B[f.t](f):'';if(f.t==='solid')return figSolid(f);if(f.t==='comp')return figComp(f);if(f.t==='grid')return figGrid(f);if(f.t==='rtri')return figRtri(f);if(GEO_T.includes(f.t))return figGeo(f);if(f.t==='stemleaf')return `<figure class="fig"><table class="fig-table fig-stemleaf"><caption>${esc(f.caption||'Stem-and-leaf plot')}</caption><thead><tr><th scope="col">Stem</th><th scope="col">Leaf</th></tr></thead><tbody>${f.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>${f.key?`<figcaption>Key: ${esc(f.key)}</figcaption>`:''}</figure>`;if(f.t==='freqtable')return `<figure class="fig"><table class="fig-table fig-freq"><caption>${esc(f.caption||'Frequency table')}</caption><thead><tr>${f.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map((c,k)=>k?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></figure>`;return '';}
+function renderFig(f){if(!f)return '';FIG_WIDE=!!FIG2B[f.t]||(typeof ACTIVE!=='undefined'&&!!ACTIVE&&!ACTIVE.inline);if(FIG2B[f.t])return f2ok(f)?FIG2B[f.t](f):'';if(f.t==='solid')return figSolid(f);if(f.t==='comp')return figComp(f);if(f.t==='grid')return figGrid(f);if(f.t==='rtri')return figRtri(f);if(GEO_T.includes(f.t))return figGeo(f);if(f.t==='stemleaf')return `<figure class="fig"><table class="fig-table fig-stemleaf"><caption>${esc(f.caption||'Stem-and-leaf plot')}</caption><thead><tr><th scope="col">Stem</th><th scope="col">Leaf</th></tr></thead><tbody>${f.rows.map(r=>`<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>${f.key?`<figcaption>Key: ${esc(f.key)}</figcaption>`:''}</figure>`;if(f.t==='freqtable')return `<figure class="fig"><table class="fig-table fig-freq${f.compact?' fig-compact':''}"><caption>${esc(f.caption||'Frequency table')}</caption><thead>${f.group?`<tr><td></td><th scope="colgroup" colspan="${f.head.length-1}">${esc(f.group)}</th></tr>`:''}<tr>${f.head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map((c,k)=>k?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></figure>`;return '';}
 let galleryMode=false;const galleryAnswers=()=>typeof location!=='undefined'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 function renderGallery(){const el=document.getElementById('meView');if(!el)return;galleryMode=true;const ans=galleryAnswers();let h='<div class="me-wrap gallery"><section class="me-box"><h3>Diagram gallery</h3><p class="me-sub">Every figure in the app, for checking by eye. HELPFUL figures show here even when “Show diagrams” is off. '+(ans?'The answer is shown (only on this computer) so you can check that no figure gives it away.':'Answers are shown only when the app runs on this computer (localhost).')+'</p></section>';
   CHAPTERS.forEach(ch=>{const qs=ch.questionPool.filter(q=>q.fig),cs=ch.concepts.filter(c=>c.figs);if(!qs.length&&!cs.length)return;h+=`<h3 class="gal-ch">${esc(ch.num)} · ${esc(ch.title)}</h3>`;
@@ -2409,7 +2412,14 @@ function timeOf(s){const t=String(s).toLowerCase().replace(/\s+/g,'').replace(/(
 // A time in words ("3 o'clock", "half past 7", "a quarter to 9") is right only when it is one of the question's own alts
 // (Phase 3a-3, docs/marking-3a3.md: no question outside s2 has one); case, spaces and the apostrophe do not matter.
 const timeKey=s=>wordKey(s).replace(/['’]/g,'');
-function timeMark(val,q){const u=timeOf(val);if(!u)return [q.a,...(q.alts||[])].some(a=>!timeOf(a)&&timeKey(a)===timeKey(val))?'right':'wrong';let nudge=false;
+// clock: 24 (Phase 3b-3, "Write … in 24-hour time"): only a 24-hour time is right ("14:30", "14.30", "1430", "14 30",
+// "14:30 hours"); "2:30 pm" and "2:30" are wrong, and "00:00" is midnight, "12:00" noon. clock: 12 ("… in 12-hour time"): a
+// 24-hour time ("14:30", "00:30") is wrong; a 12-hour time without am/pm still gets "Add am or pm.".
+function time24(s){const t=String(s).toLowerCase().replace(/\s+/g,'').replace(/(hours|hrs|h)$/,'');if(/[ap]\.?m\.?$/.test(t))return null;
+  const m=t.match(/^(\d{1,2})[:.]?(\d{2})$/);return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:null;}
+function timeMark(val,q){if(q.clock===24){const u=time24(val),fs=[q.a,...(q.alts||[])];
+    return (u===null?fs.some(a=>time24(a)===null&&timeKey(a)===timeKey(val)):fs.some(a=>time24(a)===u))?'right':'wrong';}
+  const u=timeOf(val);if(u&&q.clock===12&&!u.ap&&!u.half)return 'wrong';if(!u)return [q.a,...(q.alts||[])].some(a=>!timeOf(a)&&timeKey(a)===timeKey(val))?'right':'wrong';let nudge=false;
   for(const a of [q.a,...(q.alts||[])]){const c=timeOf(a);if(!c)continue;
     if(u.half&&c.ap){if(u.t%720===c.t%720)nudge=true;continue;}
     if(u.half||c.half){if(!AMPM_RE.test(plainText(q.q||''))&&u.t%720===c.t%720)return 'right';continue;}
@@ -2450,21 +2460,35 @@ const UNIT_TOK=new RegExp('\\d\\s*(sq(?:uare)?\\.?\\s*)?'+LEN_UNIT+'(²|\\^2|2(?
 // and a unit must not run on into a letter, so "45 min" is never metres and "20 hundreds" never hours.
 const VOL_TOK=/\d\s*(?:cubic\s*(?:centimet(?:re|er)s?|cm)|(?:centimet(?:re|er)s?|cm)\s*(?:³|\^3|3(?![\d.])|cubed))(?![a-z])/g;
 const MEAS_TOK=/\d\s*(millilit(?:re|er)s?|ml|lit(?:re|er)s?|l|kilograms?|kg|grams?|g|seconds?|secs?|s|minutes?|mins?|hours?|hrs?|h)(?![a-z])/g;
-function unitsIn(s){s=String(s).toLowerCase();const out=[...s.matchAll(VOL_TOK)].map(()=>'cm³');s=s.replace(VOL_TOK,m=>m[0]+' ');
+// Phase 3b-3 (docs/marking-3b3.md): a course with strictMeasures (s3) also reads hectares, cubic metres, kilolitres and
+// tonnes. They are read first and taken out, so "6 m³" is never metres; a unit must not run on into a letter, so "5 t" is
+// tonnes but "5 times" and "5 tens" are not, and "2 ha" is never hours.
+const MORE_TOK=/\d\s*(cubic\s*met(?:re|er)s?|cubic\s*m|m\s*(?:³|\^3|3(?![\d.])|cubed)|kilolit(?:re|er)s?|kl|tonnes?|t|hectares?|ha)(?![a-z])/g;
+function unitsIn(s,more){s=String(s).toLowerCase();const pre=more?[...s.matchAll(MORE_TOK)].map(m=>{const w=m[1];return /^(c|m)/.test(w)?'m³':/^k/.test(w)?'kL':/^t/.test(w)?'t':'ha';}):[];if(more)s=s.replace(MORE_TOK,' ');
+  const out=[...pre,...[...s.matchAll(VOL_TOK)].map(()=>'cm³')];s=s.replace(VOL_TOK,m=>m[0]+' ');
   out.push(...[...s.matchAll(UNIT_TOK)].map(m=>{const w=m[2];const b=/^millim|^mm$/.test(w)?'mm':/^centim|^cm$/.test(w)?'cm':/^kilom|^km$/.test(w)?'km':'m';return b+(m[1]||m[3]?'²':'');}),
     ...[...s.matchAll(MEAS_TOK)].map(m=>{const w=m[1];return /^millil|^ml$/.test(w)?'mL':/^lit|^l$/.test(w)?'L':/^kilog|^kg$/.test(w)?'kg':/^gram|^g$/.test(w)?'g':/^sec|^s$/.test(w)?'s':/^min/.test(w)?'min':'h';}));
   return out.sort().join(' ');}
 function unitClash(val,q){const k=q&&typeof q.id==='string'&&/^([a-z][a-z0-9]*)-/.exec(q.id),c=k&&courseById(k[1]);if(!c||!c.strictUnits||q.mc)return false;
-  const got=unitsIn(val);if(!got)return false;
+  const more=!!c.strictMeasures,got=unitsIn(val,more),forms=[q.a,...(q.alts||[]),...(q.accept||[])],by=z=>markPlain(val,Object.assign({},q,{a:z,alts:[],accept:[z]}))==='right';
+  // Phase 3b-3 (strictMeasures, s3): a number typed without a unit must be right against a form in the answer's own unit or
+  // a form with no unit, so "2" is not right for 20 000 m² through its alt "2 ha" ("Check the unit.")
+  if(!got){if(!more)return false;const own=unitsIn(q.a,true);return !forms.some(z=>{const u=unitsIn(z,true);return (u===''||u===own)&&by(z);});}
   // Phase 3a-3: the typed amount must equal an alt written in the same unit ("350 L" is not 0.35 L, although both say L)
-  return ![q.a,...(q.alts||[]),...(q.accept||[])].some(z=>unitsIn(z)===got&&markPlain(val,Object.assign({},q,{a:z,alts:[],accept:[z]}))==='right');}
+  return !forms.some(z=>unitsIn(z,more)===got&&by(z));}
 // strictPercent (a course setting; s3 only, docs/marking-3b1.md): the marker strips "%", so "0.25%" equals 0.25 and "8%"
 // equals $8. In such a course a typed "%" (or "percent", "per cent") is right only when the answer or an alt has one; a
 // percentage answer typed without "%" is marked as before (its question says "as a percentage"). A question's course is
 // its ID prefix, as for strictUnits, so Year 9, s4 and s2 are not affected.
 const PCT_TOK=/%|\bper\s*cent\b/i;
 function pctClash(val,q){const k=q&&typeof q.id==='string'&&/^([a-z][a-z0-9]*)-/.exec(q.id),c=k&&courseById(k[1]);if(!c||!c.strictPercent||q.mc)return false;
-  return PCT_TOK.test(String(val))&&![q.a,...(q.alts||[]),...(q.accept||[])].some(z=>PCT_TOK.test(String(z)));}
+  const forms=[q.a,...(q.alts||[]),...(q.accept||[])],pc=z=>PCT_TOK.test(String(z));
+  // Phase 3b-3 (docs/marking-3b3.md): a value is right only through a form of its own kind. Typed with "%", it must be right
+  // against a "%" form ("3/8%" is wrong for 3/8 even with the alt "37.5%"); typed without, a number is not right only through
+  // a "%" form ("25" is wrong for a probability of 1/4 with the alt "25%"); a percentage answer keeps its bare-number alt
+  const by=fs=>fs.some(z=>markPlain(val,Object.assign({},q,{a:z,alts:[],accept:[z]}))==='right');
+  if(pc(val))return !by(forms.filter(pc));
+  return forms.some(pc)&&!by(forms.filter(z=>!pc(z)));}
 // the replies for the right value in the wrong form (not mistakes: no mistakes book, no dispute link; the first try is used)
 const NUDGE={simplest:'Correct value, but give it in simplest form.',ampm:'Add am or pm.',fraction:'Give it as a fraction.',mixed:'Give it as a mixed number.'};
 function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[idx];if(!q||q.mc)return;const inp=document.getElementById('qi_'+idx);const val=inp?inp.value.trim():'';if(!val)return;const res=markAnswer(val,q),ok=res==='right',why=res==='unit'?'Check the unit.':'check your working, or tap the hint.';const first=!tried[idx];tried[idx]=true;const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);if(NUDGE[res]){fb.className='q-feedback show near';fb.textContent=NUDGE[res];card.classList.remove('correct','wrong');return;}scores[idx]=ok;if(ok){fb.className='q-feedback show ok';fb.innerHTML=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':first?'✅ Correct!':'✅ Correct! (Only first-try answers count toward today\'s goal.)';card.classList.add('correct');card.classList.remove('wrong');if(inp)inp.disabled=true;recordRight(q);if(first&&!hinted[idx])countCorrect(idx);}else{lastAnswers[idx]=val;fb.className='q-feedback show bad';fb.innerHTML=`❌ Not quite — ${why}<button type="button" class="dispute-link" onclick="disputeAnswer(${idx})">I think my answer is right</button><div class="dispute-msg" id="qd_${idx}" role="status"></div>`;card.classList.add('wrong');card.classList.remove('correct');recordWrong(q);}updateScore();}

@@ -64,8 +64,10 @@ with sync_playwright() as p:
             pg.wait_for_function("ACTIVE.id==='s2'", timeout=8000); pg.wait_for_timeout(200)
             s = pg.evaluate(STATE); parts = pg.evaluate("CHAPTERS.map(u=>u.year)")
             chip = pg.evaluate("""[...document.querySelectorAll('#coursePick [data-course]')].map(b=>({t:b.textContent,on:b.getAttribute('aria-pressed'),r:b.getBoundingClientRect().right}))""")
-            ok(s['chips'] == ['y9', 's4', 's2'] and [c_['t'] for c_ in chip] == ['Year 9', 'Years 7–8', 'Years 3–4'] and [c_['on'] for c_ in chip] == ['false', 'false', 'true'] and all(c_['r'] <= w for c_ in chip),
-               f'{tag}: a saved courseCurrent of s2 opens s2; the picker shows Year 9, Years 7–8 and Years 3–4 (pressed), all on screen')
+            s3r = pg.evaluate("!!(COURSES.find(c=>c.id==='s3')||{}).ready")   # Phase 3b-3: Years 5–6 follows (tests/s3_ui.py tests it)
+            ok(s['chips'] == ['y9', 's4', 's2'] + (['s3'] if s3r else []) and [c_['t'] for c_ in chip] == ['Year 9', 'Years 7–8', 'Years 3–4'] + (['Years 5–6'] if s3r else [])
+               and [c_['on'] for c_ in chip] == ['false', 'false', 'true'] + (['false'] if s3r else []) and all(c_['r'] <= w for c_ in chip),
+               f'{tag}: a saved courseCurrent of s2 opens s2; the picker shows Year 9, Years 7–8 and Years 3–4 (pressed)' + (' and Years 5–6' if s3r else '') + ', all on screen')
             if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-picker.png'))
             ok(s['h1'] == 'Years 3–4 Review' and s['title'] == 'Years 3–4 Review' and s['cards'] == 23 and not s['groups'] and s['label'] == '0 / 23 units complete' and not s['scroll'],
                f'{tag}: s2: its title, 23 unit cards, no "Year" headings, "0 / 23 units complete"')

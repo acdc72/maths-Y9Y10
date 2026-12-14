@@ -1,6 +1,6 @@
 # Stage 3 (Years 5–6) questions — review list
 
-Branch `feature/stage3-3b2` (Phase 3b-1, units 1–8; Phase 3b-2, units 9–16). This file lists every question of the s3 course for the repo owner
+Branch `feature/stage3-3b3` (Phase 3b-1, units 1–8; Phase 3b-2, units 9–16; Phase 3b-3, units 17–24). This file lists every question of the s3 course for the repo owner
 to solve by hand. Everything below the "generated" line is written by `python tests/sympy_s3_bank.py --write`; edit
 the generator, never that part.
 
@@ -16,7 +16,12 @@ the generator, never that part.
 - **Phase 3b-2:** units 9–16 (order of operations and number sentences, comparing and adding fractions, related
   denominators and fractions of amounts, coordinates in the first quadrant and in all four quadrants, length,
   perimeter and metric units, angles, and shapes and transformations). Units 1–8 are byte-identical to main.
-  Phase 3b-3 builds units 17–24.
+- **Phase 3b-3:** units 17–24 (area of rectangles, with cm², m² and hectares; area of parallelograms and triangles by
+  splitting and rearranging; prisms, pyramids and nets; volume and capacity, with 1 cm³ = 1 mL taught in unit 20's
+  Summary and the map's tank-in-litres question kept as an L2 skill with new numbers; mass and its units; 12- and
+  24-hour time, timetables and durations; graphs with scales, line graphs and timelines; chance, with probability as a
+  fraction, decimal or percentage and observed vs expected results, one-step experiments only). Units 1–16 are
+  byte-identical to main.
 - **Parts and years:** each unit has the map's part: A = Year 5, B = Year 6, A/B = Years 5–6 (shown on the unit card).
   The map's check notes are followed: percentages are in unit 4 (Part B: benchmark percentages such as 10%, 25% and 50%, and
   their use for discounts); unit 7 (Part A) multiplies at most 4 digits by 1 digit or 2–3 digits by 2 digits (no
@@ -24,8 +29,8 @@ the generator, never that part.
   doubling both numbers (or by simplifying first), and the worked hint shows it. Unit 10's L3 compares non-unit
   fractions (a Part B skill, allowed at L3 by the check note); unit 16 classifies shapes and their symmetry (Part A)
   and transforms, cuts and rearranges them (Part B).
-- **Hidden.** s3 is `ready: false` until Phase 3b-3: it is not in the course picker and cannot be opened, synced or
-  counted in the daily goal. Only the tests open it, by setting `ready` in their own page.
+- **Visible (Phase 3b-3).** s3 is `ready: true`: the course picker shows Year 9, Years 7–8, Years 3–4 and Years 5–6, and
+  s3 is saved, synced and counted in the daily goal exactly like s2. (In Phases 3b-1 and 3b-2 it was hidden.)
 
 ## Writing rules
 
@@ -36,10 +41,12 @@ the generator, never that part.
   4,060,012 are all right.
 - **Levels:** 8 L1 (school level), 8 L2 (two-step) and 6 L3 (OC level) a unit; a practice set is 6 L1 + 5 L2 + 4 L3.
   Every L3 question is multiple choice with 5 different options: the right one and four real mistakes (each shown with
-  its reason below). Each letter A–E is the key 5 to 14 times across the 48 L3 questions of each phase (and 14 to 24
-  times across all 96); the keys of units 1–8 never move.
-- **Strategy tags:** the s2 list, plus the map's three new unit strategies "Lowest common multiple" (unit 7),
-  "Simplify before calculating" (unit 8) and "Benchmark fractions" (unit 10).
+  its reason below). Each letter A–E is the key 5 to 14 times across the 48 L3 questions of each phase and 22 to 36
+  times across all 144; the keys of an earlier phase never move.
+- **Strategy tags:** the s2 list, plus the map's new unit strategies "Lowest common multiple" (unit 7), "Simplify
+  before calculating" (unit 8), "Benchmark fractions" (unit 10) and, in 3b-3, "Subtract areas" (unit 17), "Split and
+  rearrange" (unit 18), "Displacement" (unit 20), "Unit rate" (unit 21), "Find the rate" (unit 23) and "Expected =
+  probability × trials" (unit 24).
 - **Summary cards:** 3 or 4 a unit, each with a worked example and a common mistake.
 
 ## Answer forms (typed questions)
@@ -57,6 +64,21 @@ the generator, never that part.
 - Money takes $5.75 and 5.75 (whole dollars also $12.00). A measure takes its unit or the bare number; another unit is
   "Check the unit." (strict units, as in s2).
 - A rounding question ("Round … to the nearest …") accepts only the rounded value: the unrounded number is wrong.
+- Phase 3b-3 (docs/marking-3b3.md). An area, volume, capacity or mass is written with its unit (40 cm², 6 ha, 60 cm³,
+  2.5 L, 5 t); "cm2", "40 square centimetres", "6 hectares", "5 tonnes" and the bare number are right. When the question
+  names the unit to answer in, only that unit is right; otherwise the same amount in another unit is an alt (1 300 g
+  with "1.3 kg" and "1 kg 300 g"). Another unit, or the number of an alt in another unit typed bare ("1.3" for 1 300 g),
+  gets "Check the unit.".
+- A time says which clock it wants. "Write … in 24-hour time": 17:40, 1740, 17 40, "17:40 hours" and "1740 hours" are
+  right; "5:40 pm" is wrong. Midnight is 00:00, noon 12:00. "Write … in 12-hour time": 8:25 am, 8:25am, 8.25 am and
+  8:25 a.m. are right; "08:25", "8:25" and "8:25 pm" are wrong.
+- A duration is written 1 h 45 min; "1 hour 45 minutes", "1h 45min" and "105 minutes" are right; "1.45 h" is wrong. An
+  answer in minutes takes "135 min" and "135".
+- A probability is a fraction (3/8), with its decimal (0.375), its percentage with "%" (37.5%, "37.5 per cent") and
+  "3 in 8" where they are exact; "6/16" is right unless the question asks for simplest form. "37.5" without "%" and
+  "3/8%" are wrong. Chance words: "impossible", "unlikely" (with "not likely") and "even chance" (with "50/50",
+  "fifty-fifty", "equally likely").
+- A reading between symbols of a picture graph is written 3.5; "3 1/2", "3½" and "3 and a half" are right.
 - A mixed number is written 1 2/9; "1 and 2/9" is right too. A question that says "Write it as a mixed number" gives
   "3/2" or "1.5" the reply "Give it as a mixed number." (`form: "mixed"`).
 - An angle is written 120°; "120", "120 °", "120 degrees" and "120 deg" are right; "120%" is wrong and "120 cm" gets
@@ -69,7 +91,28 @@ Existing types only: three number lines (unit 2, from −5 to 5; unit 3, two zoo
 grid (`squares`, unit 4) in units 1–8. Units 9–16: a fraction bar (unit 10); 18 numbered coordinate grids (units 12
 and 13: the Stage 3 "Use the grid" exception, docs/diagram-audit.md 5.13, REQUIRED, every point labelled with its letter
 only); two rulers and two rectilinear shapes (unit 14); ten angles at a point (`angpoint`, unit 15); two polygons, two
-`squares` figures and a grid map (unit 16). No figure gaps.
+`squares` figures and a grid map (unit 16). No figure gaps in units 1–16.
+
+Units 17–24 (40 figures, existing types only): parallelograms and rectangles (`quad`, 4), a triangle and two
+right-angled triangles (units 17 and 18; drawn to scale, base and height marked), a `squares` figure and a rectilinear
+shape (unit 17); five nets (three cubes, a triangular prism, a rectangular prism; unit 19); three solids (`solid`: two
+boxes and a cube) and a measuring jug (unit 20); a kitchen-scale dial (unit 21); a clock and three timetables (tables,
+unit 22); three column graphs, four picture graphs (many-to-one keys and half symbols), two dot plots, four line graphs
+and three timelines (unit 23, ages, not years); a fraction bar (unit 24). The answer is never in a figure or its alt text,
+except where the question reads the figure: a bar, a table cell, a jug level, a dial reading, a point of a line graph or
+a named event on a timeline is data, as in s2.
+
+## Figure gaps (3b-3)
+
+Each question below is written without the figure; it reads fully in words.
+
+- **Spinner with several colours** (unit 24, three questions: "A spinner has 10 equal parts: 3 red, 4 blue and 3
+  green …"). A one-colour spinner is drawn as a fraction circle (unit 24 L1); the engine has no spinner with parts in
+  several colours.
+- **Pyramid as a solid** (unit 19). `solid` draws boxes, cubes, prisms, cylinders, cones and spheres, but no pyramid;
+  the pyramid questions count faces, edges and vertices in words (a pyramid's net exists but is not needed).
+- **Balance scale** (unit 21). Mass is read from a kitchen-scale dial; comparing two masses on a balance is in words.
+- **Protractor** (unit 15, known gap from Phase 3b-2): no protractor figure.
 
 No protractor figure. Unit 15 uses angpoint with given sizes; protractor reading is a known gap. Every angle is drawn
 to scale (within 1°); a given angle is labelled with its size; the unknown with a letter or "?", never its size, and
@@ -97,22 +140,22 @@ the answer is not in the figure or its alt text.
 | 14 | Length, perimeter and metric units | MA3-GM-02 | A/B | Years 5–6 | 3b-2 | yes |
 | 15 | Angles | MA3-GM-03 | A/B | Years 5–6 | 3b-2 | yes |
 | 16 | Properties and transformations | MA3-2DS-01 | A/B | Years 5–6 | 3b-2 | yes |
-| 17 | Area of rectangles | MA3-2DS-02 | A | Year 5 | 3b-3 | no |
-| 18 | Area of parallelograms and triangles | MA3-2DS-03 | B | Year 6 | 3b-3 | no |
-| 19 | Prisms, pyramids and nets | MA3-3DS-01 | A/B | Years 5–6 | 3b-3 | no |
-| 20 | Volume and capacity | MA3-3DS-02 | A/B | Years 5–6 | 3b-3 | no |
-| 21 | Mass | MA3-NSM-01 | A/B | Years 5–6 | 3b-3 | no |
-| 22 | 12- and 24-hour time; duration | MA3-NSM-02 | A/B | Years 5–6 | 3b-3 | no |
-| 23 | Graphs with scales; line graphs and timelines | MA3-DATA-01, MA3-DATA-02 | A/B | Years 5–6 | 3b-3 | no |
-| 24 | Chance experiments; probability from 0 to 1 | MA3-CHAN-01 | A/B | Years 5–6 | 3b-3 | no |
+| 17 | Area of rectangles | MA3-2DS-02 | A | Year 5 | 3b-3 | yes |
+| 18 | Area of parallelograms and triangles | MA3-2DS-03 | B | Year 6 | 3b-3 | yes |
+| 19 | Prisms, pyramids and nets | MA3-3DS-01 | A/B | Years 5–6 | 3b-3 | yes |
+| 20 | Volume and capacity | MA3-3DS-02 | A/B | Years 5–6 | 3b-3 | yes |
+| 21 | Mass | MA3-NSM-01 | A/B | Years 5–6 | 3b-3 | yes |
+| 22 | 12- and 24-hour time; duration | MA3-NSM-02 | A/B | Years 5–6 | 3b-3 | yes |
+| 23 | Graphs with scales; line graphs and timelines | MA3-DATA-01, MA3-DATA-02 | A/B | Years 5–6 | 3b-3 | yes |
+| 24 | Chance experiments; probability from 0 to 1 | MA3-CHAN-01 | A/B | Years 5–6 | 3b-3 | yes |
 
 ## Questions
 
-352 questions in 16 units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the
+528 questions in 24 units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the
 question's numbers in tests/sympy_s3_bank.py and parsed back to the same value. Every L3 question is multiple choice;
 the key is in bold and each wrong option shows the mistake it comes from.
 
-L3 keys: A 19, B 19, C 22, D 18, E 18 (units 1–8: A 8, B 12, C 8, D 12, E 8; units 9–16: A 11, B 7, C 14, D 6, E 10).
+L3 keys: A 27, B 27, C 36, D 27, E 27 (units 1–8: A 8, B 12, C 8, D 12, E 8; units 9–16: A 11, B 7, C 14, D 6, E 10; units 17–24: A 8, B 8, C 14, D 9, E 9).
 
 ### Unit 1 Numbers of any size; rounding (MA3-RN-01, Part A, Year 5)
 
@@ -2683,4 +2726,1308 @@ Summary cards: Triangles; Quadrilaterals; Line symmetry; Transformations.
 - **Options:** A 1 (counted only the square) · B 2 (missed the kite) · **C 3** (right) · D 4 (counted the parallelogram) · E 5 (counted every shape)
 - **Answer:** C
 - **Hint:** Square: yes. Parallelogram (not a rectangle): no. Isosceles triangle: yes. Scalene triangle: no. Kite: yes. So 3 shapes. So the answer is C: 3.
+
+### Unit 17 Area of rectangles (MA3-2DS-02, Part A, Year 5)
+
+Summary cards: Area of a rectangle; Square units; Subtract areas; Working backwards.
+
+#### `s3-00nl6s4` · L1 · Use a formula
+
+- **Question:** A rectangle is 8 cm long and 5 cm wide. What is its area?
+- **Answer:** 40 cm²
+- **Alts:** 40cm², 40 cm2, 40 square centimetres, 40 square centimeters, 40 sq cm, 40 cm squared, 40 square cm, 40
+- **Figure:** rect, AB 8 cm, BC 5 cm (HELPFUL)
+- **Hint:** Area = length × width. 8 × 5 = 40. The area is 40 cm².
+
+#### `s3-11eqf6r` · L1 · Use a formula
+
+- **Question:** A rug is 3 m long and 2 m wide. What is its area?
+- **Answer:** 6 m²
+- **Alts:** 6m², 6 m2, 6 square metres, 6 square meters, 6 sq m, 6 m squared, 6 square m, 6
+- **Hint:** Area = length × width. 3 × 2 = 6. The area is 6 m².
+
+#### `s3-0trnfqt` · L1 · Use a formula
+
+- **Question:** A square tile has sides of 9 cm. What is its area?
+- **Answer:** 81 cm²
+- **Alts:** 81cm², 81 cm2, 81 square centimetres, 81 square centimeters, 81 sq cm, 81 cm squared, 81 square cm, 81
+- **Figure:** square, AB 9 cm (HELPFUL)
+- **Hint:** A square has 4 equal sides. Area = 9 × 9 = 81. The area is 81 cm².
+
+#### `s3-0va0cdo` · L1 · Convert units first
+
+- **Question:** How many square metres are in 1 hectare?
+- **Answer:** 10 000 m²
+- **Alts:** 10 000m², 10 000 m2, 10 000 square metres, 10 000 square meters, 10 000 sq m, 10 000 m squared, 10 000 square m, 10000 m², 10000m², 10 000, 10000
+- **Hint:** A hectare is a square 100 m by 100 m. 100 × 100 = 10 000. So 1 ha = 10 000 m².
+
+#### `s3-1p9xvbp` · L1 · Spot the structure
+
+- **Question:** Which unit is best for the area of a farm: cm², m² or ha?
+- **Answer:** ha
+- **Alts:** hectares, hectare, in hectares
+- **Hint:** A farm covers a lot of land. cm² is for small things and m² is for rooms and gardens. Hectares (ha) are for large areas of land.
+
+#### `s3-15axi9w` · L1 · Count in layers / Visualise
+
+- **Question:** This rectangle is covered by 1 cm squares. What is its area?
+- **Answer:** 28 cm²
+- **Alts:** 28cm², 28 cm2, 28 square centimetres, 28 square centimeters, 28 sq cm, 28 cm squared, 28 square cm, 28
+- **Figure:** squares grid 7 × 4, a shape of 28 squares (REQUIRED)
+- **Hint:** There are 4 rows of 7 squares. 4 × 7 = 28 squares. Each square is 1 cm², so the area is 28 cm².
+
+#### `s3-1036hfx` · L1 · Working backwards
+
+- **Question:** A rectangle has an area of 45 cm². Its length is 9 cm. What is its width?
+- **Answer:** 5 cm
+- **Alts:** 5cm, 5, 5 centimetres, 5 centimeters
+- **Hint:** Area = length × width, so width = area ÷ length. 45 ÷ 9 = 5. The width is 5 cm.
+
+#### `s3-1j568xk` · L1 · Convert units first
+
+- **Question:** Write 3 hectares in square metres.
+- **Answer:** 30 000 m²
+- **Alts:** 30 000m², 30 000 m2, 30 000 square metres, 30 000 square meters, 30 000 sq m, 30 000 m squared, 30 000 square m, 30000 m², 30000m², 30 000, 30000
+- **Hint:** 1 ha = 10 000 m². 3 × 10 000 = 30 000. So 3 ha = 30 000 m².
+
+#### `s3-1ec3inu` · L2 · Working backwards
+
+- **Question:** A square has an area of 64 m². How long is each side?
+- **Answer:** 8 m
+- **Alts:** 8m, 8, 8 metres, 8 meters
+- **Hint:** Find the number that multiplies by itself to give 64. 8 × 8 = 64. Each side is 8 m.
+
+#### `s3-0cb3hl3` · L2 · Convert units first
+
+- **Question:** A park is 300 m long and 200 m wide. What is its area in hectares?
+- **Answer:** 6 ha
+- **Alts:** 6ha, 6 hectares, 6
+- **Hint:** Area = 300 × 200 = 60 000 m². 1 ha = 10 000 m². 60 000 ÷ 10 000 = 6. The area is 6 ha.
+
+#### `s3-0zlxvbu` · L2 · Subtract areas
+
+- **Question:** A garden is 12 m long and 5 m wide. A shed 3 m by 2 m stands in the garden. What area of the garden is not covered by the shed?
+- **Answer:** 54 m²
+- **Alts:** 54m², 54 m2, 54 square metres, 54 square meters, 54 sq m, 54 m squared, 54 square m, 54
+- **Hint:** Garden: 12 × 5 = 60 m². Shed: 3 × 2 = 6 m². 60 − 6 = 54 m².
+
+#### `s3-19d5nt2` · L2 · Work step by step
+
+- **Question:** A rectangle has a perimeter of 30 cm. Its length is 10 cm. What is its area?
+- **Answer:** 50 cm²
+- **Alts:** 50cm², 50 cm2, 50 square centimetres, 50 square centimeters, 50 sq cm, 50 cm squared, 50 square cm, 50
+- **Hint:** Length + width = half the perimeter = 15 cm. Width = 15 − 10 = 5 cm. Area = 10 × 5 = 50 cm².
+
+#### `s3-13dx4z5` · L2 · Convert units first
+
+- **Question:** Square tiles have sides of 50 cm. How many tiles are needed to cover a floor 3 m long and 2 m wide?
+- **Answer:** 24
+- **Alts:** 24 tile, 24 tiles
+- **Hint:** 3 m = 300 cm: 300 ÷ 50 = 6 tiles along the length. 2 m = 200 cm: 200 ÷ 50 = 4 tiles along the width. 6 × 4 = 24 tiles.
+
+#### `s3-11qeyuk` · L2 · Subtract areas
+
+- **Question:** What is the area of this L-shaped room?
+- **Answer:** 68 m²
+- **Alts:** 68m², 68 m2, 68 square metres, 68 square meters, 68 sq m, 68 m squared, 68 square m, 68
+- **Figure:** rectilinear (REQUIRED)
+- **Hint:** Make it a whole rectangle: 10 × 8 = 80 m². The missing corner is 4 m by 3 m = 12 m². 80 − 12 = 68 m².
+
+#### `s3-0hvmv5k` · L2 · Work step by step
+
+- **Question:** A rectangle has an area of 96 cm² and a width of 8 cm. What is its perimeter?
+- **Answer:** 40 cm
+- **Alts:** 40cm, 40, 40 centimetres, 40 centimeters
+- **Hint:** Length = 96 ÷ 8 = 12 cm. Perimeter = 12 + 8 + 12 + 8 = 40 cm.
+
+#### `s3-1smxy1f` · L2 · Convert units first
+
+- **Question:** A paddock is 1.5 km long and 400 m wide. What is its area in hectares?
+- **Answer:** 60 ha
+- **Alts:** 60ha, 60 hectares, 60
+- **Hint:** 1.5 km = 1 500 m. Area = 1 500 × 400 = 600 000 m². 600 000 ÷ 10 000 = 60 ha.
+
+#### `s3-0g2oxvt` · L3 · Subtract areas
+
+- **Question:** A pool is 10 m long and 6 m wide. A path 2 m wide goes all the way round it. What is the area of the path?
+- **Options:** A 36 m² (added the path width only once to each length) · B 60 m² (gave the area of the pool) · C 64 m² (multiplied the perimeter of the pool by 2 m and missed the four corners) · **D 80 m²** (right) · E 140 m² (gave the area of the pool and the path together)
+- **Answer:** D
+- **Hint:** Pool and path: (10 + 2 + 2) × (6 + 2 + 2) = 14 × 10 = 140 m². Pool: 10 × 6 = 60 m². Path: 140 − 60 = 80 m². So the answer is D: 80 m².
+
+#### `s3-0s0t580` · L3 · Work step by step
+
+- **Question:** A square has the same perimeter as a rectangle 12 cm long and 6 cm wide. What is the area of the square?
+- **Options:** A 36 cm² (gave the perimeter) · B 72 cm² (gave the area of the rectangle) · **C 81 cm²** (right) · D 324 cm² (used half the perimeter as the side) · E 1 296 cm² (multiplied the perimeter by itself)
+- **Answer:** C
+- **Hint:** Perimeter of the rectangle: 12 + 6 + 12 + 6 = 36 cm. Each side of the square: 36 ÷ 4 = 9 cm. Area: 9 × 9 = 81 cm². So the answer is C: 81 cm².
+
+#### `s3-1v1xrg3` · L3 · Convert units first
+
+- **Question:** A square field has sides of 400 m. What is its area in hectares?
+- **Options:** A 1.6 ha (divided by 100 000 instead of 10 000) · **B 16 ha** (right) · C 160 ha (divided by 1 000 instead of 10 000) · D 1 600 ha (divided by 100 instead of 10 000) · E 160 000 ha (gave the area in square metres)
+- **Answer:** B
+- **Hint:** Area: 400 × 400 = 160 000 m². 1 ha = 10 000 m². 160 000 ÷ 10 000 = 16 ha. So the answer is B: 16 ha.
+
+#### `s3-1iox0bh` · L3 · Subtract areas
+
+- **Question:** A wall is 6 m wide and 3 m high. It has a window 2 m by 2 m. One tin of paint covers 4 m². How many tins are needed to paint the wall but not the window?
+- **Options:** A 18 (gave the area of the whole wall) · B 14 (gave the area to paint) · C 5 (forgot to take away the window) · **D 4** (right) · E 3 (rounded down: 3 tins cover only 12 m²)
+- **Answer:** D
+- **Hint:** Wall: 6 × 3 = 18 m². Window: 2 × 2 = 4 m². To paint: 18 − 4 = 14 m². 14 ÷ 4 = 3.5, and 3 tins are not enough, so 4 tins. So the answer is D: 4.
+
+#### `s3-0ej6txm` · L3 · Work step by step
+
+- **Question:** Rectangle A is 8 m long and 6 m wide. Rectangle B has the same area and is 4 m wide. How much longer is rectangle B than rectangle A?
+- **Options:** A 2 m (took the widths away: 6 − 4) · **B 4 m** (right) · C 6 m (compared the length of B with the width of A) · D 12 m (gave the length of B) · E 48 m (gave the area)
+- **Answer:** B
+- **Hint:** Area of A: 8 × 6 = 48 m². Length of B: 48 ÷ 4 = 12 m. 12 − 8 = 4 m. So the answer is B: 4 m.
+
+#### `s3-0l4c7jz` · L3 · List systematically
+
+- **Question:** A rectangle has an area of 24 cm². Its sides are whole numbers of centimetres. What is the largest perimeter it can have?
+- **Options:** A 20 cm (gave the smallest perimeter (4 cm by 6 cm)) · B 24 cm (gave the area) · C 25 cm (added 1 and 24 only once) · D 28 cm (used 2 cm by 12 cm) · **E 50 cm** (right)
+- **Answer:** E
+- **Hint:** List the whole-number sides: 1 × 24, 2 × 12, 3 × 8, 4 × 6. Perimeters: 50, 28, 22, 20. The largest is 50 cm. So the answer is E: 50 cm.
+
+### Unit 18 Area of parallelograms and triangles (MA3-2DS-03, Part B, Year 6)
+
+Summary cards: Area of a parallelogram; Area of a triangle; Split and rearrange; Which height?.
+
+#### `s3-1silw93` · L1 · Use a formula
+
+- **Question:** A parallelogram has a base of 7 cm and a height of 4 cm. What is its area?
+- **Answer:** 28 cm²
+- **Alts:** 28cm², 28 cm2, 28 square centimetres, 28 square centimeters, 28 sq cm, 28 cm squared, 28 square cm, 28
+- **Figure:** para, AB 7 cm, height 4 cm (HELPFUL)
+- **Hint:** Area = base × height. 7 × 4 = 28. The area is 28 cm².
+
+#### `s3-07anbwa` · L1 · Use a formula
+
+- **Question:** A triangle has a base of 8 cm and a height of 5 cm. What is its area?
+- **Answer:** 20 cm²
+- **Alts:** 20cm², 20 cm2, 20 square centimetres, 20 square centimeters, 20 sq cm, 20 cm squared, 20 square cm, 20
+- **Figure:** tri, BC 8 cm, height 5 cm (HELPFUL)
+- **Hint:** Area = ½ × base × height. 8 × 5 = 40. 40 ÷ 2 = 20 cm².
+
+#### `s3-0dz7rka` · L1 · Use a formula
+
+- **Question:** A parallelogram has a base of 12 m and a height of 3 m. What is its area?
+- **Answer:** 36 m²
+- **Alts:** 36m², 36 m2, 36 square metres, 36 square meters, 36 sq m, 36 m squared, 36 square m, 36
+- **Hint:** Area = base × height. 12 × 3 = 36 m².
+
+#### `s3-1ddxero` · L1 · Use a formula
+
+- **Question:** A triangle has a base of 9 cm and a height of 4 cm. What is its area?
+- **Answer:** 18 cm²
+- **Alts:** 18cm², 18 cm2, 18 square centimetres, 18 square centimeters, 18 sq cm, 18 cm squared, 18 square cm, 18
+- **Hint:** 9 × 4 = 36. Half of 36 is 18. The area is 18 cm².
+
+#### `s3-1nkbgmt` · L1 · Use a formula
+
+- **Question:** The two shorter sides of a right-angled triangle are 6 cm and 7 cm. What is its area?
+- **Answer:** 21 cm²
+- **Alts:** 21cm², 21 cm2, 21 square centimetres, 21 square centimeters, 21 sq cm, 21 cm squared, 21 square cm, 21
+- **Figure:** right-angled triangle, b 7 cm, h 6 cm (HELPFUL)
+- **Hint:** The two shorter sides meet at the right angle, so one is the base and one is the height. 7 × 6 = 42. 42 ÷ 2 = 21 cm².
+
+#### `s3-0jlu7vv` · L1 · Use a formula
+
+- **Question:** A parallelogram has a base of 10 cm, a sloping side of 6 cm and a height of 5 cm. What is its area?
+- **Answer:** 50 cm²
+- **Alts:** 50cm², 50 cm2, 50 square centimetres, 50 square centimeters, 50 sq cm, 50 cm squared, 50 square cm, 50
+- **Figure:** para, AB 10 cm, BC 6 cm, height 5 cm (HELPFUL)
+- **Hint:** Use the height, not the sloping side. 10 × 5 = 50. The area is 50 cm².
+
+#### `s3-0has70v` · L1 · Split and rearrange
+
+- **Question:** A rectangle has an area of 50 cm². It is cut along a diagonal into two equal triangles. What is the area of each triangle?
+- **Answer:** 25 cm²
+- **Alts:** 25cm², 25 cm2, 25 square centimetres, 25 square centimeters, 25 sq cm, 25 cm squared, 25 square cm, 25
+- **Hint:** The diagonal cuts the rectangle into two equal halves. 50 ÷ 2 = 25 cm².
+
+#### `s3-1nl4j4r` · L1 · Split and rearrange
+
+- **Question:** A triangle has an area of 12 cm². Two of these triangles fit together to make a parallelogram. What is the area of the parallelogram?
+- **Answer:** 24 cm²
+- **Alts:** 24cm², 24 cm2, 24 square centimetres, 24 square centimeters, 24 sq cm, 24 cm squared, 24 square cm, 24
+- **Hint:** The parallelogram is made of 2 triangles. 2 × 12 = 24 cm².
+
+#### `s3-0wjv9x5` · L2 · Working backwards
+
+- **Question:** A triangle has an area of 28 cm² and a base of 8 cm. What is its height?
+- **Answer:** 7 cm
+- **Alts:** 7cm, 7, 7 centimetres, 7 centimeters
+- **Hint:** Area = base × height ÷ 2, so base × height = 2 × 28 = 56. Height = 56 ÷ 8 = 7 cm.
+
+#### `s3-055ptof` · L2 · Working backwards
+
+- **Question:** A parallelogram has an area of 54 m² and a height of 6 m. How long is its base?
+- **Answer:** 9 m
+- **Alts:** 9m, 9, 9 metres, 9 meters
+- **Hint:** Area = base × height. Base = 54 ÷ 6 = 9 m.
+
+#### `s3-1kqdzkn` · L2 · Split and rearrange
+
+- **Question:** The front of a cubby house is a square 6 m wide with a triangle on top. The triangle has a base of 6 m and a height of 4 m. What is the area of the front?
+- **Answer:** 48 m²
+- **Alts:** 48m², 48 m2, 48 square metres, 48 square meters, 48 sq m, 48 m squared, 48 square m, 48
+- **Hint:** Square: 6 × 6 = 36 m². Triangle: 6 × 4 ÷ 2 = 12 m². 36 + 12 = 48 m².
+
+#### `s3-0xqhijf` · L2 · Use a formula
+
+- **Question:** A triangular sail has a base of 3 m and a height of 4.5 m. What is its area?
+- **Answer:** 6.75 m²
+- **Alts:** 6.75m², 6.75 m2, 6.75 square metres, 6.75 square meters, 6.75 sq m, 6.75 m squared, 6.75 square m, 6.75
+- **Hint:** 3 × 4.5 = 13.5. 13.5 ÷ 2 = 6.75. The area is 6.75 m².
+
+#### `s3-05c02dp` · L2 · Work step by step
+
+- **Question:** A garden bed is a parallelogram with a base of 8 m and a height of 2.5 m. One bag of mulch covers 4 m². How many bags are needed?
+- **Answer:** 5
+- **Alts:** 5 bag, 5 bags
+- **Hint:** Area = 8 × 2.5 = 20 m². 20 ÷ 4 = 5 bags.
+
+#### `s3-0tdea2c` · L2 · Subtract areas
+
+- **Question:** A square card has sides of 10 cm. A triangle is cut off one corner. The two sides of the triangle along the card are 4 cm each. What area of card is left?
+- **Answer:** 92 cm²
+- **Alts:** 92cm², 92 cm2, 92 square centimetres, 92 square centimeters, 92 sq cm, 92 cm squared, 92 square cm, 92
+- **Hint:** Card: 10 × 10 = 100 cm². Triangle: 4 × 4 ÷ 2 = 8 cm². 100 − 8 = 92 cm².
+
+#### `s3-037y36w` · L2 · Spot the structure
+
+- **Question:** A triangle has an area of 15 cm². Its base is doubled and its height stays the same. What is its new area?
+- **Answer:** 30 cm²
+- **Alts:** 30cm², 30 cm2, 30 square centimetres, 30 square centimeters, 30 sq cm, 30 cm squared, 30 square cm, 30
+- **Hint:** Area = base × height ÷ 2. Doubling the base doubles the area. 15 × 2 = 30 cm².
+
+#### `s3-17h215s` · L2 · Split and rearrange
+
+- **Question:** A parallelogram and a triangle both have a base of 9 cm and a height of 6 cm. How much larger is the area of the parallelogram?
+- **Answer:** 27 cm²
+- **Alts:** 27cm², 27 cm2, 27 square centimetres, 27 square centimeters, 27 sq cm, 27 cm squared, 27 square cm, 27
+- **Hint:** Parallelogram: 9 × 6 = 54 cm². Triangle: 54 ÷ 2 = 27 cm². 54 − 27 = 27 cm².
+
+#### `s3-1ke46ji` · L3 · Split and rearrange
+
+- **Question:** A shape is a rectangle 10 cm long and 4 cm wide with a right-angled triangle joined to one end. The sides of the triangle that meet at the right angle are 4 cm and 3 cm. What is the area of the shape?
+- **Options:** A 6 cm² (gave the triangle only) · B 21 cm² (added the lengths) · C 40 cm² (gave the rectangle only) · **D 46 cm²** (right) · E 52 cm² (forgot to halve the triangle)
+- **Answer:** D
+- **Hint:** Rectangle: 10 × 4 = 40 cm². Triangle: 4 × 3 ÷ 2 = 6 cm². 40 + 6 = 46 cm². So the answer is D: 46 cm².
+
+#### `s3-1fjuj8n` · L3 · Working backwards
+
+- **Question:** A triangle and a square have the same area. The square has sides of 6 cm. The triangle has a base of 8 cm. What is the height of the triangle?
+- **Options:** A 4.5 cm (forgot that a triangle is half of base × height: 36 ÷ 8) · B 6 cm (used the side of the square) · **C 9 cm** (right) · D 28 cm (took the base away from the area) · E 72 cm (doubled the area and stopped)
+- **Answer:** C
+- **Hint:** Area of the square: 6 × 6 = 36 cm². Triangle: base × height = 2 × 36 = 72. Height = 72 ÷ 8 = 9 cm. So the answer is C: 9 cm.
+
+#### `s3-1wkiqcw` · L3 · Working backwards
+
+- **Question:** A parallelogram has sides of 12 cm and 8 cm. Its height onto the 12 cm side is 6 cm. What is its height onto the 8 cm side?
+- **Options:** A 4.5 cm (halved as for a triangle) · B 6 cm (used the same height for both sides) · **C 9 cm** (right) · D 72 cm (gave the area) · E 96 cm (multiplied the two sides)
+- **Answer:** C
+- **Hint:** Area: 12 × 6 = 72 cm². The same area with the 8 cm side as the base: 72 ÷ 8 = 9 cm. So the answer is C: 9 cm.
+
+#### `s3-07xgfnd` · L3 · Use a formula
+
+- **Question:** A right-angled triangle has sides of 6 cm, 8 cm and 10 cm. What is its area?
+- **Options:** **A 24 cm²** (right) · B 30 cm² (used the 6 cm and 10 cm sides) · C 40 cm² (used the 8 cm and 10 cm sides) · D 48 cm² (forgot to halve) · E 240 cm² (multiplied all three sides and halved)
+- **Answer:** A
+- **Figure:** right-angled triangle, b 8 cm, h 6 cm, c 10 cm (HELPFUL)
+- **Hint:** The base and height meet at the right angle: they are the two shorter sides, 6 cm and 8 cm. 6 × 8 = 48. 48 ÷ 2 = 24 cm². So the answer is A: 24 cm².
+
+#### `s3-01axcih` · L3 · Working backwards
+
+- **Question:** A parallelogram has a base of 14 cm and a height of 5 cm. A triangle has the same area and a height of 10 cm. What is the base of the triangle?
+- **Options:** A 5 cm (used the height of the parallelogram) · B 7 cm (forgot the triangle is half: 70 ÷ 10) · **C 14 cm** (right) · D 35 cm (halved the area) · E 70 cm (gave the area)
+- **Answer:** C
+- **Hint:** Area of the parallelogram: 14 × 5 = 70 cm². Triangle: base × 10 ÷ 2 = 70, so base × 10 = 140. Base = 140 ÷ 10 = 14 cm. So the answer is C: 14 cm.
+
+#### `s3-1i7a14n` · L3 · Split and rearrange
+
+- **Question:** A rectangle is 16 cm long and 10 cm high. Point P is anywhere on the top side. A triangle joins P to the two bottom corners. What is the area of the triangle?
+- **Options:** A 26 cm² (added the two sides) · B 40 cm² (halved twice) · C 50 cm² (used the 10 cm side as the base: 10 × 10 ÷ 2) · **D 80 cm²** (right) · E 160 cm² (gave the area of the rectangle)
+- **Answer:** D
+- **Hint:** The base is the bottom side: 16 cm. The height is the height of the rectangle: 10 cm, wherever P is. 16 × 10 ÷ 2 = 80 cm². So the answer is D: 80 cm².
+
+### Unit 19 Prisms, pyramids and nets (MA3-3DS-01, Part A/B, Years 5–6)
+
+Summary cards: Prisms; Pyramids; Nets; Visualise.
+
+#### `s3-0hd4m0g` · L1 · Visualise
+
+- **Question:** How many faces does a square pyramid have?
+- **Answer:** 5
+- **Alts:** 5 face, 5 faces
+- **Hint:** A square base and 4 triangles. 1 + 4 = 5 faces.
+
+#### `s3-1j9tqeq` · L1 · Visualise
+
+- **Question:** How many edges does a cube have?
+- **Answer:** 12
+- **Alts:** 12 edge, 12 edges
+- **Hint:** 4 edges on the top, 4 on the bottom and 4 going up. 4 + 4 + 4 = 12 edges.
+
+#### `s3-1mjru6x` · L1 · Spot the structure
+
+- **Question:** What is the name of a pyramid whose base is a square?
+- **Answer:** square pyramid
+- **Alts:** a square pyramid, square-based pyramid, square based pyramid, a square-based pyramid, Square pyramid
+- **Hint:** A pyramid is named after the shape of its base. A square base: a square pyramid.
+
+#### `s3-0mwcxpv` · L1 · Visualise
+
+- **Question:** How many vertices (corners) does a triangular prism have?
+- **Answer:** 6
+- **Alts:** 6 vertex, 6 vertices
+- **Hint:** 3 corners on each triangle end. 3 + 3 = 6 vertices.
+
+#### `s3-0ulm8pe` · L1 · Visualise
+
+- **Question:** This net is folded up into a solid. How many vertices (corners) does the solid have?
+- **Answer:** 8
+- **Alts:** 8 vertex, 8 vertices
+- **Figure:** cube net, faces , , , , ,  (REQUIRED)
+- **Hint:** The 6 squares fold up into a cube. A cube has 4 corners on the top and 4 on the bottom. 4 + 4 = 8 vertices.
+
+#### `s3-0koxzs6` · L1 · Visualise
+
+- **Question:** This net is folded up into a solid. How many edges does the solid have?
+- **Answer:** 9
+- **Alts:** 9 edge, 9 edges
+- **Figure:** net of a triangular prism (REQUIRED)
+- **Hint:** The 2 triangles are the ends of a triangular prism. 3 edges on each triangle and 3 edges joining them. 3 + 3 + 3 = 9 edges.
+
+#### `s3-0dn0s43` · L1 · Spot the structure
+
+- **Question:** How many faces does a hexagonal prism have?
+- **Answer:** 8
+- **Alts:** 8 face, 8 faces
+- **Hint:** 2 hexagon ends and one rectangle for each of the 6 sides. 2 + 6 = 8 faces.
+
+#### `s3-0p0n1ea` · L1 · Spot the structure
+
+- **Question:** A pyramid has a base with 6 sides. How many faces does it have?
+- **Answer:** 7
+- **Alts:** 7 face, 7 faces
+- **Hint:** 1 base and 6 triangles, one on each side of the base. 1 + 6 = 7 faces.
+
+#### `s3-1xde74q` · L2 · Spot the structure
+
+- **Question:** A prism has 7 faces. How many edges does it have?
+- **Answer:** 15
+- **Alts:** 15 edge, 15 edges
+- **Hint:** A prism has 2 ends and one rectangle for each side of an end. 7 − 2 = 5, so each end has 5 sides. Edges: 5 + 5 + 5 = 15.
+
+#### `s3-0w85ixy` · L2 · Spot the structure
+
+- **Question:** A pyramid has 10 edges. How many vertices does it have?
+- **Answer:** 6
+- **Alts:** 6 vertex, 6 vertices
+- **Hint:** Half the edges are round the base: 10 ÷ 2 = 5 sides. Vertices: 5 corners of the base + 1 at the top = 6.
+
+#### `s3-1sljnnm` · L2 · Visualise
+
+- **Question:** The net is folded into a cube. Which face is opposite face B?
+- **Answer:** D
+- **Alts:** face D, Face D, d
+- **Figure:** cube net, faces A, B, C, D, E, F (REQUIRED)
+- **Hint:** In the row of 4 squares, faces two apart are opposite. B, C, D, E: B is two apart from D. So D is opposite B.
+
+#### `s3-05iwied` · L2 · Spot the structure
+
+- **Question:** A prism has 16 vertices. What shape are its ends?
+- **Answer:** octagon
+- **Alts:** octagons, an octagon, octagonal, Octagon, octagon (8 sides)
+- **Hint:** The vertices are on the two ends. 16 ÷ 2 = 8 vertices on each end. An 8-sided shape is an octagon.
+
+#### `s3-1llwpl1` · L2 · Visualise
+
+- **Question:** A square pyramid and a square prism (a rectangular prism with square ends) have the same base. How many more edges does the prism have?
+- **Answer:** 4
+- **Alts:** 4 edge, 4 edges
+- **Hint:** Square prism: 4 + 4 + 4 = 12 edges. Square pyramid: 4 + 4 = 8 edges. 12 − 8 = 4.
+
+#### `s3-0g22jff` · L2 · Visualise
+
+- **Question:** This net of 6 rectangles is folded up into a solid. How many edges does the solid have?
+- **Answer:** 12
+- **Alts:** 12 edge, 12 edges
+- **Figure:** net of a rectangular prism (REQUIRED)
+- **Hint:** The 6 rectangles fold up into a rectangular prism. 4 edges on the top, 4 on the bottom and 4 going up. 4 + 4 + 4 = 12 edges.
+
+#### `s3-0ycu08w` · L2 · Visualise
+
+- **Question:** A cube made of 8 small cubes (2 by 2 by 2) is painted on the outside. How many faces of each small cube are painted?
+- **Answer:** 3
+- **Alts:** 3 face, 3 faces
+- **Hint:** Every small cube is at a corner of the big cube. A corner cube shows 3 faces. So 3 faces are painted.
+
+#### `s3-0iicv78` · L2 · Visualise
+
+- **Question:** Add the number of faces, edges and vertices of a cube. What is the total?
+- **Answer:** 26
+- **Alts:** (none)
+- **Hint:** Faces: 6. Edges: 12. Vertices: 8. 6 + 12 + 8 = 26.
+
+#### `s3-0a4oxye` · L3 · Spot the structure
+
+- **Question:** A prism has 30 edges. How many faces does it have?
+- **Options:** A 10 (gave the number of sides of each end) · B 11 (used the pyramid rule: 10 + 1) · **C 12** (right) · D 15 (halved the number of edges) · E 20 (gave the number of vertices)
+- **Answer:** C
+- **Hint:** A prism has 3 edges for each side of its end. 30 ÷ 3 = 10 sides on each end. Faces: 10 rectangles + 2 ends = 12. So the answer is C: 12.
+
+#### `s3-120sg9b` · L3 · Visualise
+
+- **Question:** A 5 cm cube is painted on the outside and cut into 1 cm cubes. How many small cubes have exactly one painted face?
+- **Options:** A 150 (counted every small square on the outside) · **B 54** (right) · C 36 (counted the cubes with two painted faces) · D 27 (counted the cubes with no paint) · E 8 (counted the corner cubes)
+- **Answer:** B
+- **Hint:** On each face, only the middle cubes have one painted face: the inside 3 by 3 square. 3 × 3 = 9 on each face. 6 faces: 6 × 9 = 54. So the answer is B: 54.
+
+#### `s3-1uprrum` · L3 · Visualise
+
+- **Question:** The net is folded into a cube. Which face does NOT touch face R?
+- **Options:** A S (S is next to R in the net, so they share an edge) · B Q (Q is next to R in the net) · C U (U is just below R in the net, so they share an edge) · D P (P is above T, but it folds down onto the top and touches R) · **E T** (right)
+- **Answer:** E
+- **Figure:** cube net, faces P, Q, R, S, T, U (REQUIRED)
+- **Hint:** In the row of 4 squares (Q, R, S, T), faces two apart are opposite. R and T are two apart. So T is opposite R and does not touch it. So the answer is E: T.
+
+#### `s3-0kvwpt9` · L3 · Spot the structure
+
+- **Question:** A pyramid has 9 faces. How many edges does it have?
+- **Options:** A 9 (gave the number of vertices) · **B 16** (right) · C 18 (doubled the number of faces) · D 24 (used the prism rule: 3 × 8) · E 27 (used the prism rule with the faces: 3 × 9)
+- **Answer:** B
+- **Hint:** A pyramid has 1 base and one triangle for each side of the base. 9 − 1 = 8 sides on the base. Edges: 8 round the base + 8 up to the top = 16. So the answer is B: 16.
+
+#### `s3-0chjqrs` · L3 · Visualise
+
+- **Question:** A rectangular prism is 5 cm long, 3 cm wide and 2 cm high. What is the total area of its net?
+- **Options:** A 10 cm² (added the three lengths) · B 30 cm² (gave the volume: 5 × 3 × 2) · C 31 cm² (counted each pair of faces once) · **D 62 cm²** (right) · E 124 cm² (counted every face twice)
+- **Answer:** D
+- **Hint:** Top and bottom: 2 × 5 × 3 = 30 cm². Front and back: 2 × 5 × 2 = 20 cm². Two ends: 2 × 3 × 2 = 12 cm². 30 + 20 + 12 = 62 cm². So the answer is D: 62 cm².
+
+#### `s3-0u9q2vz` · L3 · Visualise
+
+- **Question:** A solid has 7 faces: 1 hexagon and 6 triangles. How many edges does it have?
+- **Options:** A 6 (counted only the edges round the hexagon) · B 7 (gave the number of faces) · **C 12** (right) · D 18 (used the prism rule: 3 × 6) · E 24 (counted every side of every face)
+- **Answer:** C
+- **Hint:** It is a hexagonal pyramid. 6 edges round the hexagon and 6 edges up to the top. 6 + 6 = 12. So the answer is C: 12.
+
+### Unit 20 Volume and capacity (MA3-3DS-02, Part A/B, Years 5–6)
+
+Summary cards: Volume of a rectangular prism; Volume and capacity; Displacement; Capacity units.
+
+#### `s3-12fs0i6` · L1 · Use a formula
+
+- **Question:** A box is 5 cm long, 4 cm wide and 3 cm high. What is its volume?
+- **Answer:** 60 cm³
+- **Alts:** 60cm³, 60 cm3, 60 cubic centimetres, 60 cubic centimeters, 60 cubic cm, 60
+- **Figure:** box, w 5 cm, d 4 cm, h 3 cm (HELPFUL)
+- **Hint:** Volume = length × width × height. 5 × 4 = 20. 20 × 3 = 60 cm³.
+
+#### `s3-1ko9ug9` · L1 · Use a formula
+
+- **Question:** A cube has edges of 4 cm. What is its volume?
+- **Answer:** 64 cm³
+- **Alts:** 64cm³, 64 cm3, 64 cubic centimetres, 64 cubic centimeters, 64 cubic cm, 64
+- **Figure:** cube, a 4 cm (HELPFUL)
+- **Hint:** 4 × 4 = 16 cubes in each layer. 16 × 4 = 64 cm³.
+
+#### `s3-0nae7sl` · L1 · Convert units first
+
+- **Question:** How many millilitres are in 3 L?
+- **Answer:** 3 000 mL
+- **Alts:** 3 000mL, 3 000 millilitres, 3 000 milliliters, 3000 mL, 3000mL, 3 000, 3000
+- **Hint:** 1 L = 1 000 mL. 3 × 1 000 = 3 000 mL.
+
+#### `s3-187sr1z` · L1 · Convert units first
+
+- **Question:** Write 2 500 mL in litres.
+- **Answer:** 2.5 L
+- **Alts:** 2.5L, 2.5 litres, 2.5 liters, 2.5
+- **Hint:** Divide by 1 000. 2 500 ÷ 1 000 = 2.5 L.
+
+#### `s3-0nn9lnx` · L1 · Convert units first
+
+- **Question:** A container holds 750 cm³ of water. How many millilitres is that?
+- **Answer:** 750 mL
+- **Alts:** 750mL, 750 millilitres, 750 milliliters, 750
+- **Hint:** 1 cm³ holds 1 mL. So 750 cm³ = 750 mL.
+
+#### `s3-11msav4` · L1 · Convert units first
+
+- **Question:** How many litres are in 2 kL?
+- **Answer:** 2 000 L
+- **Alts:** 2 000L, 2 000 litres, 2 000 liters, 2000 L, 2000L, 2 000, 2000
+- **Hint:** 1 kL = 1 000 L. 2 × 1 000 = 2 000 L.
+
+#### `s3-1xlv4f9` · L1 · Count in layers / Visualise
+
+- **Question:** A prism is built from 1 cm cubes in 3 layers. Each layer has 8 cubes. What is its volume?
+- **Answer:** 24 cm³
+- **Alts:** 24cm³, 24 cm3, 24 cubic centimetres, 24 cubic centimeters, 24 cubic cm, 24
+- **Hint:** 3 layers of 8 cubes: 3 × 8 = 24 cubes. Each cube is 1 cm³, so the volume is 24 cm³.
+
+#### `s3-0ky3fxs` · L1 · Read the scale
+
+- **Question:** How much water is in the jug?
+- **Answer:** 650 mL
+- **Alts:** 650mL, 650 millilitres, 650 milliliters, 650, 0.65 L, 0.65L, 0.65 litres, 0.65 liters, .65 L
+- **Figure:** measuring jug to 1 000 mL, numbered every 200 mL, marks every 50 mL, water at 650 mL (REQUIRED)
+- **Hint:** The numbers go up in 200 mL. There are 3 small marks between them, so each mark is 50 mL. The water is 1 mark above 600. 600 + 50 = 650 mL.
+
+#### `s3-0eynskz` · L2 · Convert units first
+
+- **Question:** A fish tank is 60 cm long, 30 cm wide and 40 cm high. How many litres does it hold when it is full?
+- **Answer:** 72 L
+- **Alts:** 72L, 72 litres, 72 liters, 72
+- **Figure:** box, w 60 cm, d 30 cm, h 40 cm (HELPFUL)
+- **Hint:** Volume: 60 × 30 × 40 = 72 000 cm³. 1 cm³ holds 1 mL, so it holds 72 000 mL. 72 000 ÷ 1 000 = 72 L.
+
+#### `s3-12qs583` · L2 · Working backwards
+
+- **Question:** A box has a volume of 120 cm³. It is 6 cm long and 5 cm wide. How high is it?
+- **Answer:** 4 cm
+- **Alts:** 4cm, 4, 4 centimetres, 4 centimeters
+- **Hint:** Each layer: 6 × 5 = 30 cm³. 120 ÷ 30 = 4. It is 4 cm high.
+
+#### `s3-01baes4` · L2 · Convert units first
+
+- **Question:** A pond holds 3 m³ of water. How many litres is that?
+- **Answer:** 3 000 L
+- **Alts:** 3 000L, 3 000 litres, 3 000 liters, 3000 L, 3000L, 3 000, 3000
+- **Hint:** 1 m³ holds 1 000 L. 3 × 1 000 = 3 000 L.
+
+#### `s3-12s1nw1` · L2 · Displacement
+
+- **Question:** A tank has a base 30 cm by 20 cm. The water is 15 cm deep. A rock is put in and the water rises to 17 cm. What is the volume of the rock?
+- **Answer:** 1 200 cm³
+- **Alts:** 1 200cm³, 1 200 cm3, 1 200 cubic centimetres, 1 200 cubic centimeters, 1 200 cubic cm, 1200 cm³, 1200cm³, 1 200, 1200
+- **Hint:** The water rises 17 − 15 = 2 cm. Volume of the rock = 30 × 20 × 2 = 1 200 cm³.
+
+#### `s3-0mfmp3p` · L2 · Convert units first
+
+- **Question:** Mei pours 350 mL from a full 1.5 L bottle. How much is left in the bottle?
+- **Answer:** 1 150 mL
+- **Alts:** 1 150mL, 1 150 millilitres, 1 150 milliliters, 1150 mL, 1150mL, 1 150, 1150, 1.15 L, 1.15L, 1.15 litres, 1.15 liters, 1 L 150 mL, 1L 150mL, 1 litre 150 millilitres, 1 liter 150 milliliters
+- **Hint:** 1.5 L = 1 500 mL. 1 500 − 350 = 1 150 mL.
+
+#### `s3-0jfo284` · L2 · Convert units first
+
+- **Question:** How many 250 mL cups can be filled from 2 L of juice?
+- **Answer:** 8
+- **Alts:** 8 cup, 8 cups
+- **Hint:** 2 L = 2 000 mL. 2 000 ÷ 250 = 8 cups.
+
+#### `s3-08etn3n` · L2 · Guess and check
+
+- **Question:** A cube has a volume of 125 cm³. How long is each edge?
+- **Answer:** 5 cm
+- **Alts:** 5cm, 5, 5 centimetres, 5 centimeters
+- **Hint:** Try numbers: 4 × 4 × 4 = 64, 5 × 5 × 5 = 125. Each edge is 5 cm.
+
+#### `s3-0pnzeb4` · L2 · Convert units first
+
+- **Question:** A carton is 20 cm long, 10 cm wide and 5 cm high. How many millilitres does it hold?
+- **Answer:** 1 000 mL
+- **Alts:** 1 000mL, 1 000 millilitres, 1 000 milliliters, 1000 mL, 1000mL, 1 000, 1000
+- **Hint:** Volume: 20 × 10 × 5 = 1 000 cm³. 1 cm³ holds 1 mL. So it holds 1 000 mL.
+
+#### `s3-0fnlgrq` · L3 · Count in layers / Visualise
+
+- **Question:** How many 2 cm cubes fit exactly in a box 10 cm long, 6 cm wide and 4 cm high?
+- **Options:** A 8 (gave the volume of one small cube) · **B 30** (right) · C 60 (halved only two of the lengths) · D 120 (divided the volume by 2) · E 240 (gave the volume of the box)
+- **Answer:** B
+- **Hint:** Along the length: 10 ÷ 2 = 5 cubes. Across: 6 ÷ 2 = 3. Up: 4 ÷ 2 = 2. 5 × 3 × 2 = 30. So the answer is B: 30.
+
+#### `s3-1essw38` · L3 · Displacement
+
+- **Question:** A container has a base 25 cm by 20 cm. The water is 12 cm deep. Five equal marbles are dropped in and the water rises to 12.4 cm. What is the volume of one marble?
+- **Options:** **A 40 cm³** (right) · B 200 cm³ (gave the volume of all five marbles) · C 500 cm³ (gave the area of the base) · D 1 200 cm³ (used the old depth of the water: 25 × 20 × 12 ÷ 5) · E 1 240 cm³ (used the new depth of the water: 25 × 20 × 12.4 ÷ 5)
+- **Answer:** A
+- **Hint:** The water rises 12.4 − 12 = 0.4 cm. All five marbles: 25 × 20 × 0.4 = 200 cm³. One marble: 200 ÷ 5 = 40 cm³. So the answer is A: 40 cm³.
+
+#### `s3-0isths9` · L3 · Convert units first
+
+- **Question:** A tank is 2 m long, 1.5 m wide and 1 m high. How many kilolitres does it hold?
+- **Options:** A 3 000 kL (gave the answer in litres) · B 30 kL (multiplied by 10) · C 4.5 kL (added the lengths: 2 + 1.5 + 1) · **D 3 kL** (right) · E 0.3 kL (divided by 10)
+- **Answer:** D
+- **Hint:** Volume: 2 × 1.5 × 1 = 3 m³. 1 m³ holds 1 000 L = 1 kL. So it holds 3 kL. So the answer is D: 3 kL.
+
+#### `s3-1e9d3lz` · L3 · Convert units first
+
+- **Question:** Water bottles hold 1.2 L each. How many bottles can be filled from a tank holding 30 000 cm³ of water?
+- **Options:** A 2 500 (divided 30 000 by 12) · B 250 (divided 30 000 by 120) · C 36 (multiplied 30 by 1.2) · D 30 (used 1 L for each bottle) · **E 25** (right)
+- **Answer:** E
+- **Hint:** 30 000 cm³ = 30 000 mL = 30 L. 30 ÷ 1.2 = 25 bottles. So the answer is E: 25.
+
+#### `s3-047sya3` · L3 · Working backwards
+
+- **Question:** A box has a square base and a volume of 180 cm³. It is 5 cm high. How long is each side of the base?
+- **Options:** **A 6 cm** (right) · B 9 cm (divided the area of the base by 4 sides) · C 18 cm (halved the area of the base) · D 36 cm (gave the area of the base) · E 175 cm (took 5 away from 180)
+- **Answer:** A
+- **Hint:** Area of the base: 180 ÷ 5 = 36 cm². The base is a square: 6 × 6 = 36. Each side is 6 cm. So the answer is A: 6 cm.
+
+#### `s3-0thhg7z` · L3 · Convert units first
+
+- **Question:** A pool holds 45 kL. A hose fills it with 150 L every minute. How many hours does it take to fill the pool?
+- **Options:** A 0.3 h (divided 45 by 150) · B 3 h (used 100 minutes in an hour) · **C 5 h** (right) · D 30 h (used 4 500 L for 45 kL) · E 300 h (gave the time in minutes)
+- **Answer:** C
+- **Hint:** 45 kL = 45 000 L. 45 000 ÷ 150 = 300 minutes. 300 ÷ 60 = 5 hours. So the answer is C: 5 h.
+
+### Unit 21 Mass (MA3-NSM-01, Part A/B, Years 5–6)
+
+Summary cards: Units of mass; Choosing the unit; Comparing masses; Unit rate.
+
+#### `s3-14mcm41` · L1 · Convert units first
+
+- **Question:** Write 4 kg in grams.
+- **Answer:** 4 000 g
+- **Alts:** 4 000g, 4 000 grams, 4000 g, 4000g, 4 000, 4000
+- **Hint:** 1 kg = 1 000 g. 4 × 1 000 = 4 000 g.
+
+#### `s3-0ut3nfy` · L1 · Convert units first
+
+- **Question:** Write 3 500 g in kilograms.
+- **Answer:** 3.5 kg
+- **Alts:** 3.5kg, 3.5 kilograms, 3.5
+- **Hint:** Divide by 1 000. 3 500 ÷ 1 000 = 3.5 kg.
+
+#### `s3-1c58tks` · L1 · Convert units first
+
+- **Question:** Write 2 t in kilograms.
+- **Answer:** 2 000 kg
+- **Alts:** 2 000kg, 2 000 kilograms, 2000 kg, 2000kg, 2 000, 2000
+- **Hint:** 1 t = 1 000 kg. 2 × 1 000 = 2 000 kg.
+
+#### `s3-1oyhowm` · L1 · Spot the structure
+
+- **Question:** Which unit is best for the mass of a truck: g, kg or t?
+- **Answer:** t
+- **Alts:** tonnes, tonne, in tonnes, tons, ton
+- **Hint:** A truck is very heavy: thousands of kilograms. Tonnes (t) are used for very heavy things.
+
+#### `s3-1l7iajo` · L1 · Read the scale
+
+- **Question:** How heavy is the bag of potatoes?
+- **Answer:** 1 300 g
+- **Alts:** 1 300g, 1 300 grams, 1300 g, 1300g, 1 300, 1300, 1.3 kg, 1.3kg, 1.3 kilograms, 1 kg 300 g, 1kg 300g, 1 kilogram 300 grams
+- **Figure:** scale dial to 2 000 g, numbered every 500 g, marks every 100 g, pointer at 1 300 g (REQUIRED)
+- **Hint:** The numbers go up in 500 g. There are 4 small marks between them, so each mark is 100 g. The pointer is 3 marks past 1 000. 1 000 + 300 = 1 300 g.
+
+#### `s3-1srg4y9` · L1 · Convert units first
+
+- **Question:** Write 0.6 kg in grams.
+- **Answer:** 600 g
+- **Alts:** 600g, 600 grams, 600
+- **Hint:** 0.6 × 1 000 = 600. So 0.6 kg = 600 g.
+
+#### `s3-036atuj` · L1 · Convert units first
+
+- **Question:** How many grams are in 1 kg 250 g?
+- **Answer:** 1 250 g
+- **Alts:** 1 250g, 1 250 grams, 1250 g, 1250g, 1 250, 1250
+- **Hint:** 1 kg = 1 000 g. 1 000 + 250 = 1 250 g.
+
+#### `s3-1bnv61c` · L1 · Unit rate
+
+- **Question:** A bag of 5 equal apples weighs 1 kg. How many grams does one apple weigh?
+- **Answer:** 200 g
+- **Alts:** 200g, 200 grams, 200
+- **Hint:** 1 kg = 1 000 g. 1 000 ÷ 5 = 200 g.
+
+#### `s3-0ku9o8o` · L2 · Convert units first
+
+- **Question:** A truck weighs 3.2 t when it is empty. It carries 1 800 kg of sand. What is the total mass in tonnes?
+- **Answer:** 5 t
+- **Alts:** 5t, 5 tonnes, 5
+- **Hint:** 1 800 kg = 1.8 t. 3.2 + 1.8 = 5 t.
+
+#### `s3-158upiz` · L2 · Convert units first
+
+- **Question:** How many 250 g packets can be filled from 4 kg of rice?
+- **Answer:** 16
+- **Alts:** 16 packet, 16 packets
+- **Hint:** 4 kg = 4 000 g. 4 000 ÷ 250 = 16 packets.
+
+#### `s3-0da8qbl` · L2 · Unit rate
+
+- **Question:** A box of 6 equal tins weighs 2.4 kg. The empty box weighs 300 g. How much does one tin weigh?
+- **Answer:** 350 g
+- **Alts:** 350g, 350 grams, 350, 0.35 kg, 0.35kg, 0.35 kilograms, .35 kg
+- **Hint:** 2.4 kg = 2 400 g. The tins: 2 400 − 300 = 2 100 g. One tin: 2 100 ÷ 6 = 350 g.
+
+#### `s3-1tlxksc` · L2 · Convert units first
+
+- **Question:** Put 2.05 kg, 2 500 g and 2.3 kg in order from lightest to heaviest. Which mass is in the middle?
+- **Answer:** 2.3 kg
+- **Alts:** 2.3kg, 2.3 kilograms, 2.3, 2 300 g, 2 300g, 2 300 grams, 2300 g, 2300g, 2 kg 300 g, 2kg 300g, 2 kilograms 300 grams
+- **Hint:** In grams: 2 050 g, 2 500 g, 2 300 g. In order: 2 050, 2 300, 2 500. The middle one is 2.3 kg.
+
+#### `s3-1k7y67w` · L2 · Unit rate
+
+- **Question:** Four bags of cement weigh 80 kg. How much do 7 bags weigh?
+- **Answer:** 140 kg
+- **Alts:** 140kg, 140 kilograms, 140, 140 000 g, 140 000g, 140 000 grams, 140000 g, 140000g, 0.14 t, 0.14t, 0.14 tonnes, .14 t
+- **Hint:** One bag: 80 ÷ 4 = 20 kg. 7 bags: 7 × 20 = 140 kg.
+
+#### `s3-1wur4vi` · L2 · Convert units first
+
+- **Question:** A baby weighed 3.4 kg at birth and 5.15 kg two months later. How many grams did the baby gain?
+- **Answer:** 1 750 g
+- **Alts:** 1 750g, 1 750 grams, 1750 g, 1750g, 1 750, 1750
+- **Hint:** 3.4 kg = 3 400 g and 5.15 kg = 5 150 g. 5 150 − 3 400 = 1 750 g.
+
+#### `s3-1u7iqbk` · L2 · Convert units first
+
+- **Question:** A lift can carry 0.9 t. How many people of 75 kg each can it carry?
+- **Answer:** 12
+- **Alts:** 12 person, 12 people
+- **Hint:** 0.9 t = 900 kg. 900 ÷ 75 = 12 people.
+
+#### `s3-16pk308` · L2 · Unit rate
+
+- **Question:** One cake uses 350 g of flour. How many kilograms of flour are needed for 6 cakes?
+- **Answer:** 2.1 kg
+- **Alts:** 2.1kg, 2.1 kilograms, 2.1
+- **Hint:** 6 × 350 = 2 100 g. 2 100 g = 2.1 kg.
+
+#### `s3-0q4n527` · L3 · Convert units first
+
+- **Question:** Which is the heaviest?
+- **Options:** A 1 150 kg (compared only the numbers in front of the units) · B 1 t 90 kg (read 1 t 90 kg as 1.9 t) · C 1 199 000 g (chose the number with the most digits) · D 1.19 t (thought 1.19 is bigger than 1.2 because 19 is bigger than 2) · **E 1.2 t** (right)
+- **Answer:** E
+- **Hint:** Change them all to kilograms: 1.2 t = 1 200 kg, 1 150 kg, 1 t 90 kg = 1 090 kg, 1 199 000 g = 1 199 kg, 1.19 t = 1 190 kg. The largest is 1 200 kg = 1.2 t. So the answer is E: 1.2 t.
+
+#### `s3-16ssgv0` · L3 · Unit rate
+
+- **Question:** A pack of 8 equal books weighs 6 kg. Ana carries 5 of the books in a bag that weighs 0.75 kg. What is the total mass she carries?
+- **Options:** A 1.5 kg (thought one book weighs the same as the bag and added two) · B 3.75 kg (forgot the bag) · **C 4.5 kg** (right) · D 6.75 kg (added the bag to all 8 books) · E 30.75 kg (multiplied 6 kg by 5 books)
+- **Answer:** C
+- **Hint:** One book: 6 ÷ 8 = 0.75 kg. 5 books: 5 × 0.75 = 3.75 kg. With the bag: 3.75 + 0.75 = 4.5 kg. So the answer is C: 4.5 kg.
+
+#### `s3-09mpdix` · L3 · Bar model
+
+- **Question:** A dog weighs 3 times as much as a cat. Together they weigh 16 kg. How much does the dog weigh?
+- **Options:** A 4 kg (gave the mass of the cat) · B 8 kg (halved 16) · **C 12 kg** (right) · D 13 kg (took 3 away from 16) · E 48 kg (multiplied 16 by 3)
+- **Answer:** C
+- **Hint:** Cat: 1 part. Dog: 3 parts. Together: 4 parts. One part: 16 ÷ 4 = 4 kg. Dog: 3 × 4 = 12 kg. So the answer is C: 12 kg.
+
+#### `s3-11eodh1` · L3 · Convert units first
+
+- **Question:** A truck can carry 2.5 t. It is loaded with 18 bags of 120 kg each. How many more 120 kg bags can it carry?
+- **Options:** **A 2** (right) · B 3 (rounded 340 ÷ 120 up) · C 20 (gave the number of bags it can carry in all) · D 21 (rounded 2 500 ÷ 120 up and gave the total) · E 340 (gave the kilograms still free)
+- **Answer:** A
+- **Hint:** 2.5 t = 2 500 kg. Loaded: 18 × 120 = 2 160 kg. Still free: 2 500 − 2 160 = 340 kg. 340 ÷ 120 = 2 bags, with 100 kg left over. So the answer is A: 2.
+
+#### `s3-1sgaedp` · L3 · Unit rate
+
+- **Question:** A 2 kg bag of flour costs $3.60. At the same rate, how much does 750 g cost?
+- **Options:** A $0.48 (divided 3.60 by 7.5) · **B $1.35** (right) · C $1.80 (gave the cost of 1 kg) · D $2.70 (used 1.5 kg) · E $5.40 (multiplied $3.60 by 1.5)
+- **Answer:** B
+- **Hint:** 1 kg costs $3.60 ÷ 2 = $1.80. 750 g = 0.75 kg. 0.75 × $1.80 = $1.35. So the answer is B: $1.35.
+
+#### `s3-0xx2lcr` · L3 · Spot the structure
+
+- **Question:** Which is the best estimate of the mass of a loaf of bread?
+- **Options:** A 7 g (about the mass of a few coins) · B 7 kg (about the mass of a bag of potting mix) · C 70 kg (about the mass of an adult) · D 0.7 t (about the mass of a small car) · **E 700 g** (right)
+- **Answer:** E
+- **Hint:** A loaf of bread is a little lighter than a 1 kg bag of flour. So about 700 g. So the answer is E: 700 g.
+
+### Unit 22 12- and 24-hour time; duration (MA3-NSM-02, Part A/B, Years 5–6)
+
+Summary cards: 24-hour time; Midnight and noon; Duration; Timetables.
+
+#### `s3-1i6pear` · L1 · Spot the structure
+
+- **Question:** Write 5:40 pm in 24-hour time.
+- **Answer:** 17:40
+- **Alts:** 1740, 17 40, 17:40 hours, 1740 hours
+- **Hint:** pm: add 12 to the hour. 5 + 12 = 17. 5:40 pm = 17:40.
+
+#### `s3-1iw11wj` · L1 · Spot the structure
+
+- **Question:** Write 08:25 in 12-hour time.
+- **Answer:** 8:25 am
+- **Alts:** 8:25am, 8.25 am, 8:25 a.m.
+- **Hint:** The hour is less than 12, so it is in the morning. 08:25 = 8:25 am.
+
+#### `s3-03gc3d7` · L1 · Spot the structure
+
+- **Question:** Write 21:15 in 12-hour time.
+- **Answer:** 9:15 pm
+- **Alts:** 9:15pm, 9.15 pm, 9:15 p.m.
+- **Hint:** The hour is more than 12: take away 12. 21 − 12 = 9. 21:15 = 9:15 pm.
+
+#### `s3-10cd117` · L1 · Spot the structure
+
+- **Question:** Write 12:30 am in 24-hour time.
+- **Answer:** 00:30
+- **Alts:** 0030, 00 30, 00:30 hours, 0030 hours
+- **Hint:** 12:30 am is half an hour after midnight. Midnight is 00:00. So 12:30 am = 00:30.
+
+#### `s3-18y6zgz` · L1 · Convert units first
+
+- **Question:** How many minutes are in 2 hours 15 minutes?
+- **Answer:** 135 minutes
+- **Alts:** 135 min, 135 mins, 135
+- **Hint:** 2 hours = 2 × 60 = 120 minutes. 120 + 15 = 135 minutes.
+
+#### `s3-0scl65w` · L1 · Work step by step
+
+- **Question:** A film starts at 14:00 and ends at 15:45. How long is it?
+- **Answer:** 1 h 45 min
+- **Alts:** 1 h 45 mins, 1 h 45 minutes, 1 hr 45 min, 1 hr 45 mins, 1 hr 45 minutes, 1 hrs 45 min, 1 hrs 45 mins, 1 hrs 45 minutes, 1 hour 45 min, 1 hour 45 mins, 1 hour 45 minutes, 1 hour and 45 minutes, 1h 45min, 1h45min, 1 hour 45, 1 hr 45, 1 h 45, 1h45m, 1h 45m, 1 h 45 m, 1 hour and 45 min, 105 minutes, 105 min, 105 mins, 105
+- **Hint:** 14:00 → 15:00: 1 hour. 15:00 → 15:45: 45 minutes. Total: 1 h 45 min.
+
+#### `s3-0dy0y7f` · L1 · Read the scale
+
+- **Question:** The clock shows a time in the evening. Write it in 24-hour time.
+- **Answer:** 19:25
+- **Alts:** 1925, 19 25, 19:25 hours, 1925 hours
+- **Figure:** clock, hands at 7:25 (REQUIRED)
+- **Hint:** The short hand is just past 7 and the long hand is on 5: 25 minutes past 7. In the evening: 7:25 pm. 7 + 12 = 19, so 19:25.
+
+#### `s3-0eahssr` · L1 · Spot the structure
+
+- **Question:** Write noon in 24-hour time.
+- **Answer:** 12:00
+- **Alts:** 1200, 12 00, 12:00 hours, 1200 hours
+- **Hint:** Noon is 12 o’clock in the middle of the day. In 24-hour time it is 12:00.
+
+#### `s3-09qfjxm` · L2 · Work step by step
+
+- **Question:** A train leaves at 10:48. The trip takes 1 hour 35 minutes. When does it arrive? Give the time in 24-hour time.
+- **Answer:** 12:23
+- **Alts:** 1223, 12 23, 12:23 hours, 1223 hours
+- **Hint:** 10:48 + 1 hour = 11:48. 11:48 + 12 minutes = 12:00. 35 − 12 = 23 more minutes: 12:23.
+
+#### `s3-0xozbbn` · L2 · Work step by step
+
+- **Question:** A movie starts at 7:50 pm and runs for 2 h 25 min. When does it end? Write the time in 12-hour time.
+- **Answer:** 10:15 pm
+- **Alts:** 10:15pm, 10.15 pm, 10:15 p.m.
+- **Hint:** 7:50 pm + 2 hours = 9:50 pm. 9:50 pm + 10 minutes = 10:00 pm. 25 − 10 = 15 more minutes: 10:15 pm.
+
+#### `s3-0at8s35` · L2 · Work step by step
+
+- **Question:** How long is it from 09:40 to 13:15?
+- **Answer:** 3 h 35 min
+- **Alts:** 3 h 35 mins, 3 h 35 minutes, 3 hr 35 min, 3 hr 35 mins, 3 hr 35 minutes, 3 hrs 35 min, 3 hrs 35 mins, 3 hrs 35 minutes, 3 hours 35 min, 3 hours 35 mins, 3 hours 35 minutes, 3 hours and 35 minutes, 3h 35min, 3h35min, 3 hours 35, 3 hr 35, 3 h 35, 3h35m, 3h 35m, 3 h 35 m, 3 hours and 35 min, 215 minutes, 215 min, 215 mins, 215
+- **Hint:** 09:40 → 10:00: 20 min. 10:00 → 13:00: 3 h. 13:00 → 13:15: 15 min. Total: 3 h 35 min.
+
+#### `s3-0xru33i` · L2 · Read the scale
+
+- **Question:** How long does Bus 1 take to go from Town Hall to School?
+- **Answer:** 37 minutes
+- **Alts:** 37 min, 37 mins, 37
+- **Figure:** bus timetable: table Stop / Bus 1 / Bus 2: Town Hall, 07:45, 08:20; Park, 08:05, 08:40; School, 08:22, 08:57 (REQUIRED)
+- **Hint:** Bus 1 leaves Town Hall at 07:45 and reaches School at 08:22. 07:45 → 08:00: 15 min. 08:00 → 08:22: 22 min. 15 + 22 = 37 minutes.
+
+#### `s3-05ebtya` · L2 · Working backwards
+
+- **Question:** Zara must be at School by 08:30. What is the latest time she can catch a bus at Park? Give it in 24-hour time.
+- **Answer:** 08:05
+- **Alts:** 0805, 08 05, 08:05 hours, 0805 hours
+- **Figure:** bus timetable: table Stop / Bus 1 / Bus 2: Town Hall, 07:45, 08:20; Park, 08:05, 08:40; School, 08:22, 08:57 (REQUIRED)
+- **Hint:** Bus 1 reaches School at 08:22, before 08:30. Bus 2 reaches it at 08:57, too late. Bus 1 leaves Park at 08:05.
+
+#### `s3-0r69xso` · L2 · Work step by step
+
+- **Question:** A shop is open from 08:30 to 17:15. How long is it open?
+- **Answer:** 8 h 45 min
+- **Alts:** 8 h 45 mins, 8 h 45 minutes, 8 hr 45 min, 8 hr 45 mins, 8 hr 45 minutes, 8 hrs 45 min, 8 hrs 45 mins, 8 hrs 45 minutes, 8 hours 45 min, 8 hours 45 mins, 8 hours 45 minutes, 8 hours and 45 minutes, 8h 45min, 8h45min, 8 hours 45, 8 hr 45, 8 h 45, 8h45m, 8h 45m, 8 h 45 m, 8 hours and 45 min, 525 minutes, 525 min, 525 mins, 525
+- **Hint:** 08:30 → 09:00: 30 min. 09:00 → 17:00: 8 h. 17:00 → 17:15: 15 min. Total: 8 h 45 min.
+
+#### `s3-0qgnyz2` · L2 · Work step by step
+
+- **Question:** Ruby went to sleep at 21:40 and woke up at 06:10. How long did she sleep?
+- **Answer:** 8 h 30 min
+- **Alts:** 8 h 30 mins, 8 h 30 minutes, 8 hr 30 min, 8 hr 30 mins, 8 hr 30 minutes, 8 hrs 30 min, 8 hrs 30 mins, 8 hrs 30 minutes, 8 hours 30 min, 8 hours 30 mins, 8 hours 30 minutes, 8 hours and 30 minutes, 8h 30min, 8h30min, 8 hours 30, 8 hr 30, 8 h 30, 8h30m, 8h 30m, 8 h 30 m, 8 hours and 30 min, 510 minutes, 510 min, 510 mins, 510
+- **Hint:** 21:40 → 22:00: 20 min. 22:00 → 06:00: 8 h. 06:00 → 06:10: 10 min. Total: 8 h 30 min.
+
+#### `s3-1phwrby` · L2 · Work step by step
+
+- **Question:** A flight leaves at 23:20 and lands 2 h 55 min later. What time does it land? Give the time in 24-hour time.
+- **Answer:** 02:15
+- **Alts:** 0215, 02 15, 02:15 hours, 0215 hours
+- **Hint:** 23:20 + 40 min = 00:00 (midnight). 2 h 55 min − 40 min = 2 h 15 min. 00:00 + 2 h 15 min = 02:15.
+
+#### `s3-09ehjv0` · L3 · List systematically
+
+- **Question:** A bus leaves every 25 minutes, starting at 06:40. What is the time of the first bus after 09:00?
+- **Options:** **A 09:10** (right) · B 09:05 (added 25 minutes to 08:40) · C 08:45 (gave the last bus before 09:00) · D 09:15 (counted in quarter hours) · E 09:25 (added 25 minutes to 09:00)
+- **Answer:** A
+- **Hint:** Count on in 25 minutes: 06:40, 07:05, 07:30, 07:55, 08:20, 08:45, 09:10. The first bus after 09:00 is at 09:10. So the answer is A: 09:10.
+
+#### `s3-1ate0rp` · L3 · Work step by step
+
+- **Question:** A school day starts at 08:55 and ends at 15:10. Lunch is 45 minutes and recess is 20 minutes. How much class time is there?
+- **Options:** A 6 h 15 min (forgot to take away lunch and recess) · B 5 h 30 min (took away only lunch) · C 6 h 55 min (took the times away like decimals: 15.10 − 8.55) · D 7 h 20 min (added lunch and recess) · **E 5 h 10 min** (right)
+- **Answer:** E
+- **Hint:** 08:55 → 15:10 is 6 h 15 min = 375 min. Lunch and recess: 45 + 20 = 65 min. 375 − 65 = 310 min = 5 h 10 min. So the answer is E: 5 h 10 min.
+
+#### `s3-0622dra` · L3 · Working backwards
+
+- **Question:** A ferry trip takes 3 h 50 min. The ferry arrives at 01:15. At what time did it leave?
+- **Options:** **A 21:25** (right) · B 22:25 (counted back only 2 h 50 min) · C 21:35 (counted back 3 h 40 min) · D 05:05 (added the time instead of counting back) · E 9:25 (gave a 12-hour time without am or pm)
+- **Answer:** A
+- **Hint:** 01:15 − 1 h 15 min = 00:00 (midnight). 3 h 50 min − 1 h 15 min = 2 h 35 min more. 00:00 − 2 h 35 min = 21:25 the day before. So the answer is A: 21:25.
+
+#### `s3-1o8w287` · L3 · Read the scale
+
+- **Question:** Lily gets to Hill station at 8:35 am and catches the next train. At what time does she reach City station?
+- **Options:** A 08:55 (read the times of Train A, which left Hill at 08:12) · B 09:55 (read the times of Train C) · C 09:01 (read the row for Bay) · D 08:42 (gave the time the train leaves Hill) · **E 09:25** (right)
+- **Answer:** E
+- **Figure:** train timetable: columns A, B, C under the heading Train; table Station / A / B / C: Hill, 08:12, 08:42, 09:12; Bay, 08:31, 09:01, 09:31; City, 08:55, 09:25, 09:55 (REQUIRED)
+- **Hint:** 8:35 am = 08:35. Train A left Hill at 08:12, so the next train is Train B at 08:42. Train B reaches City at 09:25. So the answer is E: 09:25.
+
+#### `s3-0jx7jnp` · L3 · Convert units first
+
+- **Question:** Which is the longest time?
+- **Options:** A 2.5 hours (read 2.5 hours as 2 h 50 min) · B 155 minutes (chose the largest number of minutes without changing it) · C 9 600 seconds (chose the largest number) · D 2.6 hours (read 2.6 hours as 2 h 60 min) · **E 2 h 45 min** (right)
+- **Answer:** E
+- **Hint:** Change them all to minutes: 2.5 h = 150 min, 155 min, 2 h 45 min = 165 min, 9 600 s = 160 min, 2.6 h = 156 min. The longest is 2 h 45 min. So the answer is E: 2 h 45 min.
+
+#### `s3-1dphn7i` · L3 · Work step by step
+
+- **Question:** A clock loses 3 minutes every hour. It is set to the right time at 06:00. What time does it show at 18:00 that day?
+- **Options:** **A 17:24** (right) · B 18:36 (added the lost minutes) · C 17:57 (took away 3 minutes only once) · D 17:42 (counted only 6 hours) · E 17:30 (rounded 36 minutes to 30 minutes)
+- **Answer:** A
+- **Hint:** 06:00 to 18:00 is 12 hours. 12 × 3 = 36 minutes lost. 18:00 − 36 min = 17:24. So the answer is A: 17:24.
+
+### Unit 23 Graphs with scales; line graphs and timelines (MA3-DATA-01, MA3-DATA-02, Part A/B, Years 5–6)
+
+Summary cards: Scales; Picture graphs with a key; Line graphs; Timelines.
+
+#### `s3-0k4ca88` · L1 · Read the scale
+
+- **Question:** How many students chose cricket?
+- **Answer:** 30
+- **Alts:** 30 student, 30 students
+- **Figure:** column graph (Number of students by Sport, scale in 10s): Soccer 40, Netball 60, Cricket 30, Swimming 50 (REQUIRED)
+- **Hint:** The scale goes up in 10s. The cricket column stops at 30. So 30 students chose cricket.
+
+#### `s3-0lximq0` · L1 · Read the scale
+
+- **Question:** How many books did Class B read?
+- **Answer:** 35
+- **Alts:** 35 book, 35 books
+- **Figure:** picture graph, each circle 10 books: Class A 30, Class B 35, Class C 15 (REQUIRED)
+- **Hint:** Each symbol stands for 10 books, and half a symbol for 5. Class B has 3½ symbols: 30 + 5 = 35 books.
+
+#### `s3-17mbmvb` · L1 · Read the scale
+
+- **Question:** How tall was the plant on day 4?
+- **Answer:** 8 cm
+- **Alts:** 8cm, 8, 8 centimetres, 8 centimeters
+- **Figure:** line graph (Height of the plant (cm) by Day, scales in 1s and 2s): (0, 2), (1, 4), (2, 4), (3, 6), (4, 8), (5, 10), (6, 12) (REQUIRED)
+- **Hint:** Find day 4 on the bottom scale and go up to the line. Read across: 8 cm.
+
+#### `s3-1snf05o` · L1 · Spot the structure
+
+- **Question:** Which type of graph is best to show how a puppy’s mass changes over 12 months?
+- **Answer:** line graph
+- **Alts:** a line graph, line, Line graph, line graphs
+- **Hint:** The mass changes over time. A line graph shows change over time.
+
+#### `s3-1nsgm65` · L1 · Read the scale
+
+- **Question:** The timeline shows events in Leo’s life. The dot marked ? shows when he went on his first camp. How old was he?
+- **Answer:** 11
+- **Alts:** 11 year old, 11 years old
+- **Figure:** timeline 0 to 12 (Age (years)), marks every 1, numbered every 2: Started school at 5, Learnt to swim at 9, ? at 11 (REQUIRED)
+- **Hint:** The marks go up in 1 year, numbered every 2 years. The ? is one mark after 10. So Leo was 11.
+
+#### `s3-0q61ny2` · L1 · Read the scale
+
+- **Question:** The dot plot shows the goals a team scored in each game. In how many games did the team score 2 goals?
+- **Answer:** 4
+- **Alts:** 4 game, 4 games
+- **Figure:** dot plot of Goals scored in a game, 0 to 4: 2 above 0, 3 above 1, 4 above 2, 2 above 3, 1 above 4 (REQUIRED)
+- **Hint:** Each dot is one game. Count the dots above 2: 4 dots. So 4 games.
+
+#### `s3-0fkidqt` · L1 · Read the scale
+
+- **Question:** In a picture graph, each symbol stands for 6 cars. How many symbols show 21 cars?
+- **Answer:** 3.5
+- **Alts:** 3 1/2, 3½, 3 and a half, 3 and 1/2, three and a half, 3.5 symbols, 3 1/2 symbols, 3 and a half symbols
+- **Hint:** 21 ÷ 6 = 3 remainder 3. 3 is half of 6, so half a symbol. 3½ symbols.
+
+#### `s3-1usry1f` · L1 · Read the scale
+
+- **Question:** The scale of a column graph goes 0, 50, 100, 150. A column stops halfway between 100 and 150. What value does it show?
+- **Answer:** 125
+- **Alts:** (none)
+- **Hint:** Halfway between 100 and 150 is 125.
+
+#### `s3-1h8sbrh` · L2 · Read the scale
+
+- **Question:** How many more visitors came on Saturday than on Thursday?
+- **Answer:** 60
+- **Alts:** 60 visitor, 60 visitors
+- **Figure:** column graph (Number of visitors by Day, scale in 20s): Thursday 80, Friday 60, Saturday 140, Sunday 100 (REQUIRED)
+- **Hint:** The scale goes up in 20s. Saturday: 140. Thursday: 80. 140 − 80 = 60 more visitors.
+
+#### `s3-0hkvmgl` · L2 · Find the rate
+
+- **Question:** The line graph shows the height of a burning candle. How many centimetres does it burn each hour?
+- **Answer:** 3 cm
+- **Alts:** 3cm, 3, 3 centimetres, 3 centimeters
+- **Figure:** line graph (Height of the candle (cm) by Hours burning, scales in 1s and 3s): (0, 24), (1, 21), (2, 18), (3, 15), (4, 12) (REQUIRED)
+- **Hint:** At 0 hours it is 24 cm. At 4 hours it is 12 cm. It burns 24 − 12 = 12 cm in 4 hours. 12 ÷ 4 = 3 cm each hour.
+
+#### `s3-1chkpw0` · L2 · Read the scale
+
+- **Question:** How many books did the three classes read altogether?
+- **Answer:** 80
+- **Alts:** 80 book, 80 books
+- **Figure:** picture graph, each circle 10 books: Class A 30, Class B 35, Class C 15 (REQUIRED)
+- **Hint:** Each symbol is 10 books. Class A: 30. Class B: 35. Class C: 15. 30 + 35 + 15 = 80 books.
+
+#### `s3-1pcr4fq` · L2 · Read the scale
+
+- **Question:** In how many games did the team score more than 1 goal?
+- **Answer:** 7
+- **Alts:** 7 game, 7 games
+- **Figure:** dot plot of Goals scored in a game, 0 to 4: 2 above 0, 3 above 1, 4 above 2, 2 above 3, 1 above 4 (REQUIRED)
+- **Hint:** More than 1 goal: 2, 3 or 4 goals. 4 + 2 + 1 = 7 games.
+
+#### `s3-0t0arvx` · L2 · Read the scale
+
+- **Question:** How many years after Leo started school did he learn to swim?
+- **Answer:** 4
+- **Alts:** 4 year, 4 years
+- **Figure:** timeline 0 to 12 (Age (years)), marks every 1, numbered every 2: Started school at 5, Learnt to swim at 9, ? at 11 (position given) (REQUIRED)
+- **Hint:** Started school: 5. Learnt to swim: 9. 9 − 5 = 4 years.
+
+#### `s3-0kxq6go` · L2 · Read the scale
+
+- **Question:** How much did the plant grow from day 1 to day 5?
+- **Answer:** 6 cm
+- **Alts:** 6cm, 6, 6 centimetres, 6 centimeters
+- **Figure:** line graph (Height of the plant (cm) by Day, scales in 1s and 2s): (0, 2), (1, 4), (2, 4), (3, 6), (4, 8), (5, 10), (6, 12) (REQUIRED)
+- **Hint:** Day 1: 4 cm. Day 5: 10 cm. 10 − 4 = 6 cm.
+
+#### `s3-0rge69y` · L2 · Read the scale
+
+- **Question:** A column graph has a scale that goes up in 25s. A column stops two grid lines above 100. What value does it show?
+- **Answer:** 150
+- **Alts:** (none)
+- **Hint:** Each grid line is 25 more. 100 + 25 + 25 = 150.
+
+#### `s3-0s5anno` · L2 · Read the scale
+
+- **Question:** How many cars went past in the afternoon?
+- **Answer:** 36
+- **Alts:** 36 car, 36 cars
+- **Figure:** picture graph, each circle 8 cars: Morning 24, Afternoon 36, Evening 12 (REQUIRED)
+- **Hint:** Each symbol stands for 8 cars, and half a symbol for 4. Afternoon: 4½ symbols. 4 × 8 + 4 = 36 cars.
+
+#### `s3-1jc0zwc` · L3 · Find the rate
+
+- **Question:** The line graph shows the height of a sunflower. It keeps growing at the same rate. In which week will it be 32 cm tall?
+- **Options:** A 4 (gave the number of weeks still to go) · **B 7** (right) · C 8 (divided 32 by 4 and forgot the height at the start) · D 16 (gave how much it still has to grow after week 3) · E 28 (gave how much it grows from the start to 32 cm)
+- **Answer:** B
+- **Figure:** line graph (Height (cm) by Week, scales in 1s and 2s): (0, 4), (1, 8), (2, 12), (3, 16) (REQUIRED)
+- **Hint:** It grows 4 cm each week: 4, 8, 12, 16. After week 3 it still has 32 − 16 = 16 cm to grow. 16 ÷ 4 = 4 more weeks: week 7. So the answer is B: 7.
+
+#### `s3-0g70lr8` · L3 · Read the scale
+
+- **Question:** The picture graph shows votes for a class lunch. How many more votes did pizza get than pasta?
+- **Options:** A 2.5 (gave the difference in symbols) · B 12 (counted pizza as 5 symbols, not 5½) · **C 15** (right) · D 33 (gave the votes for pizza) · E 51 (added the votes)
+- **Answer:** C
+- **Figure:** picture graph, each circle 6 votes: Pizza 33, Pasta 18, Tacos 24 (REQUIRED)
+- **Hint:** Each symbol stands for 6 votes. Pizza: 5½ symbols = 33. Pasta: 3 symbols = 18. 33 − 18 = 15. So the answer is C: 15.
+
+#### `s3-1sx8e9d` · L3 · Read the scale
+
+- **Question:** What fraction of all the tickets were sold on Saturday?
+- **Options:** A 1/4 (used one day out of four) · B 3/10 (used 1 000 as the total) · **C 1/3** (right) · D 1/2 (compared Saturday with Friday and Sunday only) · E 2/3 (gave the fraction for the other days)
+- **Answer:** C
+- **Figure:** column graph (Tickets sold by Day, scale in 50s): Thursday 150, Friday 250, Saturday 300, Sunday 200 (REQUIRED)
+- **Hint:** Total: 150 + 250 + 300 + 200 = 900 tickets. Saturday: 300. 300/900 = 1/3. So the answer is C: 1/3.
+
+#### `s3-0sbu8cv` · L3 · Read the scale
+
+- **Question:** Ivy is 3 years older than Leo. How old was Ivy when Leo started school?
+- **Options:** A 2 (took 3 away) · B 5 (gave Leo’s age) · **C 8** (right) · D 12 (used the age when Leo learnt to swim) · E 15 (multiplied 5 by 3)
+- **Answer:** C
+- **Figure:** timeline 0 to 12 (Age (years)), marks every 1, numbered every 2: Started school at 5, Learnt to swim at 9, ? at 11 (position given) (REQUIRED)
+- **Hint:** Leo started school at 5. Ivy is 3 years older: 5 + 3 = 8. So the answer is C: 8.
+
+#### `s3-1wxmkx9` · L3 · Spot the structure
+
+- **Question:** Which of these is best shown with a line graph?
+- **Options:** A The favourite sport of each student in a class (a column graph shows how many chose each sport) · B The number of pets each student has (a dot plot shows numbers like this) · C The years when five things happened in history (a timeline shows when things happened) · **D The temperature every hour on one day** (right) · E The colours of the cars in a car park (a column graph or picture graph shows how many of each colour)
+- **Answer:** D
+- **Hint:** A line graph shows how something changes over time. The temperature changes from hour to hour. So the answer is D: The temperature every hour on one day.
+
+#### `s3-1uls8sn` · L3 · Read the scale
+
+- **Question:** Lena draws a column graph with a scale that goes up in 5s. Her largest value is 87. What is the smallest top number on the scale that fits every column?
+- **Options:** A 85 (rounded down: 87 would not fit) · B 87 (used the largest value, which is not a multiple of 5) · **C 90** (right) · D 95 (added 5 more than needed) · E 100 (rounded to the nearest hundred)
+- **Answer:** C
+- **Hint:** The scale goes 0, 5, 10, … 80, 85, 90. 85 is less than 87, so the top must be 90. So the answer is C: 90.
+
+### Unit 24 Chance experiments; probability from 0 to 1 (MA3-CHAN-01, Part A/B, Years 5–6)
+
+Summary cards: Probability from 0 to 1; Equally likely outcomes; Expected results; Observed and expected.
+
+#### `s3-1arn0s4` · L1 · Use the fraction
+
+- **Question:** A bag has 5 red and 3 green counters. One counter is taken without looking. What is the probability that it is green?
+- **Answer:** 3/8
+- **Alts:** 0.375, .375, 37.5%, 37.5 percent, 37.5 per cent, 3 in 8, three eighths, three-eighths
+- **Hint:** There are 5 + 3 = 8 counters. 3 of them are green. P(green) = 3/8.
+
+#### `s3-1o7s21i` · L1 · Use the fraction
+
+- **Question:** A fair die is rolled. What is the probability of rolling a 4?
+- **Answer:** 1/6
+- **Alts:** 1 in 6, one sixth, one-sixth, a sixth
+- **Hint:** A die has 6 equally likely numbers. One of them is 4. P(4) = 1/6.
+
+#### `s3-0d21i36` · L1 · Spot the structure
+
+- **Question:** A normal die is rolled. Is it impossible, unlikely, an even chance, likely or certain that it shows a number greater than 6?
+- **Answer:** impossible
+- **Alts:** it is impossible, it's impossible, Impossible
+- **Hint:** A die shows 1, 2, 3, 4, 5 or 6. None of them is greater than 6. So it is impossible.
+
+#### `s3-0wvudu8` · L1 · Use the fraction
+
+- **Question:** A spinner has 4 equal parts. One part is blue. What is the probability of spinning blue?
+- **Answer:** 1/4
+- **Alts:** 0.25, .25, 25%, 25 percent, 25 per cent, 1 in 4, one quarter, one-quarter, a quarter
+- **Figure:** fraction circle, 4 equal parts, 1 shaded (HELPFUL)
+- **Hint:** 1 part out of 4 equal parts is blue. P(blue) = 1/4.
+
+#### `s3-158zt6l` · L1 · Spot the structure
+
+- **Question:** Write the probability 0.75 as a fraction.
+- **Answer:** 3/4
+- **Alts:** three quarters, three-quarters
+- **Hint:** 0.75 = 75 hundredths = 75/100. 75/100 = 3/4.
+
+#### `s3-1ara80n` · L1 · Spot the structure
+
+- **Question:** Write the probability 2/5 as a percentage.
+- **Answer:** 40%
+- **Alts:** 40 percent, 40 per cent, 40
+- **Hint:** 2/5 = 4/10 = 40/100. So 2/5 = 40%.
+
+#### `s3-1k60b7e` · L1 · Spot the structure
+
+- **Question:** A bag has 1 red and 9 blue counters. One is taken without looking. Is it impossible, unlikely, an even chance, likely or certain that it is red?
+- **Answer:** unlikely
+- **Alts:** it is unlikely, it's unlikely, Unlikely, not likely
+- **Hint:** Only 1 of the 10 counters is red. It can happen, but it is much less than an even chance. So it is unlikely.
+
+#### `s3-0rbbtpe` · L1 · Spot the structure
+
+- **Question:** Which word describes a probability of ½: impossible, unlikely, even chance, likely or certain?
+- **Answer:** even chance
+- **Alts:** even, evens, 50/50, fifty-fifty, fifty fifty, 50-50, equally likely, an even chance, Even chance
+- **Hint:** ½ is halfway between 0 (impossible) and 1 (certain). So it is an even chance.
+
+#### `s3-0hhxj1m` · L2 · Use the fraction
+
+- **Question:** A box has 12 tickets numbered 1 to 12. One ticket is picked without looking. What is the probability that it is an even number?
+- **Answer:** 1/2
+- **Alts:** 0.5, .5, 50%, 50 percent, 50 per cent, 1 in 2, one half, one-half, a half, 6/12
+- **Hint:** The even numbers are 2, 4, 6, 8, 10 and 12: 6 of them. P(even) = 6/12 = 1/2.
+
+#### `s3-1krg9m4` · L2 · Expected = probability × trials
+
+- **Question:** A coin is tossed 70 times. How many heads would you expect?
+- **Answer:** 35
+- **Alts:** 35 head, 35 heads
+- **Hint:** P(head) = 1/2. Expected heads: 1/2 × 70 = 35.
+
+#### `s3-185ra5d` · L2 · Expected = probability × trials
+
+- **Question:** A fair die is rolled 120 times. How many times would you expect a number less than 3?
+- **Answer:** 40
+- **Alts:** 40 time, 40 times
+- **Hint:** Numbers less than 3: 1 and 2, so P = 2/6 = 1/3. 1/3 × 120 = 40 times.
+
+#### `s3-1ucg90a` · L2 · Use the complement
+
+- **Question:** A spinner has 10 equal parts: 3 red, 4 blue and 3 green. What is the probability of NOT spinning blue?
+- **Answer:** 3/5
+- **Alts:** 0.6, .6, 60%, 60 percent, 60 per cent, 3 in 5, three fifths, three-fifths, 6/10
+- **Hint:** Parts that are not blue: 3 red + 3 green = 6. P(not blue) = 6/10 = 3/5.
+
+#### `s3-0t07zbf` · L2 · Expected = probability × trials
+
+- **Question:** Kai rolled a fair die 60 times and got 13 sixes. How many more sixes is that than expected?
+- **Answer:** 3
+- **Alts:** 3 six, 3 sixes
+- **Hint:** Expected sixes: 1/6 × 60 = 10. Observed: 13. 13 − 10 = 3 more.
+
+#### `s3-0cmu2qf` · L2 · Use the complement
+
+- **Question:** A bag has only red and blue marbles. The probability of taking a red marble is 0.3. What is the probability of taking a blue marble?
+- **Answer:** 0.7
+- **Alts:** 7/10, .7, 70%, 70 percent, 70 per cent, 7 in 10, seven tenths, seven-tenths
+- **Hint:** The two probabilities add to 1. 1 − 0.3 = 0.7.
+
+#### `s3-0i51mc8` · L2 · Use the fraction
+
+- **Question:** A bag holds 20 counters. The probability of taking a yellow counter is 1/4. How many yellow counters are in the bag?
+- **Answer:** 5
+- **Alts:** 5 counter, 5 counters
+- **Hint:** 1/4 of 20 = 20 ÷ 4 = 5 yellow counters.
+
+#### `s3-0ckkx0b` · L2 · Use the fraction
+
+- **Question:** A spinner landed on red 18 times in 50 spins. What fraction of the spins landed on red? Write it in simplest form.
+- **Answer:** 9/25
+- **Alts:** 0.36, .36, 36%, 36 percent, 36 per cent, 9 in 25
+- **Hint:** Red: 18 out of 50 spins = 18/50. Divide the top and bottom by 2: 9/25.
+
+#### `s3-1ob2238` · L3 · Expected = probability × trials
+
+- **Question:** A spinner has 8 equal parts: 3 red, 4 blue and 1 yellow. It is spun 200 times. How many times would you expect it NOT to land on blue?
+- **Options:** A 4 (gave the number of parts that are not blue) · B 25 (used the yellow part only) · C 75 (used the red parts only) · **D 100** (right) · E 150 (used 3/4 for "not blue")
+- **Answer:** D
+- **Hint:** Not blue: 3 red + 1 yellow = 4 of the 8 parts. P(not blue) = 4/8 = 1/2. 1/2 × 200 = 100. So the answer is D: 100.
+
+#### `s3-0aqpb4y` · L3 · Expected = probability × trials
+
+- **Question:** Mia rolls a fair die 90 times and gets 12 fives. How many fewer fives is that than expected?
+- **Options:** A 78 (took 12 away from 90) · B 15 (gave the expected number) · C 12 (gave the number she got) · D 6 (used 1/5 for a five: 18 − 12) · **E 3** (right)
+- **Answer:** E
+- **Hint:** Expected fives: 1/6 × 90 = 15. She got 12. 15 − 12 = 3 fewer. So the answer is E: 3.
+
+#### `s3-1fn36j1` · L3 · Bar model
+
+- **Question:** A bag has 4 red, 6 blue and some green marbles. The probability of taking a green marble is 1/3. How many green marbles are there?
+- **Options:** **A 5** (right) · B 10 (gave the red and blue marbles) · C 15 (gave the total number of marbles) · D 20 (doubled 10) · E 30 (multiplied 10 by 3)
+- **Answer:** A
+- **Hint:** Red and blue: 4 + 6 = 10 marbles, which is 2/3 of the bag. 1/3 of the bag is 10 ÷ 2 = 5. So there are 5 green marbles. So the answer is A: 5.
+
+#### `s3-10lnrnp` · L3 · Use the fraction
+
+- **Question:** Which event is the most likely?
+- **Options:** A Rolling a 5 or a 6 on a fair die (compared the numbers 5 and 6 with the others) · **B Taking a blue marble from a bag of 2 blue and 3 white** (right) · C Spinning red when 3 of 8 equal parts are red (thought 3 red parts is more than 2 blue marbles) · D A 35% chance of rain (chose the largest number) · E Picking a multiple of 4 from the numbers 1 to 10 (counted 4 and 8 and forgot to divide by 10)
+- **Answer:** B
+- **Hint:** Write each as a decimal: 1/3 ≈ 0.33, 3/8 = 0.375, 2/5 = 0.4, 35% = 0.35, 2/10 = 0.2. The largest is 0.4: the blue marble. So the answer is B: Taking a blue marble from a bag of 2 blue and 3 white.
+
+#### `s3-0gscjs7` · L3 · Use the complement
+
+- **Question:** The probability of rain tomorrow is 0.35. What is the probability that it does not rain, as a percentage?
+- **Options:** A 0.65% (wrote the decimal 0.65 with a % sign) · B 6.5% (moved the decimal point only one place) · C 35% (gave the chance of rain) · **D 65%** (right) · E 135% (added 1 instead of taking away from 1)
+- **Answer:** D
+- **Hint:** P(no rain) = 1 − 0.35 = 0.65. 0.65 = 65%. So the answer is D: 65%.
+
+#### `s3-1s5ts1s` · L3 · Working backwards
+
+- **Question:** Lucas wants a bag where the probability of taking a red counter is 1/4. He has 5 red counters. How many counters that are not red must he put in the bag?
+- **Options:** A 4 (used the 4 from 1/4) · B 10 (thought 1/4 means 1 red for every 2 others) · **C 15** (right) · D 20 (gave the total number of counters) · E 25 (multiplied 5 by 5)
+- **Answer:** C
+- **Hint:** Red is 1/4 of the bag, so the bag has 4 × 5 = 20 counters. Not red: 20 − 5 = 15. So the answer is C: 15.
 

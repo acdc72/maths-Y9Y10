@@ -3,6 +3,48 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-14 — Phase 3b-3: Stage 3 course, units 17–24, s3 visible — PR #39, branch `feature/stage3-3b3`
+
+- **Units 17–24 of `s3`** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`; docs/courses-design.md
+  4.4): area of rectangles (cm², m², hectares), area of parallelograms and triangles, prisms, pyramids and nets, volume
+  and capacity (1 cm³ = 1 mL in unit 20's Summary), mass, 12- and 24-hour time and timetables, graphs with scales, line
+  graphs and timelines, and chance (one-step experiments only). 176 new questions (528 in all), every L3 multiple choice
+  with 5 options from real mistakes. Keys of units 17–24: A 8, B 8, C 14, D 9, E 9; all 144: A 27, B 27, C 36, D 27,
+  E 27 (22 to 36 each). Units 1–16 are byte-identical to main, and their keys did not move. Six new strategy tags from the
+  map (32 in all).
+- **Figures** (existing types only, 40 new): quad 4, tri 1, rtri 2, squares 1, rectilinear 1, net 5, solid 3, jug 1,
+  dial 1, clock 1, timetable tables 3, column 3, picture 4, dotplot 2, line 4, timeline 3, fraction 1. Figure gaps
+  (3b-3), written in words: a spinner with several colours, a pyramid as a solid, a balance scale (and the known
+  protractor gap).
+- **Marking, s3 only** (`docs/marking-3b3.md`): new course setting `strictMeasures` (ha, m³, kL and t read as units; a
+  bare number right only in the answer's own unit); a question field `clock: 24` / `clock: 12` (24-hour forms such as
+  1740 and "17:40 hours" for one, am/pm forms for the other); the "%" rule made two-way (a value right only through a
+  form of its own kind: "3/8%" and "37.5" wrong for 3/8, "37.5%" right). Generated alts for the rest (the other unit
+  of the family unless the question names one, durations, probabilities as fraction, decimal, "%" and "1 in n", chance
+  words, half symbols). Year 9, s4 and s2: marking-diff 0 changes, and all 47 355 Year 9, s4 and s2 forms are marked
+  exactly as by main's page.
+- **s3 visible:** `ready: true`. The picker shows Year 9, Years 7–8, Years 3–4 and Years 5–6 (wrapping at 320 px,
+  nothing cut off), and s3 syncs and counts in the daily goal like s2. No change to `firestore.rules`. Tests that
+  expected s3 hidden now check it visible and check Year 9, s4 and s2 as before; with `--live` before the merge they
+  check main's hidden s3.
+- **Tests:** `sympy_s3_bank.py` 45/45 and `s3-bank.test.js` 47/47 (both also with `S3_BASE_REF` = a synthetic
+  after-merge commit); `s3_ui.py` 144/144; `figure_labels_ui.py` 93/93 (every new s3 figure, both fonts). The
+  Phase 2b-2 suite treats a net's face letters as names (a "which face" answer is one of them). Screenshots of every
+  unit 17–24 figure at 320 px, light and dark, in tests/output (not committed).
+- **Review fixes (PR #39):** no question text, answer, option, key or hint changed.
+  - The train timetable (unit 22 L3) fits the 246 px figure box of a 320 px card (241 px; it was 280). Its columns are
+    "A", "B", "C" under one "Train" heading, with narrower cells. These are two new optional `freqtable` fields, `group`
+    (a heading over every column but the first) and `compact` (cells padded 10 px instead of 16 px). A table without
+    them is drawn as before.
+  - New suite `table_fit_ui.py`: every table figure in every course and fixture fits its figure box at 320 px, light
+    and dark (y9 2, s4 11, s2 8, s3 3; the fixtures have none). Only the train timetable failed it before the fix.
+  - Unit 23 L1 "… first camp. How old was he?" has its own copy of the timeline without `pos: true`, so its alt text
+    says only "An event marked ? is on the line."; the other two questions keep `pos: true`.
+  - Alts: "tons" and "ton" for the truck's unit (unit 21); "3.5 symbols", "3 1/2 symbols" and "3 and a half symbols"
+    for the picture-graph symbol count (unit 23).
+- **After PR #38's merge:** `python tests/run-all.py --live` passed 75/75 (main `c31522f`); local on main 74/74.
+  This branch: full local run 75 of 75 suites passed (74 plus the new `table_fit_ui.py`).
+
 ## 2026-12-14 — Phase 2b-5: timeline figure (engine only) — PR #38, branch `feature/figures-2b5`
 
 - **New figure type `timeline`** (`docs/figures-2b5.md`): a horizontal line with an arrowhead at the right, a tick

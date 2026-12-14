@@ -35,7 +35,7 @@ with sync_playwright() as p:
                 if not has:  # --live tests main, which has no course layer yet
                     ok(True, 'this page has no course layer yet (main before Phase 0b): nothing to check'); break
             # Phase 0b checks on a Year 9 only app: s4 is switched off on this page only (tests/s4_ui.py tests it)
-            pg.evaluate("(COURSES.find(c=>c.id==='s4')||{}).ready=false;(COURSES.find(c=>c.id==='s2')||{}).ready=false;renderHome()")   # Phase 3a-3: s2 too (tests/s2_ui.py tests it)
+            pg.evaluate("(COURSES.find(c=>c.id==='s4')||{}).ready=false;(COURSES.find(c=>c.id==='s2')||{}).ready=false;(COURSES.find(c=>c.id==='s3')||{}).ready=false;renderHome()")   # Phase 3a-3: s2 too (tests/s2_ui.py tests it); Phase 3b-3: s3 (tests/s3_ui.py)
             s = pg.evaluate(STATE)
             ok(not s['chips'] and s['h1'] == 'Year 9 Maths Review' and s['title'] == 'Year 9 Maths Review' and s['logo'] == '📐 Year 9 Review',
                f'{tag}: one ready course: no picker, same title, heading and logo')

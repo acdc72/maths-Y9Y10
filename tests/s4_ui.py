@@ -92,8 +92,9 @@ with sync_playwright() as p:
             s = pg.evaluate(STATE)
             # Phase 3a-3: Years 3–4 (s2) is offered after them once it is ready; Year 9 and Years 7–8 are unchanged
             s2r = pg.evaluate("!!(COURSES.find(c=>c.id==='s2')||{}).ready"); more = [('s2', 'Years 3–4', 'false')] if s2r else []
+            s3r = pg.evaluate("!!(COURSES.find(c=>c.id==='s3')||{}).ready"); more += [('s3', 'Years 5–6', 'false')] if s3r else []   # Phase 3b-3
             ok([(c['id'], c['t'], c['on']) for c in s['chips']] == [('y9', 'Year 9', 'true'), ('s4', 'Years 7–8', 'false')] + more and all(c['r'] <= w for c in s['chips']) and not s['scroll'],
-               f'{tag}: the picker shows Year 9 (pressed) and Years 7–8' + (' and Years 3–4' if s2r else '') + ', on screen, no sideways scroll')
+               f'{tag}: the picker shows Year 9 (pressed) and Years 7–8' + (' and Years 3–4' if s2r else '') + (' and Years 5–6' if s3r else '') + ', on screen, no sideways scroll')
             ok(s['h1'] == 'Year 9 Maths Review' and not s['groups'] and s['ability'] > 0 and s['greet'] == 'Hi there! Tap a chapter to review and practise.', f'{tag}: Year 9 home as before (no year heading, ability test card, "Tap a chapter …")')
             y9cards = s['cards']
             if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-picker.png'))
