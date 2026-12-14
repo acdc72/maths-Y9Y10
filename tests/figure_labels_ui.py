@@ -243,6 +243,7 @@ FAULT_TREE = r"""((id)=>{""" + INK_JS + r"""const svg=document.querySelector('#g
 FXG = "{id:'fxg',title:'Fixture Figures 2',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b2.js',version:'test',unitWord:'units'}"
 FXH = "{id:'fxh',title:'Fixture Figures 3',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b3.js',version:'test',unitWord:'units'}"
 FXI = "{id:'fxi',title:'Fixture Figures 4',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b4.js',version:'test',unitWord:'units'}"
+FXJ = "{id:'fxj',title:'Fixture Figures 5',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/fx-figures-2b5.js',version:'test',unitWord:'units'}"
 # Phase 2b-3 grid maps (docs/figures-2b3.md), with browser font metrics: for every mark label, its gap to every other text
 # (at least 8), its distance from the route (at least 8), and whether it is in its own cell or on a pointer from its dot
 GRIDMAP = r"""(()=>{""" + INK_JS + r"""
@@ -398,6 +399,21 @@ def course_checks(pg, tag=''):
         back_to_y9(pg)
     else:
         okt(True, 'Phase 2b-4: this page has no ruler, jug or dial figures yet (main before Phase 2b-4): nothing to check')
+    # Phase 2b-5 (docs/figures-2b5.md): every timeline of the TEST-ONLY fixture course tests/fixtures/fx-figures-2b5.js
+    # under the same rules: no label on another label, the line, a tick, a dot or a leader; every text inside the viewBox.
+    # On --live before Phase 2b-5 there is nothing to check.
+    if pg.evaluate("typeof figTimeline==='function'"):
+        pg.evaluate(f"COURSES.push({FXJ});switchCourse('fxj')"); pg.wait_for_function("ACTIVE.id==='fxj'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_2b5 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig).length")
+        m5 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('fxj-')]; o5 = [f for f in pg.evaluate(OWN) if f['id'].startswith('fxj-')]
+        bad5 = [(f['id'], m) for f in m5 + o5 for m in f['bad']]
+        for i, m in bad5: print(f'  {i}: {m}')
+        okt(n_2b5 >= 10 and len(m5) == n_2b5 and len(o5) == n_2b5 and not bad5,
+           f'Phase 2b-5: every fixture timeline ({len(m5)} of {n_2b5}, {sum(f["n"] for f in m5)} labels) has no label on another label, the line, a tick, a dot or a leader' + (f' — {len(bad5)} problems' if bad5 else ''))
+        MEAS['fxj' + tag] = geo_checks(pg, 'fxj-', okt, 'Phase 2b-5 fixture')
+        back_to_y9(pg)
+    else:
+        okt(True, 'Phase 2b-5: this page has no timeline yet (main before Phase 2b-5): nothing to check')
     # Phase 3a-1 and 3a-2 (docs/courses-design.md 3): every figure of the Stage 2 course (s2, not ready: opened here as the
     # tests open the fixture courses; number lines, fraction models, grid maps, angles, clocks, polygons and squares) under
     # the Phase 2b rules: no label on another label, a line, a tick, a dot or the axis; every text inside the viewBox. On

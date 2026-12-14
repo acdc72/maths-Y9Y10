@@ -3,6 +3,24 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-14 — Phase 2b-5: timeline figure (engine only) — PR #38, branch `feature/figures-2b5`
+
+- **New figure type `timeline`** (`docs/figures-2b5.md`): a horizontal line with an arrowhead at the right, a tick
+  every `step`, numbers every `every` (the engine takes 2, 4, 5, 10… times it when numbers would come closer than 8
+  units in a wide font), an optional `unit` under the right end, and 1–6 events, each a dot with a leader to its label
+  (or "?"). Labels go above and below in turn, move to a second level when they would crowd, and a search moves earlier
+  labels so a later one fits; a timeline that cannot be laid out is not drawn. The alt text gives each named event's
+  time, says a "?" is "on the line" (or, with `pos: true`, which mark it is on), and never gives a computed answer.
+- **No question changes.** No course content, ID, version or marking changes. Every existing figure (501: Year 9, the
+  bank, s4, s2, s3 and the fixtures `fxf`–`fxi`) is drawn byte for byte as main draws it, in both layouts.
+- **Fixture course `fxj`** (`tests/fixtures/fx-figures-2b5.js`, test only), written with its answers by
+  `node tests/make-fx-figures-2b5.js --write`: 11 questions (L1 3, L2 5, L3 3 multiple choice).
+- **After PR #37's merge:** `python tests/run-all.py --live` passed 73/73 (main `9cf1dbf`).
+- **Tests:** new `figures-2b5.test.js` 67/67 (17 deliberate faults) and `figures_2b5_ui.py` 60/60 (320 px, iPhone,
+  iPad, laptop, light and dark); `figure_labels_ui.py` measures every `fxj` figure in the page's font and in DejaVu Sans
+  (91/91). Both new suites run from main's copy with `--live` (before the merge: "nothing to check"). Full local run: 74 of 74
+  suites passed (72 on main plus the 2 new ones).
+
 ## 2026-12-14 — Phase 3b-2: Stage 3 course, units 9–16 (hidden) — PR #37, branch `feature/stage3-3b2`
 
 - **Units 9–16 of `s3`** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`; docs/courses-design.md
