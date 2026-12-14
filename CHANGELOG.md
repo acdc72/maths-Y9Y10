@@ -3,6 +3,31 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-15 — Picker order and topics by year — PR #41, branch `fix/picker-order-year-groups`
+
+- **Picker order** (UI only, no content change): the course picker and the Parent view's course chips show the courses
+  youngest first, Years 3–4, Years 5–6, Years 7–8, Year 9 (`PICK_ORDER` in `index.html`; `readyCourses()` sorts by it).
+  `COURSES` keeps its order, so Year 9 is still the start-up course; each account's saved course and sync are unchanged
+  (the rest of the script is main's, byte for byte).
+- **Topics by year** on the home page of a course whose units have `part` (s2, s3), headings in the order part A, A/B, B:
+  - s2: "Year 3 topics" units 1, 4, 6, 9, 14; "Years 3–4 topics" units 11, 13, 15–23; "Year 4 topics" units 2, 3, 5,
+    7, 8, 10, 12.
+  - s3: "Year 5 topics" units 1, 3, 5, 7, 10, 12, 17; "Years 5–6 topics" units 14, 15, 16, 19–24; "Year 6 topics"
+    units 2, 4, 6, 8, 9, 11, 13, 18.
+  Unit-number order inside each group, "Unit N" kept, no empty heading; the per-card year line is gone (and its unused
+  `.card-year` style). Year 9 and s4 render as before. The app has no "next unit" suggestion, so nothing else follows
+  the order.
+- **Tests:** new `tests/picker-order.test.js` (in run-all): order in the picker and the Parent view, `COURSES` order,
+  start-up and saved course for s2, s3, s4, switching saves the course, the grouping, code = main elsewhere, 5
+  deliberate faults. `s2_ui.py` and `s3_ui.py` check the headings, their order, the units under each (from `part`), no
+  empty heading, no year line, nothing cut off at 320 px light and dark, and the picker order; `s4_ui.py`,
+  `s2-bank.test.js`, `s3-bank.test.js` expect the new order. `y9_pixels_ui.py`: the one change is that, when main's page
+  shows the chips in another order, this page's `PICK_ORDER` is set to main's order before the screenshots (so the rest
+  of Year 9 is still compared pixel for pixel), and a new check per device shows the only picker change is the order
+  (main's chips, each with the same text, width and height). `python tests/run-all.py` 77 of 77 suites. Screenshots of the picker and of the s2 and s3 home
+  pages at 320 px, light and dark: tests/output/ (not committed).
+- Docs: README (picker), CLAUDE.md (picker order rule), docs/courses-design.md Part 5, tests/README.md.
+
 ## 2026-12-15 — Tables fit with wider fonts too — PR #40, branch `chore/table-fit-fonts`
 
 - **Wider fonts** (no question, answer, option, alt or key change): `tests/table_fit_ui.py` now runs every check twice,
