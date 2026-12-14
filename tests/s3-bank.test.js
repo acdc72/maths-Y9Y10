@@ -182,6 +182,23 @@ const want = (r, w) => w === "unit" ? r === "unit" : (r === "right") === w;
 const fbad = typed.flatMap(q => forms(q).filter(([f, w]) => !want(app.markAnswer(f, q), w)).map(([f, w]) => `${q.id} "${f}" ${app.markAnswer(f, q)}, wanted ${w}`));
 const nForms = typed.reduce((n, q) => n + forms(q).length, 0);
 ok(nForms > 600 && !fbad.length, `student forms: ${nForms} forms of all ${typed.length} typed questions marked as expected (4 307, 4,307; −5, -5, –5, negative 5, minus 5, and 5 wrong; .5 and 0.50; 25%, 25 percent, 25 per cent, 25, and 0.25 or 0.25% wrong; $5.75, 5.75; the rounded value only; "<answer>%" wrong; another unit "Check the unit.")` + (fbad.length ? " — " + fbad.slice(0, 4).join("; ") : ""));
+// PR #37 last alts (alts only, no marker change): [question text, right forms, wrong forms]
+const LAST = [
+  ["In which quadrant is the point (−5, 7)?", ["2", "quadrant 2", "quadrant two", "the 2nd quadrant", "the second quadrant", "2nd quadrant", "second"], ["3", "third", "first"]],
+  ["Use the grid. Which point is at (6, 3)?", ["point B", "Point B", "B"], ["point C", "C"]],
+  ["Use the grid. Which point is at (3, −2)?", ["point B", "Point B", "B"], ["point C", "F"]],
+  ["Use the grid. Which point is 3 units right of point D and 2 units up?", ["point E", "Point E"], ["point C"]],
+  ["Use the grid. Which point is in the third quadrant?", ["point C", "Point C"], ["point A"]],
+  ["A triangle has exactly two equal sides. What type of triangle is it?", ["isoceles", "isoceles triangle", "an isoceles triangle"], ["scalene"]],
+  ["A triangle has angles of 90°, 45° and 45°. What type of triangle is it, by its sides?", ["isoceles", "isoceles triangle", "an isoceles triangle"], ["scalene"]],
+  ["A shape slides 3 squares to the right without turning. What is this transformation called?", ["translated"], ["reflected", "rotated"]],
+  ["A shape is flipped over a line to make its mirror image. What is this transformation called?", ["reflected"], ["translated", "rotated"]],
+  ["A square is cut along one of its diagonals. What two shapes are made?", ["two right angled triangles", "2 right angled triangles", "two right-angled triangles",
+    "2 isosceles triangles", "two isosceles triangles", "2 right-angled isosceles triangles"], ["squares", "rectangles"]],
+  ["Which is longest: 0.8 m, 85 cm or 790 mm?", ["0.85 m", "0.85m", "850 mm", "850mm"], ["0.8 m", "790 mm"]]];
+const lBad = LAST.flatMap(([t, r, w]) => { const q = typed.find(x => x.q === t); if (!q) return [`missing: ${t}`];
+  return [...r.map(f => [f, true]), ...w.map(f => [f, false])].filter(([f, want]) => (app.markAnswer(f, q) === "right") !== want).map(([f, want]) => `${t.slice(0, 30)} "${f}" ${app.markAnswer(f, q)}, wanted ${want}`); });
+ok(!lBad.length, `student forms (PR #37 last alts): ${LAST.reduce((n, x) => n + x[1].length + x[2].length, 0)} forms: "2", "quadrant two", "the 2nd quadrant" right and "3" wrong for the second quadrant; "point B" right and "point C" wrong when B is the answer; "isoceles"; "translated", "reflected"; two right-angled or isosceles triangles; 0.85 m and 850 mm for 85 cm` + (lBad.length ? " — " + lBad.slice(0, 4).join("; ") : ""));
 // strict units now also for s3 (from its ID prefix); Year 9 and s4 still without
 const sq = typed.find(q => / L$/.test(q.a));
 ok(sq && app.markAnswer(sq.a.replace(" L", " mL"), sq) === "unit" && app.markAnswer(sq.a.replace(" L", " m"), sq) === "unit" && app.markAnswer(sq.a, sq) === "right",

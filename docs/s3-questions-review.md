@@ -1873,7 +1873,7 @@ Summary cards: Reading coordinates; Moving a point; Shapes on a grid.
 
 - **Question:** Use the grid. Which point is at (6, 3)?
 - **Answer:** B
-- **Alts:** (none)
+- **Alts:** point B, Point B
 - **Figure:** grid (REQUIRED)
 - **Hint:** Go 6 across, then 3 up. The point there is B.
 
@@ -1963,7 +1963,7 @@ Summary cards: Reading coordinates; Moving a point; Shapes on a grid.
 
 - **Question:** Use the grid. Which point is 3 units right of point D and 2 units up?
 - **Answer:** E
-- **Alts:** (none)
+- **Alts:** point E, Point E
 - **Figure:** grid (REQUIRED)
 - **Hint:** D is at (1, 2). 3 right and 2 up: (4, 4). The point at (4, 4) is E.
 
@@ -2041,7 +2041,7 @@ Summary cards: Four quadrants; Moving across an axis; Reflecting in an axis.
 
 - **Question:** Use the grid. Which point is at (3, −2)?
 - **Answer:** B
-- **Alts:** (none)
+- **Alts:** point B, Point B
 - **Figure:** grid (REQUIRED)
 - **Hint:** Go 3 right, then 2 down. The point there is B.
 
@@ -2057,7 +2057,7 @@ Summary cards: Four quadrants; Moving across an axis; Reflecting in an axis.
 
 - **Question:** In which quadrant is the point (−5, 7)?
 - **Answer:** second
-- **Alts:** 2nd, second quadrant, the second quadrant, 2nd quadrant
+- **Alts:** 2nd, second quadrant, the second quadrant, 2nd quadrant, 2, quadrant 2, quadrant two, the 2nd quadrant
 - **Hint:** x is negative (left) and y is positive (up). Top left is the second quadrant.
 
 #### `s3-1huakct` · L1 · Number line
@@ -2122,7 +2122,7 @@ Summary cards: Four quadrants; Moving across an axis; Reflecting in an axis.
 
 - **Question:** Use the grid. Which point is in the third quadrant?
 - **Answer:** C
-- **Alts:** (none)
+- **Alts:** point C, Point C
 - **Figure:** grid (REQUIRED)
 - **Hint:** The third quadrant is bottom left: x negative, y negative. Only C(−2, −3) is there.
 
@@ -2299,7 +2299,7 @@ Summary cards: Metric units; Converting lengths; Perimeter; Shapes with missing 
 
 - **Question:** Which is longest: 0.8 m, 85 cm or 790 mm?
 - **Answer:** 85 cm
-- **Alts:** 85cm, 85 centimetres, 85 centimeters
+- **Alts:** 85cm, 85 centimetres, 85 centimeters, 0.85 m, 0.85m, 850 mm, 850mm
 - **Hint:** Change them all to centimetres. 0.8 m = 80 cm and 790 mm = 79 cm. 85 cm is the longest.
 
 #### `s3-0wd7nr1` · L2 · Work step by step
@@ -2536,7 +2536,7 @@ Summary cards: Triangles; Quadrilaterals; Line symmetry; Transformations.
 
 - **Question:** A triangle has exactly two equal sides. What type of triangle is it?
 - **Answer:** isosceles
-- **Alts:** isosceles triangle, an isosceles triangle
+- **Alts:** isosceles triangle, an isosceles triangle, isoceles, isoceles triangle, an isoceles triangle
 - **Hint:** Exactly two equal sides: isosceles.
 
 #### `s3-03lnwu5` · L1 · Spot the structure
@@ -2557,14 +2557,14 @@ Summary cards: Triangles; Quadrilaterals; Line symmetry; Transformations.
 
 - **Question:** A shape slides 3 squares to the right without turning. What is this transformation called?
 - **Answer:** translation
-- **Alts:** a translation, translate, slide, a slide
+- **Alts:** a translation, translate, slide, a slide, translated
 - **Hint:** A slide with no turning is a translation.
 
 #### `s3-1oqa38c` · L1 · Visualise
 
 - **Question:** A shape is flipped over a line to make its mirror image. What is this transformation called?
 - **Answer:** reflection
-- **Alts:** a reflection, reflect, flip, a flip
+- **Alts:** a reflection, reflect, flip, a flip, reflected
 - **Hint:** Flipping over a line is a reflection.
 
 #### `s3-19j7s0y` · L1 · Visualise
@@ -2593,7 +2593,7 @@ Summary cards: Triangles; Quadrilaterals; Line symmetry; Transformations.
 
 - **Question:** A triangle has angles of 90°, 45° and 45°. What type of triangle is it, by its sides?
 - **Answer:** isosceles
-- **Alts:** isosceles triangle, right isosceles, right-angled isosceles, right angled isosceles
+- **Alts:** isosceles triangle, right isosceles, right-angled isosceles, right angled isosceles, isoceles, isoceles triangle, an isoceles triangle
 - **Hint:** Two equal angles (45° and 45°) means two equal sides. So it is isosceles.
 
 #### `s3-19dphth` · L2 · Visualise
@@ -2624,7 +2624,7 @@ Summary cards: Triangles; Quadrilaterals; Line symmetry; Transformations.
 
 - **Question:** A square is cut along one of its diagonals. What two shapes are made?
 - **Answer:** triangles
-- **Alts:** 2 triangles, two triangles, right-angled triangles, isosceles triangles, two right-angled triangles, 2 right-angled triangles
+- **Alts:** 2 triangles, two triangles, right-angled triangles, isosceles triangles, two right-angled triangles, 2 right-angled triangles, two right angled triangles, 2 right angled triangles, 2 isosceles triangles, two isosceles triangles, 2 right-angled isosceles triangles
 - **Hint:** A diagonal joins opposite corners. It cuts the square into 2 triangles (right-angled and isosceles).
 
 #### `s3-086z2ku` · L2 · Visualise

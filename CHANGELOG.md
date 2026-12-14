@@ -23,6 +23,14 @@ before the branch workflow in `CLAUDE.md` was adopted.
   2 rectilinear shapes; 10 `angpoint` figures with given sizes, drawn to scale; 2 polygons, 2 `squares` figures, a grid
   map. No figure gaps. No protractor figure: unit 15 uses angpoint with given sizes; protractor reading is a known gap.
 - **New strategy tag:** "Benchmark fractions" (26 in all).
+- **Last alts (owner review):** alts only (no question, answer, option, key, hint or figure change; no marker change;
+  no ID changes). The quadrant question takes "2", "quadrant 2", "quadrant two", "the 2nd quadrant" (with the existing
+  "the second quadrant", "2nd quadrant"); the four "Which point…?" questions take "point X" and "Point X"; both
+  isosceles answers take "isoceles", "isoceles triangle", "an isoceles triangle"; the translation and reflection
+  questions take "translated" and "reflected" (no typed answer is a rotation, so "rotated" fits none); the square cut
+  along a diagonal takes two right angled / right-angled / isosceles triangles; "Which is longest" takes "0.85 m",
+  "0.85m", "850 mm", "850mm". Test-only wrong forms: "3" for the quadrant question, "point C" where B is the answer.
+  Cross-check collisions stay 0. `s3-bank.test.js` adds a check of these 54 forms (40/40).
 - **Tests:** `sympy_s3_bank.py` 42/42 (key spread per phase and over 96, units 1–8 unchanged, grid and angle rules; new
   faults: an unknown angle labelled with its size, a grid point labelled with its coordinates, a changed unit 1–8
   question), `s3-bank.test.js` 39/39 (the same, with origin/main and with a synthetic after-merge commit), `s3_ui.py`

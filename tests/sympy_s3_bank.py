@@ -1083,7 +1083,7 @@ card('▭', 'Shapes on a grid', 'Corners of a rectangle line up in pairs.',
      'mixing the numbers and writing D(4, 1). Check: D must line up with A and with C.')
 Q('L1', 'Use the grid. What are the coordinates of point A?', (2, 5), kind='coord', strat='Draw a diagram', fig=P1F,
   h='A is 2 across from O and 5 up.\nAcross first, then up: (2, 5).')
-Q('L1', 'Use the grid. Which point is at (6, 3)?', 'B', kind='word', wrong=['F', 'A', 'E'], strat='Draw a diagram', fig=P1F,
+Q('L1', 'Use the grid. Which point is at (6, 3)?', 'B', kind='word', accept=['point B', 'Point B'], wrong=['F', 'A', 'E', 'point C'], strat='Draw a diagram', fig=P1F,
   h='Go 6 across, then 3 up.\nThe point there is B.')
 Q('L1', 'Use the grid. What is the x-coordinate of point C?', 4, strat='Draw a diagram', fig=P1F, h='The x-coordinate is how far across.\nC is 4 across.\nSo it is 4.')
 Q('L1', 'Use the grid. What is the y-coordinate of point D?', 2, strat='Draw a diagram', fig=P1F, h='The y-coordinate is how far up.\nD is 2 up.\nSo it is 2.')
@@ -1108,7 +1108,7 @@ Q('L2', 'Point M is halfway between (2, 3) and (8, 3). What are the coordinates 
   h='Both points have y = 3, so M does too.\nHalfway from 2 to 8 is 5.\nSo M is (5, 3).')
 Q('L2', 'Kai starts at (1, 2). He moves 4 units right and then 3 units up. Where is he now?', (5, 5), kind='coord', strat='Work step by step',
   h='Right 4: x = 1 + 4 = 5.\nUp 3: y = 2 + 3 = 5.\nSo (5, 5).')
-Q('L2', 'Use the grid. Which point is 3 units right of point D and 2 units up?', 'E', kind='word', wrong=['C', 'F', 'A'], strat='Draw a diagram', fig=P1F,
+Q('L2', 'Use the grid. Which point is 3 units right of point D and 2 units up?', 'E', kind='word', accept=['point E', 'Point E'], wrong=['C', 'F', 'A'], strat='Draw a diagram', fig=P1F,
   h='D is at (1, 2).\n3 right and 2 up: (4, 4).\nThe point at (4, 4) is E.')
 Q('L2', 'Square PQRS has corners P(2, 1), Q(5, 1) and R(5, 4). What are the coordinates of S?', (2, 4), kind='coord', strat='Draw a diagram',
   h='S is above P, so x = 2.\nS is level with R, so y = 4.\nSo S is (2, 4).')
@@ -1160,11 +1160,12 @@ card('🪞', 'Reflecting in an axis', 'A reflection in an axis changes the sign 
      'changing both signs. That is a half turn about O, not a reflection.')
 Q('L1', 'Use the grid. Write the coordinates of point A.', (-3, 2), kind='coord', strat='Draw a diagram', fig=P3F,
   h='A is 3 left of O and 2 up.\nLeft is negative: (−3, 2).')
-Q('L1', 'Use the grid. Which point is at (3, −2)?', 'B', kind='word', wrong=['F', 'E', 'D'], strat='Draw a diagram', fig=P3F,
+Q('L1', 'Use the grid. Which point is at (3, −2)?', 'B', kind='word', accept=['point B', 'Point B'], wrong=['F', 'E', 'D', 'point C'], strat='Draw a diagram', fig=P3F,
   h='Go 3 right, then 2 down.\nThe point there is B.')
 Q('L1', 'Use the grid. What is the y-coordinate of point C?', -3, strat='Draw a diagram', fig=P3F, h='C is 3 below the x-axis.\nBelow is negative.\nSo the y-coordinate is −3.')
-Q('L1', 'In which quadrant is the point (−5, 7)?', 'second', kind='word', accept=['2nd', 'second quadrant', 'the second quadrant', '2nd quadrant'],
-  wrong=['first', 'third', 'fourth'], strat='Spot the structure', h='x is negative (left) and y is positive (up).\nTop left is the second quadrant.')
+Q('L1', 'In which quadrant is the point (−5, 7)?', 'second', kind='word', accept=['2nd', 'second quadrant', 'the second quadrant', '2nd quadrant',
+          '2', 'quadrant 2', 'quadrant two', 'the 2nd quadrant'],   # PR #37 last alts
+  wrong=['first', 'third', 'fourth', '3'], strat='Spot the structure', h='x is negative (left) and y is positive (up).\nTop left is the second quadrant.')
 Q('L1', 'Point P is at (2, 3). It moves 5 units down. What are its new coordinates?', (2, -2), kind='coord', strat='Number line',
   h='Down changes only y: 3 − 5 = −2.\nSo (2, −2).')
 Q('L1', 'Point Q is at (−1, 4). It moves 3 units to the right. What are its new coordinates?', (2, 4), kind='coord', strat='Number line',
@@ -1179,7 +1180,7 @@ Q('L2', 'Point R is at (−2, −3). It moves 6 units right and then 4 units up.
   h='Right 6: −2 + 6 = 4.\nUp 4: −3 + 4 = 1.\nSo (4, 1).')
 Q('L2', 'The point (5, −2) is reflected in the x-axis. What are the coordinates of its image?', (5, 2), kind='coord', strat='Visualise',
   h='A reflection in the x-axis keeps x and changes the sign of y.\n−2 becomes 2.\nSo (5, 2).')
-Q('L2', 'Use the grid. Which point is in the third quadrant?', 'C', kind='word', wrong=['A', 'E', 'F'], strat='Spot the structure', fig=P3F,
+Q('L2', 'Use the grid. Which point is in the third quadrant?', 'C', kind='word', accept=['point C', 'Point C'], wrong=['A', 'E', 'F'], strat='Spot the structure', fig=P3F,
   h='The third quadrant is bottom left: x negative, y negative.\nOnly C(−2, −3) is there.')
 Q('L2', 'A rectangle has corners at (−3, 1), (2, 1) and (2, −2). What are the coordinates of the fourth corner?', (-3, -2), kind='coord', strat='Draw a diagram',
   h='The fourth corner lines up with (−3, 1), so x = −3.\nIt lines up with (2, −2), so y = −2.\nSo (−3, −2).')
@@ -1259,7 +1260,7 @@ Q('L2', 'Hana runs 4 laps of a 400 m track and then 750 m more. How many kilomet
   h=f'4 × 400 = {G(1600)} m.\n{G(1600)} + 750 = {G(2350)} m.\n{G(2350)} m = 2.35 km.')
 Q('L2', 'A plank is 2 m long. Arjun cuts off 65 cm and then 48 cm. How many centimetres of the plank are left?', 200 - 65 - 48, kind='meas', u='cm', strat='Convert units first',
   h='2 m = 200 cm.\n65 + 48 = 113 cm cut off.\n200 − 113 = 87 cm.')
-Q('L2', 'Which is longest: 0.8 m, 85 cm or 790 mm?', '85 cm', kind='word', accept=['85cm', '85 centimetres', '85 centimeters'], wrong=['0.8 m', '790 mm'],
+Q('L2', 'Which is longest: 0.8 m, 85 cm or 790 mm?', '85 cm', kind='word', accept=['85cm', '85 centimetres', '85 centimeters', '0.85 m', '0.85m', '850 mm', '850mm'], wrong=['0.8 m', '790 mm'],
   strat='Convert units first', h='Change them all to centimetres.\n0.8 m = 80 cm and 790 mm = 79 cm.\n85 cm is the longest.')
 po = 2 * (120 + 45) // 5
 Q('L2', 'A rectangular paddock is 120 m long and 45 m wide. Fence posts go all the way round it, 5 m apart. How many posts are there?', po, strat='Work step by step', noun=('post', 'posts'),
@@ -1391,16 +1392,16 @@ card('🔄', 'Transformations', 'Translate (slide), reflect (flip), rotate (turn
      'mixing up a reflection and a rotation. A reflection makes a mirror image; a rotation only turns.')
 Q('L1', 'A triangle has all three sides equal. What type of triangle is it?', 'equilateral', kind='word', accept=['equilateral triangle', 'an equilateral triangle'],
   wrong=['isosceles', 'scalene'], strat='Spot the structure', h='Three equal sides: equilateral.')
-Q('L1', 'A triangle has exactly two equal sides. What type of triangle is it?', 'isosceles', kind='word', accept=['isosceles triangle', 'an isosceles triangle'],
+Q('L1', 'A triangle has exactly two equal sides. What type of triangle is it?', 'isosceles', kind='word', accept=['isosceles triangle', 'an isosceles triangle', 'isoceles', 'isoceles triangle', 'an isoceles triangle'],
   wrong=['equilateral', 'scalene'], strat='Spot the structure', h='Exactly two equal sides: isosceles.')
 Q('L1', 'Which quadrilateral has 4 equal sides and 4 right angles?', 'square', kind='word', accept=['a square'], wrong=['rhombus', 'rectangle'],
   strat='Spot the structure', h='4 equal sides and 4 right angles: a square.')
 Q('L1', 'How many lines of symmetry does a rectangle that is not a square have?', 2, strat='Visualise', noun=('line', 'lines'),
   h='One line down the middle and one across the middle.\nThe diagonals are not lines of symmetry.\nSo 2 lines.')
 Q('L1', 'A shape slides 3 squares to the right without turning. What is this transformation called?', 'translation', kind='word',
-  accept=['a translation', 'translate', 'slide', 'a slide'], wrong=['reflection', 'rotation'], strat='Visualise', h='A slide with no turning is a translation.')
+  accept=['a translation', 'translate', 'slide', 'a slide', 'translated'], wrong=['reflection', 'rotation'], strat='Visualise', h='A slide with no turning is a translation.')
 Q('L1', 'A shape is flipped over a line to make its mirror image. What is this transformation called?', 'reflection', kind='word',
-  accept=['a reflection', 'reflect', 'flip', 'a flip'], wrong=['translation', 'rotation'], strat='Visualise', h='Flipping over a line is a reflection.')
+  accept=['a reflection', 'reflect', 'flip', 'a flip', 'reflected'], wrong=['translation', 'rotation'], strat='Visualise', h='Flipping over a line is a reflection.')
 Q('L1', 'How many lines of symmetry does this regular hexagon have?', 6, strat='Visualise', noun=('line', 'lines'),
   fig={'t': 'polygon', 'need': 'H', 'regular': 6}, h='A regular polygon has as many lines of symmetry as sides.\nA hexagon has 6 sides.\nSo 6 lines.')
 Q('L1', 'Which quadrilateral has exactly one pair of parallel sides?', 'trapezium', kind='word', accept=['a trapezium'], wrong=['parallelogram', 'rhombus'],
@@ -1408,7 +1409,7 @@ Q('L1', 'Which quadrilateral has exactly one pair of parallel sides?', 'trapeziu
 Q('L2', 'A triangle has sides of 5 cm, 7 cm and 9 cm. What type of triangle is it, by its sides?', 'scalene', kind='word', accept=['scalene triangle', 'a scalene triangle'],
   wrong=['isosceles', 'equilateral'], strat='Spot the structure', h='No two sides are equal.\nSo it is scalene.')
 Q('L2', 'A triangle has angles of 90°, 45° and 45°. What type of triangle is it, by its sides?', 'isosceles', kind='word',
-  accept=['isosceles triangle', 'right isosceles', 'right-angled isosceles', 'right angled isosceles'], wrong=['scalene', 'equilateral'],
+  accept=['isosceles triangle', 'right isosceles', 'right-angled isosceles', 'right angled isosceles', 'isoceles', 'isoceles triangle', 'an isoceles triangle'], wrong=['scalene', 'equilateral'],
   strat='Spot the structure', h='Two equal angles (45° and 45°) means two equal sides.\nSo it is isosceles.')
 REF = SQ(8, 5, [['........', '.##.....', '.###....', '.#......', '........']], line={'x': 4})
 Q('L2', 'The shaded shape is reflected in the dashed line. How many squares do the shape and its reflection cover together?', 2 * 6, strat='Visualise', noun=('square', 'squares'),
@@ -1420,7 +1421,8 @@ KITE = {'t': 'polygon', 'need': 'R', 'pts': [[0, 0], [3, 4], [0, 9], [-3, 4]], '
 Q('L2', 'How many lines of symmetry does this kite have?', 1, strat='Visualise', noun=('line', 'lines'), fig=KITE,
   h='The kite folds onto itself only along the line from its top corner to its bottom corner.\nSo 1 line.')
 Q('L2', 'A square is cut along one of its diagonals. What two shapes are made?', 'triangles', kind='word',
-  accept=['2 triangles', 'two triangles', 'right-angled triangles', 'isosceles triangles', 'two right-angled triangles', '2 right-angled triangles'],
+  accept=['2 triangles', 'two triangles', 'right-angled triangles', 'isosceles triangles', 'two right-angled triangles', '2 right-angled triangles',
+          'two right angled triangles', '2 right angled triangles', '2 isosceles triangles', 'two isosceles triangles', '2 right-angled isosceles triangles'],
   wrong=['squares', 'rectangles'], strat='Visualise', h='A diagonal joins opposite corners.\nIt cuts the square into 2 triangles (right-angled and isosceles).')
 Q('L2', 'How many degrees does a shape turn in a half turn?', 180, kind='angle', strat='Visualise', h='A full turn is 360°.\nHalf of 360° is 180°.')
 Q('L2', 'Which quadrilateral has 4 equal sides but no right angles?', 'rhombus', kind='word', accept=['a rhombus'], wrong=['square', 'kite'],
