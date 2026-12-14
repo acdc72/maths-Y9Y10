@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Tables fit with wider fonts too, branch `chore/table-fit-fonts`
+## 2026-12-15 — Tables fit with wider fonts too — PR #40, branch `chore/table-fit-fonts`
 
 - **Wider fonts** (no question, answer, option, alt or key change): `tests/table_fit_ui.py` now runs every check twice,
   in the page's font and with every table in DejaVu Sans (as `figure_labels_ui.py` does), light and dark at 320 px,
