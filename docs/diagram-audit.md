@@ -1212,3 +1212,26 @@ first opened (`16-14o3ouw`, and the Node suite also on the C1 card). `figure_lab
 **Font check (report only).** `figure_labels_ui.py --font Arial` draws every label in Arial: no problem in any step 4
 figure; 6 problems in 6 step 3b “Use the graph” grids (`11-0hqurv7`, `11-0lyct16`, `11-1f3rd77`, `17-018i56q`,
 `17-0q1ok37`, `17-19nysdo`), each the top y-axis number touching a thin line (`path.fa`). Listed under “later” in 5.2.
+
+### 5.13 Stage 3 coordinate grids (Phase 3b-2, owner decision 2026-12-14)
+
+The sketch rule (5.9) asks for a sketch when the answer is a coordinate. Stage 3 units 12 and 13 (coordinates in the
+first quadrant and in all four quadrants) teach reading a point's coordinates off a grid, which a sketch cannot show.
+The repo owner chose a Stage 3 exception, like the "Use the graph" rule (5.10):
+
+- **In s3 only**, a question that says "Use the grid" and asks for a point's coordinates, one coordinate, the point at
+  given coordinates, or a count of points has a numbered grid: `t: "grid"`, `read: true` (every whole number on its
+  tick, with its halo), `need: "R"` (REQUIRED).
+- Every point is labelled with **its letter only**, never its coordinates; the alt text lists the range and the point
+  letters. A question that names a point (which point is at (6, 3)?) may have that letter as its answer: the letters
+  are data, like the labels of a multiple-choice figure.
+- The four-quadrant grids run from −4 to 4 on both axes (30 units a step), so the tick numbers keep clear of each other
+  and of O; every point is at least one unit from both axes.
+- Year 9 and s4 keep the sketch rule unchanged. `tests/sympy_s3_bank.py` and `tests/s3-bank.test.js` check that every
+  s3 grid is a REQUIRED "Use the grid" figure with letter-only labels; a grid point labelled with its coordinates is
+  a deliberate fault in both.
+- **Label check.** `figure_labels_ui.py` measures every s3 figure in the page's font and in DejaVu Sans. In DejaVu Sans
+  a two-character tick number ("−3") is about 4 units wider than the engine's estimate, so a light grid line cut round
+  it ends under the number's 3.5-unit halo (about 1.9 units from the ink). The tick numbers are drawn after the grid
+  lines, so the halo covers that end. For s3 only (`MEASURE_S3`), a light grid line drawn before a tick number must stay
+  at least 1 unit clear of its ink; every other line keeps the full halo, and Year 9, s4 and s2 are measured as before.

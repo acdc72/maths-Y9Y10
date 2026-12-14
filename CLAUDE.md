@@ -68,6 +68,11 @@
   tick numbers), not a numbered grid. Numbered grids are for distance, area,
   perimeter and gradient. On a numbered grid, tick numbers keep at least one
   character width from every point label. See docs/diagram-audit.md 5.9.
+  Stage 3 exception (owner decision, Phase 3b-2, docs/diagram-audit.md 5.13): in s3
+  only, a question that says "Use the grid" and asks for a point's coordinates
+  (or a coordinate) has a numbered grid (`read: true`, REQUIRED), like "Use the
+  graph"; every point on it is labelled with its letter only, never its
+  coordinates.
 - Graphs (parabolas and lines on the grid figure, docs/diagram-audit.md 5.10):
   a numbered grid only when the question says "Use the graph" and the answer
   is a number or a list of x-values (that figure is REQUIRED); every other
@@ -129,9 +134,13 @@
   --write` (it also writes the s3 version and docs/s3-questions-review.md), which imports the s2 and s4 helpers and
   leaves s2 and s4 byte-identical. 24 units from the map (3b-1 = 1–8, 3b-2 = 9–16, 3b-3 = 17–24); s3 stays hidden
   (`ready: false`) until 3b-3. Every L3 is multiple choice with 5 options from real mistakes, each letter the key 5 to
-  14 times across the 48 L3 questions of units 1–8; U+202F thousands separator. A percentage answer's question says
-  "as a percentage"; a "Round …" question's unrounded value is a wrong form. Every s3 check passes with the base
-  ref (`S3_BASE_REF`) before and after a merge.
+  14 times across the 48 L3 questions of each phase (and 14 to 24 times across units 1–16; a later phase never moves an
+  earlier unit's key: place_keys places the earlier units first); U+202F thousands separator. A percentage answer's
+  question says "as a percentage"; a "Round …" question's unrounded value is a wrong form. A later phase leaves every
+  earlier unit byte-identical to main (checked against the base ref). No protractor figure: unit 15 uses `angpoint`
+  with given sizes, each angle drawn to scale (within 1°), the unknown labelled with a letter or "?" and never its size
+  (protractor reading is a known gap). Every s3 check passes with the base ref (`S3_BASE_REF`) before and after a
+  merge.
 - Grid and square figures (docs/figures-2b3.md): `gridmap` and `squares`. A grid map names cells: columns A, B, C…
   from the left along the bottom, rows 1, 2, 3… from the bottom up; every mark and route vertex at its cell centre, every
   route step horizontal or vertical, the compass outside the grid. `squares` rows are `.` empty, `#` full, and a half

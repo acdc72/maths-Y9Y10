@@ -3,6 +3,40 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-14 — Phase 3b-2: Stage 3 course, units 9–16 (hidden) — PR #37, branch `feature/stage3-3b2`
+
+- **Units 9–16 of `s3`** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`; docs/courses-design.md
+  4.3): order of operations, comparing and adding fractions, related denominators and fractions of amounts,
+  coordinates (first quadrant, four quadrants), length, perimeter and metric units, angles, shapes and transformations.
+  176 new questions (352 in all), every L3 multiple choice with 5 options from real mistakes (keys of units 9–16:
+  A 11, B 7, C 14, D 6, E 10; all 96: A 19, B 19, C 22, D 18, E 18), 3–4 Summary cards a unit. The map rows were checked
+  (number, title, outcome, part, strand: all match; the map's Year column says "Years 5–6" on every row, so the year
+  comes from the part, as in 3b-1).
+- **Units 1–8 byte-identical** to main (`e1cd887`): their keys are placed first, on their own; both s3 suites compare
+  them with the base ref.
+- **Still hidden** (`ready: false`). Nothing else in the app changes; Year 9, s4 and s2 are unchanged.
+- **Marking:** no change. Angles (120°, 120, 120 degrees, 120 deg), points ((3, −2), (3,-2), 3, -2; the swapped point
+  wrong) and mixed numbers (1 2/9, 1 and 2/9) are handled with alts; "°" does not clash with `strictUnits` or
+  `strictPercent`.
+- **Figures:** 35 new, existing types only: a fraction bar; 18 numbered "Use the grid" coordinate grids (owner decision:
+  a Stage 3 exception to the sketch rule, letter-only point labels, docs/diagram-audit.md 5.13, CLAUDE.md); 2 rulers,
+  2 rectilinear shapes; 10 `angpoint` figures with given sizes, drawn to scale; 2 polygons, 2 `squares` figures, a grid
+  map. No figure gaps. No protractor figure: unit 15 uses angpoint with given sizes; protractor reading is a known gap.
+- **New strategy tag:** "Benchmark fractions" (26 in all).
+- **Last alts (owner review):** alts only (no question, answer, option, key, hint or figure change; no marker change;
+  no ID changes). The quadrant question takes "2", "quadrant 2", "quadrant two", "the 2nd quadrant" (with the existing
+  "the second quadrant", "2nd quadrant"); the four "Which point…?" questions take "point X" and "Point X"; both
+  isosceles answers take "isoceles", "isoceles triangle", "an isoceles triangle"; the translation and reflection
+  questions take "translated" and "reflected" (no typed answer is a rotation, so "rotated" fits none); the square cut
+  along a diagonal takes two right angled / right-angled / isosceles triangles; "Which is longest" takes "0.85 m",
+  "0.85m", "850 mm", "850mm". Test-only wrong forms: "3" for the quadrant question, "point C" where B is the answer.
+  Cross-check collisions stay 0. `s3-bank.test.js` adds a check of these 54 forms (40/40).
+- **Tests:** `sympy_s3_bank.py` 42/42 (key spread per phase and over 96, units 1–8 unchanged, grid and angle rules; new
+  faults: an unknown angle labelled with its size, a grid point labelled with its coordinates, a changed unit 1–8
+  question), `s3-bank.test.js` 39/39 (the same, with origin/main and with a synthetic after-merge commit), `s3_ui.py`
+  136/136 (16 unit cards). `figure_labels_ui.py` measures s3 with `MEASURE_S3` (a light grid line may end under a tick
+  number's halo, 1 unit clear of its ink; 5.13). figures-2b4 allows its new kinds in s3.
+
 ## 2026-12-14 — Phase 3b-1: Stage 3 course, units 1–8 (hidden) — PR #36, branch `feature/stage3-3b1`
 
 - **New course `s3`, "Years 5–6 Review"** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`;

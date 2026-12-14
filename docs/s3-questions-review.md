@@ -1,6 +1,6 @@
 # Stage 3 (Years 5–6) questions — review list
 
-Branch `feature/stage3-3b1` (Phase 3b-1, units 1–8). This file lists every question of the s3 course for the repo owner
+Branch `feature/stage3-3b2` (Phase 3b-1, units 1–8; Phase 3b-2, units 9–16). This file lists every question of the s3 course for the repo owner
 to solve by hand. Everything below the "generated" line is written by `python tests/sympy_s3_bank.py --write`; edit
 the generator, never that part.
 
@@ -12,12 +12,18 @@ the generator, never that part.
 - **Phase 3b-1:** units 1–8 (Number and algebra: numbers of any size and rounding, integers, decimals to 3 places,
   fractions, decimals and percentages, adding and subtracting, decimal problems, factors, multiples and primes, and
   multiplying and dividing larger numbers and decimals). All 24 unit numbers and titles are fixed now (the table
-  below), so a unit's number never changes. Phase 3b-2 builds units 9–16 and Phase 3b-3 units 17–24.
+  below), so a unit's number never changes.
+- **Phase 3b-2:** units 9–16 (order of operations and number sentences, comparing and adding fractions, related
+  denominators and fractions of amounts, coordinates in the first quadrant and in all four quadrants, length,
+  perimeter and metric units, angles, and shapes and transformations). Units 1–8 are byte-identical to main.
+  Phase 3b-3 builds units 17–24.
 - **Parts and years:** each unit has the map's part: A = Year 5, B = Year 6, A/B = Years 5–6 (shown on the unit card).
   The map's check notes are followed: percentages are in unit 4 (Part B: benchmark percentages such as 10%, 25% and 50%, and
   their use for discounts); unit 7 (Part A) multiplies at most 4 digits by 1 digit or 2–3 digits by 2 digits (no
   4-digit × 2-digit); in unit 8 every division by a 2-digit number is solved without a calculator by halving or
-  doubling both numbers (or by simplifying first), and the worked hint shows it.
+  doubling both numbers (or by simplifying first), and the worked hint shows it. Unit 10's L3 compares non-unit
+  fractions (a Part B skill, allowed at L3 by the check note); unit 16 classifies shapes and their symmetry (Part A)
+  and transforms, cuts and rearranges them (Part B).
 - **Hidden.** s3 is `ready: false` until Phase 3b-3: it is not in the course picker and cannot be opened, synced or
   counted in the daily goal. Only the tests open it, by setting `ready` in their own page.
 
@@ -30,9 +36,10 @@ the generator, never that part.
   4,060,012 are all right.
 - **Levels:** 8 L1 (school level), 8 L2 (two-step) and 6 L3 (OC level) a unit; a practice set is 6 L1 + 5 L2 + 4 L3.
   Every L3 question is multiple choice with 5 different options: the right one and four real mistakes (each shown with
-  its reason below). Each letter A–E is the key 5 to 14 times across the 48 L3 questions.
-- **Strategy tags:** the s2 list, plus the map's two new unit strategies "Lowest common multiple" (unit 7) and
-  "Simplify before calculating" (unit 8).
+  its reason below). Each letter A–E is the key 5 to 14 times across the 48 L3 questions of each phase (and 14 to 24
+  times across all 96); the keys of units 1–8 never move.
+- **Strategy tags:** the s2 list, plus the map's three new unit strategies "Lowest common multiple" (unit 7),
+  "Simplify before calculating" (unit 8) and "Benchmark fractions" (unit 10).
 - **Summary cards:** 3 or 4 a unit, each with a worked example and a common mistake.
 
 ## Answer forms (typed questions)
@@ -50,12 +57,23 @@ the generator, never that part.
 - Money takes $5.75 and 5.75 (whole dollars also $12.00). A measure takes its unit or the bare number; another unit is
   "Check the unit." (strict units, as in s2).
 - A rounding question ("Round … to the nearest …") accepts only the rounded value: the unrounded number is wrong.
+- A mixed number is written 1 2/9; "1 and 2/9" is right too. A question that says "Write it as a mixed number" gives
+  "3/2" or "1.5" the reply "Give it as a mixed number." (`form: "mixed"`).
+- An angle is written 120°; "120", "120 °", "120 degrees" and "120 deg" are right; "120%" is wrong and "120 cm" gets
+  "Check the unit.".
+- A point is written (3, −2); "(3,-2)", "(3 , -2)" and "3, -2" are right; the swapped "(−2, 3)" is wrong.
 
 ## Figures
 
 Existing types only: three number lines (unit 2, from −5 to 5; unit 3, two zoomed lines in hundredths) and one hundred
-grid (`squares`, unit 4). No figure type is missing for units 1–8 (no figure gaps). The protractor figure the later
-units need (unit 15, Angles) is to be decided before Phase 3b-2.
+grid (`squares`, unit 4) in units 1–8. Units 9–16: a fraction bar (unit 10); 18 numbered coordinate grids (units 12
+and 13: the Stage 3 "Use the grid" exception, docs/diagram-audit.md 5.13, REQUIRED, every point labelled with its letter
+only); two rulers and two rectilinear shapes (unit 14); ten angles at a point (`angpoint`, unit 15); two polygons, two
+`squares` figures and a grid map (unit 16). No figure gaps.
+
+No protractor figure. Unit 15 uses angpoint with given sizes; protractor reading is a known gap. Every angle is drawn
+to scale (within 1°); a given angle is labelled with its size; the unknown with a letter or "?", never its size, and
+the answer is not in the figure or its alt text.
 
 <!-- generated by tests/sympy_s3_bank.py --write: everything below this line -->
 
@@ -71,14 +89,14 @@ units need (unit 15, Angles) is to be decided before Phase 3b-2.
 | 6 | Decimals and problem solving | MA3-AR-01 | B | Year 6 | 3b-1 | yes |
 | 7 | Factors, multiples, primes; written methods | MA3-MR-01 | A | Year 5 | 3b-1 | yes |
 | 8 | Larger numbers and decimals (multiplying and dividing) | MA3-MR-01 | B | Year 6 | 3b-1 | yes |
-| 9 | Number sentences; order of operations | MA3-MR-02 | B | Year 6 | 3b-2 | no |
-| 10 | Comparing; same-denominator addition | MA3-RQF-01 | A | Year 5 | 3b-2 | no |
-| 11 | Related denominators; fraction of a quantity | MA3-RQF-01, MA3-RQF-02 | B | Year 6 | 3b-2 | no |
-| 12 | Coordinates (first quadrant) | MA3-GM-01 | A | Year 5 | 3b-2 | no |
-| 13 | Coordinates (four quadrants) | MA3-GM-01 | B | Year 6 | 3b-2 | no |
-| 14 | Length, perimeter and metric units | MA3-GM-02 | A/B | Years 5–6 | 3b-2 | no |
-| 15 | Angles | MA3-GM-03 | A/B | Years 5–6 | 3b-2 | no |
-| 16 | Properties and transformations | MA3-2DS-01 | A/B | Years 5–6 | 3b-2 | no |
+| 9 | Number sentences; order of operations | MA3-MR-02 | B | Year 6 | 3b-2 | yes |
+| 10 | Comparing; same-denominator addition | MA3-RQF-01 | A | Year 5 | 3b-2 | yes |
+| 11 | Related denominators; fraction of a quantity | MA3-RQF-01, MA3-RQF-02 | B | Year 6 | 3b-2 | yes |
+| 12 | Coordinates (first quadrant) | MA3-GM-01 | A | Year 5 | 3b-2 | yes |
+| 13 | Coordinates (four quadrants) | MA3-GM-01 | B | Year 6 | 3b-2 | yes |
+| 14 | Length, perimeter and metric units | MA3-GM-02 | A/B | Years 5–6 | 3b-2 | yes |
+| 15 | Angles | MA3-GM-03 | A/B | Years 5–6 | 3b-2 | yes |
+| 16 | Properties and transformations | MA3-2DS-01 | A/B | Years 5–6 | 3b-2 | yes |
 | 17 | Area of rectangles | MA3-2DS-02 | A | Year 5 | 3b-3 | no |
 | 18 | Area of parallelograms and triangles | MA3-2DS-03 | B | Year 6 | 3b-3 | no |
 | 19 | Prisms, pyramids and nets | MA3-3DS-01 | A/B | Years 5–6 | 3b-3 | no |
@@ -90,11 +108,11 @@ units need (unit 15, Angles) is to be decided before Phase 3b-2.
 
 ## Questions
 
-176 questions in 8 units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the
+352 questions in 16 units (8 L1, 8 L2, 6 L3 each). Every answer, alt and option below was computed from the
 question's numbers in tests/sympy_s3_bank.py and parsed back to the same value. Every L3 question is multiple choice;
 the key is in bold and each wrong option shows the mistake it comes from.
 
-L3 keys: A 8, B 12, C 8, D 12, E 8.
+L3 keys: A 19, B 19, C 22, D 18, E 18 (units 1–8: A 8, B 12, C 8, D 12, E 8; units 9–16: A 11, B 7, C 14, D 6, E 10).
 
 ### Unit 1 Numbers of any size; rounding (MA3-RN-01, Part A, Year 5)
 
@@ -1363,4 +1381,1306 @@ Summary cards: × and ÷ by 10, 100, 1 000; Simplify before dividing; 4 digits
 - **Options:** A 8 (gave the remainder) · B 102 (worked out one day only) · **C 408** (right) · D 409 (rounded up, but the last crate is not full) · E 9 800 (gave the number of bottles)
 - **Answer:** C
 - **Hint:** 2 450 × 4 = 9 800 bottles. Halve both twice: 9 800 ÷ 24 → 2 450 ÷ 6 = 408 remainder 2. Halving changes the remainder, so find it from the original numbers. 24 × 408 = 9 792, so 8 bottles are left over. Only full crates count: 408. So the answer is C: 408.
+
+### Unit 9 Number sentences; order of operations (MA3-MR-02, Part B, Year 6)
+
+Summary cards: Order of operations; Finding the unknown; Guess and check.
+
+#### `s3-1bk4ap5` · L1 · Work step by step
+
+- **Question:** What is 6 + 4 × 5?
+- **Answer:** 26
+- **Alts:** (none)
+- **Hint:** Multiply first: 4 × 5 = 20. 6 + 20 = 26.
+
+#### `s3-1htecxy` · L1 · Work step by step
+
+- **Question:** What is (6 + 4) × 5?
+- **Answer:** 50
+- **Alts:** (none)
+- **Hint:** Brackets first: 6 + 4 = 10. 10 × 5 = 50.
+
+#### `s3-0d5odwx` · L1 · Work step by step
+
+- **Question:** What is 30 − 15 ÷ 3?
+- **Answer:** 25
+- **Alts:** (none)
+- **Hint:** Divide first: 15 ÷ 3 = 5. 30 − 5 = 25.
+
+#### `s3-1lrpi2q` · L1 · Work step by step
+
+- **Question:** What is 18 ÷ 3 × 2?
+- **Answer:** 12
+- **Alts:** (none)
+- **Hint:** × and ÷ go from left to right. 18 ÷ 3 = 6, then 6 × 2 = 12.
+
+#### `s3-1czgg5q` · L1 · Working backwards
+
+- **Question:** What number goes in the box? ☐ + 27 = 63
+- **Answer:** 36
+- **Alts:** (none)
+- **Hint:** Undo + 27 with − 27. 63 − 27 = 36.
+
+#### `s3-1o46qxl` · L1 · Working backwards
+
+- **Question:** What number goes in the box? 8 × ☐ = 104
+- **Answer:** 13
+- **Alts:** (none)
+- **Hint:** Undo × 8 with ÷ 8. 104 ÷ 8 = 13.
+
+#### `s3-1tlxtpn` · L1 · Work step by step
+
+- **Question:** What is 50 − 6 × 7 + 3?
+- **Answer:** 11
+- **Alts:** (none)
+- **Hint:** Multiply first: 6 × 7 = 42. Then left to right: 50 − 42 = 8, and 8 + 3 = 11.
+
+#### `s3-05db0qk` · L1 · Work step by step
+
+- **Question:** What is 7 × (12 − 4)?
+- **Answer:** 56
+- **Alts:** (none)
+- **Hint:** Brackets first: 12 − 4 = 8. 7 × 8 = 56.
+
+#### `s3-15vqe8j` · L2 · Work step by step
+
+- **Question:** What is 4 × 9 − 24 ÷ 6?
+- **Answer:** 32
+- **Alts:** (none)
+- **Hint:** 4 × 9 = 36 and 24 ÷ 6 = 4. 36 − 4 = 32.
+
+#### `s3-1t6o6ky` · L2 · Work step by step
+
+- **Question:** What is (45 − 9) ÷ (2 + 4)?
+- **Answer:** 6
+- **Alts:** (none)
+- **Hint:** Both brackets first: 45 − 9 = 36 and 2 + 4 = 6. 36 ÷ 6 = 6.
+
+#### `s3-00gokg5` · L2 · Balance reasoning
+
+- **Question:** What number goes in the box? ☐ ÷ 6 = 14 + 3
+- **Answer:** 102
+- **Alts:** (none)
+- **Hint:** The right side is 14 + 3 = 17. Undo ÷ 6 with × 6: 17 × 6 = 102.
+
+#### `s3-13fcvw2` · L2 · Working backwards
+
+- **Question:** What number goes in the box? 5 × ☐ − 8 = 52
+- **Answer:** 12
+- **Alts:** (none)
+- **Hint:** Undo − 8: 52 + 8 = 60. Undo × 5: 60 ÷ 5 = 12.
+
+#### `s3-11mk7xx` · L2 · Write an equation
+
+- **Question:** Ravi buys 3 packs of 6 pens and gives away 7 pens. How many pens does he have left?
+- **Answer:** 11
+- **Alts:** 11 pen, 11 pens
+- **Hint:** Number sentence: 3 × 6 − 7. 3 × 6 = 18, and 18 − 7 = 11.
+
+#### `s3-0re2c63` · L2 · Work step by step
+
+- **Question:** What is 100 − (8 + 7) × 4?
+- **Answer:** 40
+- **Alts:** (none)
+- **Hint:** Brackets: 8 + 7 = 15. Multiply: 15 × 4 = 60. 100 − 60 = 40.
+
+#### `s3-1efgpum` · L2 · Guess and check
+
+- **Question:** The same whole number goes in all three boxes: ☐ × ☐ + ☐ = 30. What is the number?
+- **Answer:** 5
+- **Alts:** (none)
+- **Hint:** Try 4: 4 × 4 + 4 = 20, too small. Try 5: 5 × 5 + 5 = 30. ✓ So the number is 5.
+
+#### `s3-04s3c2n` · L2 · Work step by step
+
+- **Question:** What is 72 ÷ (3 × 4) + 9?
+- **Answer:** 15
+- **Alts:** (none)
+- **Hint:** Brackets: 3 × 4 = 12. 72 ÷ 12 = 6, and 6 + 9 = 15.
+
+#### `s3-04nse6q` · L3 · Work step by step
+
+- **Question:** What is 48 ÷ (6 − 2) × 3 + 1?
+- **Options:** A 3 (ignored the brackets) · B 5 (multiplied 4 × 3 before dividing (÷ and × go left to right)) · C 36 (forgot to add 1) · **D 37** (right) · E 48 (added 3 + 1 before multiplying)
+- **Answer:** D
+- **Hint:** Brackets: 6 − 2 = 4. Left to right: 48 ÷ 4 = 12, then 12 × 3 = 36. 36 + 1 = 37. So the answer is D: 37.
+
+#### `s3-1ms3fb5` · L3 · Guess and check
+
+- **Question:** Where do the brackets go so that 3 + 5 × 4 − 2 = 30?
+- **Options:** **A (3 + 5) × 4 − 2** (right) · B 3 + 5 × (4 − 2) (this gives 13) · C (3 + 5 × 4) − 2 (this gives 21, the same as with no brackets) · D (3 + 5) × (4 − 2) (this gives 16) · E 3 + (5 × 4 − 2) (this gives 21)
+- **Answer:** A
+- **Hint:** Try each one. (3 + 5) × 4 − 2 = 8 × 4 − 2 = 32 − 2 = 30. So the answer is A: (3 + 5) × 4 − 2.
+
+#### `s3-1hm0eog` · L3 · Working backwards
+
+- **Question:** Mia thinks of a number. She multiplies it by 4, then subtracts 9, and gets 35. What is her number?
+- **Options:** A 6.5 (subtracted 9 instead of adding it back) · **B 11** (right) · C 26 (subtracted 9 again and stopped) · D 44 (undid the − 9 but forgot to divide by 4) · E 149 (did the steps forwards instead of undoing them)
+- **Answer:** B
+- **Hint:** Undo the steps in reverse order. Undo − 9: 35 + 9 = 44. Undo × 4: 44 ÷ 4 = 11. So the answer is B: 11.
+
+#### `s3-0s6kt61` · L3 · Guess and check
+
+- **Question:** Two whole numbers add to 23 and multiply to 132. What is the larger number?
+- **Options:** A 11 (gave the smaller number) · **B 12** (right) · C 13 (stopped at 13 and 10, whose product 130 is close but not 132) · D 23 (gave the sum) · E 132 (gave the product)
+- **Answer:** B
+- **Hint:** Try pairs that add to 23. 13 × 10 = 130, close. 12 × 11 = 132. ✓ The larger number is 12. So the answer is B: 12.
+
+#### `s3-03zn7n9` · L3 · Write an equation
+
+- **Question:** Each shape stands for a number. ▲ + ▲ + ■ = 26 and ■ = ▲ + 2. What number is ■?
+- **Options:** A 6 (shared 24 among 4 shapes instead of 3) · B 8 (found ▲, not ■) · **C 10** (right) · D 13 (halved 26 without using ■ = ▲ + 2) · E 24 (took away the 2 but did not share)
+- **Answer:** C
+- **Hint:** Swap ■ for ▲ + 2: ▲ + ▲ + ▲ + 2 = 26. So 3 lots of ▲ make 24, and ▲ = 8. ■ = 8 + 2 = 10. So the answer is C: 10.
+
+#### `s3-0mpy8dt` · L3 · Spot the structure
+
+- **Question:** Which of these is equal to 6 × 15?
+- **Options:** A 6 × 10 + 5 (multiplied only the 10 by 6 (65)) · B 6 + 10 × 5 (this is 6 + 50 = 56) · C 6 × 10 × 5 (multiplied by 10 and by 5 (300)) · D 6 × 10 + 15 (added 15 instead of 6 × 5 (75)) · **E 6 × 10 + 6 × 5** (right)
+- **Answer:** E
+- **Hint:** Split 15 into 10 + 5. 6 × 15 = 6 × 10 + 6 × 5 = 60 + 30 = 90. So the answer is E: 6 × 10 + 6 × 5.
+
+### Unit 10 Comparing; same-denominator addition (MA3-RQF-01, Part A, Year 5)
+
+Summary cards: Comparing fractions; Benchmark fractions; Adding with the same denominator; More than one whole.
+
+#### `s3-1tlyjmf` · L1 · Spot the structure
+
+- **Question:** Which is larger, 3/8 or 5/8?
+- **Answer:** 5/8
+- **Alts:** five eighths, five-eighths
+- **Hint:** Both are eighths. 5 parts is more than 3 parts. So 5/8 is larger.
+
+#### `s3-0cqb1j0` · L1 · Draw a diagram
+
+- **Question:** Which is smaller, 1/5 or 1/3?
+- **Answer:** 1/5
+- **Alts:** one fifth, one-fifth, a fifth
+- **Hint:** Fifths are smaller than thirds: the whole is cut into more parts. So 1/5 is smaller.
+
+#### `s3-1t89lis` · L1 · Spot the structure
+
+- **Question:** What is 2/7 + 3/7?
+- **Answer:** 5/7
+- **Alts:** (none)
+- **Hint:** Same denominator: add the numerators. 2 + 3 = 5, so 5/7.
+
+#### `s3-0yv7mw5` · L1 · Spot the structure
+
+- **Question:** What is 7/9 − 2/9?
+- **Answer:** 5/9
+- **Alts:** (none)
+- **Hint:** Same denominator: subtract the numerators. 7 − 2 = 5, so 5/9.
+
+#### `s3-02u5lwo` · L1 · Spot the structure
+
+- **Question:** What is 3/10 + 4/10?
+- **Answer:** 7/10
+- **Alts:** seven tenths, seven-tenths
+- **Hint:** Add the numerators: 3 + 4 = 7. So 7/10.
+
+#### `s3-1qie8eo` · L1 · Spot the structure
+
+- **Question:** How many fifths make one whole?
+- **Answer:** 5
+- **Alts:** 5 fifth, 5 fifths
+- **Hint:** One whole cut into fifths has 5 parts. So 5 fifths make one whole.
+
+#### `s3-0ax2hkt` · L1 · Benchmark fractions
+
+- **Question:** Is 4/9 more or less than one half?
+- **Answer:** less
+- **Alts:** less than one half, less than a half, less than half
+- **Hint:** Half of 9 is 4.5. 4 is less than 4.5. So 4/9 is less than one half.
+
+#### `s3-1xx8phe` · L1 · Draw a diagram
+
+- **Question:** What fraction of the bar is shaded?
+- **Answer:** 3/8
+- **Alts:** three eighths, three-eighths
+- **Figure:** fraction bar, 8 equal parts, 3 shaded (REQUIRED)
+- **Hint:** The bar has 8 equal parts. 3 of them are shaded. So 3/8 is shaded.
+
+#### `s3-00297yy` · L2 · Spot the structure
+
+- **Question:** Which is the largest: 3/4, 3/8 or 3/5?
+- **Answer:** 3/4
+- **Alts:** three quarters, three-quarters
+- **Hint:** All have 3 parts. Quarters are the biggest parts of the three. So 3/4 is the largest.
+
+#### `s3-12k9dff` · L2 · Spot the structure
+
+- **Question:** What is 4/9 + 7/9? Write it as a mixed number.
+- **Answer:** 1 2/9
+- **Alts:** 1 and 2/9
+- **Hint:** 4/9 + 7/9 = 11/9. 9/9 make 1 whole, with 2/9 left. So 1 2/9.
+
+#### `s3-0pmrn3w` · L2 · Bar model
+
+- **Question:** Lena ate 2/8 of a pizza and Kai ate 3/8 of it. What fraction of the pizza is left?
+- **Answer:** 3/8
+- **Alts:** three eighths, three-eighths
+- **Hint:** They ate 2/8 + 3/8 = 5/8. The whole pizza is 8/8. 8/8 − 5/8 = 3/8.
+
+#### `s3-0q7h7u8` · L2 · Use the complement
+
+- **Question:** What is 1 − 3/10?
+- **Answer:** 7/10
+- **Alts:** seven tenths, seven-tenths
+- **Hint:** 1 whole = 10/10. 10/10 − 3/10 = 7/10.
+
+#### `s3-1xb6eb2` · L2 · Work step by step
+
+- **Question:** What is 5/6 + 4/6 − 2/6? Write it as a mixed number.
+- **Answer:** 1 1/6
+- **Alts:** 1 and 1/6
+- **Hint:** Numerators: 5 + 4 − 2 = 7. So 7/6. 6/6 make 1 whole, with 1/6 left: 1 1/6.
+
+#### `s3-1081sla` · L2 · Number line
+
+- **Question:** Which fraction is exactly halfway between 2/9 and 6/9?
+- **Answer:** 4/9
+- **Alts:** (none)
+- **Hint:** The numerators go from 2 to 6. Halfway between 2 and 6 is 4. So 4/9.
+
+#### `s3-1hjpche` · L2 · Spot the structure
+
+- **Question:** How many quarters are in 3 wholes?
+- **Answer:** 12
+- **Alts:** 12 quarter, 12 quarters
+- **Hint:** Each whole has 4 quarters. 3 × 4 = 12 quarters.
+
+#### `s3-16aapff` · L2 · Benchmark fractions
+
+- **Question:** Which is closer to one half: 5/9 or 4/7?
+- **Answer:** 5/9
+- **Alts:** (none)
+- **Hint:** 5/9 is 1/18 more than 1/2 (10/18 − 9/18). 4/7 is 1/14 more than 1/2 (8/14 − 7/14). 1/18 is smaller than 1/14, so 5/9 is closer.
+
+#### `s3-0ixlc4c` · L3 · Benchmark fractions
+
+- **Question:** Which fraction is the largest?
+- **Options:** A 2/3 (chose the smallest numbers) · B 3/4 (missed that 3/4 is 1/4 from 1, further than 5/6 is) · C 7/9 (chose the largest denominator) · D 4/5 (missed that 1/6 is less than 1/5, so 5/6 is closer to 1) · **E 5/6** (right)
+- **Answer:** E
+- **Hint:** Each fraction is one part away from 1, except 7/9 (two ninths away). 5/6 is 1/6 from 1; 4/5 is 1/5 from 1; 3/4 is 1/4 from 1; 2/3 is 1/3 from 1. 1/6 is the smallest gap, so 5/6 is the largest. So the answer is E: 5/6.
+
+#### `s3-0e9qvun` · L3 · Bar model
+
+- **Question:** Kofi walked 3/10 km on Monday, 4/10 km on Tuesday and 5/10 km on Wednesday. How far did he walk altogether?
+- **Options:** **A 1 2/10 km** (right) · B 12/30 km (added the denominators too) · C 1 km (left out the last 2 tenths) · D 2/10 km (wrote 12 tenths as 2 tenths and lost the whole) · E 12 km (forgot that the parts are tenths)
+- **Answer:** A
+- **Hint:** 3/10 + 4/10 + 5/10 = 12/10. 10/10 is 1 whole, with 2/10 left. So 1 2/10 km. So the answer is A: 1 2/10 km.
+
+#### `s3-1o1h0ty` · L3 · Benchmark fractions
+
+- **Question:** Which fraction is between 1/2 and 3/4?
+- **Options:** A 3/8 (thought eighths are bigger than halves) · B 2/5 (missed that 2/5 is less than 1/2) · **C 5/8** (right) · D 4/5 (missed that 4/5 is more than 3/4) · E 7/8 (chose a fraction above 3/4)
+- **Answer:** C
+- **Hint:** 1/2 = 4/8 and 3/4 = 6/8. 5/8 is between 4/8 and 6/8. So 5/8. So the answer is C: 5/8.
+
+#### `s3-05eqlhy` · L3 · Work step by step
+
+- **Question:** A jug is 7/8 full. Ana pours out 2/8 of the jug, then 3/8 of the jug. What fraction of the jug is full now?
+- **Options:** **A 2/8** (right) · B 5/8 (gave the amount poured out) · C 4/8 (took away only the 3/8) · D 12/8 (added instead of taking away) · E 2/16 (added the denominators: 8 + 8 = 16)
+- **Answer:** A
+- **Hint:** Poured out: 2/8 + 3/8 = 5/8. 7/8 − 5/8 = 2/8. So the answer is A: 2/8.
+
+#### `s3-1jsjuq1` · L3 · Use the complement
+
+- **Question:** How many eighths must be added to 5/8 to make 2 wholes?
+- **Options:** A 21 (added 16 + 5) · B 16 (gave the eighths in 2 wholes) · C 13 (added 5 + 8) · **D 11** (right) · E 3 (made 1 whole, not 2)
+- **Answer:** D
+- **Hint:** 2 wholes = 16/8. 16/8 − 5/8 = 11/8. So 11 eighths. So the answer is D: 11.
+
+#### `s3-1exgz70` · L3 · Benchmark fractions
+
+- **Question:** Which list of fractions is in order from smallest to largest?
+- **Options:** **A 1/10, 2/5, 1/2, 5/8** (right) · B 1/2, 2/5, 5/8, 1/10 (ordered by the denominators) · C 1/10, 1/2, 2/5, 5/8 (ordered by the numerators) · D 5/8, 1/2, 2/5, 1/10 (ordered from largest to smallest) · E 1/10, 2/5, 5/8, 1/2 (thought 5/8 is less than 1/2)
+- **Answer:** A
+- **Hint:** Use benchmarks: 1/10 is near 0; 2/5 is just under 1/2; 5/8 is just over 1/2. So 1/10, 2/5, 1/2, 5/8. So the answer is A: 1/10, 2/5, 1/2, 5/8.
+
+### Unit 11 Related denominators; fraction of a quantity (MA3-RQF-01, MA3-RQF-02, Part B, Year 6)
+
+Summary cards: Related denominators; Fraction of an amount; Working backwards from a fraction.
+
+#### `s3-1k7u3az` · L1 · Use the same-size whole
+
+- **Question:** What is 1/2 + 1/4?
+- **Answer:** 3/4
+- **Alts:** three quarters, three-quarters
+- **Hint:** 1/2 = 2/4. 2/4 + 1/4 = 3/4.
+
+#### `s3-14pnoj6` · L1 · Use the same-size whole
+
+- **Question:** What is 2/3 − 1/6?
+- **Answer:** 1/2
+- **Alts:** one half, one-half, a half
+- **Hint:** 2/3 = 4/6. 4/6 − 1/6 = 3/6. 3/6 = 1/2.
+
+#### `s3-1g4u2rv` · L1 · Use the same-size whole
+
+- **Question:** What is 3/5 + 1/10?
+- **Answer:** 7/10
+- **Alts:** seven tenths, seven-tenths
+- **Hint:** 3/5 = 6/10. 6/10 + 1/10 = 7/10.
+
+#### `s3-0xqyvm8` · L1 · Use the fraction
+
+- **Question:** What is 1/4 of 36?
+- **Answer:** 9
+- **Alts:** (none)
+- **Hint:** Divide by 4: 36 ÷ 4 = 9.
+
+#### `s3-1iob5s7` · L1 · Use the fraction
+
+- **Question:** What is 3/4 of 20?
+- **Answer:** 15
+- **Alts:** (none)
+- **Hint:** 1/4 of 20 = 5. 3/4 of 20 = 3 × 5 = 15.
+
+#### `s3-1qiyoxw` · L1 · Use the fraction
+
+- **Question:** What is 2/5 of 45?
+- **Answer:** 18
+- **Alts:** (none)
+- **Hint:** 1/5 of 45 = 9. 2/5 of 45 = 2 × 9 = 18.
+
+#### `s3-028autg` · L1 · Use the same-size whole
+
+- **Question:** What is 5/8 − 1/4?
+- **Answer:** 3/8
+- **Alts:** three eighths, three-eighths
+- **Hint:** 1/4 = 2/8. 5/8 − 2/8 = 3/8.
+
+#### `s3-0vfqgps` · L1 · Use the fraction
+
+- **Question:** What is 1/3 of $24?
+- **Answer:** $8
+- **Alts:** 8, $8.00, 8.00
+- **Hint:** Divide by 3: $24 ÷ 3 = $8.
+
+#### `s3-0llnr8d` · L2 · Use the complement
+
+- **Question:** Sam has $40. He spends 3/8 of it. How much does he have left?
+- **Answer:** $25
+- **Alts:** 25, $25.00, 25.00
+- **Hint:** 1/8 of $40 = $5. He spends 3 × $5 = $15. $40 − $15 = $25.
+
+#### `s3-1ou0urm` · L2 · Use the same-size whole
+
+- **Question:** What is 3/4 + 5/8? Write it as a mixed number.
+- **Answer:** 1 3/8
+- **Alts:** 1 and 3/8
+- **Hint:** 3/4 = 6/8. 6/8 + 5/8 = 11/8. 11/8 = 1 3/8.
+
+#### `s3-14hll49` · L2 · Use the same-size whole
+
+- **Question:** What is 1 1/2 − 3/4?
+- **Answer:** 3/4
+- **Alts:** three quarters, three-quarters
+- **Hint:** 1 1/2 = 6/4. 6/4 − 3/4 = 3/4.
+
+#### `s3-0lqsdjr` · L2 · Working backwards
+
+- **Question:** 2/3 of a number is 24. What is the number?
+- **Answer:** 36
+- **Alts:** (none)
+- **Hint:** 2/3 is 24, so 1/3 is 24 ÷ 2 = 12. The whole is 3 × 12 = 36.
+
+#### `s3-1e4o0vh` · L2 · Use the complement
+
+- **Question:** A class has 28 students. 3/7 of them walk to school. How many students do not walk?
+- **Answer:** 16
+- **Alts:** 16 student, 16 students
+- **Hint:** 1/7 of 28 = 4. 3/7 of 28 = 12 walk. 28 − 12 = 16 do not walk.
+
+#### `s3-1ltp9qw` · L2 · Use the same-size whole
+
+- **Question:** What is 5/6 + 1/3 − 1/2?
+- **Answer:** 2/3
+- **Alts:** two thirds, two-thirds
+- **Hint:** Use sixths: 5/6 + 2/6 − 3/6. 5 + 2 − 3 = 4, so 4/6. 4/6 = 2/3.
+
+#### `s3-1wgviki` · L2 · Use the complement
+
+- **Question:** Ruby uses 3/10 of a bag of rice on Monday and 2/5 of the bag on Tuesday. What fraction of the bag is left?
+- **Answer:** 3/10
+- **Alts:** three tenths, three-tenths
+- **Hint:** 2/5 = 4/10. Used: 3/10 + 4/10 = 7/10. Left: 10/10 − 7/10 = 3/10.
+
+#### `s3-0ljv5cy` · L2 · Use the fraction
+
+- **Question:** What is 7/10 of 250 m?
+- **Answer:** 175 m
+- **Alts:** 175m, 175, 175 metres, 175 meters
+- **Hint:** 1/10 of 250 m = 25 m. 7/10 of 250 m = 7 × 25 = 175 m.
+
+#### `s3-0337v1d` · L3 · Working backwards
+
+- **Question:** Priya spent 1/4 of her money on a book, then 1/2 of what was left on lunch. She had $15 left. How much did she start with?
+- **Options:** A $20 (took $15 as 3/4 of the money) · B $30 (undid only the lunch) · **C $40** (right) · D $60 (took 1/4 + 1/2 = 3/4 as spent, so $15 as 1/4 of the money) · E $120 (multiplied $15 by 8 instead of 8/3)
+- **Answer:** C
+- **Hint:** Before lunch she had 2 × $15 = $30. $30 is 3/4 of her money, so 1/4 is $10. She started with 4 × $10 = $40. So the answer is C: $40.
+
+#### `s3-08bv5qd` · L3 · Use the same-size whole
+
+- **Question:** What is 1/2 + 1/3 + 1/6?
+- **Options:** A 3/11 (added the numerators and the denominators) · B 5/6 (left out the 1/6) · C 3/6 (added the numerators and kept the last denominator) · D 1/36 (multiplied instead of adding) · **E 1** (right)
+- **Answer:** E
+- **Hint:** Use sixths: 3/6 + 2/6 + 1/6 = 6/6. 6/6 = 1. So the answer is E: 1.
+
+#### `s3-19kdlc7` · L3 · Work step by step
+
+- **Question:** A rope is 24 m long. Yusuf cuts off 3/8 of it, then 1/3 of what is left. How long is the rope that is left now?
+- **Options:** A 5 m (gave the second piece cut off) · B 7 m (took 1/3 of 24 m, not of what was left) · C 9 m (gave the first piece cut off) · **D 10 m** (right) · E 15 m (stopped after the first cut)
+- **Answer:** D
+- **Hint:** First cut: 3/8 of 24 = 9 m, leaving 15 m. Second cut: 1/3 of 15 = 5 m. 15 − 5 = 10 m. So the answer is D: 10 m.
+
+#### `s3-1r0w83z` · L3 · Working backwards
+
+- **Question:** 3/5 of the students in a club are girls. There are 12 boys. How many students are in the club?
+- **Options:** A 18 (found 3/2 of 12) · B 20 (took the 12 boys as 3/5 of the club) · **C 30** (right) · D 36 (multiplied 12 by 3) · E 60 (multiplied 12 by 5)
+- **Answer:** C
+- **Hint:** The boys are 1 − 3/5 = 2/5 of the club. 2/5 is 12, so 1/5 is 6. The club has 5 × 6 = 30 students. So the answer is C: 30.
+
+#### `s3-0itrn9m` · L3 · Use the same-size whole
+
+- **Question:** What is 2 1/4 − 5/8?
+- **Options:** A 3/8 (left out the whole number) · B 1 3/8 (renamed 2 1/4 as 1 8/8 and lost the 1/4) · **C 1 5/8** (right) · D 2 3/8 (took 1/4 away from 5/8 instead) · E 2 7/8 (added instead of taking away)
+- **Answer:** C
+- **Hint:** 2 1/4 = 2 2/8 = 1 10/8. 1 10/8 − 5/8 = 1 5/8. So the answer is C: 1 5/8.
+
+#### `s3-1kh78ft` · L3 · Work step by step
+
+- **Question:** A tank holds 600 L when it is full. It is 3/4 full. Then 1/5 of a full tank is used. How many litres are in the tank now?
+- **Options:** A 120 L (gave the water used) · **B 330 L** (right) · C 360 L (took 1/5 of the water in the tank, not of a full tank) · D 450 L (stopped after finding 3/4) · E 480 L (started from a full tank)
+- **Answer:** B
+- **Hint:** 3/4 of 600 L = 450 L. 1/5 of 600 L = 120 L. 450 − 120 = 330 L. So the answer is B: 330 L.
+
+### Unit 12 Coordinates (first quadrant) (MA3-GM-01, Part A, Year 5)
+
+Summary cards: Reading coordinates; Moving a point; Shapes on a grid.
+
+#### `s3-1u52t12` · L1 · Draw a diagram
+
+- **Question:** Use the grid. What are the coordinates of point A?
+- **Answer:** (2, 5)
+- **Alts:** 2, 5
+- **Figure:** grid (REQUIRED)
+- **Hint:** A is 2 across from O and 5 up. Across first, then up: (2, 5).
+
+#### `s3-1dt25ag` · L1 · Draw a diagram
+
+- **Question:** Use the grid. Which point is at (6, 3)?
+- **Answer:** B
+- **Alts:** point B, Point B
+- **Figure:** grid (REQUIRED)
+- **Hint:** Go 6 across, then 3 up. The point there is B.
+
+#### `s3-106wlsm` · L1 · Draw a diagram
+
+- **Question:** Use the grid. What is the x-coordinate of point C?
+- **Answer:** 4
+- **Alts:** (none)
+- **Figure:** grid (REQUIRED)
+- **Hint:** The x-coordinate is how far across. C is 4 across. So it is 4.
+
+#### `s3-1gflknw` · L1 · Draw a diagram
+
+- **Question:** Use the grid. What is the y-coordinate of point D?
+- **Answer:** 2
+- **Alts:** (none)
+- **Figure:** grid (REQUIRED)
+- **Hint:** The y-coordinate is how far up. D is 2 up. So it is 2.
+
+#### `s3-13oq0rl` · L1 · Draw a diagram
+
+- **Question:** A point is 3 units to the right of the origin and 4 units up. What are its coordinates?
+- **Answer:** (3, 4)
+- **Alts:** 3, 4
+- **Hint:** Across 3, then up 4. So (3, 4).
+
+#### `s3-1t02la8` · L1 · Draw a diagram
+
+- **Question:** Point P is at (5, 2). It moves 3 units up. What are its new coordinates?
+- **Answer:** (5, 5)
+- **Alts:** 5, 5
+- **Hint:** Up changes only y: 2 + 3 = 5. x stays 5. So (5, 5).
+
+#### `s3-0fbxc9y` · L1 · Draw a diagram
+
+- **Question:** Point Q is at (7, 4). It moves 2 units to the left. What are its new coordinates?
+- **Answer:** (5, 4)
+- **Alts:** 5, 4
+- **Hint:** Left changes only x: 7 − 2 = 5. y stays 4. So (5, 4).
+
+#### `s3-1llgk1k` · L1 · Draw a diagram
+
+- **Question:** A point is on the x-axis, 6 units from the origin. What are its coordinates?
+- **Answer:** (6, 0)
+- **Alts:** 6, 0
+- **Hint:** On the x-axis the point is not up at all, so y = 0. It is 6 across. So (6, 0).
+
+#### `s3-1hjsujw` · L2 · Draw a diagram
+
+- **Question:** Use the grid. A, B and C are three corners of rectangle ABCD. What are the coordinates of D?
+- **Answer:** (1, 4)
+- **Alts:** 1, 4
+- **Figure:** grid (REQUIRED)
+- **Hint:** D is above A, so it has the x of A: 1. D is level with C, so it has the y of C: 4. So D is (1, 4).
+
+#### `s3-0e5sosi` · L2 · Draw a diagram
+
+- **Question:** Use the grid. How many units long is side AB of rectangle ABCD?
+- **Answer:** 5
+- **Alts:** 5 unit, 5 units
+- **Figure:** grid (REQUIRED)
+- **Hint:** A is at x = 1 and B is at x = 6. 6 − 1 = 5. So AB is 5 units.
+
+#### `s3-18jjjuk` · L2 · Use a formula
+
+- **Question:** Use the grid. What is the perimeter of rectangle ABCD, in units?
+- **Answer:** 16
+- **Alts:** 16 unit, 16 units
+- **Figure:** grid (REQUIRED)
+- **Hint:** AB = 5 units and BC = 3 units. Perimeter = 2 × (5 + 3) = 16 units.
+
+#### `s3-0a3qvqq` · L2 · Draw a diagram
+
+- **Question:** Point M is halfway between (2, 3) and (8, 3). What are the coordinates of M?
+- **Answer:** (5, 3)
+- **Alts:** 5, 3
+- **Hint:** Both points have y = 3, so M does too. Halfway from 2 to 8 is 5. So M is (5, 3).
+
+#### `s3-017plly` · L2 · Work step by step
+
+- **Question:** Kai starts at (1, 2). He moves 4 units right and then 3 units up. Where is he now?
+- **Answer:** (5, 5)
+- **Alts:** 5, 5
+- **Hint:** Right 4: x = 1 + 4 = 5. Up 3: y = 2 + 3 = 5. So (5, 5).
+
+#### `s3-0ypbjdr` · L2 · Draw a diagram
+
+- **Question:** Use the grid. Which point is 3 units right of point D and 2 units up?
+- **Answer:** E
+- **Alts:** point E, Point E
+- **Figure:** grid (REQUIRED)
+- **Hint:** D is at (1, 2). 3 right and 2 up: (4, 4). The point at (4, 4) is E.
+
+#### `s3-18t54dy` · L2 · Draw a diagram
+
+- **Question:** Square PQRS has corners P(2, 1), Q(5, 1) and R(5, 4). What are the coordinates of S?
+- **Answer:** (2, 4)
+- **Alts:** 2, 4
+- **Hint:** S is above P, so x = 2. S is level with R, so y = 4. So S is (2, 4).
+
+#### `s3-1cfc9zv` · L2 · Spot the structure
+
+- **Question:** The points (1, 1), (2, 3), (3, 5) and (4, 7) follow a pattern. What is the y-coordinate when x = 6?
+- **Answer:** 11
+- **Alts:** (none)
+- **Hint:** Each time x goes up 1, y goes up 2. x = 5 gives 9, and x = 6 gives 11. So y = 11.
+
+#### `s3-1djazii` · L3 · Draw a diagram
+
+- **Question:** A rectangle has corners at (1, 2), (7, 2), (7, 6) and (1, 6). What is its area, in square units?
+- **Options:** A 10 (added the two side lengths) · B 12 (halved the area) · C 20 (found the perimeter) · **D 24** (right) · E 42 (multiplied the biggest numbers, 7 × 6)
+- **Answer:** D
+- **Hint:** Length: 7 − 1 = 6. Width: 6 − 2 = 4. Area = 6 × 4 = 24 square units. So the answer is D: 24.
+
+#### `s3-1bxkb7d` · L3 · Draw a diagram
+
+- **Question:** Ella walks from (0, 0) to (5, 0), then to (5, 4), then to (2, 4). How many units does she walk?
+- **Options:** A 9 (left out the last part) · B 11 (took the last part as 2 units) · **C 12** (right) · D 13 (took the last part as 4 units) · E 14 (took the last part as 5 units)
+- **Answer:** C
+- **Hint:** (0, 0) to (5, 0): 5 units. (5, 0) to (5, 4): 4 units. (5, 4) to (2, 4): 3 units. 5 + 4 + 3 = 12. So the answer is C: 12.
+
+#### `s3-0k6lplk` · L3 · Guess and check
+
+- **Question:** A point has an x-coordinate that is 3 more than its y-coordinate. The two coordinates add to 11. What are its coordinates?
+- **Options:** **A (7, 4)** (right) · B (4, 7) (wrote up before across) · C (8, 3) (made the sum 11 but the difference 5) · D (6, 5) (made the sum 11 but the difference 1) · E (7, 3) (took 3 as the y-coordinate)
+- **Answer:** A
+- **Hint:** Try pairs that add to 11: (6, 5) has a difference of 1; (7, 4) has a difference of 3. ✓ So (7, 4). So the answer is A: (7, 4).
+
+#### `s3-0juueqs` · L3 · Draw a diagram
+
+- **Question:** Use the grid. Point B moves 2 units left and 1 unit up. What are its new coordinates?
+- **Options:** A (8, 4) (moved right instead of left) · B (4, 2) (moved down instead of up) · C (5, 5) (moved 1 left and 2 up (mixed up the moves)) · D (4, 3) (moved left but not up) · **E (4, 4)** (right)
+- **Answer:** E
+- **Figure:** grid (REQUIRED)
+- **Hint:** B is at (6, 3). 2 left: x = 6 − 2 = 4. 1 up: y = 3 + 1 = 4. So (4, 4), where point E is. So the answer is E: (4, 4).
+
+#### `s3-0xxzred` · L3 · Spot the structure
+
+- **Question:** The points (2, 1), (4, 2) and (6, 3) are on a straight line. Which of these points is also on the line?
+- **Options:** **A (10, 5)** (right) · B (5, 10) (swapped across and up) · C (8, 5) (made y go up by 2 each time) · D (9, 4) (made x go up by 3 instead of 2) · E (8, 3) (kept y the same)
+- **Answer:** A
+- **Hint:** Each step: x goes up 2 and y goes up 1, so y is half of x. (8, 4), then (10, 5). So (10, 5). So the answer is A: (10, 5).
+
+#### `s3-0hddcbp` · L3 · List systematically
+
+- **Question:** Use the grid. How many of the points A to F have an x-coordinate bigger than their y-coordinate?
+- **Options:** A 1 (missed point C) · **B 2** (right) · C 3 (counted the points whose y-coordinate is bigger) · D 5 (counted every point but E) · E 6 (counted all six points)
+- **Answer:** B
+- **Figure:** grid (REQUIRED)
+- **Hint:** A(2, 5) no; B(6, 3) yes; C(4, 1) yes; D(1, 2) no; E(4, 4) no (equal); F(3, 6) no. That is 2 points. So the answer is B: 2.
+
+### Unit 13 Coordinates (four quadrants) (MA3-GM-01, Part B, Year 6)
+
+Summary cards: Four quadrants; Moving across an axis; Reflecting in an axis.
+
+#### `s3-0se7xwc` · L1 · Draw a diagram
+
+- **Question:** Use the grid. Write the coordinates of point A.
+- **Answer:** (−3, 2)
+- **Alts:** −3, 2
+- **Figure:** grid (REQUIRED)
+- **Hint:** A is 3 left of O and 2 up. Left is negative: (−3, 2).
+
+#### `s3-0agqauw` · L1 · Draw a diagram
+
+- **Question:** Use the grid. Which point is at (3, −2)?
+- **Answer:** B
+- **Alts:** point B, Point B
+- **Figure:** grid (REQUIRED)
+- **Hint:** Go 3 right, then 2 down. The point there is B.
+
+#### `s3-0gxiez3` · L1 · Draw a diagram
+
+- **Question:** Use the grid. What is the y-coordinate of point C?
+- **Answer:** −3
+- **Alts:** -3, negative 3, minus 3
+- **Figure:** grid (REQUIRED)
+- **Hint:** C is 3 below the x-axis. Below is negative. So the y-coordinate is −3.
+
+#### `s3-0o12sx0` · L1 · Spot the structure
+
+- **Question:** In which quadrant is the point (−5, 7)?
+- **Answer:** second
+- **Alts:** 2nd, second quadrant, the second quadrant, 2nd quadrant, 2, quadrant 2, quadrant two, the 2nd quadrant
+- **Hint:** x is negative (left) and y is positive (up). Top left is the second quadrant.
+
+#### `s3-1huakct` · L1 · Number line
+
+- **Question:** Point P is at (2, 3). It moves 5 units down. What are its new coordinates?
+- **Answer:** (2, −2)
+- **Alts:** 2, −2
+- **Hint:** Down changes only y: 3 − 5 = −2. So (2, −2).
+
+#### `s3-0ynnr84` · L1 · Number line
+
+- **Question:** Point Q is at (−1, 4). It moves 3 units to the right. What are its new coordinates?
+- **Answer:** (2, 4)
+- **Alts:** 2, 4
+- **Hint:** Right changes only x: −1 + 3 = 2. So (2, 4).
+
+#### `s3-0iqhcrh` · L1 · Spot the structure
+
+- **Question:** What is the x-coordinate of every point on the y-axis?
+- **Answer:** 0
+- **Alts:** (none)
+- **Hint:** The y-axis goes straight up through O. Every point on it is 0 across. So x = 0.
+
+#### `s3-106bh70` · L1 · Draw a diagram
+
+- **Question:** Use the grid. What is the x-coordinate of point E?
+- **Answer:** 1
+- **Alts:** (none)
+- **Figure:** grid (REQUIRED)
+- **Hint:** E is 1 to the right of the y-axis. So its x-coordinate is 1.
+
+#### `s3-0y2tz1t` · L2 · Number line
+
+- **Question:** Use the grid. How many units is it from point A to point D?
+- **Answer:** 6
+- **Alts:** 6 unit, 6 units
+- **Figure:** grid (REQUIRED)
+- **Hint:** A and D are both at y = 2. From x = −3 to x = 3 is 3 + 3 = 6. So 6 units.
+
+#### `s3-0c2p8i3` · L2 · Draw a diagram
+
+- **Question:** A point is 3 units to the left of the y-axis and 5 units below the x-axis. What are its coordinates?
+- **Answer:** (−3, −5)
+- **Alts:** −3, −5
+- **Hint:** Left 3: x = −3. Down 5: y = −5. So (−3, −5).
+
+#### `s3-0hxue67` · L2 · Work step by step
+
+- **Question:** Point R is at (−2, −3). It moves 6 units right and then 4 units up. Where is it now?
+- **Answer:** (4, 1)
+- **Alts:** 4, 1
+- **Hint:** Right 6: −2 + 6 = 4. Up 4: −3 + 4 = 1. So (4, 1).
+
+#### `s3-03yv927` · L2 · Visualise
+
+- **Question:** The point (5, −2) is reflected in the x-axis. What are the coordinates of its image?
+- **Answer:** (5, 2)
+- **Alts:** 5, 2
+- **Hint:** A reflection in the x-axis keeps x and changes the sign of y. −2 becomes 2. So (5, 2).
+
+#### `s3-1oavczi` · L2 · Spot the structure
+
+- **Question:** Use the grid. Which point is in the third quadrant?
+- **Answer:** C
+- **Alts:** point C, Point C
+- **Figure:** grid (REQUIRED)
+- **Hint:** The third quadrant is bottom left: x negative, y negative. Only C(−2, −3) is there.
+
+#### `s3-0bwwolf` · L2 · Draw a diagram
+
+- **Question:** A rectangle has corners at (−3, 1), (2, 1) and (2, −2). What are the coordinates of the fourth corner?
+- **Answer:** (−3, −2)
+- **Alts:** −3, −2
+- **Hint:** The fourth corner lines up with (−3, 1), so x = −3. It lines up with (2, −2), so y = −2. So (−3, −2).
+
+#### `s3-0v2m1xz` · L2 · Number line
+
+- **Question:** How many units is it from (−4, 0) to (3, 0)?
+- **Answer:** 7
+- **Alts:** 7 unit, 7 units
+- **Hint:** From −4 to 0 is 4 units, and from 0 to 3 is 3 units. 4 + 3 = 7 units.
+
+#### `s3-10ikfjd` · L2 · Use a formula
+
+- **Question:** A rectangle has corners at (−2, 3), (4, 3), (4, −1) and (−2, −1). What is its perimeter, in units?
+- **Answer:** 20
+- **Alts:** 20 unit, 20 units
+- **Hint:** Length: from −2 to 4 is 6. Width: from −1 to 3 is 4. Perimeter = 2 × (6 + 4) = 20 units.
+
+#### `s3-15lffgx` · L3 · Spot the structure
+
+- **Question:** Which point is in the fourth quadrant?
+- **Options:** A (−3, 5) (this is in the second quadrant (top left)) · B (−3, −5) (this is in the third quadrant (bottom left)) · C (5, 3) (this is in the first quadrant (top right)) · D (0, −5) (this is on the y-axis, not in a quadrant) · **E (3, −5)** (right)
+- **Answer:** E
+- **Hint:** The fourth quadrant is bottom right: x positive, y negative. So (3, −5). So the answer is E: (3, −5).
+
+#### `s3-0fo7hes` · L3 · Work step by step
+
+- **Question:** A spider starts at (−4, −3). It moves 6 units right, then 5 units up, then 3 units left. Where is it now?
+- **Options:** **A (−1, 2)** (right) · B (2, −1) (wrote up before across) · C (5, 2) (moved 3 right instead of left) · D (−1, −8) (moved down instead of up) · E (1, 2) (lost the minus sign)
+- **Answer:** A
+- **Hint:** x: −4 + 6 − 3 = −1. y: −3 + 5 = 2. So (−1, 2). So the answer is A: (−1, 2).
+
+#### `s3-1xi2i3v` · L3 · Visualise
+
+- **Question:** Use the grid. Which two points are reflections of each other in the y-axis?
+- **Options:** A B and F (chose two points on opposite sides of the y-axis at different heights) · B A and F (chose two points on the left) · C C and E (chose two points below the x-axis) · D B and E (chose two points in the fourth quadrant) · **E A and D** (right)
+- **Answer:** E
+- **Figure:** grid (REQUIRED)
+- **Hint:** A reflection in the y-axis changes only the sign of x. A(−3, 2) and D(3, 2). So A and D. So the answer is E: A and D.
+
+#### `s3-0xc5vn7` · L3 · Spot the structure
+
+- **Question:** The points (−3, −1), (−1, 0) and (1, 1) follow a pattern. What is the next point?
+- **Options:** **A (3, 2)** (right) · B (2, 3) (wrote up before across) · C (3, 3) (added 2 to both numbers) · D (2, 2) (added 1 to both numbers) · E (3, 1) (kept y the same)
+- **Answer:** A
+- **Hint:** Each step: x goes up 2 and y goes up 1. (1 + 2, 1 + 1) = (3, 2). So the answer is A: (3, 2).
+
+#### `s3-1cyq8b9` · L3 · Draw a diagram
+
+- **Question:** A square has two corners at (−2, −1) and (3, −1). The square is above these corners. What is the y-coordinate of its top side?
+- **Options:** A −6 (went down instead of up) · B 3 (used the x-coordinate 3) · **C 4** (right) · D 5 (gave the side length) · E 6 (counted grid lines instead of gaps)
+- **Answer:** C
+- **Hint:** Side length: from −2 to 3 is 5. Up 5 from y = −1: −1 + 5 = 4. So y = 4. So the answer is C: 4.
+
+#### `s3-1d6opoj` · L3 · Draw a diagram
+
+- **Question:** Use the grid. Which point is furthest from the x-axis?
+- **Options:** A F (measured across from the y-axis (3 units) instead of from the x-axis (1 unit)) · B D (D is high on the grid but only 2 units from the x-axis) · C E (E is 2 units below the x-axis; C is 3 below) · D B (B is far to the right but only 2 units from the x-axis) · **E C** (right)
+- **Answer:** E
+- **Figure:** grid (REQUIRED)
+- **Hint:** The distance from the x-axis is the size of y. C has y = −3: 3 units, more than any other point. So C. So the answer is E: C.
+
+### Unit 14 Length, perimeter and metric units (MA3-GM-02, Part A/B, Years 5–6)
+
+Summary cards: Metric units; Converting lengths; Perimeter; Shapes with missing sides.
+
+#### `s3-08lxt78` · L1 · Convert units first
+
+- **Question:** How many metres are in 3.5 km?
+- **Answer:** 3 500 m
+- **Alts:** 3 500m, 3 500, 3 500 metres, 3 500 meters, 3500 m, 3500
+- **Hint:** 1 km = 1 000 m. 3.5 × 1 000 = 3 500. So 3 500 m.
+
+#### `s3-06ltkxs` · L1 · Convert units first
+
+- **Question:** Write 245 cm in metres.
+- **Answer:** 2.45 m
+- **Alts:** 2.45m, 2.45, 2.45 metres, 2.45 meters
+- **Hint:** 100 cm = 1 m, so divide by 100. 245 ÷ 100 = 2.45. So 2.45 m.
+
+#### `s3-049vt09` · L1 · Convert units first
+
+- **Question:** How many millimetres are in 8.4 cm?
+- **Answer:** 84 mm
+- **Alts:** 84mm, 84, 84 millimetres, 84 millimeters
+- **Hint:** 1 cm = 10 mm. 8.4 × 10 = 84. So 84 mm.
+
+#### `s3-1rb0l38` · L1 · Use a formula
+
+- **Question:** What is the perimeter of a rectangle 9 cm long and 4 cm wide?
+- **Answer:** 26 cm
+- **Alts:** 26cm, 26, 26 centimetres, 26 centimeters
+- **Hint:** Perimeter = 2 × (9 + 4). 2 × 13 = 26. So 26 cm.
+
+#### `s3-1abhbho` · L1 · Use a formula
+
+- **Question:** A square has sides of 7 m. What is its perimeter?
+- **Answer:** 28 m
+- **Alts:** 28m, 28, 28 metres, 28 meters
+- **Hint:** A square has 4 equal sides. 4 × 7 = 28. So 28 m.
+
+#### `s3-1lvjfhi` · L1 · Convert units first
+
+- **Question:** Which unit would you use for the distance between two towns: mm, cm, m or km?
+- **Answer:** km
+- **Alts:** kilometres, kilometre, kilometers
+- **Hint:** Towns are many thousands of metres apart. Long distances are measured in kilometres: km.
+
+#### `s3-1widy7y` · L1 · Convert units first
+
+- **Question:** Write 1 250 m in kilometres.
+- **Answer:** 1.25 km
+- **Alts:** 1.25km, 1.25, 1.25 kilometres, 1.25 kilometers
+- **Hint:** 1 000 m = 1 km, so divide by 1 000. 1 250 ÷ 1 000 = 1.25. So 1.25 km.
+
+#### `s3-0jagbbj` · L1 · Read the scale
+
+- **Question:** Use the ruler. How long is the ribbon, in centimetres?
+- **Answer:** 6.6 cm
+- **Alts:** 6.6cm, 6.6, 6.6 centimetres, 6.6 centimeters
+- **Figure:** ruler 0 to 10 cm with mm marks; Ribbon from 2 to 8.6 cm (REQUIRED)
+- **Hint:** The ribbon starts at 2 cm and ends at 8.6 cm. 8.6 − 2 = 6.6. So 6.6 cm.
+
+#### `s3-03br9mx` · L2 · Use a formula
+
+- **Question:** A rectangular garden is 12.5 m long and 8 m wide. What is its perimeter?
+- **Answer:** 41 m
+- **Alts:** 41m, 41, 41 metres, 41 meters
+- **Hint:** Perimeter = 2 × (12.5 + 8). 2 × 20.5 = 41. So 41 m.
+
+#### `s3-01w3ohe` · L2 · Working backwards
+
+- **Question:** The perimeter of a square is 36 cm. How long is each side?
+- **Answer:** 9 cm
+- **Alts:** 9cm, 9, 9 centimetres, 9 centimeters
+- **Hint:** A square has 4 equal sides. 36 ÷ 4 = 9. So 9 cm.
+
+#### `s3-1etzfd1` · L2 · Working backwards
+
+- **Question:** A rectangle has a perimeter of 30 m. Its length is 9 m. How wide is it?
+- **Answer:** 6 m
+- **Alts:** 6m, 6, 6 metres, 6 meters
+- **Hint:** Length + width is half the perimeter: 30 ÷ 2 = 15. 15 − 9 = 6. So 6 m.
+
+#### `s3-1upyxew` · L2 · Work step by step
+
+- **Question:** What is the perimeter of this shape?
+- **Answer:** 34 m
+- **Alts:** 34m, 34, 34 metres, 34 meters
+- **Figure:** rectilinear (REQUIRED)
+- **Hint:** Add every side: 10 + 4 + 4 + 3 + 6 + 7. = 34. So 34 m.
+
+#### `s3-09567em` · L2 · Convert units first
+
+- **Question:** Hana runs 4 laps of a 400 m track and then 750 m more. How many kilometres does she run?
+- **Answer:** 2.35 km
+- **Alts:** 2.35km, 2.35, 2.35 kilometres, 2.35 kilometers
+- **Hint:** 4 × 400 = 1 600 m. 1 600 + 750 = 2 350 m. 2 350 m = 2.35 km.
+
+#### `s3-0v2p468` · L2 · Convert units first
+
+- **Question:** A plank is 2 m long. Arjun cuts off 65 cm and then 48 cm. How many centimetres of the plank are left?
+- **Answer:** 87 cm
+- **Alts:** 87cm, 87, 87 centimetres, 87 centimeters
+- **Hint:** 2 m = 200 cm. 65 + 48 = 113 cm cut off. 200 − 113 = 87 cm.
+
+#### `s3-1iypwgu` · L2 · Convert units first
+
+- **Question:** Which is longest: 0.8 m, 85 cm or 790 mm?
+- **Answer:** 85 cm
+- **Alts:** 85cm, 85 centimetres, 85 centimeters, 0.85 m, 0.85m, 850 mm, 850mm
+- **Hint:** Change them all to centimetres. 0.8 m = 80 cm and 790 mm = 79 cm. 85 cm is the longest.
+
+#### `s3-0wd7nr1` · L2 · Work step by step
+
+- **Question:** A rectangular paddock is 120 m long and 45 m wide. Fence posts go all the way round it, 5 m apart. How many posts are there?
+- **Answer:** 66
+- **Alts:** 66 post, 66 posts
+- **Hint:** Perimeter = 2 × (120 + 45) = 330 m. All the way round, there is one post for each 5 m gap. 330 ÷ 5 = 66 posts.
+
+#### `s3-0723qqu` · L3 · Spot the structure
+
+- **Question:** Some sides of this shape have no label. What is its perimeter?
+- **Options:** A 23 cm (added only the labelled sides) · B 32 cm (missed the top side) · **C 40 cm** (right) · D 46 cm (doubled the labelled sides) · E 96 cm (multiplied 12 by 8)
+- **Answer:** C
+- **Figure:** rectilinear (REQUIRED)
+- **Hint:** The two top sides add to the bottom side: 12 cm. The two right sides add to the left side: 8 cm. Perimeter = 12 + 12 + 8 + 8 = 40 cm. So the answer is C: 40 cm.
+
+#### `s3-1bjqnk0` · L3 · Convert units first
+
+- **Question:** A snail crawls 4.5 mm each second. How far does it crawl in 1 minute, in centimetres?
+- **Options:** A 0.27 cm (divided by 1 000) · B 2.7 cm (divided by 100 instead of 10) · **C 27 cm** (right) · D 45 cm (took a minute as 10 seconds) · E 270 cm (forgot to change millimetres to centimetres)
+- **Answer:** C
+- **Hint:** 60 seconds × 4.5 mm = 270 mm. 10 mm = 1 cm, so 270 ÷ 10 = 27. So 27 cm. So the answer is C: 27 cm.
+
+#### `s3-1d1x8w3` · L3 · Bar model
+
+- **Question:** A rectangle is twice as long as it is wide. Its perimeter is 48 m. How long is it?
+- **Options:** A 8 m (gave the width) · B 12 m (took the shape as a square) · **C 16 m** (right) · D 24 m (halved the perimeter) · E 32 m (doubled the length)
+- **Answer:** C
+- **Hint:** Width + length = 48 ÷ 2 = 24. The length is 2 widths, so 3 widths = 24 and one width is 8. Length = 2 × 8 = 16 m. So the answer is C: 16 m.
+
+#### `s3-1raxfjj` · L3 · Work step by step
+
+- **Question:** Leila walks 1.2 km to school and 1.2 km back each day for 5 days. How many metres does she walk?
+- **Options:** A 12 m (gave the answer in kilometres) · B 1 200 m (worked out only one trip) · C 6 000 m (forgot the walk back) · **D 12 000 m** (right) · E 120 000 m (multiplied by 10 000 instead of 1 000)
+- **Answer:** D
+- **Hint:** Each day: 2 × 1.2 = 2.4 km. 5 days: 5 × 2.4 = 12 km. 12 km = 12 × 1 000 = 12 000 m. So the answer is D: 12 000 m.
+
+#### `s3-1yxawwq` · L3 · Convert units first
+
+- **Question:** Which list goes from shortest to longest?
+- **Options:** **A 45 mm, 5 cm, 0.6 m, 70 cm** (right) · B 0.6 m, 5 cm, 45 mm, 70 cm (ordered the numbers and ignored the units) · C 5 cm, 45 mm, 0.6 m, 70 cm (thought 45 mm is longer than 5 cm) · D 45 mm, 5 cm, 70 cm, 0.6 m (thought 0.6 m is longer than 70 cm) · E 70 cm, 0.6 m, 5 cm, 45 mm (ordered from longest to shortest)
+- **Answer:** A
+- **Hint:** In centimetres: 45 mm = 4.5 cm, 5 cm, 0.6 m = 60 cm, 70 cm. So 45 mm, 5 cm, 0.6 m, 70 cm. So the answer is A: 45 mm, 5 cm, 0.6 m, 70 cm.
+
+#### `s3-0xnfw28` · L3 · Read the scale
+
+- **Question:** Use the ruler. How many millimetres longer is the pen than the pencil?
+- **Options:** A 0.9 mm (gave the answer in centimetres) · **B 9 mm** (right) · C 24 mm (read the pen from 0 instead of from where it starts) · D 77 mm (gave the length of the pen) · E 145 mm (added the two lengths)
+- **Answer:** B
+- **Figure:** ruler 0 to 10 cm with mm marks; Pen from 1.5 to 9.2 cm, Pencil from 0 to 6.8 cm (REQUIRED)
+- **Hint:** Pen: 9.2 − 1.5 = 7.7 cm = 77 mm. Pencil: 6.8 cm = 68 mm. 77 − 68 = 9 mm. So the answer is B: 9 mm.
+
+### Unit 15 Angles (MA3-GM-03, Part A/B, Years 5–6)
+
+Summary cards: Types of angles; Angles on a straight line; Angles at a point; Estimating angles.
+
+#### `s3-1aozz1k` · L1 · Spot the structure
+
+- **Question:** What type of angle is 75°?
+- **Answer:** acute
+- **Alts:** an acute angle, acute angle
+- **Hint:** 75° is less than 90°. So it is acute.
+
+#### `s3-1s8fxn1` · L1 · Spot the structure
+
+- **Question:** What type of angle is 210°?
+- **Answer:** reflex
+- **Alts:** a reflex angle, reflex angle
+- **Hint:** 210° is more than 180° and less than 360°. So it is reflex.
+
+#### `s3-1a83th5` · L1 · Spot the structure
+
+- **Question:** How many degrees are in a right angle?
+- **Answer:** 90°
+- **Alts:** 90, 90 degrees, 90 deg
+- **Hint:** A right angle is a quarter turn. 360° ÷ 4 = 90°.
+
+#### `s3-020db7o` · L1 · Write an equation
+
+- **Question:** The two angles are on a straight line. What is the size of angle a?
+- **Answer:** 115°
+- **Alts:** 115, 115 degrees, 115 deg
+- **Figure:** angles at a point, rays at 0°, 65°, 180°; labels 65°, a, a straight line (REQUIRED)
+- **Hint:** Angles on a straight line add to 180°. a = 180° − 65° = 115°.
+
+#### `s3-0w7rlxf` · L1 · Write an equation
+
+- **Question:** Three angles meet at a point. What is the size of angle x?
+- **Answer:** 145°
+- **Alts:** 145, 145 degrees, 145 deg
+- **Figure:** angles at a point, rays at 0°, 95°, 215°; labels 95°, 120°, x (REQUIRED)
+- **Hint:** Angles at a point add to 360°. x = 360° − 95° − 120° = 145°.
+
+#### `s3-0ez46ts` · L1 · Spot the structure
+
+- **Question:** Which of these angles is acute: 95°, 180°, 40° or 270°?
+- **Answer:** 40°
+- **Alts:** 40, 40 degrees, 40 deg
+- **Hint:** Acute means less than 90°. Only 40° is less than 90°.
+
+#### `s3-0qe8qt7` · L1 · Spot the structure
+
+- **Question:** How many degrees are in a straight angle?
+- **Answer:** 180°
+- **Alts:** 180, 180 degrees, 180 deg
+- **Hint:** A straight angle is a half turn. 360° ÷ 2 = 180°.
+
+#### `s3-15wwhu6` · L1 · Visualise
+
+- **Question:** Is the angle marked ? acute, right or obtuse?
+- **Answer:** obtuse
+- **Alts:** an obtuse angle, obtuse angle
+- **Figure:** angles at a point, rays at 0°, 150°; labels ? (REQUIRED)
+- **Hint:** The angle is wider than a right angle. It is less than a straight line. So it is obtuse.
+
+#### `s3-1gr2st1` · L2 · Write an equation
+
+- **Question:** Two straight lines cross. What is the size of angle p?
+- **Answer:** 110°
+- **Alts:** 110, 110 degrees, 110 deg
+- **Figure:** angles at a point, rays at 20°, 90°, 200°, 270°; labels 70°, p, a straight line (REQUIRED)
+- **Hint:** p and 70° are on a straight line. p = 180° − 70° = 110°.
+
+#### `s3-1gpte3u` · L2 · Spot the structure
+
+- **Question:** Two straight lines cross. What is the size of angle c?
+- **Answer:** 125°
+- **Alts:** 125, 125 degrees, 125 deg
+- **Figure:** angles at a point, rays at 30°, 85°, 210°, 265°; labels 55°, c, a straight line (REQUIRED)
+- **Hint:** The angle next to 55° on a straight line is 180° − 55° = 125°. c is vertically opposite that angle, and vertically opposite angles are equal. So c = 125°.
+
+#### `s3-0ku5zbg` · L2 · Write an equation
+
+- **Question:** One angle at the point is a right angle. What is the size of angle y?
+- **Answer:** 200°
+- **Alts:** 200, 200 degrees, 200 deg
+- **Figure:** angles at a point, rays at 0°, 90°, 160°; labels 70°, y (REQUIRED)
+- **Hint:** Angles at a point add to 360°. y = 360° − 90° − 70° = 200°.
+
+#### `s3-0oyjlqm` · L2 · Write an equation
+
+- **Question:** The three angles are on a straight line. What is the size of angle m?
+- **Answer:** 75°
+- **Alts:** 75, 75 degrees, 75 deg
+- **Figure:** angles at a point, rays at 0°, 40°, 115°, 180°; labels 40°, m, 65°, a straight line (REQUIRED)
+- **Hint:** Angles on a straight line add to 180°. m = 180° − 40° − 65° = 75°.
+
+#### `s3-1org9gz` · L2 · Write an equation
+
+- **Question:** Angles a and b are on a straight line. Angle a is 30° more than angle b. What is the size of angle a?
+- **Answer:** 105°
+- **Alts:** 105, 105 degrees, 105 deg
+- **Hint:** a + b = 180° and a − b = 30°. Take away the extra 30°: 150° shared equally gives b = 75°. a = 75° + 30° = 105°.
+
+#### `s3-1izllna` · L2 · Bar model
+
+- **Question:** One angle is 3 times the size of the angle next to it, and together they make a straight line. What is the size of the larger angle?
+- **Answer:** 135°
+- **Alts:** 135, 135 degrees, 135 deg
+- **Hint:** 4 equal parts make 180°, so one part is 45°. The larger angle is 3 × 45° = 135°.
+
+#### `s3-1je6ny9` · L2 · Visualise
+
+- **Question:** What is the angle between the hands of a clock at 3 o'clock?
+- **Answer:** 90°
+- **Alts:** 90, 90 degrees, 90 deg
+- **Hint:** The hands point to 12 and 3: a quarter turn. 360° ÷ 4 = 90°.
+
+#### `s3-01ldoe2` · L2 · Scaling
+
+- **Question:** How many degrees does the minute hand of a clock turn in 20 minutes?
+- **Answer:** 120°
+- **Alts:** 120, 120 degrees, 120 deg
+- **Hint:** 60 minutes is a full turn, 360°. 20 minutes is 1/3 of that: 360° ÷ 3 = 120°.
+
+#### `s3-195ay26` · L3 · Write an equation
+
+- **Question:** The two angles marked x are equal. What is the size of x?
+- **Options:** A 35° (halved again) · **B 70°** (right) · C 100° (thought x matches the 100° angle) · D 120° (thought x matches the 120° angle) · E 140° (found both angles together)
+- **Answer:** B
+- **Figure:** angles at a point, rays at 0°, 100°, 170°, 240°; labels 100°, x, x, 120° (REQUIRED)
+- **Hint:** Angles at a point add to 360°. 360° − 100° − 120° = 140° for the two x angles. x = 140° ÷ 2 = 70°. So the answer is B: 70°.
+
+#### `s3-05d4lm3` · L3 · Spot the structure
+
+- **Question:** Two straight lines cross. What is a + b + c?
+- **Options:** A 180° (thought a, b and c are on one straight line) · B 260° (added only a and c) · **C 310°** (right) · D 360° (added all four angles, including the 50°) · E 390° (took b as 130° too)
+- **Answer:** C
+- **Figure:** angles at a point, rays at 0°, 50°, 180°, 230°; labels 50°, a, b, c, a straight line (REQUIRED)
+- **Hint:** a = 180° − 50° = 130° (straight line). b = 50° (vertically opposite). c = 130° (vertically opposite a). 130° + 50° + 130° = 310°. So the answer is C: 310°.
+
+#### `s3-1uc8g8m` · L3 · Spot the structure
+
+- **Question:** What is the smaller angle between the hands of a clock at 4 o'clock?
+- **Options:** A 40° (took each hour gap as 10°) · B 90° (used 3 o'clock) · **C 120°** (right) · D 150° (counted 5 hour gaps) · E 240° (gave the larger angle)
+- **Answer:** C
+- **Hint:** Each hour gap is 360° ÷ 12 = 30°. From 12 to 4 is 4 gaps: 4 × 30° = 120°. So the answer is C: 120°.
+
+#### `s3-153tjbv` · L3 · Bar model
+
+- **Question:** Two angles make a full turn. One is 3 times the size of the other. What is the size of the reflex angle?
+- **Options:** A 90° (gave the smaller angle) · B 120° (shared 360° into 3 parts) · C 135° (used 180° instead of 360°) · D 240° (took 2 parts of 120°) · **E 270°** (right)
+- **Answer:** E
+- **Hint:** 4 equal parts make 360°, so one part is 90°. The larger angle is 3 × 90° = 270°, which is reflex. So the answer is E: 270°.
+
+#### `s3-1xm0y4o` · L3 · Spot the structure
+
+- **Question:** Which list has an acute angle, an obtuse angle and a reflex angle, in that order?
+- **Options:** **A 35°, 120°, 200°** (right) · B 35°, 90°, 200° (90° is a right angle, not obtuse) · C 120°, 35°, 200° (the acute and obtuse angles are the wrong way round) · D 35°, 120°, 180° (180° is a straight angle, not reflex) · E 95°, 120°, 200° (95° is obtuse, not acute)
+- **Answer:** A
+- **Hint:** 35° is less than 90°: acute. 120° is between 90° and 180°: obtuse. 200° is between 180° and 360°: reflex. So the answer is A: 35°, 120°, 200°.
+
+#### `s3-0py9xlb` · L3 · Visualise
+
+- **Question:** Which is the best estimate of the angle marked ?
+- **Options:** A 55° (read the angle on the other side of the line) · B 90° (took it as a right angle) · **C 125°** (right) · D 180° (took it as a straight line) · E 235° (gave the reflex angle outside)
+- **Answer:** C
+- **Figure:** angles at a point, rays at 0°, 125°; labels ? (REQUIRED)
+- **Hint:** The angle is more than a right angle and less than a straight line. It is a little less than halfway between 90° and 180° (135°). So about 125°. So the answer is C: 125°.
+
+### Unit 16 Properties and transformations (MA3-2DS-01, Part A/B, Years 5–6)
+
+Summary cards: Triangles; Quadrilaterals; Line symmetry; Transformations.
+
+#### `s3-02o3gq4` · L1 · Spot the structure
+
+- **Question:** A triangle has all three sides equal. What type of triangle is it?
+- **Answer:** equilateral
+- **Alts:** equilateral triangle, an equilateral triangle
+- **Hint:** Three equal sides: equilateral.
+
+#### `s3-0231xyt` · L1 · Spot the structure
+
+- **Question:** A triangle has exactly two equal sides. What type of triangle is it?
+- **Answer:** isosceles
+- **Alts:** isosceles triangle, an isosceles triangle, isoceles, isoceles triangle, an isoceles triangle
+- **Hint:** Exactly two equal sides: isosceles.
+
+#### `s3-03lnwu5` · L1 · Spot the structure
+
+- **Question:** Which quadrilateral has 4 equal sides and 4 right angles?
+- **Answer:** square
+- **Alts:** a square
+- **Hint:** 4 equal sides and 4 right angles: a square.
+
+#### `s3-08xy2ac` · L1 · Visualise
+
+- **Question:** How many lines of symmetry does a rectangle that is not a square have?
+- **Answer:** 2
+- **Alts:** 2 line, 2 lines
+- **Hint:** One line down the middle and one across the middle. The diagonals are not lines of symmetry. So 2 lines.
+
+#### `s3-1vpozs0` · L1 · Visualise
+
+- **Question:** A shape slides 3 squares to the right without turning. What is this transformation called?
+- **Answer:** translation
+- **Alts:** a translation, translate, slide, a slide, translated
+- **Hint:** A slide with no turning is a translation.
+
+#### `s3-1oqa38c` · L1 · Visualise
+
+- **Question:** A shape is flipped over a line to make its mirror image. What is this transformation called?
+- **Answer:** reflection
+- **Alts:** a reflection, reflect, flip, a flip, reflected
+- **Hint:** Flipping over a line is a reflection.
+
+#### `s3-19j7s0y` · L1 · Visualise
+
+- **Question:** How many lines of symmetry does this regular hexagon have?
+- **Answer:** 6
+- **Alts:** 6 line, 6 lines
+- **Figure:** regular polygon, 6 sides, no labels (HELPFUL)
+- **Hint:** A regular polygon has as many lines of symmetry as sides. A hexagon has 6 sides. So 6 lines.
+
+#### `s3-0j9vg3u` · L1 · Spot the structure
+
+- **Question:** Which quadrilateral has exactly one pair of parallel sides?
+- **Answer:** trapezium
+- **Alts:** a trapezium
+- **Hint:** Exactly one pair of parallel sides: a trapezium.
+
+#### `s3-1ipogar` · L2 · Spot the structure
+
+- **Question:** A triangle has sides of 5 cm, 7 cm and 9 cm. What type of triangle is it, by its sides?
+- **Answer:** scalene
+- **Alts:** scalene triangle, a scalene triangle
+- **Hint:** No two sides are equal. So it is scalene.
+
+#### `s3-0w2j9gt` · L2 · Spot the structure
+
+- **Question:** A triangle has angles of 90°, 45° and 45°. What type of triangle is it, by its sides?
+- **Answer:** isosceles
+- **Alts:** isosceles triangle, right isosceles, right-angled isosceles, right angled isosceles, isoceles, isoceles triangle, an isoceles triangle
+- **Hint:** Two equal angles (45° and 45°) means two equal sides. So it is isosceles.
+
+#### `s3-19dphth` · L2 · Visualise
+
+- **Question:** The shaded shape is reflected in the dashed line. How many squares do the shape and its reflection cover together?
+- **Answer:** 12
+- **Alts:** 12 square, 12 squares
+- **Figure:** squares grid 8 × 5, a shape of 6 squares, a dashed line x = 4 (REQUIRED)
+- **Hint:** The shape covers 6 squares. Its reflection is the same size: 6 squares. 6 + 6 = 12 squares.
+
+#### `s3-0k90tno` · L2 · Draw a diagram
+
+- **Question:** A counter on square B2 is translated 3 squares right and 2 squares up. On which square does it land?
+- **Answer:** E4
+- **Alts:** e4
+- **Figure:** grid map, columns A–F, rows 1–5; Counter in B2 (REQUIRED)
+- **Hint:** 3 right: B → C → D → E. 2 up: 2 → 3 → 4. So E4.
+
+#### `s3-1fwj6mz` · L2 · Visualise
+
+- **Question:** How many lines of symmetry does this kite have?
+- **Answer:** 1
+- **Alts:** 1 line, 1 lines
+- **Figure:** polygon, 4 sides (REQUIRED)
+- **Hint:** The kite folds onto itself only along the line from its top corner to its bottom corner. So 1 line.
+
+#### `s3-0rdt8op` · L2 · Visualise
+
+- **Question:** A square is cut along one of its diagonals. What two shapes are made?
+- **Answer:** triangles
+- **Alts:** 2 triangles, two triangles, right-angled triangles, isosceles triangles, two right-angled triangles, 2 right-angled triangles, two right angled triangles, 2 right angled triangles, 2 isosceles triangles, two isosceles triangles, 2 right-angled isosceles triangles
+- **Hint:** A diagonal joins opposite corners. It cuts the square into 2 triangles (right-angled and isosceles).
+
+#### `s3-086z2ku` · L2 · Visualise
+
+- **Question:** How many degrees does a shape turn in a half turn?
+- **Answer:** 180°
+- **Alts:** 180, 180 degrees, 180 deg
+- **Hint:** A full turn is 360°. Half of 360° is 180°.
+
+#### `s3-18e8gvk` · L2 · Spot the structure
+
+- **Question:** Which quadrilateral has 4 equal sides but no right angles?
+- **Answer:** rhombus
+- **Alts:** a rhombus
+- **Hint:** 4 equal sides without right angles: a rhombus.
+
+#### `s3-0exo4sb` · L3 · Spot the structure
+
+- **Question:** Which statement is always true?
+- **Options:** A A rhombus is a square. (only a rhombus with right angles is a square) · B A trapezium has two pairs of parallel sides. (that is a parallelogram; a trapezium has one pair) · C A rectangle has 4 lines of symmetry. (only a square has 4; a rectangle has 2) · D An isosceles triangle has 3 equal sides. (that is an equilateral triangle) · **E A square is a rhombus.** (right)
+- **Answer:** E
+- **Hint:** A square has 4 equal sides, so it is a rhombus. So "A square is a rhombus." is always true. So the answer is E: A square is a rhombus..
+
+#### `s3-0ubfwqt` · L3 · Visualise
+
+- **Question:** How many lines of symmetry does the shaded shape have?
+- **Options:** A 4 (counted the lines of a square) · B 3 (counted the lines of a triangle) · C 2 (counted a line across as well) · **D 1** (right) · E 0 (missed the line down the middle)
+- **Answer:** D
+- **Figure:** squares grid 5 × 5, a shape of 5 squares (REQUIRED)
+- **Hint:** Fold down the middle: the halves match. Fold across: the top bar does not match the stem. So 1 line. So the answer is D: 1.
+
+#### `s3-1deuexo` · L3 · Spot the structure
+
+- **Question:** A triangle has angles of 30°, 60° and 90°. Which name fits it?
+- **Options:** **A right-angled scalene** (right) · B right-angled isosceles (isosceles needs two equal angles) · C obtuse-angled scalene (90° is a right angle, not obtuse) · D acute-angled scalene (a 90° angle is not acute) · E equilateral (every angle would be 60°)
+- **Answer:** A
+- **Hint:** It has a 90° angle: right-angled. No two angles are equal, so no two sides are equal: scalene. So the answer is A: right-angled scalene.
+
+#### `s3-1w2sfjr` · L3 · Visualise
+
+- **Question:** A flag on a pole points north. It is rotated a quarter turn clockwise. Which way does it point now?
+- **Options:** A west (turned anticlockwise) · B south (made a half turn) · C north (made a full turn) · D north-east (made an eighth of a turn) · **E east** (right)
+- **Answer:** E
+- **Hint:** Clockwise from north: north → east is a quarter turn. So east. So the answer is E: east.
+
+#### `s3-1pp3hjl` · L3 · Spot the structure
+
+- **Question:** A rectangle 8 cm long and 2 cm wide is cut into two equal pieces. The pieces fit together to make a square with no gaps or overlaps. How long is a side of the square?
+- **Options:** A 2 cm (kept the width of the rectangle) · **B 4 cm** (right) · C 5 cm (shared the perimeter, 20 cm, into 4) · D 8 cm (kept the length of the rectangle) · E 16 cm (gave the area)
+- **Answer:** B
+- **Hint:** The square covers the same area: 8 × 2 = 16 cm². 4 × 4 = 16, so a side is 4 cm. So the answer is B: 4 cm.
+
+#### `s3-0jnf3sg` · L3 · List systematically
+
+- **Question:** How many of these shapes have at least one line of symmetry: a square, a parallelogram that is not a rectangle, an isosceles triangle, a scalene triangle and a kite?
+- **Options:** A 1 (counted only the square) · B 2 (missed the kite) · **C 3** (right) · D 4 (counted the parallelogram) · E 5 (counted every shape)
+- **Answer:** C
+- **Hint:** Square: yes. Parallelogram (not a rectangle): no. Isosceles triangle: yes. Scalene triangle: no. Kite: yes. So 3 shapes. So the answer is C: 3.
 

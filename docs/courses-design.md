@@ -700,8 +700,8 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   A/B = Years 5–6.
 - **Phases.** 3b-1 builds units 1–8 (Number and algebra), 3b-2 units 9–16, 3b-3 units 17–24. s3 stays hidden
   (`ready: false`) until 3b-3, which makes it visible as 3a-3 did for s2.
-- **Protractor.** Unit 15 (Angles) measures angles in degrees. Whether it needs a new protractor figure (an engine
-  phase like 2b-4) or uses the `angpoint` figure with given sizes is to be decided by the repo owner before 3b-2.
+- **Protractor.** No protractor figure. Unit 15 uses angpoint with given sizes; protractor reading is a known gap
+  (repo owner, Phase 3b-2).
 
 ### 4.2 Phase 3b-1 (branch `feature/stage3-3b1`): units 1–8, hidden (until 3b-3)
 
@@ -735,3 +735,36 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   `tests/figure_labels_ui.py` (both fonts) cover every s3 figure. The ID-stability check against the base ref
   (`S3_BASE_REF`, default origin/main) is skipped with a note while it has no `content/s3.js`; its deliberate fault
   uses a synthetic main, so every check passes before and after the merge.
+
+### 4.3 Phase 3b-2 (branch `feature/stage3-3b2`): units 9–16, hidden (until 3b-3)
+
+- **Units** (the map's rows, checked: number, title, outcome, part and strand match): 9 Number sentences; order of
+  operations (MA3-MR-02, B), 10 Comparing; same-denominator addition (MA3-RQF-01, A), 11 Related denominators;
+  fraction of a quantity (MA3-RQF-01, MA3-RQF-02, B), 12 Coordinates (first quadrant) (MA3-GM-01, A), 13 Coordinates
+  (four quadrants) (MA3-GM-01, B), 14 Length, perimeter and metric units (MA3-GM-02, A/B), 15 Angles (MA3-GM-03, A/B),
+  16 Properties and transformations (MA3-2DS-01, A/B). Units 9–11 are Number and algebra, 12–16 Measurement and space.
+  The map's Year column says "Years 5–6" on every row; the year shown comes from the part, as in 3b-1.
+- **Levels.** 176 more questions (352 in all), 8 L1 + 8 L2 + 6 L3 a unit; every L3 multiple choice with 5 options from
+  real mistakes. Keys of units 9–16: A 11, B 7, C 14, D 6, E 10 (5 to 14 each); over all 96: A 19, B 19, C 22, D 18,
+  E 18. `place_keys` places units 1–8 first and on their own, exactly as in 3b-1, then units 9–16 on top. 3 or 4
+  Summary cards a unit.
+- **Units 1–8 unchanged.** Every question, answer, alt, option, key, hint, figure and card of units 1–8 is
+  byte-identical to main (`e1cd887`): checked by the sympy suite and by `s3-bank.test.js` against the base ref; a
+  changed unit 1–8 question is a deliberate fault in both.
+- **Answer kinds** (generator): angles (120° with "120", "120 degrees" and "120 deg"), points ("(3, −2)" with
+  "3, −2"; the swapped "(−2, 3)" is wrong), mixed numbers ("1 2/9" with "1 and 2/9"; where the question asks for a
+  mixed number, `form: "mixed"`). No marking change: the marker already strips "°" and "degrees", and "120°" does not
+  clash with `strictUnits` or `strictPercent` ("120%" is wrong, "120 cm" gets "Check the unit."). No
+  `docs/marking-3b2.md`.
+- **Figures** (existing types only, 35 new): unit 10 a fraction bar; unit 12 ten numbered grids, unit 13 eight (the
+  Stage 3 "Use the grid" exception, docs/diagram-audit.md 5.13: REQUIRED, `read: true`, points labelled with their
+  letter only); unit 14 two rulers and two rectilinear shapes; unit 15 ten `angpoint` figures (given sizes, drawn to
+  scale within 1°, the unknown a letter or "?"); unit 16 two polygons (a regular hexagon, a kite with equal-side ticks),
+  two `squares` figures (a reflection in a dashed line, a T-shape) and a grid map. No figure gaps: every
+  transformation question is answered from an existing figure or in words.
+- **Strategies.** 26 tags: one new, "Benchmark fractions" (the map's unit 10 strategy).
+- **Tests.** The s3 suites cover units 1–16: counts, IDs, multiple choice, the key spread of each phase and of all 96,
+  every answer and alt, student forms (angles and points too), hints, tags, cards, practice set, figures (the grid and
+  angle rules), units 1–8 unchanged. New deliberate faults: an unknown angle labelled with its size, a grid point
+  labelled with its coordinates, a changed unit 1–8 question. `figure_labels_ui.py` measures the s3 grids with
+  `MEASURE_S3` (5.13); figures-2b4 allows its new kinds in s3.

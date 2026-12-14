@@ -178,6 +178,12 @@ OWN = r"""(()=>{const cv=document.createElement('canvas').getContext('2d');
 # Phase 2b-1: the same measure, with filled dots and picture symbols (no outline) counted as strokes too
 MEASURE_2B = MEASURE.replace("""const shapes=[...svg.querySelectorAll('line,polyline,polygon,path')].filter(e=>getComputedStyle(e).stroke!=='none')""", """const shapes=[...svg.querySelectorAll('line,polyline,polygon,path,circle')].filter(e=>getComputedStyle(e).stroke!=='none'||e.matches('.fpt,.fsym'))""")
 assert MEASURE_2B != MEASURE
+# Phase 3b-2 (s3 only: its "Use the grid" coordinate grids, docs/diagram-audit.md 5.13): on a read grid every tick number
+# has a 3.5-unit halo and is drawn after the light grid lines, which are cut round it; in a wider font (DejaVu Sans) a
+# two-character number such as "−3" reaches a little past the cut. A light grid line drawn BEFORE a tick number must stay
+# at least 1 unit clear of its ink (the halo, drawn over it, covers the rest); every other line still keeps the full halo.
+MEASURE_S3 = MEASURE_2B.replace("const lim=l.halo+w;", "const lim=(fth&&e.matches('line.fgl')&&(e.compareDocumentPosition(te)&Node.DOCUMENT_POSITION_FOLLOWING))?w+1:l.halo+w;")
+assert MEASURE_S3 != MEASURE_2B
 # owner's review of PR #27: side labels of 2b-2 polygons and rectilinear shapes, with browser font metrics. For one SVG:
 # any two side labels' ink boxes at least 8 units apart; each label's centre nearer its own side than any other side of
 # the outline; two labels whose sides are parallel, overlap along their length and have both labels between them (facing
@@ -410,13 +416,14 @@ def course_checks(pg, tag=''):
     else:
         okt(True, 'Stage 2: this page has no s2 course yet (main before Phase 3a-1): nothing to check')
     # Phase 3b-1 (docs/courses-design.md Part 4): every figure of the Stage 3 course (s3, not ready until Phase 3b-3: opened
-    # here as the tests open the fixture courses; number lines and squares) under the same rules. On --live before
-    # Phase 3b-1 there is nothing to check.
+    # here as the tests open the fixture courses; number lines and squares; from 3b-2 also coordinate grids, angles,
+    # rulers, rectilinear shapes, polygons and a grid map) under the same rules (MEASURE_S3: a light grid line may end
+    # under a tick number's halo, 1 unit clear of its ink). On --live before Phase 3b-1 there is nothing to check.
     if pg.evaluate("!!courseById('s3')"):
         s3was = pg.evaluate("courseById('s3').ready")
         pg.evaluate("courseById('s3').ready=true;switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
         n_s3 = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&q.fig.t!=='freqtable').length")
-        ms3 = [f for f in pg.evaluate(MEASURE_2B) if f['id'].startswith('s3-')]; os3 = [f for f in pg.evaluate(OWN) if f['id'].startswith('s3-')]
+        ms3 = [f for f in pg.evaluate(MEASURE_S3) if f['id'].startswith('s3-')]; os3 = [f for f in pg.evaluate(OWN) if f['id'].startswith('s3-')]
         bads3 = [(f['id'], m) for f in ms3 + os3 for m in f['bad']]
         for i, m in bads3: print(f'  {i}: {m}')
         okt(n_s3 >= 3 and len(ms3) == n_s3 and len(os3) == n_s3 and not bads3,

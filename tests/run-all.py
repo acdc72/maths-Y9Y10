@@ -84,7 +84,7 @@ SUITES = [
     ('Phase 2b-4 ruler, jug, kitchen scale dial and polygon dashed lines: scale and drawing rules, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b4.test.js', html]),
     ('Stage 2 bank in the app (visible course, 23 units, IDs and replacements, multiple choice, key spread, marking, strict units, student forms, practice set, figures, faults)', [NODE, 's2-bank.test.js', html]),
     ('sympy: every Stage 2 answer, alt and option (generated files, version, faults)', [PY, 'sympy_s2_bank.py', html]),
-    ('Stage 3 bank in the app (hidden course, units 1-8, IDs, multiple choice, key spread, marking, "%" rule, student forms, practice set, figures, faults)', [NODE, 's3-bank.test.js', html]),
+    ('Stage 3 bank in the app (hidden course, units 1-16, IDs, multiple choice, key spread, marking, "%" rule, student forms, practice set, figures, faults)', [NODE, 's3-bank.test.js', html]),
     ('sympy: every Stage 3 answer, alt and option (generated files, version, s2 and s4 unchanged, faults)', [PY, 'sympy_s3_bank.py', html]),
 ]
 if not args.no_browser:
@@ -116,7 +116,7 @@ if not args.no_browser:
         ('Browser: Phase 2b-3 grid maps, squares and side-by-side columns (fixture course, 4 devices, light and dark)', [PY, 'figures_2b3_ui.py', url]),
         ('Browser: Phase 2b-4 ruler, jug, kitchen scale dial and dashed lines (fixture course, 4 devices, light and dark)', [PY, 'figures_2b4_ui.py', url]),
         ('Browser: Stage 2 course (visible: picker, start-up, daily goal, 23 unit years, practice, multiple choice, hint, Summary, gallery)', [PY, 's2_ui.py', url, shots]),
-        ('Browser: Stage 3 course (hidden: picker, start-up; opened in the page: 8 unit years, practice, multiple choice, typed forms, hint, Summary, figures, gallery)', [PY, 's3_ui.py', url, shots]),
+        ('Browser: Stage 3 course (hidden: picker, start-up; opened in the page: 16 unit years, practice, multiple choice, typed forms, hint, Summary, figures, gallery)', [PY, 's3_ui.py', url, shots]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 

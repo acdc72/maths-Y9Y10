@@ -280,10 +280,11 @@ const EV = Array.from({ length: 16 }, (_, i) => [i + 5, ev(i + 5)]);
 ok(EV.every(([cm, e]) => [1, 2, 5].includes(e)) && EV.find(([c]) => c === 10)[1] === 1 && EV.find(([c]) => c === 15)[1] === 2 && EV.find(([c]) => c === 20)[1] === 5 && !(rulerProblems({ t: "ruler", cm: 20 }, A0.renderFig({ t: "ruler", cm: 20 }), "").length),
   `ruler: numbered every 1 cm when the numbers fit (8 units apart, wide font), else every 2, else every 5: ${[1, 2, 5].map(e => `every ${e}: ${EV.filter(([, x]) => x === e).map(([c]) => c).join(", ") || "none"} cm`).join("; ")}`);
 // every new-type figure in the courses and the bank: none before Phase 3a-3; from 3a-3 the Stage 2 ones (units 11, 14, 18,
-// 19) pass the same drawing checks as the fixture, and Year 9, Stage 4 and the bank still have none
+// 19) pass the same drawing checks as the fixture, and Year 9, Stage 4 and the bank still have none; from 3b-2 Stage 3
+// has some too (unit 14 rulers, unit 16 polygons), under the same checks
 const all0 = allFigures(A0, ROOT), inCourses = all0.filter(([, f]) => NEW(f));
-const outS2 = inCourses.filter(([w]) => !/^s2 /.test(String(w))), courseBad = inCourses.map(([w, f]) => [w, checkFig(A0, f)]).filter(([, p]) => p.length);
-ok(!outS2.length && !courseBad.length, `Year 9, Stage 4, Stage 2, the bank and the fixtures fxf, fxg, fxh: ${inCourses.length} figures of the new kinds, all in Stage 2 (${["ruler", "jug", "dial", "polygon"].map(t => t + " " + inCourses.filter(([, f]) => f.t === t).length).join(", ")}), each drawn to its data like the fixture's` + (outS2.length || courseBad.length ? " — " + [...outS2.map(([w]) => w + " outside s2"), ...courseBad.map(([w, p]) => w + ": " + p[0])].slice(0, 4).join("; ") : ""));
+const outS2 = inCourses.filter(([w]) => !/^s[23] /.test(String(w))), courseBad = inCourses.map(([w, f]) => [w, checkFig(A0, f)]).filter(([, p]) => p.length);
+ok(!outS2.length && !courseBad.length, `Year 9, Stage 4, Stage 2, the bank and the fixtures fxf, fxg, fxh: ${inCourses.length} figures of the new kinds, all in Stage 2 and Stage 3 (${["ruler", "jug", "dial", "polygon"].map(t => t + " " + inCourses.filter(([, f]) => f.t === t).length).join(", ")}), each drawn to its data like the fixture's` + (outS2.length || courseBad.length ? " — " + [...outS2.map(([w]) => w + " outside s2 and s3"), ...courseBad.map(([w, p]) => w + ": " + p[0])].slice(0, 4).join("; ") : ""));
 
 // ---- bad input: nothing is drawn
 const BAD = [
