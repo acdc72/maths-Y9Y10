@@ -90,17 +90,20 @@ with sync_playwright() as p:
                 if not has:  # --live tests main before Phase 1a
                     ok(True, 'this page does not offer the s4 course yet (main before Phase 1a): nothing to check'); ctx.close(); break
             s = pg.evaluate(STATE)
-            # Phase 3a-3: Years 3–4 (s2) is offered after them once it is ready; Year 9 and Years 7–8 are unchanged
-            s2r = pg.evaluate("!!(COURSES.find(c=>c.id==='s2')||{}).ready"); more = [('s2', 'Years 3–4', 'false')] if s2r else []
-            s3r = pg.evaluate("!!(COURSES.find(c=>c.id==='s3')||{}).ready"); more += [('s3', 'Years 5–6', 'false')] if s3r else []   # Phase 3b-3
-            ok([(c['id'], c['t'], c['on']) for c in s['chips']] == [('y9', 'Year 9', 'true'), ('s4', 'Years 7–8', 'false')] + more and all(c['r'] <= w for c in s['chips']) and not s['scroll'],
-               f'{tag}: the picker shows Year 9 (pressed) and Years 7–8' + (' and Years 3–4' if s2r else '') + (' and Years 5–6' if s3r else '') + ', on screen, no sideways scroll')
+            # Phase 3a-3 and 3b-3: Years 3–4 (s2) and Years 5–6 (s3) are offered once ready; fix/picker-order-year-groups: the
+            # picker shows the courses youngest first (Years 3–4, Years 5–6, Years 7–8, Year 9), Year 9 still opens first
+            s2r = pg.evaluate("!!(COURSES.find(c=>c.id==='s2')||{}).ready"); s3r = pg.evaluate("!!(COURSES.find(c=>c.id==='s3')||{}).ready")
+            young = ([('s2', 'Years 3–4', 'false')] if s2r else []) + ([('s3', 'Years 5–6', 'false')] if s3r else [])
+            new_order = pg.evaluate("typeof PICK_ORDER!=='undefined'")   # --live before the merge: main's order (Year 9, Years 7–8, …)
+            want = chips_want = young + [('s4', 'Years 7–8', 'false'), ('y9', 'Year 9', 'true')] if new_order else [('y9', 'Year 9', 'true'), ('s4', 'Years 7–8', 'false')] + young
+            ok([(c['id'], c['t'], c['on']) for c in s['chips']] == want and all(c['r'] <= w for c in s['chips']) and not s['scroll'],
+               f'{tag}: the picker shows ' + ', '.join(t + (' (pressed)' if on == 'true' else '') for _, t, on in want) + ', on screen, no sideways scroll')
             ok(s['h1'] == 'Year 9 Maths Review' and not s['groups'] and s['ability'] > 0 and s['greet'] == 'Hi there! Tap a chapter to review and practise.', f'{tag}: Year 9 home as before (no year heading, ability test card, "Tap a chapter …")')
             y9cards = s['cards']
             if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s4-picker.png'))
             pg.click('#coursePick [data-course="s4"]'); pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_timeout(200); s = pg.evaluate(STATE)
             ok(s['h1'] == 'Years 7–8 Review' and s['title'] == 'Years 7–8 Review' and s['groups'] == ['Year 7', 'Year 8'] and s['cards'] == 18 and s['ability'] == 0
-               and s['label'] == '0 / 18 units complete' and [c['on'] for c in s['chips']] == ['false', 'true'] + ['false'] * len(more) and not s['scroll'],
+               and s['label'] == '0 / 18 units complete' and [(c['id'], c['on']) for c in s['chips']] == [(i, 'true' if i == 's4' else 'false') for i, _, _ in want] and not s['scroll'],
                f'{tag}: switched to s4: its title, the "Year 7" and "Year 8" headings, 18 unit cards, no ability test card')
             seq = pg.evaluate("[...document.querySelectorAll('#chapterGrid > *')].map(e=>e.className==='unit-group'?e.textContent:'card')")
             ok(seq == ['Year 7'] + ['card'] * 10 + ['Year 8'] + ['card'] * 8, f'{tag}: "Year 7" before units 1–10 and "Year 8" before units 11–18')
@@ -194,7 +197,7 @@ with sync_playwright() as p:
             pg.unroute('**/content/s4.js*')
             btn = pg.locator('#studyPlan .ab-s4-btn').first; first_unit = int(btn.get_attribute('data-unit')); btn.click()
             pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_selector('#lessonView', state='visible'); pg.wait_for_timeout(150)
-            ok(pg.inner_text('#lessonTitle') == titles[str(first_unit)] and pg.evaluate('currentChapter.id') == first_unit and pg.evaluate("document.querySelectorAll('#coursePick [data-course]').length") == 2 + len(more),
+            ok(pg.inner_text('#lessonTitle') == titles[str(first_unit)] and pg.evaluate('currentChapter.id') == first_unit and pg.evaluate("document.querySelectorAll('#coursePick [data-course]').length") == len(chips_want),
                f'{tag}: tapping "Unit {first_unit}" switches to Years 7–8 and opens Unit {first_unit} {titles[str(first_unit)]}')
             pg.evaluate('goHome()'); pg.wait_for_timeout(100); pg.click('#coursePick [data-course="y9"]'); pg.wait_for_function("ACTIVE.id==='y9'", timeout=5000); pg.wait_for_timeout(150)
             s = pg.evaluate(STATE); st2 = pg.evaluate(PLAN)

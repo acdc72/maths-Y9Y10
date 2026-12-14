@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .card-num{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
 .card-title{font-weight:700;font-size:.95rem;margin:4px 0 8px;}
 .card-strand{font-size:.75rem;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:2px 8px;border-radius:99px;display:inline-block;}
-.card-year{font-size:.75rem;color:var(--muted);font-weight:600;margin-top:6px;}
+
 .card-done-badge{position:absolute;top:10px;right:10px;background:var(--success);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.7rem;}
 .lesson{display:none;padding:0;}
 .lesson-hero{background:linear-gradient(135deg,var(--accent),var(--accent2));padding:28px 24px 24px;color:#fff;}
@@ -344,7 +344,10 @@ const COURSES=[
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
-const readyCourses=()=>COURSES.filter(c=>c.ready);
+// Offered courses in the order the course picker and the Parent view show them: youngest first (fix/picker-order-year-groups).
+// COURSES keeps its own order (COURSES[0], Year 9, is the start-up course); a course not listed here comes last.
+const PICK_ORDER=['s2','s3','s4','y9'],pickRank=c=>{const i=PICK_ORDER.indexOf(c.id);return i<0?PICK_ORDER.length:i;};
+const readyCourses=()=>COURSES.filter(c=>c.ready).sort((a,b)=>pickRank(a)-pickRank(b));
 // A question's level label: Year 9 "Section A"; another course the first part of its level name ("Level 1").
 const levelLabel=l=>ACTIVE.inline?'Section '+l:String((ACTIVE.levelNames||{})[l]||l).split(' — ')[0];
 const COURSE_ID_RE=/^[a-z][a-z0-9]{1,7}$/;
@@ -548,7 +551,15 @@ function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Mat
 function pickQuestions(pool){const P=ACTIVE.pick,s={};Object.keys(P).forEach(k=>s[k]=[]);pool.forEach(q=>{if(s[q.s])s[q.s].push(q);});return Object.keys(P).flatMap(k=>shuffle(s[k]).slice(0,Math.min(P[k],s[k].length)));}
 // Textbook Ch 10 and Ch 20 are review and problem-solving chapters: no page of their own; their questions (rv) are mixed into the chapters they review.
 const REVIEW_NOTES={9:'Ch 10 (Review and problem-solving) has no page of its own. Its questions are mixed into Ch 1–9, marked “Ch 10 review”.',19:'Ch 20 (Review and problem-solving) has no page of its own. Its questions are mixed into Ch 11–19, marked “Ch 20 review”.'};
-function renderHome(){loadProgress();const done=Object.values(progress).filter(Boolean).length,total=CHAPTERS.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;CHAPTERS.forEach(ch=>{if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}</div><div class="card-title">${ch.title}</div><div class="card-strand">${ch.strand}</div>${ch.part?`<div class="card-year">${esc(ch.year)}</div>`:''}${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
+// The home page's unit cards in the order shown, each as [heading or null, unit]. A course whose units have a part (s2, s3:
+// A = the younger year, A/B = both, B = the older year) is grouped under "<year> topics" headings in the order A, A/B, B,
+// unit-number order inside each group, a group with no units left out; any other unit comes last. A course without part
+// (Year 9, s4) keeps CHAPTERS' order and no part headings (fix/picker-order-year-groups).
+const PART_ORDER=['A','A/B','B'];
+function homeUnits(){if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map(ch=>[null,ch]);const out=[];
+  for(const p of PART_ORDER){const us=CHAPTERS.filter(ch=>ch.part===p);us.forEach((ch,i)=>out.push([i?null:ch.year+' topics',ch]));}
+  CHAPTERS.filter(ch=>!PART_ORDER.includes(ch.part)).forEach(ch=>out.push([null,ch]));return out;}
+function renderHome(){loadProgress();const done=Object.values(progress).filter(Boolean).length,total=CHAPTERS.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;homeUnits().forEach(([hd,ch])=>{if(hd){const g=document.createElement('h3');g.className='unit-group';g.textContent=hd;grid.appendChild(g);}else if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}</div><div class="card-title">${ch.title}</div><div class="card-strand">${ch.strand}</div>${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
 
 // ---- Course picker (2.6): shown only when two or more courses are ready. Switching loads the course's content file
 // (Loading…; on an error the current course stays open), keeps the daily goal, and shows that course's home.

@@ -218,6 +218,11 @@
   markers are set only after the batch succeeds.
 - Only courses with content are `ready` (offered). With one ready course
   there is no picker and nothing changes on screen.
+- Picker order (fix/picker-order-year-groups, docs/courses-design.md 5.1): the picker and the Parent view show
+  the courses youngest first, `PICK_ORDER` (Years 3–4, Years 5–6, Years 7–8, Year 9); `COURSES` keeps its own
+  order (Year 9 first: the start-up course). A course whose units have `part` (s2, s3) groups its home cards
+  under "<year> topics" headings, part A, A/B, B, unit-number order inside each, no empty heading and no
+  per-card year line; a course without `part` (Year 9, s4) renders as before (tests/picker-order.test.js).
 - tests/fixtures/ is test-only: index.html never refers to it.
 - firestore.indexes.json is tracked, like firestore.rules: every change
   is in a PR with its full diff and tests, and is never deployed unless

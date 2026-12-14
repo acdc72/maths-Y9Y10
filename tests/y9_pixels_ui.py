@@ -10,6 +10,10 @@ tabs, up to RETAKES more times, and the pair passes only on an exact match; any 
 Phase 3a-3: when this page offers a course that main's page does not yet offer (s2 made ready, before the merge), the
 picker has one more chip here; that course is switched off on this page before the screenshots (so Year 9 itself is
 compared pixel for pixel), and a separate check shows the picker is main's chips plus that course's.
+fix/picker-order-year-groups: the picker shows the courses youngest first (PICK_ORDER: Years 3–4, Years 5–6, Years 7–8,
+Year 9). When main's page shows them in another order, this page's PICK_ORDER is set to main's order before the
+screenshots (so the rest of Year 9 is compared pixel for pixel), and a separate check shows the only change: the same
+chips with the same text, width and height, in the order Years 3–4, Years 5–6, Years 7–8, Year 9.
 Usage: python y9_pixels_ui.py [url] [screenshots_dir]"""
 import io, os, subprocess, sys
 from PIL import Image, ImageChops
@@ -55,7 +59,9 @@ TIMEOUTS = []
 def settle(pg, cap, what):
     if pg.evaluate(READY, cap) != 'ready': TIMEOUTS.append(what)
 DEVICES = [('phone320', 320, 640), ('iphone', 390, 844), ('ipad', 820, 1180), ('laptop', 1366, 768)]
-def grab(b, page_url, w, hgt, scheme):
+CHIPS = "[...document.querySelectorAll('#coursePick [data-course]')].map(b=>{const r=b.getBoundingClientRect();return b.dataset.course+':'+b.textContent+':'+r.width.toFixed(2)+'x'+r.height.toFixed(2)})"
+YOUNGEST_FIRST = ['s2', 's3', 's4', 'y9']
+def grab(b, page_url, w, hgt, scheme, order=None):
     ctx = b.new_context(viewport={'width': w, 'height': hgt}, color_scheme=scheme); ctx.add_init_script(SEED)
     ctx.route(MAIN_URL, lambda r: r.fulfill(status=200, body=main_html, content_type='text/html; charset=utf-8'))
     pg = ctx.new_page(); pg.goto(page_url); pg.evaluate('localStorage.clear()'); pg.reload(); settle(pg, LOAD_CAP, f'{page_url} {w}px {scheme} load')
@@ -65,7 +71,11 @@ def grab(b, page_url, w, hgt, scheme):
         out['picker'] = pg.evaluate("[...document.querySelectorAll('#coursePick [data-course]')].map(b=>b.dataset.course+':'+b.textContent)")
         out['extra'] = extra
         if extra: pg.evaluate("ids=>{COURSES.forEach(c=>{if(ids.includes(c.id))c.ready=false;});renderHome();}", extra); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} extra off')
-    else: out['picker'] = pg.evaluate("[...document.querySelectorAll('#coursePick [data-course]')].map(b=>b.dataset.course+':'+b.textContent)")
+        out['chips'] = pg.evaluate(CHIPS)
+        if order and pg.evaluate("typeof PICK_ORDER!=='undefined'") and [c.split(':')[0] for c in out['chips']] != order:   # main shows another order
+            out['reordered'] = True
+            pg.evaluate("o=>{PICK_ORDER.splice(0,PICK_ORDER.length,...o);renderHome();}", order); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} main order')
+    else: out['picker'] = pg.evaluate("[...document.querySelectorAll('#coursePick [data-course]')].map(b=>b.dataset.course+':'+b.textContent)"); out['chips'] = pg.evaluate(CHIPS)
     for name, js in SCREENS:
         pg.evaluate(js.replace('Y9_CHAPTERS?', "typeof Y9_CHAPTERS!=='undefined'?")); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} {name}'); pg.evaluate('window.scrollTo(0,0)'); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} {name} scroll')
         out[name] = pg.screenshot(full_page=True, animations='disabled')
@@ -74,7 +84,11 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for dev, w, hgt in DEVICES:
         for scheme in ['light', 'dark']:
-            here, main = grab(b, url, w, hgt, scheme), grab(b, MAIN_URL, w, hgt, scheme)
+            main = grab(b, MAIN_URL, w, hgt, scheme); mo = [c.split(':')[0] for c in main['chips']]; here = grab(b, url, w, hgt, scheme, mo)
+            if here.get('reordered'):
+                ids = [c.split(':')[0] for c in here['chips']]
+                ok(sorted(here['chips']) == sorted(main['chips']) and ids == [c for c in YOUNGEST_FIRST if c in mo],
+                   f'{dev}/{scheme}: the only picker change: main\'s chips ({", ".join(c.rsplit(":", 1)[0] for c in main["chips"])}), each with the same text, width and height, now in the order {", ".join(c.rsplit(":", 1)[0] for c in here["chips"])} (main\'s order set for the pixel comparison)')
             if here['extra']:
                 ok(here['picker'][:len(main['picker'])] == main['picker'] and [x.split(':')[0] for x in here['picker'][len(main['picker']):]] == here['extra'],
                    f'{dev}/{scheme}: the picker is main\'s ({", ".join(main["picker"])}) plus {", ".join(here["picker"][len(main["picker"]):])} (switched off for the pixel comparison)')
@@ -86,7 +100,7 @@ with sync_playwright() as p:
                     same = d is not None and d.getbbox() is None
                     noise = d is not None and not same and max(hi for _, hi in d.getextrema()) <= 1
                     if same or not noise or tries >= RETAKES: break
-                    tries += 1; here, main = grab(b, url, w, hgt, scheme), grab(b, MAIN_URL, w, hgt, scheme)
+                    tries += 1; main = grab(b, MAIN_URL, w, hgt, scheme); here = grab(b, url, w, hgt, scheme, mo)
                 if not same:
                     A.save(os.path.join(shots, f'y9px-{dev}-{scheme}-{name}-here.png')); B.save(os.path.join(shots, f'y9px-{dev}-{scheme}-{name}-main.png'))
                 ok(same, f'{dev}/{scheme}: Year 9 {name} is pixel-identical to main ({A.size[0]}×{A.size[1]})'

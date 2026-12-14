@@ -161,7 +161,9 @@ and escaped before it is shown. It is read only and shows:
   units, 396 questions).
 - In Year 9, "Your study plan" gives each chapter rated Weak or Developing one "Practise in Years 7–8: Unit N Title"
   button per matching Stage 4 unit (`S4_LINK`); it switches to Years 7–8 and opens that unit.
-  The home page has a picker; the app remembers the course last used on this device.
+  The home page has a picker, youngest first (Years 3–4, Years 5–6, Years 7–8, Year 9; the Parent view uses the same
+  order); the app remembers the course last used on this device, and opens Year 9 when there is none. Years 3–4 and
+  Years 5–6 group their unit cards under "Year 3 topics", "Years 3–4 topics", "Year 4 topics" (and Year 5 / 6).
 - Stage 4 content (`content/s4.js`) is written only by `python tests/sympy_s4_bank.py --write`, which computes every
   answer with sympy; the review list is `docs/s4-questions-review.md` (its "Phase 2c changes" section lists every
   question that got a Phase 2b figure or a new answer type, and every ID change).

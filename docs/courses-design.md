@@ -809,3 +809,23 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **Tests.** The s3 suites cover all 24 units; new checks for the new kinds, the key spread over 144, the side-by-side
   marking of Year 9, s4 and s2, and the visible course; `figure_labels_ui.py` measures every new s3 figure in both
   fonts; `s3_ui.py` takes a 320 px screenshot of every figure of units 17–24 in light and dark.
+
+## Part 5 — Course picker and home page
+
+### 5.1 Picker order and topics by year (branch `fix/picker-order-year-groups`, UI only)
+
+- **Picker order.** The picker and the Parent view's course chips show the courses youngest first: Years 3–4 (s2),
+  Years 5–6 (s3), Years 7–8 (s4), Year 9 (`PICK_ORDER`; `readyCourses()` sorts by it, a course not listed comes last in
+  `COURSES` order). `COURSES` itself is unchanged, so Year 9 is still the start-up course for an account or device with
+  no saved course; a saved `courseCurrent`, `lastCourse` and sync are unchanged (the rest of the script is main's, byte
+  for byte: tests/picker-order.test.js).
+- **Topics by year.** A course whose units have `part` (s2, s3) shows its unit cards under headings in the order part A,
+  A/B, B: "Year 3 topics", "Years 3–4 topics", "Year 4 topics" (s2) and "Year 5 topics", "Years 5–6 topics", "Year 6
+  topics" (s3), the heading text being the units' `year` plus " topics". Unit-number order inside each group; "Unit N"
+  labels kept; a group with no units has no heading; the per-card year line is gone (the heading replaces it). Year 9
+  and s4 (no `part`) render as before (s4 keeps its "Year 7" and "Year 8" headings).
+- **Next unit.** The app has no "next unit" or "continue" suggestion, so nothing else follows the shown order.
+- **Tests.** `picker-order.test.js` (new); `s2_ui.py` and `s3_ui.py` check the headings, their order, the units under
+  each (from `part`), no empty heading, no year line, nothing cut off at 320 px and the picker order; `s4_ui.py`,
+  `s2-bank`, `s3-bank` check the new order; `y9_pixels_ui.py` sets main's chip order on this page for the pixel
+  comparison and checks that the only picker change is the order (same chips, text, width and height).

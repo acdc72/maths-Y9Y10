@@ -1,7 +1,7 @@
 // Stage 3 course bank (Phase 3b-1: units 1-8, 3b-2: units 9-16, 3b-3: units 17-24 and s3 made visible) as the app sees it:
 // content/s3.js loaded through registerCourseContent (docs/courses-design.md Part 4, docs/s3-questions-review.md). Registry
 // (s3 after s2, ready: true, keypad: false, strictUnits, strictPercent and strictMeasures: true), visible (in readyCourses,
-// the picker and the Parent view for a student with s3 data; a saved courseCurrent of s3 opens it; no code names s3), counts,
+// the picker after s2 and before s4 and Year 9, and the Parent view for a student with s3 data; a saved courseCurrent of s3 opens it; no code names s3), counts,
 // units, strands, parts and years, IDs ("s3-" + hashId("s3|" + q), unique, no Year 9 ID, equal to the review list; every ID
 // of the base ref's content/s3.js still here), multiple choice (every L3, 5 different options, key A-E, keys 5-14 per letter
 // over the 48 of each phase and 22-36 over all 144, never marked from typed text), every answer and alt accepted, the student
@@ -55,14 +55,14 @@ ok(C && C.ready === true && C.title === "Years 5–6 Review" && C.navTitle === "
   "registry: s3 after s2, \"Years 5–6 Review\" (short \"Years 5–6\"), from content/s3.js, ready: true, keypad: false, strictUnits, strictPercent and strictMeasures: true");
 const visibleBad = A => {
   const out = [], c = A.courseById("s3");
-  if (A.readyCourses().map(x => x.id).join() !== "y9,s4,s2,s3") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
+  if (A.readyCourses().map(x => x.id).join() !== "s2,s3,s4,y9") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
   const chips = [...A.coursePickHtml().matchAll(/data-course="([a-z0-9]+)"/g)].map(m => m[1]);
-  if (chips.join() !== "y9,s4,s2,s3" || !/>Years 5–6</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
+  if (chips.join() !== "s2,s3,s4,y9" || !/>Years 5–6</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
   if (!A.parentCourses({ courses: { s3: { progress: { 1: true } } } }).includes(c)) out.push("not in the Parent view for a student with s3 data");
   if (A.parentCourses({}).map(x => x.id).join() !== "y9") out.push("in the Parent view for a student without s3 data");
   return out;
 };
-ok(!visibleBad(app).length, "visible: s3 is in readyCourses and the course picker (Year 9, Years 7–8, Years 3–4, Years 5–6), and in the Parent view only for a student with s3 data" + (visibleBad(app).length ? " — " + visibleBad(app).join("; ") : ""));
+ok(!visibleBad(app).length, "visible: s3 is in readyCourses and the course picker (Years 3–4, Years 5–6, Years 7–8, Year 9: youngest first), and in the Parent view only for a student with s3 data" + (visibleBad(app).length ? " — " + visibleBad(app).join("; ") : ""));
 ok(timers.length === 1 && app.ACTIVE.id === "y9", "visible: a saved courseCurrent of s3 schedules the switch to s3 at start-up (Year 9 shows until it loads)");
 timers[0]();
 await wait(40);

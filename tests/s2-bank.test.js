@@ -1,7 +1,7 @@
 // Stage 2 course bank (Phase 3a-1: units 1-8; Phase 3a-2: units 9-16; Phase 3a-3: units 17-23, the figure swaps of units
 // 11 and 14, s2 visible) as the app sees it: content/s2.js loaded through registerCourseContent (docs/courses-design.md
-// section 3, docs/s2-questions-review.md). Registry (Phase 3a-3: s2 ready: in readyCourses and the picker after Year 9
-// and s4, opened at start-up from a saved courseCurrent, switched to, in the Parent view for a student with s2 data;
+// section 3, docs/s2-questions-review.md). Registry (Phase 3a-3: s2 ready: in readyCourses and the picker first, before
+// Years 7–8 and Year 9 (fix/picker-order-year-groups), opened at start-up from a saved courseCurrent, switched to, in the Parent view for a student with s2 data;
 // Year 9 and s4 as before), counts, units, strands, parts and years, IDs (unique, "s2-" + hashId("s2|" + q), no Year 9
 // ID, equal to the review list; every ID of the base ref's content/s2.js still here but the replacements the review
 // list's "3a-3 changes" names old → new, whose old ID is gone and new ID here), units 1-16 exactly as in the base ref but
@@ -55,15 +55,15 @@ ok(C && C.ready === true && C.title === "Years 3–4 Review" && C.navTitle === "
   "registry: s2 after s4 (then only s3: hidden in Phases 3b-1 and 3b-2, ready from 3b-3), \"Years 3–4 Review\" (short \"Years 3–4\"), from content/s2.js, ready: true, keypad: false, strictUnits: true");
 const visibleBad = A => {
   const out = [], c = A.courseById("s2");
-  const no3 = ids => ids.filter(x => x !== "s3");   // s3 follows s2 when it is ready (Phase 3b-3; tests/s3-bank.test.js checks it)
-  if (no3(A.readyCourses().map(x => x.id)).join() !== "y9,s4,s2") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
+  const no3 = ids => ids.filter(x => x !== "s3");   // s3 follows s2 in the picker (fix/picker-order-year-groups: youngest first; tests/s3-bank.test.js checks it)
+  if (no3(A.readyCourses().map(x => x.id)).join() !== "s2,s4,y9") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
   const chips = [...A.coursePickHtml().matchAll(/data-course="([a-z0-9]+)"/g)].map(m => m[1]);
-  if (no3(chips).join() !== "y9,s4,s2" || !/>Years 3–4</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
+  if (no3(chips).join() !== "s2,s4,y9" || !/>Years 3–4</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
   if (!A.parentCourses({ courses: { s2: { progress: { 1: true } } } }).includes(c)) out.push("not in the Parent view for a student with s2 data");
   if (A.parentCourses({}).map(x => x.id).join() !== "y9") out.push("in the Parent view for a student without s2 data");
   return out;
 };
-ok(!visibleBad(app).length, "visible: s2 is in readyCourses and in the course picker (Year 9, Years 7–8, Years 3–4), and in the Parent view only for a student with s2 data" + (visibleBad(app).length ? " — " + visibleBad(app).join("; ") : ""));
+ok(!visibleBad(app).length, "visible: s2 is in readyCourses and in the course picker (Years 3–4 first, then Years 7–8 and Year 9), and in the Parent view only for a student with s2 data" + (visibleBad(app).length ? " — " + visibleBad(app).join("; ") : ""));
 ok(timers.length === 1 && app.ACTIVE.id === "y9", "visible: a saved courseCurrent of s2 schedules the switch to s2 at start-up (Year 9 shows until it loads)");
 timers[0]();
 await wait(40);

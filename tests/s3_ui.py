@@ -43,6 +43,25 @@ MC = """(i)=>{const c=document.getElementById('qc_'+i),bs=[...c.querySelectorAll
   dis:bs.filter(b=>b.disabled).length,h:Math.min(...bs.map(b=>b.getBoundingClientRect().height)),input:!!c.querySelector('input'),cls:c.className,
   fb:(document.getElementById('qf_'+i)||{}).textContent||'',pressed:bs.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.l).join('')}}"""
 NOSCROLL = 'document.documentElement.scrollWidth<=window.innerWidth'
+GROUPS = """()=>{const out=[];let cur=null;const W=window.innerWidth,cut=e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>W+0.5||e.scrollWidth>e.clientWidth+1};
+  for(const e of document.querySelectorAll('#chapterGrid > *')){if(e.classList.contains('unit-group')){cur={h:e.textContent,units:[],cut:cut(e)};out.push(cur);}
+    else if(e.classList.contains('chapter-card')){if(!cur){cur={h:null,units:[],cut:false};out.push(cur);}cur.units.push(e.querySelector('.card-num').textContent);
+      cur.cut=cur.cut||cut(e)||[...e.children].some(cut);}}return out;}"""
+# The headings and the units under each, as the part field says (fix/picker-order-year-groups): part A, A/B, B in that
+# order, a group with no units left out, unit-number order inside each group
+def want_groups(pg, names):
+    us = pg.evaluate("CHAPTERS.map(u=>[u.num,u.part])")
+    return [{'h': n, 'units': [u for u, p in us if p == part]} for part, n in zip(['A', 'A/B', 'B'], names) if any(p == part for _, p in us)]
+def check_groups(pg, tag, cid, names, w):
+    g = pg.evaluate(GROUPS); want = want_groups(pg, names)
+    got = [{'h': x['h'], 'units': x['units']} for x in g]
+    nums = [[int(u.split()[1]) for u in x['units']] for x in g]
+    ok(got == want and all(x['units'] for x in g) and all(n == sorted(n) for n in nums) and all(u.startswith('Unit ') for x in g for u in x['units']),
+       f'{tag}: {cid} home page grouped by year: ' + '; '.join(f'"{x["h"]}" units {", ".join(str(n) for n in ns)}' for x, ns in zip(g, nums))
+       + ' (from the part field, in this order, unit-number order inside each, "Unit N" labels kept, no empty heading)')
+    ok(not pg.evaluate("!!document.querySelector('#chapterGrid .card-year')") and not any(x['cut'] for x in g) and pg.evaluate(NOSCROLL),
+       f'{tag}: {cid}: no per-card year line (the heading replaces it); every heading and card inside the screen and not cut off at {w} px, no sideways scroll')
+    return g
 DEVICES = [('phone320', 320, 640), ('iphone', 390, 844), ('ipad', 820, 1180), ('laptop', 1366, 768)]
 
 with sync_playwright() as p:
@@ -64,9 +83,10 @@ with sync_playwright() as p:
                 pg.wait_for_function("ACTIVE.id==='s3'", timeout=8000); pg.wait_for_timeout(200)
                 s = pg.evaluate(STATE)
                 chip = pg.evaluate("""[...document.querySelectorAll('#coursePick [data-course]')].map(b=>{const r=b.getBoundingClientRect();return{t:b.textContent,on:b.getAttribute('aria-pressed'),l:r.left,r:r.right,w:b.scrollWidth<=b.clientWidth+1}})""")
-                ok(s['chips'] == ['y9', 's4', 's2', 's3'] and [c_['t'] for c_ in chip] == ['Year 9', 'Years 7–8', 'Years 3–4', 'Years 5–6'] and [c_['on'] for c_ in chip] == ['false', 'false', 'false', 'true']
+                # fix/picker-order-year-groups: youngest first
+                ok(s['chips'] == ['s2', 's3', 's4', 'y9'] and [c_['t'] for c_ in chip] == ['Years 3–4', 'Years 5–6', 'Years 7–8', 'Year 9'] and [c_['on'] for c_ in chip] == ['false', 'true', 'false', 'false']
                    and all(c_['l'] >= 0 and c_['r'] <= w and c_['w'] for c_ in chip) and not s['scroll'],
-                   f'{tag}: a saved courseCurrent of s3 opens s3; the picker shows Year 9, Years 7–8, Years 3–4 and Years 5–6 (pressed), every chip on screen and not cut off, no sideways scroll')
+                   f'{tag}: a saved courseCurrent of s3 opens s3; the picker shows Years 3–4, Years 5–6 (pressed), Years 7–8 and Year 9 in that order, every chip on screen and not cut off, no sideways scroll')
                 if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-picker.png'))
                 nu = 24
             else:
@@ -78,11 +98,14 @@ with sync_playwright() as p:
                 pg.evaluate("COURSES.find(c=>c.id==='s3').ready=true;switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=8000); pg.wait_for_timeout(200)
                 nu = 16
             s = pg.evaluate(STATE); parts = pg.evaluate("CHAPTERS.map(u=>u.year)")
-            ok(s['h1'] == 'Years 5–6 Review' and s['title'] == 'Years 5–6 Review' and s['cards'] == nu and not s['groups'] and s['label'] == f'0 / {nu} units complete' and not s['scroll'],
-               f'{tag}: s3 open: its title, {nu} unit cards, no "Year" headings, "0 / {nu} units complete"')
-            ok(s['years'] == parts and parts == (['Year 5', 'Year 6'] * 4 + ['Year 6', 'Year 5', 'Year 6', 'Year 5', 'Year 6'] + ['Years 5–6'] * 3 + ['Year 5', 'Year 6'] + ['Years 5–6'] * 6)[:nu],
-               f'{tag}: each unit card shows its year ({", ".join(y_ or "-" for y_ in s["years"])})')
-            if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-home.png'))
+            G3 = ['Year 5 topics', 'Years 5–6 topics', 'Year 6 topics']
+            ok(s['h1'] == 'Years 5–6 Review' and s['title'] == 'Years 5–6 Review' and s['cards'] == nu and s['groups'] == G3 and s['label'] == f'0 / {nu} units complete' and not s['scroll'],
+               f'{tag}: s3 open: its title, {nu} unit cards under "Year 5 topics", "Years 5–6 topics" and "Year 6 topics", "0 / {nu} units complete"')
+            ok(parts == (['Year 5', 'Year 6'] * 4 + ['Year 6', 'Year 5', 'Year 6', 'Year 5', 'Year 6'] + ['Years 5–6'] * 3 + ['Year 5', 'Year 6'] + ['Years 5–6'] * 6)[:nu]
+               and pg.evaluate("CHAPTERS.every(u=>({'Year 5':'A','Years 5–6':'A/B','Year 6':'B'})[u.year]===u.part)"),
+               f'{tag}: the {nu} units keep their years and parts (Year 5 = A, Years 5–6 = A/B, Year 6 = B)')
+            check_groups(pg, tag, 's3', G3, w)
+            if dev == 'phone320': pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-home.png'), full_page=True)
             # ---- practice
             pg.evaluate("openChapter(CHAPTERS[0]);switchTab('practice')"); pg.wait_for_timeout(200)
             lv = pg.evaluate("currentQuestions.map(q=>q.s).join()"); txt = pg.inner_text('#tabPractice')
