@@ -2045,7 +2045,7 @@ Q('L2', 'A movie starts at 7:50 pm and runs for 2 h 25 min. When does it end? Wr
   strat='Work step by step', h='7:50 pm + 2 hours = 9:50 pm.\n9:50 pm + 10 minutes = 10:00 pm.\n25 − 10 = 15 more minutes: 10:15 pm.')
 Q('L2', 'How long is it from 09:40 to 13:15?', hm(13, 15) - hm(9, 40), 'dur', u='min', strat='Work step by step',
   h='09:40 → 10:00: 20 min.\n10:00 → 13:00: 3 h.\n13:00 → 13:15: 15 min.\nTotal: 3 h 35 min.')
-BUS = {'t': 'freqtable', 'need': 'R', 'caption': 'Bus timetable', 'head': ['Stop', 'Bus 1', 'Bus 2'],
+BUS = {'t': 'freqtable', 'need': 'R', 'caption': 'Bus timetable', 'compact': True, 'head': ['Stop', 'Bus 1', 'Bus 2'],
        'rows': [['Town Hall', '07:45', '08:20'], ['Park', '08:05', '08:40'], ['School', '08:22', '08:57']]}
 Q('L2', 'How long does Bus 1 take to go from Town Hall to School?', hm(8, 22) - hm(7, 45), 'dur', u='min', strat='Read the scale', fig=BUS,
   h='Bus 1 leaves Town Hall at 07:45 and reaches School at 08:22.\n07:45 → 08:00: 15 min.\n08:00 → 08:22: 22 min.\n15 + 22 = 37 minutes.')

@@ -169,6 +169,10 @@
   times the estimated width (`FIG_WIDE`); column category names at least 8 units apart; every label
   inside the viewBox. tests/figure_labels_ui.py checks them twice: in the page's font and in DejaVu
   Sans (docs/figures-2b.md section 1). Year 9 figures stay as they are.
+- Table figures (chore/table-fit-fonts): every table figure fits its figure box on a 320 px card with 4 px to spare,
+  light and dark, in the page's font and in DejaVu Sans (tests/table_fit_ui.py). A table too wide for that gets
+  `compact: true` (a smaller font, narrower cells); a table without it renders and is styled byte for byte as main
+  (tests/table-render.test.js).
 - Geometry and number figures (docs/figures-2b2.md): `numberline`, `clock`, `fraction`, `circle`,
   `polygon`, `parallel`, `angpoint`, `rectilinear`, `cubes`, `net`. Drawn to scale; every numbered
   angle within 0.5° of its label; ticks, points and clock hands exact; equal-side ticks and parallel
