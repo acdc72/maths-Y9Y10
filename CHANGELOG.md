@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 2b-5: timeline figure (engine only) — branch `feature/figures-2b5`
+## 2026-12-14 — Phase 2b-5: timeline figure (engine only) — PR #38, branch `feature/figures-2b5`
 
 - **New figure type `timeline`** (`docs/figures-2b5.md`): a horizontal line with an arrowhead at the right, a tick
   every `step`, numbers every `every` (the engine takes 2, 4, 5, 10… times it when numbers would come closer than 8
