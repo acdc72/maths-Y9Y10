@@ -3,6 +3,30 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Tables fit with wider fonts too, branch `chore/table-fit-fonts`
+
+- **Wider fonts** (no question, answer, option, alt or key change): `tests/table_fit_ui.py` now runs every check twice,
+  in the page's font and with every table in DejaVu Sans (as `figure_labels_ui.py` does), light and dark at 320 px,
+  and needs 4 px to spare: with the figure box made 4 px narrower the table still does not scroll sideways (a table whose
+  head words wrap fills its box and passes if it could still fit 4 px narrower). In DejaVu Sans the s3 train timetable
+  needed 264.5 px in its 246 px box, and the s3 bus timetable 242.5 px (0.5 px over the 242 px the 4 px rule allows).
+- **Compact tables** (`index.html`, CSS only): a table with `compact: true` now has font size .88rem (others .95rem) and
+  cells 7px 8px (others 7px 16px; before, compact cells were 7px 10px). The train timetable is 208 px in the page's font
+  and 238.8 px in DejaVu Sans.
+- **Bus timetable** (owner-approved content change): `compact: true` on the s3 unit 22 bus timetable (`BUS` in
+  `tests/sympy_s3_bank.py`, `--write`); 207 px in DejaVu Sans, nothing wrapped. A by-ID diff of `content/s3.js`
+  against main: 528 questions, the same IDs; only s3-0xru33i and s3-05ebtya changed, and only by `fig.compact`. s3
+  version 1eb4ed1c… → c3a862ea3b.
+- **New suite** `tests/table-render.test.js` (in run-all): every table figure without `compact` (24) renders byte for
+  byte as main renders it, in the Year 9 and a course's layout; only compact tables have the `fig-compact` class; every
+  CSS rule for table figures not for `.fig-compact` only is main's; the compact tables are the three s3 unit 22
+  timetable questions; 4 deliberate faults caught. CLAUDE.md records the table rule; tests/README.md both suites.
+- **Tests:** `table_fit_ui.py` 50/50 (s3 widest 208.1 px page font, 238.8 px DejaVu Sans; s4 and s2 tables with
+  wrapped heads 242 px in a box 4 px narrower); `table-render.test.js` 10/10; `sympy_s3_bank.py` 45/45 and
+  `s3-bank.test.js` 47/47, each with `S3_BASE_REF=origin/main` and with a synthetic after-merge commit; `python tests/run-all.py` 76 of 76 suites.
+  Screenshots of the train and bus questions at 320 px, page font and DejaVu Sans, light and dark: tests/output/
+  (not committed). s2, s4, firestore.rules and indexes unchanged.
+
 ## 2026-12-14 — Phase 3b-3: Stage 3 course, units 17–24, s3 visible — PR #39, branch `feature/stage3-3b3`
 
 - **Units 17–24 of `s3`** (`content/s3.js`, written only by `python tests/sympy_s3_bank.py --write`; docs/courses-design.md

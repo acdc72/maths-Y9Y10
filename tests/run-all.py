@@ -83,6 +83,7 @@ SUITES = [
     ('Phase 2b-3 grid maps, squares and side-by-side columns: data and drawing rules, bad input, fixture answers, column graphs = main (deliberate faults)', [NODE, 'figures-2b3.test.js', html]),
     ('Phase 2b-4 ruler, jug, kitchen scale dial and polygon dashed lines: scale and drawing rules, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b4.test.js', html]),
     ('Phase 2b-5 timeline: ticks, numbers, events and leaders, label levels, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b5.test.js', html]),
+    ('Table figures: every table without compact renders and is styled byte for byte as main; compact rules reach compact tables only (deliberate faults)', [NODE, 'table-render.test.js', html]),
     ('Stage 2 bank in the app (visible course, 23 units, IDs and replacements, multiple choice, key spread, marking, strict units, student forms, practice set, figures, faults)', [NODE, 's2-bank.test.js', html]),
     ('sympy: every Stage 2 answer, alt and option (generated files, version, faults)', [PY, 'sympy_s2_bank.py', html]),
     ('Stage 3 bank in the app (visible course, units 1-24, IDs, multiple choice, key spread, marking, "%" rule, measures, clocks, student forms, Year 9/s4/s2 side by side, practice set, figures, faults)', [NODE, 's3-bank.test.js', html]),
@@ -119,7 +120,7 @@ if not args.no_browser:
     ('Browser: Phase 2b-5 timeline (fixture course, 4 devices, light and dark)', [PY, 'figures_2b5_ui.py', url]),
         ('Browser: Stage 2 course (visible: picker, start-up, daily goal, 23 unit years, practice, multiple choice, hint, Summary, gallery)', [PY, 's2_ui.py', url, shots]),
         ('Browser: Stage 3 course (visible: picker of 4 at 320 px, start-up, daily goal; 24 unit years, practice, multiple choice, typed forms, hint, Summary, figures, gallery)', [PY, 's3_ui.py', url, shots]),
-        ('Browser: every table figure (Year 9, s4, s2, s3, fixtures) fits its figure box at 320 px, light and dark', [PY, 'table_fit_ui.py', url]),
+        ('Browser: every table figure (Year 9, s4, s2, s3, fixtures) fits its figure box at 320 px with 4 px to spare, light and dark, in the page font and in DejaVu Sans', [PY, 'table_fit_ui.py', url]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 
