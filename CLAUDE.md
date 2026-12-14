@@ -155,6 +155,13 @@
   subtraction, an amount to add, a difference), never "symmetry" and never a count of lines. The fixture
   (tests/fixtures/fx-figures-2b4.js) is written only by `node tests/make-fx-figures-2b4.js --write`, which computes
   every answer. A new figure type leaves every existing figure byte-identical to main (tests/figures-2b4.test.js).
+- Timelines (docs/figures-2b5.md): `timeline`. Every tick, number and event dot exactly on its value; numbers at least 8
+  units apart (the engine numbers every 2, 4, 5… times `every` when they would be closer); 1–6 events, each a dot with
+  a straight leader to its label, labels on two levels above and below the line, 8 units from every text and 4 from
+  every stroke; a timeline that cannot be laid out is not drawn. The alt text gives each named event's time (data);
+  a "?" is only "on the line" unless the event has `pos: true` (its position is not the answer); never a time worked out.
+  The fixture (tests/fixtures/fx-figures-2b5.js) is written only by `node tests/make-fx-figures-2b5.js --write`, and
+  every existing figure stays byte-identical to main (tests/figures-2b5.test.js).
 - Wide fonts (PR #28 review): labels use system fonts, so a phone may draw them wider than this
   PC. Every Phase 2b figure and every figure of a course other than Year 9 is drawn for labels 1.3
   times the estimated width (`FIG_WIDE`); column category names at least 8 units apart; every label

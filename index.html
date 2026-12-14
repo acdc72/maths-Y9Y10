@@ -2147,6 +2147,66 @@ function figDial(f){const C=figCanvas(),R=F2DR,A=v=>F2DS*v/f.max,nm=Math.round(f
   const U=v=>f2n(v)+' '+f.unit;
   return f2wrap(f,C,`A kitchen scale dial from 0 to ${U(f.max)}, labelled every ${U(f.major)}, with marks every ${U(f.minor)}. The pointer is at ${U(f.val)}.`,'dial');}
 
+// ---- Phase 2b-5 (docs/figures-2b5.md): a horizontal timeline. The 2b rules apply: labels 16 units and scale numbers
+// 15, laid out for wide fonts, at least 8 units apart, everything inside the viewBox, drawn to scale. A time read off
+// the line is data (the alt text gives each event's time); a time worked out from two events is never in the figure.
+// g. timeline: from..to, a tick every `step`, numbered every `every` (a multiple of step; when two neighbouring numbers
+// would come closer than 8 units in a wide font, the engine takes the next of 2, 4, 5, 10, 20, 25, 50 or 100 times
+// it); an optional `unit` under the right end; 1 to 6 events, each a dot on the line with a short leader up or down
+// to its label (`l`, or "?" for the event to find). Labels go above and below in turn (in time order); a label that
+// would come closer than 8 units to another label, a number or the unit, or whose leader would touch a text, goes up
+// to a second level, then to the other side. A timeline that cannot be laid out so is not drawn.
+const F2TL=264,F2TLY={a:[-24,-50],b:[37,63]};
+const f2tlV=(f,k)=>+(f.from+k*f.step).toFixed(9),f2tlN=f=>Math.round((f.to-f.from)/f.step);
+// the numbering step: `every` (default step), else the first of 2, 4, 5, 10, 20, 25, 50, 100 times it whose
+// neighbouring numbers are at least 8 units apart in a wide font; null when none is
+function f2tlEvery(f){const e0=f.every==null?f.step:f.every,s=F2TL/(f.to-f.from),W=v=>figTW(f2n(v),F2T)*F2_WIDE_DIG;
+  for(const m of[1,2,4,5,10,20,25,50,100]){const e=+(e0*m).toFixed(9),k=Math.floor((f.to-f.from)/e+1e-9);if(k<1)break;
+    if(Array.from({length:k},(_,i)=>f.from+i*e).every(v=>s*e-(W(v)+W(v+e))/2>=8))return e;}return null;}
+const f2tlNumd=(f,e,v)=>f2whole((v-f.from)/e);
+function f2tlOk(f){const N=x=>typeof x==='number'&&isFinite(x);
+  if(!N(f.from)||!N(f.to)||!f2pos(f.step)||f.to<=f.from)return false;const n=(f.to-f.from)/f.step;if(!f2whole(n)||n<2||n>60)return false;
+  if(f.every!=null&&(!f2pos(f.every)||!f2whole(f.every/f.step)||f.every>f.to-f.from))return false;
+  if(f.unit!=null&&(typeof f.unit!=='string'||!f.unit.trim()||f.unit.length>16))return false;
+  const E=f.events;if(!Array.isArray(E)||E.length<1||E.length>6)return false;
+  if(!E.every(e=>e&&N(e.at)&&e.at>=f.from&&e.at<=f.to&&typeof e.l==='string'&&e.l.trim()!==''&&e.l.length<=20&&(e.pos==null||e.pos===true&&e.l==='?'&&f2whole((e.at-f.from)/f.step))))return false;
+  if(E.filter(e=>e.l==='?').length>1||E.some((e,i)=>E.some((g,j)=>j>i&&Math.abs(g.at-e.at)*F2TL/(f.to-f.from)<9)))return false;   // dots 9 units apart
+  return f2tlEvery(f)!==null&&f2tlLay(f)!==null;}
+// the layout of the numbers, the unit and the events' labels; null when an event's label fits nowhere
+function f2tlLay(f){const X=v=>(v-f.from)/(f.to-f.from)*F2TL,e=f2tlEvery(f),n=f2tlN(f),nb=[];if(e==null)return null;
+  const bx=(c,s,fs,an,bl,wk)=>{const w=figTW(s,fs)*wk,x0=an==='start'?c.x:an==='end'?c.x-w:c.x-w/2,y0=bl==='hanging'?c.y:c.y-0.4*fs;return[x0,y0,x0+w,y0+0.8*fs+(/[(),gjpqy]/.test(s)?0.22*fs:0)];};
+  for(let k=0;k<=n;k++){const v=f2tlV(f,k);if(f2tlNumd(f,e,v))nb.push({v,x:X(v),b:bx(gp(X(v),10),f2n(v),F2T,'middle','hanging',F2_WIDE_DIG)});}
+  const ub=f.unit!=null?bx(gp(F2TL+24,31),f.unit,F2T,'end','hanging',F2_WIDE):null;
+  // strokes a label keeps 4 units from: the axis, every tick and every dot (its square); other leaders are checked below
+  const strokes=[[gp(-10,0),gp(F2TL+24,0)],...Array.from({length:n+1},(_,k)=>[gp(X(f2tlV(f,k)),-6),gp(X(f2tlV(f,k)),6)])];
+  const dots=f.events.map(ev=>X(ev.at)),texts=[...nb.map(q=>q.b),...(ub?[ub]:[])],P=[];
+  const segGap=(a,b,q)=>{let d=1e9;const m=Math.max(1,Math.ceil(glen(gsub(b,a))/0.5));for(let i=0;i<=m;i++){const p=gadd(a,gmul(gsub(b,a),i/m));d=Math.min(d,Math.hypot(Math.max(0,q[0]-p.x,p.x-q[2]),Math.max(0,q[1]-p.y,p.y-q[3])));}return d;};
+  const order=f.events.map((ev,i)=>i).sort((i,j)=>f.events[i].at-f.events[j].at);
+  // every place for each event's label, in order of preference; then a search (depth first, at most 20 000 steps) for the
+  // first choice of places that keeps every rule: a label that does not fit moves an earlier one on
+  const C_=order.map((i,r)=>{const ev=f.events[i],x=X(ev.at),l=String(ev.l),w=figTW(l,F2L)*F2_WIDE,pref=r%2?'b':'a',oth=pref==='a'?'b':'a',out=[];
+    for(const[side,lv]of[[pref,0],[pref,1],[oth,0],[oth,1]])for(const dx of[0,-w/4,w/4,-(w/2-5),w/2-5]){const yc=F2TLY[side][lv],b=bx(gp(x+dx,yc),l,F2L,'middle','central',F2_WIDE);
+      if(b[0]<-24||b[2]>F2TL+30)continue;
+      const lead=[gp(x,side==='a'?-5.5:5.5),gp(x,side==='a'?b[3]+5:b[1]-5)];   // 5 units short of the label's ink (its halo, the stroke and a wider font)
+      if(texts.some(t=>f2boxGap(b,t)<8||segGap(lead[0],lead[1],t)<3)||strokes.some(s=>segGap(s[0],s[1],b)<4)||dots.some((d,j)=>f2boxGap(b,[d-4.5,-4.5,d+4.5,4.5])<4||j!==i&&Math.abs(d-x)<4.5+3))continue;
+      out.push({i,x,yc,side,lv,b,lead,l,dx});}
+    return out;});
+  const fits=(c,p)=>f2boxGap(c.b,p.b)>=8&&segGap(p.lead[0],p.lead[1],c.b)>=4&&segGap(c.lead[0],c.lead[1],p.b)>=3;
+  let steps=0;const go=k=>{if(k===C_.length)return true;for(const c of C_[k]){if(++steps>20000)return false;if(P.every(p=>fits(c,p))){P.push(c);if(go(k+1))return true;P.pop();}}return false;};
+  if(!go(0))return null;
+  return{e,nb,ub,P:P.sort((a,b)=>a.i-b.i)};}
+function figTimeline(f){const C=figCanvas(),L=f2tlLay(f),X=v=>(v-f.from)/(f.to-f.from)*F2TL,n=f2tlN(f),E=f.events;
+  C.line(gp(-10,0),gp(F2TL+24,0),'fax',' data-axis="1"');
+  C.pathB(`M${F2TL+17} -5L${F2TL+24} 0L${F2TL+17} 5`,'fa',[gp(F2TL+17,-5),gp(F2TL+24,0),gp(F2TL+17,5)],' data-arrow="1"');
+  for(let k=0;k<=n;k++){const v=f2tlV(f,k);C.line(gp(X(v),-6),gp(X(v),6),'fax',` data-tv="${v}"`);}
+  L.nb.forEach(q=>C.text(gp(q.x,10),f2n(q.v),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T,role:'num'}));
+  if(f.unit!=null)C.text(gp(F2TL+24,31),f.unit,{cls:'ftk',anchor:'end',base:'hanging',fs:F2T,role:'unit'});
+  L.P.forEach(p=>C.line(p.lead[0],p.lead[1],'fa',` data-lead="${p.i}" data-side="${p.side}" data-lv="${p.lv}"`));
+  E.forEach((ev,i)=>C.circle(gp(X(ev.at),0),4.5,'fpt',` data-ev="${i}" data-at="${ev.at}"`));
+  L.P.forEach(p=>C.text(gp(p.x+p.dx,p.yc),p.l,{cls:p.l==='?'?'fu':'fl',anchor:'middle',base:'central',fs:F2L,role:'ev'+p.i}));
+  const say=ev=>ev.l!=='?'?` ${ev.l} is at ${f2n(ev.at)}.`:ev.pos?` An event marked ? is at the ${f2ord(Math.round((ev.at-f.from)/f.step)+1)} mark from the left.`:' An event marked ? is on the line.';
+  return f2wrap(f,C,`A timeline from ${f2n(f.from)} to ${f2n(f.to)}, with marks every ${f2n(f.step)}, numbered every ${f2n(L.e)}.`+E.map(say).join(''),'timeline');}
+
 // polygon `sym` (Phase 2b-4): dashed lines, each [p, q] with p and q "v<k>" (vertex k) or "m<k>" (the midpoint of side
 // k, from vertex k to vertex k + 1), carried 10 units past both ends; the data only, never whether a line is a line of
 // symmetry
@@ -2157,9 +2217,9 @@ function f2symOk(f){const n=f2polyPts(f).length,P=t=>{const m=/^([vm])(\d+)$/.ex
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals)&&(f.vals2==null&&f.names==null||A(f.vals2)&&f.vals2.length===f.vals.length&&Array.isArray(f.names)&&f.names.length===2&&f.names.every(x=>x!=null&&String(x)!=='')),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
   line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
   numberline:()=>isFinite(f2num(f.from))&&isFinite(f2num(f.to))&&f2num(f.step)>0&&f2num(f.to)>f2num(f.from),clock:()=>N(f.h),fraction:()=>A(f.models)||!!f.model,circle:()=>true,
-  polygon:()=>(f.regular>=3||(A(f.pts)&&f.pts.length>=3))&&(f.sym==null||f2symOk(f)),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f),ruler:()=>f2ruOk(f),jug:()=>f2jgOk(f),dial:()=>f2dlOk(f)}[f.t]();};
+  polygon:()=>(f.regular>=3||(A(f.pts)&&f.pts.length>=3))&&(f.sym==null||f2symOk(f)),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f),ruler:()=>f2ruOk(f),jug:()=>f2jgOk(f),dial:()=>f2dlOk(f),timeline:()=>f2tlOk(f)}[f.t]();};
 const FIG2B={dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
-  numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares,ruler:figRuler,jug:figJug,dial:figDial};
+  numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares,ruler:figRuler,jug:figJug,dial:figDial,timeline:figTimeline};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
 // FIG_WIDE: labels may be drawn in a wide fallback font (a phone's or tablet's system font), so the canvas places and
 // sizes them for F2_WIDE times the estimated width. Every data, geometry and number figure (Phase 2b) and every figure of
