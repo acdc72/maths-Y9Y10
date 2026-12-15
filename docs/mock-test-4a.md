@@ -199,16 +199,21 @@ sources: [{id: 'oc', level: 'OC', n: 7, strands: {'Number and algebra': 4, 'Meas
   given, the key, the hint and the strategy. The `mockTests` shape is unchanged (qids may start with `oc-`); a qid that
   is in neither the bank nor s3 still says "no longer in the course" and is never counted right.
 
-**Later mixes (planned, not built):**
+**The mixes** (4b-1 and 4b-2 built; 4b-3 planned, not built):
 
 | After | oc | s3 L3 | Total |
 |---|---|---|---|
-| 4b-1 (this phase) | 7 (4 / 2 / 1) | 28 (13 / 12 / 3) | 35 (17 / 14 / 4) |
-| 4b-2 | 14 (7 / 5 / 2) | 21 (10 / 9 / 2) | 35 (17 / 14 / 4) |
-| 4b-3 | 20 (10 / 7 / 3) | 15 (7 / 7 / 1) | 35 (17 / 14 / 4) |
+| 4b-1 (PR #43, 50 oc questions) | 7 (4 / 2 / 1) | 28 (13 / 12 / 3) | 35 (17 / 14 / 4) |
+| 4b-2 (this mix now, 100 oc questions) | 14 (7 / 5 / 2) | 21 (10 / 9 / 2) | 35 (17 / 14 / 4) |
+| 4b-3 (planned) | 20 (10 / 7 / 3) | 15 (7 / 7 / 1) | 35 (17 / 14 / 4) |
 
 (Number and algebra / Measurement and space / Statistics and probability.) Each later batch changes only the counts in
 `MOCK_BLUEPRINT.sources` and adds questions to `content/oc.js`.
+
+**Phase 4b-2** (branch `feature/oc-bank-4b2`): batch 2 adds 50 questions (100 in the bank; batch 1 byte-identical) and
+the mix becomes oc 14 + s3 L3 21. With 2 s3 Statistics and probability places and 2 s3 S&P units, the forced relax test
+keeps one fresh s3 S&P question, so exactly one is reused. With 14 oc places from 15 topics, the unit cap and the
+no-neighbours rule hold in all 1000 seeded papers with nothing relaxed.
 
 **Tests (Phase 4b-1):** `tests/oc-bank.test.js` (the bank, its isolation, 1000 papers from both sources, reviews, old
 attempts), `tests/sympy_oc_bank.py` (every answer and option), `tests/mock-4a.test.js` (now per source),

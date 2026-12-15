@@ -230,14 +230,18 @@
   progress, course switching, the Parent view and every study page that shows questions, hints, strategies or concept
   notes (a unit, Review mistakes, the gallery) are blocked; Home, Me, Resume and Discard stay open
   (tests/mock-4a.test.js, tests/mock_4a_ui.py).
-- OC-style bank (Phase 4b-1, docs/oc-questions-review.md): `content/oc.js` is generated; edit tests/sympy_oc_bank.py and
+- OC-style bank (Phases 4b-1 and 4b-2, docs/oc-questions-review.md): `content/oc.js` is generated; edit tests/sympy_oc_bank.py and
   run it with `--write` (it rewrites content/oc.js, the `OC_BANK` version in index.html and the generated part of the
   review doc). The bank is NOT a course: no picker entry, home page, Practice, Review mistakes, daily goal or gallery;
   index.html loads it only when an OC mock paper is built or reviewed (tests/oc-bank.test.js). IDs are
   `oc-` + hashId("oc|" + (idq or q)) (the same idq rule). Every question is our own (no NESA, Cambridge or commercial
   OC-prep wording, not even reworded), 5 different options, each wrong option with a why note (review doc only), the key
   computed in the generator; existing figure types only. The mock's oc source uses the topic as the unit; the mix per
-  source is in MOCK_BLUEPRINT (4b-1: oc 7 + s3 L3 28; the later mixes are in docs/mock-test-4a.md 9).
+  source is in MOCK_BLUEPRINT (4b-2: oc 14 + s3 L3 21; the mixes are in docs/mock-test-4a.md 9). The bank grows in batches
+  of 50 (strands 25 / 17 / 8, each type at least 8, at most 8 of a topic, keys 8–12 per letter, placed per batch); every
+  earlier batch stays byte-identical to main (its questions are the first lines of content/oc.js); at most 14 questions
+  of one topic in the bank; a new batch has at least 4 topics no earlier batch has, no near-duplicate of an earlier
+  question, and a "differs from batch 1 because …" note (review doc only) on each question in an earlier topic.
 - Picker order (fix/picker-order-year-groups, docs/courses-design.md 5.1): the picker and the Parent view show
   the courses youngest first, `PICK_ORDER` (Years 3–4, Years 5–6, Years 7–8, Year 9); `COURSES` keeps its own
   order (Year 9 first: the start-up course). A course whose units have `part` (s2, s3) groups its home cards
@@ -257,6 +261,10 @@
 - Every new feature must add its tests to tests/ and to run-all.
 - Full test run: `python tests/run-all.py` (local) and
   `python tests/run-all.py --live`. See tests/README.md for setup.
+- Before opening a PR, run every new or changed suite twice: (a) as now, against main, and (b) as if the branch were
+  already merged (the base ref = the branch head: a temporary local clone with main and origin/main set to the branch
+  head, tests/README.md "As if merged"). Both must pass; the PR body reports both counts. (Owner rule, PR #44; the
+  lesson of PR #29, PR #35 and PR #43, whose checks failed only after the merge.)
 - Rerun ALL existing test suites after any change, plus new tests for
   the change.
 - Test both directions: correct answers must pass, wrong answers must

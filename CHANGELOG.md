@@ -3,6 +3,48 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-15 — Phase 4b-2: OC-style question bank, batch 2 (50 more, 100 in all) — PR #44, branch `feature/oc-bank-4b2`
+
+- **Batch 2** (50 new questions in `content/oc.js`, written only by `python tests/sympy_oc_bank.py --write`; every
+  question, option, why note, hint, figure and "differs from batch 1 because …" note in `docs/oc-questions-review.md`).
+  Strands 25 / 17 / 8; types word 20, pattern 12, spatial 10, data 8; keys A 9, B 10, C 12, D 10, E 9. Six new topics:
+  Fractions and decimals 7, Place value and estimation 6, Area and volume 6, Angles 4, Length, mass and capacity 4,
+  Chance and likelihood 4; the other 19 questions are in batch-1 topics, each with its "differs" note. 15 topics in the
+  bank, at most 11 in one (the cap is 14). 12 figures of existing types (rectilinear, squares, fraction bar, jug, dial,
+  two angpoints, column, line, sector, two tables; the bus timetable is `compact`).
+- **Batch 1 unchanged:** its 50 questions are the first 50 of `content/oc.js`, byte-identical to main (same text,
+  options, keys, hints, figures and IDs). There is no batch field in the content (it would change batch 1's bytes); the
+  batch is the position, and the review doc shows it. Keys are placed per batch, so a later batch never moves a key.
+- **Mock test** (`MOCK_BLUEPRINT` counts only; the engine is unchanged): oc 14 (7 / 5 / 2) + s3 L3 21 (10 / 9 / 2),
+  totals 17 / 14 / 4 (`docs/mock-test-4a.md` 9). After 4b-3 (not built): oc 20 + s3 15.
+- **Generator checks:** per batch (count, strands, types, topics, keys), batch 2 at least 4 new topics, the bank at most
+  14 of a topic, batch 1 byte-identical to `OC_BASE_REF` (default origin/main), a "differs" note on every batch-2
+  question in a batch-1 topic, no near-duplicate (word overlap 60% or more, numbers and names aside); 4 new faults.
+- **Test fix from PR #43** (the first commit here): the `--live` run after the PR #43 merge gave 81/82, because
+  `oc-bank.test.js`'s line-diff check required at least one changed line; a page identical to main now passes (changes
+  are still allowed only inside the OC mock test section).
+- **New rule** (CLAUDE.md, tests/README.md "As if merged"): before a PR, run every new or changed suite twice, against
+  main and as if the branch were merged (a temporary clone with main and origin/main at the branch head); both must
+  pass and the PR reports both counts.
+- **Tests:** `oc-bank.test.js` (per-batch mix, bank topic cap, 100 IDs, every base-ref question byte-identical and in
+  place, 1000 seeded papers with the new blueprint); `mock-4a.test.js` (4b-2 source counts; the forced relax test keeps
+  one fresh s3 S&P question); `mock_4a_ui.py` (a 14-oc paper; batch-2 figures, light and dark, and an oc review to
+  `tests/output/oc-4b2/`); `table-render.test.js` (the oc bus timetable is the bank's one compact table).
+- **Fix round (PR #44 review):** question 94, a two-spin total (two-step chance, Stage 4), is replaced in its place by a
+  one-step spinner question (blue or green out of 8 equal parts; key D; topic, type and strand unchanged; new ID
+  `oc-0bhx090` for `oc-0szvnfg`, listed in the review doc). New generator check: one-step chance only (no two spins,
+  rolls or draws, no coin and die), with 2 deliberate faults; the rule is in `docs/oc-questions-review.md`. Batch 1 and
+  the other 49 batch-2 questions are byte-identical.
+- No change to `content/s2.js`, `s3.js`, `s4.js`, their versions, `firestore.rules` or `firestore.indexes.json`.
+- Test results: local run-all 81/81 suites, (a) against main and (b) as if merged (a temporary clone with main and
+  origin/main at the branch head). New or changed suites, (a) / (b): `sympy_oc_bank.py` 46/46 / 46/46, `oc-bank.test.js`
+  39/39 / 39/39, `mock-4a.test.js` 85/85 / 85/85, `mock_4a_ui.py` 166/166 / 166/166, `table-render.test.js` 11/11 / 11/11,
+  `figure_labels_ui.py` 99/99 / 99/99, `table_fit_ui.py` 54/54 / 54/54, figures-2b 256, 2b2 399, 2b3 198, 2b4 87, 2b5 67
+  both ways. The first as-if-merged run caught one failure (`sympy_oc_bank.py` 45/46: its batch-1 check wanted exactly
+  50 base lines, and the merged base has 100); fixed (the base ref may hold whole batches) and both runs repeated.
+  After the fix round (question 94, one-step chance check): run-all 81/81 against main and 81/81 as if merged;
+  `sympy_oc_bank.py` 49/49 (22 faults), `oc-bank.test.js` 39/39.
+
 ## 2026-12-15 — Phase 4b-1: OC-style question bank, batch 1 (50 questions) in the OC mock test — PR #43, branch `feature/oc-bank-4b1`
 
 - **OC-style bank** (`content/oc.js`, 50 questions, written only by `python tests/sympy_oc_bank.py --write`; every
