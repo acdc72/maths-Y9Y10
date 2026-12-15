@@ -31,7 +31,12 @@ before the branch workflow in `CLAUDE.md` was adopted.
   one fresh s3 S&P question); `mock_4a_ui.py` (a 14-oc paper; batch-2 figures, light and dark, and an oc review to
   `tests/output/oc-4b2/`); `table-render.test.js` (the oc bus timetable is the bank's one compact table).
 - No change to `content/s2.js`, `s3.js`, `s4.js`, their versions, `firestore.rules` or `firestore.indexes.json`.
-- Test results: TEST_RESULTS
+- Test results: local run-all 81/81 suites, (a) against main and (b) as if merged (a temporary clone with main and
+  origin/main at the branch head). New or changed suites, (a) / (b): `sympy_oc_bank.py` 46/46 / 46/46, `oc-bank.test.js`
+  39/39 / 39/39, `mock-4a.test.js` 85/85 / 85/85, `mock_4a_ui.py` 166/166 / 166/166, `table-render.test.js` 11/11 / 11/11,
+  `figure_labels_ui.py` 99/99 / 99/99, `table_fit_ui.py` 54/54 / 54/54, figures-2b 256, 2b2 399, 2b3 198, 2b4 87, 2b5 67
+  both ways. The first as-if-merged run caught one failure (`sympy_oc_bank.py` 45/46: its batch-1 check wanted exactly
+  50 base lines, and the merged base has 100); fixed (the base ref may hold whole batches) and both runs repeated.
 
 ## 2026-12-15 — Phase 4b-1: OC-style question bank, batch 1 (50 questions) in the OC mock test — PR #43, branch `feature/oc-bank-4b1`
 
