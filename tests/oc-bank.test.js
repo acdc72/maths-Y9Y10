@@ -96,8 +96,8 @@ function schemaBad(qs) {
   const b0 = boot(CODE);
   const ids = QS.map(q => "oc-" + b0.A.hashId("oc|" + (q.idq || q.q)));
   ok(new Set(ids).size === QS.length && ids.every(id => /^oc-[0-9a-z]{7}$/.test(id)), `IDs: ${QS.length} different oc- IDs, "oc-" + hashId("oc|" + (idq or q))`);
-  const docIds = [...fs.readFileSync(path.join(ROOT, "docs", "oc-questions-review.md"), "utf8").matchAll(/`(oc-[0-9a-z]{7})`/g)].map(m => m[1]);
-  ok(docIds.length === ids.length && JSON.stringify([...docIds].sort()) === JSON.stringify([...ids].sort()), "IDs: the same IDs as docs/oc-questions-review.md (the reviewed list, grouped by strand and topic)");
+  const docIds = [...fs.readFileSync(path.join(ROOT, "docs", "oc-questions-review.md"), "utf8").matchAll(/^##### `(oc-[0-9a-z]{7})`/gm)].map(m => m[1]);   // question headers only (a "Replaces" note names an old ID)
+  ok(docIds.length === ids.length && JSON.stringify([...docIds].sort()) === JSON.stringify([...ids].sort()), "IDs: the same IDs as the question headers of docs/oc-questions-review.md (the reviewed list, grouped by strand and topic)");
   const mainOc = gitShow("content/oc.js");
   if (mainOc) { let mq = []; new Function("registerCourseContent", "registerMockBank", mainOc.toString("utf8"))(() => {}, x => { mq = x.questions; });
     const mids = mq.map(q => "oc-" + b0.A.hashId("oc|" + (q.idq || q.q))); ok(mids.every(id => ids.includes(id)), `IDs stable: every ID of ${BASE_REF}'s content/oc.js is still here (${mids.length})`);

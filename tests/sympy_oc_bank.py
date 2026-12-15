@@ -69,7 +69,7 @@ COMMON = {'After', 'April', 'At', 'Do', 'Each', 'Every', 'Four', 'Give', 'He', '
 
 BANK = []
 BATCH = 1
-def OC(strand, topic, typ, q, val, options, h, strat, fmt='num', fig=None, note=None):
+def OC(strand, topic, typ, q, val, options, h, strat, fmt='num', fig=None, note=None, replaces=None):
     """One OC question. options: [(value, why)] with why None for the right one (numeric: listed smallest or largest
     first); text options (text, value, why) keep their order, with the right one moved to the letter place_keys gives."""
     opts = []
@@ -77,7 +77,7 @@ def OC(strand, topic, typ, q, val, options, h, strat, fmt='num', fig=None, note=
         if len(o) == 3: opts.append(dict(text=o[0], v=o[1], why=o[2]))
         else: opts.append(dict(text=S3.opt_text(o[0], fmt), v=o[0], why=o[1]))
     e = dict(unit=0, s='L3', strand=strand, topic=topic, type=typ, q=q, val=val, kind='mc', h=h, strategy=strat, fig=fig, accept=[], wrong=[],
-             opts=opts, fmt=fmt, numeric=all(len(o) == 2 and not isinstance(o[0], (str, bool, tuple)) for o in options), batch=BATCH, note=note)
+             opts=opts, fmt=fmt, numeric=all(len(o) == 2 and not isinstance(o[0], (str, bool, tuple)) for o in options), batch=BATCH, note=note, replaces=replaces)
     BANK.append(e)
 
 # ---------------------------------------------------------------- helpers: clock times, cube nets, squares, counting
@@ -864,11 +864,13 @@ OC(SP, T, 'data', f'A bag holds {rd2} red, {bl2} blue and {gn2} green marbles. M
          (R(2, 3), 'thought 2 of the 3 colours are not blue, so 2/3'), (R(gn2, 12), 'gave the chance that it is green')],
    f'There are {rd2} + {bl2} + {gn2} = 12 marbles.\nNot blue: {rd2} red + {gn2} green = {rd2 + gn2} marbles.\nThe chance is {rd2 + gn2} out of 12: {F(nb2)}', 'Use the complement', fmt='frac')
 
-sp_ways = [(a_, b_) for a_ in range(1, 5) for b_ in range(1, 5) if a_ + b_ == 5]; p5 = R(len(sp_ways), 16)
-OC(SP, T, 'data', 'A spinner has 4 equal parts numbered 1, 2, 3 and 4. Jun spins it twice and adds the two numbers. What is the chance that the total is 5?',
-   p5, [(p5, None), (R(1, 7), 'thought each total from 2 to 8 is equally likely'), (R(2, 16), 'counted 1 + 4 and 2 + 3 but not 4 + 1 and 3 + 2'),
-        (R(1, 16), 'counted only one way to make 5'), (R(4, 8), 'counted the 4 ways out of the 8 numbers on two spins')],
-   'There are 4 × 4 = 16 ways for the two spins.\nA total of 5: 1 + 4, 2 + 3, 3 + 2, 4 + 1: 4 ways.\n' + f'The chance is 4 out of 16: {F(p5)}', 'List systematically', fmt='frac')
+# Phase 4b-2 fix round (PR #44 review): a one-step chance question in place of the two-spin total (Stage 3 only: one-step chance)
+p_bg = R(2 + 2, 8)
+OC(SP, T, 'data', 'A spinner has 8 equal parts: 3 red, 2 blue, 2 green and 1 yellow. Ana spins it once. What is the chance that it lands on blue or green?',
+   p_bg, [(p_bg, None), (R(2, 8), 'counted only blue'), (R(1, 8), 'counted only one part'), (R(3, 8), 'gave the chance of red'), (R(5, 8), 'gave the chance of not red')],
+   f'Blue or green: 2 + 2 = 4 of the 8 equal parts.\n4/8 = {F(p_bg)}', 'Use the fraction', fmt='frac',
+   replaces=('oc-0szvnfg', 'A spinner has 4 equal parts numbered 1, 2, 3 and 4. Jun spins it twice and adds the two numbers. What is the chance that the total is 5?',
+             'two spins are a two-step chance experiment (Stage 4); Stage 3 has one-step chance only'))
 
 rolls = 60; exp_ = rolls * R(2, 6)
 OC(SP, T, 'data', f'A normal die is rolled {rolls} times. About how many times would you expect a number greater than 4?',
@@ -990,6 +992,7 @@ def review_part(bank=None):
         md.append(f"- **Figure:** {fig_summary(e['fig'])}" if e['fig'] else '- **Figure:** none')
         md.append(f"- **Hint:** {esc_md(hint(e)).replace(chr(10), ' ')}")
         if e.get('note'): md.append(f"- **Differs from batch 1 because** {esc_md(e['note'])}.")
+        if e.get('replaces'): md.append(f"- **Replaces** `{e['replaces'][0]}` (\"{esc_md(e['replaces'][1])}\") in its place: {esc_md(e['replaces'][2])}.")
         md.append('')
     return '\n'.join(md) + '\n'
 
@@ -1029,6 +1032,14 @@ def base_lines(ref=None):
         except Exception: continue
     return None
 BASE_LINES = base_lines()
+CHANCE_Q = re.compile(r'\b(chance|probability|likely|likelihood)\b', re.I)
+TWO_STEP = re.compile(r'\b(twice|both|again|another|then|second|two (dice|coins|spinners|spins|rolls|draws|tosses|marbles|counters|cards|balls)|'
+                      r'(adds|total of|sum of) the (two|numbers)|(\w+) times and)\b|\b(coin|die|dice|spinner)\b.*\band (a|one|the) (coin|die|spinner)\b', re.I)
+def two_step(q):
+    """A chance question about two or more trials together (Stage 4). Repeated trials for an expected count (\"rolled 60
+    times. About how many times would you expect …\") are one-step chance and are not asked as a chance."""
+    return bool(CHANCE_Q.search(q) and TWO_STEP.search(q))
+
 def run_checks(bank, content_text, html_text, doc_text, base=None):
     res = []
     def chk(name, okv, detail=''): res.append((name, bool(okv), detail))
@@ -1087,6 +1098,8 @@ def run_checks(bank, content_text, html_text, doc_text, base=None):
     chk('nets: every cube net folds into a cube (6 different faces)', not nb, '; '.join(nb))
     s4 = [f'{i_}: {h_[:40]}' for e, i_ in zip(bank, ids) for h_ in stage4_hits(e)]
     chk('level: no Stage 4 content (no negative numbers, no π, no square roots, no letter equations) in a question or option', not s4, '; '.join(s4[:4]))
+    ts = [f'{i_}: {e["q"][:50]}' for e, i_ in zip(bank, ids) if two_step(e['q'])]
+    chk('level: one-step chance only (no two spins, two rolls, two draws, coin and die, …: Stage 4)', not ts, '; '.join(ts[:4]))
     big = [f'{i_}: {m_}' for e, i_ in zip(bank, ids) for t_ in [e['q']] + e['mc'] for m_ in re.findall(r'\d{4,}', t_)]
     chk('no calculator: numbers of 4+ digits are grouped with U+202F', not big, '; '.join(big[:4]))
     caps = sorted({w_ for e in bank for w_ in re.findall(r"\b[A-Z][a-z]+", e['q'])} - NAMES - COMMON)
@@ -1165,12 +1178,15 @@ if __name__ == '__main__':
     def near_dup(B):
         e = copy.deepcopy(next(z for z in B if z['batch'] == 1 and z['topic'] == 'Money and shopping')); e['q'] = re.sub(r'\d+', lambda m: str(int(m.group()) + 1), e['q']).replace('Ella', 'Ivy')
         e['batch'] = 2; e['note'] = 'x'; B.append(e)
+    def two_spins(B): next(e for e in B if e['batch'] == 2 and 'Ana spins it once' in e['q'])['q'] = 'A spinner has 4 equal parts numbered 1 to 4. Ana spins it twice. What is the chance that both spins are 4?'
+    def coin_die(B): next(e for e in B if e['batch'] == 2 and 'not blue' in e['q'])['q'] = 'A coin is tossed and a die is rolled. What is the chance of heads and a 6?'
     FAULTS = [('a wrong key', wrong_key, 'options'), ('two options of equal value: "N" and "N "', equal_opts, 'options'), ('a wrong option equal to the answer ("N/1")', half_dup, 'options'),
               ('a missing why note', no_why, 'options'), ('a bad key spread', bad_spread, 'batch 1: keys'), ('a wrong strand count', strand_moved, 'batch 1: strands'),
               ('a topic with 9 questions', big_topic, 'batch 1: topics'), ('too few data questions', few_type, 'batch 1: types'), ('an unknown figure type', new_fig, 'figures: existing'),
               ('a negative number', negative, 'level'), ('a hint without "So the answer is"', no_answer_line, 'hints'), ('an unknown strategy', bad_strategy, 'strategies'), ('a name not on the made-up list', real_name, 'names'), ('an option that is the letter "B"', letter_opt, 'options'),
               ('a changed batch-1 hint', b1_changed, 'earlier batches byte-identical'), ('a topic with 15 questions in the bank', big_bank_topic, 'bank: topics'),
-              ('a batch-2 question without its "differs" note', no_note, 'notes'), ('a batch-1 question with only the numbers and a name changed, added to batch 2', near_dup, 'near-duplicates')]
+              ('a batch-2 question without its "differs" note', no_note, 'notes'), ('a batch-1 question with only the numbers and a name changed, added to batch 2', near_dup, 'near-duplicates'),
+              ('a two-spin chance question', two_spins, 'level: one-step'), ('a coin-and-die chance question', coin_die, 'level: one-step')]
     fres = []
     if BASE_LINES is None: FAULTS = [f_ for f_ in FAULTS if f_[2] != 'earlier batches byte-identical']
     for name, mut, expect in FAULTS:

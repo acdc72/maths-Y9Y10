@@ -976,7 +976,7 @@ const MOCK_BLUEPRINT={total:35,minutes:40,warnMinutes:5,unitCap:2,keyMin:5,keyMa
 // The OC-style question bank (Phase 4b-1, docs/oc-questions-review.md): NOT a course (no picker entry, home page, Practice,
 // Review mistakes, daily goal or gallery). Only the mock test uses it: content/oc.js is loaded only when a paper is built or
 // reviewed (?v= the first 10 hex of its sha256, written by tests/sympy_oc_bank.py --write). IDs: "oc-" + hashId("oc|" + (idq or q)).
-const OC_BANK={id:'oc',file:'content/oc.js',version:'7dfaed61dc',level:'OC',loaded:false,questions:[],byId:new Map()};
+const OC_BANK={id:'oc',file:'content/oc.js',version:'c4f467270f',level:'OC',loaded:false,questions:[],byId:new Map()};
 function registerMockBank(x){if(!x||x.id!==OC_BANK.id||!Array.isArray(x.questions))return;
   x.questions.forEach(q=>{q.id=OC_BANK.id+'-'+hashId(OC_BANK.id+'|'+(q.idq||q.q));});
   Object.assign(OC_BANK,{questions:x.questions,byId:new Map(x.questions.map(q=>[q.id,q])),loaded:true});}

@@ -57,6 +57,9 @@ adds no new tag.
 - Figures: existing types only; every cube net folds into a cube; the figure suites check every oc figure with the
   courses' rules (drawn to scale, the answer never in the figure or its alt text except data values to read, labels
   8 units apart, fits at 320 px, nets folded, both fonts).
+- **Stage 3 only: one-step chance.** No question asks for the chance of a two-step experiment (two spins, two rolls,
+  two draws, a coin and a die, …: Stage 4). An expected count over many one-step trials ("rolled 60 times, about how
+  many …") is one-step chance. The generator checks every chance question's wording, with two deliberate faults.
 - No negative number, π, square root or letter equation; a number of 4 or more digits only grouped with U+202F; names
   from the made-up list.
 - `content/oc.js`, the version in `index.html` and the generated part below are up to date.
@@ -83,6 +86,11 @@ adds no new tag.
 3. **Stage 3 content only:** a 25% discount, fractions of amounts and of the rest, decimals in metres and litres,
    chance as a fraction, expected counts ("about how many times"), a sector graph read with halves and quarters, a line
    graph. No mean, median, mode or range (Stage 4) and no ratio notation ("for every 3 … 5" instead).
+   PR #44 review: the two-spin question ("Jun spins it twice and adds the two numbers", `oc-0szvnfg`) was two-step
+   chance, which is Stage 4. It is replaced in its place (question 94, key D, same topic, type and strand) by a one-step
+   spinner question, `oc-0bhx090` (strategy "Use the fraction"). The bank was not live, so no saved attempt has the old ID.
+   The options are listed smallest first like every numeric question (A 1/8, B 1/4), so A and B are the other way
+   round from the review's list; the key is D either way.
 4. **Figures** (12, existing types only): an L-shape (rectilinear), half squares (squares), a fraction bar, a jug and a
    kitchen scale dial, two angle figures (angpoint, to scale), a column graph, a line graph, a sector graph and two
    tables. The bus timetable is a table with the caption "Bus timetable" and `compact: true` (it fits a 320 px card).
@@ -987,13 +995,14 @@ how it differs from batch 1.
 - **Figure:** none
 - **Hint:** There are 4 + 5 + 3 = 12 marbles. Not blue: 4 red + 3 green = 7 marbles. The chance is 7 out of 12: 7/12. So the answer is B: 7/12.
 
-##### `oc-0szvnfg` · batch 2 · data · List systematically
+##### `oc-0bhx090` · batch 2 · data · Use the fraction
 
-- **Question:** A spinner has 4 equal parts numbered 1, 2, 3 and 4. Jun spins it twice and adds the two numbers. What is the chance that the total is 5?
-- **Options:** A 1/16 (counted only one way to make 5) · B 1/8 (counted 1 + 4 and 2 + 3 but not 4 + 1 and 3 + 2) · C 1/7 (thought each total from 2 to 8 is equally likely) · **D 1/4** (right) · E 1/2 (counted the 4 ways out of the 8 numbers on two spins)
+- **Question:** A spinner has 8 equal parts: 3 red, 2 blue, 2 green and 1 yellow. Ana spins it once. What is the chance that it lands on blue or green?
+- **Options:** A 1/8 (counted only one part) · B 1/4 (counted only blue) · C 3/8 (gave the chance of red) · **D 1/2** (right) · E 5/8 (gave the chance of not red)
 - **Answer:** D
 - **Figure:** none
-- **Hint:** There are 4 × 4 = 16 ways for the two spins. A total of 5: 1 + 4, 2 + 3, 3 + 2, 4 + 1: 4 ways. The chance is 4 out of 16: 1/4. So the answer is D: 1/4.
+- **Hint:** Blue or green: 2 + 2 = 4 of the 8 equal parts. 4/8 = 1/2. So the answer is D: 1/2.
+- **Replaces** `oc-0szvnfg` ("A spinner has 4 equal parts numbered 1, 2, 3 and 4. Jun spins it twice and adds the two numbers. What is the chance that the total is 5?") in its place: two spins are a two-step chance experiment (Stage 4); Stage 3 has one-step chance only.
 
 ##### `oc-1wrz5ns` · batch 2 · data · Expected = probability × trials
 

@@ -30,6 +30,11 @@ before the branch workflow in `CLAUDE.md` was adopted.
   place, 1000 seeded papers with the new blueprint); `mock-4a.test.js` (4b-2 source counts; the forced relax test keeps
   one fresh s3 S&P question); `mock_4a_ui.py` (a 14-oc paper; batch-2 figures, light and dark, and an oc review to
   `tests/output/oc-4b2/`); `table-render.test.js` (the oc bus timetable is the bank's one compact table).
+- **Fix round (PR #44 review):** question 94, a two-spin total (two-step chance, Stage 4), is replaced in its place by a
+  one-step spinner question (blue or green out of 8 equal parts; key D; topic, type and strand unchanged; new ID
+  `oc-0bhx090` for `oc-0szvnfg`, listed in the review doc). New generator check: one-step chance only (no two spins,
+  rolls or draws, no coin and die), with 2 deliberate faults; the rule is in `docs/oc-questions-review.md`. Batch 1 and
+  the other 49 batch-2 questions are byte-identical.
 - No change to `content/s2.js`, `s3.js`, `s4.js`, their versions, `firestore.rules` or `firestore.indexes.json`.
 - Test results: local run-all 81/81 suites, (a) against main and (b) as if merged (a temporary clone with main and
   origin/main at the branch head). New or changed suites, (a) / (b): `sympy_oc_bank.py` 46/46 / 46/46, `oc-bank.test.js`
