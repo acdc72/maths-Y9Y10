@@ -39,7 +39,8 @@ function load(code) {
 }
 function content(rel) {  // the units of a content file (registerCourseContent({...}))
   const p = path.join(__dirname, "..", rel); if (!fs.existsSync(p)) return [];
-  let got = null; new Function("registerCourseContent", fs.readFileSync(p, "utf8"))(x => { got = x; }); return got ? got.units : [];
+  let got = null; new Function("registerCourseContent", "registerMockBank", fs.readFileSync(p, "utf8"))(x => { got = x; },  // the OC bank (content/oc.js, Phase 4b-1) as one unit
+    x => { got = { units: [{ id: "oc", num: "OC bank", concepts: [], questionPool: x.questions }] }; }); return got ? got.units : [];
 }
 const FIXTURE = content("tests/fixtures/fx-figures-2b2.js").flatMap(u => u.questionPool);
 
@@ -417,6 +418,7 @@ function allFigures(A, fixture) {  // [where, question or null, fig]
   content("content/s4.js").forEach(u => { u.questionPool.forEach(q => add(`s4 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s4 card ${c.title}`, null, f))); });
   content("content/s2.js").forEach(u => { u.questionPool.forEach(q => add(`s2 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s2 card ${c.title}`, null, f))); });  // Stage 2 (Phase 3a-2)
   content("content/s3.js").forEach(u => { u.questionPool.forEach(q => add(`s3 ${u.num}`, q, q.fig)); (u.concepts || []).forEach(c => (c.figs || []).forEach(f => add(`s3 card ${c.title}`, null, f))); });  // Stage 3 (Phase 3b-1)
+  content("content/oc.js").forEach(u => u.questionPool.forEach(q => add(`oc ${q.topic}`, q, q.fig)));  // the OC bank (Phase 4b-1): used only by the mock test
   fixture.forEach((q, i) => add(`fixture ${i + 1}`, q, q.fig));
   return out;
 }

@@ -966,15 +966,38 @@ function copyParentDisputes(){const s=parentStudents[parentPick];if(s)withCourse
 // A 35-question multiple-choice paper, a new random paper each time, timed (40 min, wall clock) or untimed. No hints and
 // no marking until the paper is submitted; answers never go into Review mistakes, scores, Mark Done, Today or the goal.
 // The paper's mix is MOCK_BLUEPRINT (one object): each source gives its own count per strand; the unit cap, the key spread,
-// the adjacency rule and the no-repeat rule are for the whole paper. Phase 4b adds a source ("oc") to sources and to
-// MOCK_SOURCES; the engine (mkBuild) does not change.
+// the adjacency rule and the no-repeat rule are for the whole paper. Phase 4b-1 adds the source "oc" (the OC-style bank,
+// its topic as the unit); the engine (mkSelect, mkArrange, mkBuild) does not change. Later mixes (docs/mock-test-4a.md, not
+// built): after 4b-2 oc 14 (7/5/2) + course 21 (10/9/2); after 4b-3 oc 20 (10/7/3) + course 15 (7/7/1).
 const MOCK_BLUEPRINT={total:35,minutes:40,warnMinutes:5,unitCap:2,keyMin:5,keyMax:9,noRepeatPapers:2,
-  sources:[{id:'course',level:'L3',n:35,strands:{'Number and algebra':17,'Measurement and space':14,'Statistics and probability':4}}],
+  sources:[{id:'oc',level:'OC',n:7,strands:{'Number and algebra':4,'Measurement and space':2,'Statistics and probability':1}},
+    {id:'course',level:'L3',n:28,strands:{'Number and algebra':13,'Measurement and space':12,'Statistics and probability':3}}],
   relaxOrder:['no-repeat','adjacency']};  // relaxed in this order only; strand counts, the unit cap and the key spread never
+// The OC-style question bank (Phase 4b-1, docs/oc-questions-review.md): NOT a course (no picker entry, home page, Practice,
+// Review mistakes, daily goal or gallery). Only the mock test uses it: content/oc.js is loaded only when a paper is built or
+// reviewed (?v= the first 10 hex of its sha256, written by tests/sympy_oc_bank.py --write). IDs: "oc-" + hashId("oc|" + (idq or q)).
+const OC_BANK={id:'oc',file:'content/oc.js',version:'c9fcbe1068',level:'OC',loaded:false,questions:[],byId:new Map()};
+function registerMockBank(x){if(!x||x.id!==OC_BANK.id||!Array.isArray(x.questions))return;
+  x.questions.forEach(q=>{q.id=OC_BANK.id+'-'+hashId(OC_BANK.id+'|'+(q.idq||q.q));});
+  Object.assign(OC_BANK,{questions:x.questions,byId:new Map(x.questions.map(q=>[q.id,q])),loaded:true});}
+let ocLoad=null;
+function loadOcBank(){if(OC_BANK.loaded)return Promise.resolve(OC_BANK);
+  return ocLoad||(ocLoad=new Promise((ok,no)=>{const el=document.createElement('script');el.src=OC_BANK.file+'?v='+encodeURIComponent(OC_BANK.version||'');
+    el.onload=()=>OC_BANK.loaded?ok(OC_BANK):no(new Error('no questions in '+OC_BANK.file));el.onerror=()=>no(new Error('could not load '+OC_BANK.file));document.head.appendChild(el);})
+    .catch(e=>{ocLoad=null;throw e;}));}
+// A mock question by ID: an oc- ID from the OC bank, any other from the current course (undefined: no longer there).
+const mkQ=id=>typeof id==='string'&&id.startsWith(OC_BANK.id+'-')?OC_BANK.byId.get(id):QBYID.get(id);
+// The paper needs the OC bank (a blueprint with the oc source, or a paper with an oc- question) and it is not loaded yet.
+const mkNeedOc=qids=>!OC_BANK.loaded&&(qids?qids.some(id=>typeof id==='string'&&id.startsWith(OC_BANK.id+'-')):MOCK_BLUEPRINT.sources.some(s=>s.id===OC_BANK.id));
+const MK_LOAD_MSG='Could not load the test questions. Check your connection and try again.';
+function mkWithOc(f,quiet){loadOcBank().then(()=>f(),()=>{if(!quiet)showToast(MK_LOAD_MSG);});}
 // A source's questions as pool items {id, unit, strand, key, src}: "course" = the current course's multiple-choice questions
-// of one level (s3 L3: 144 questions, 6 per unit).
+// of one level (s3 L3: 144 questions, 6 per unit); "oc" = the OC bank's questions of its level, the topic as the unit
+// ("oc:<topic>", never equal to a course unit).
 const MOCK_SOURCES={course:src=>CHAPTERS.flatMap(u=>(u.questionPool||[]).filter(q=>q.s===src.level&&Array.isArray(q.mc)&&q.mc.length===5&&MC_LETTERS.includes(q.a))
-  .map(q=>({id:q.id,unit:u.id,strand:u.strand,key:q.a,src:src.id})))};
+  .map(q=>({id:q.id,unit:u.id,strand:u.strand,key:q.a,src:src.id}))),
+  oc:src=>OC_BANK.questions.filter(q=>q.s===src.level&&Array.isArray(q.mc)&&q.mc.length===5&&MC_LETTERS.includes(q.a)&&typeof q.topic==='string'&&q.topic&&typeof q.strand==='string')
+  .map(q=>({id:q.id,unit:'oc:'+q.topic,strand:q.strand,key:q.a,src:src.id}))};
 const MC_LETTERS=['A','B','C','D','E'];
 function mkPool(bp=MOCK_BLUEPRINT){return bp.sources.flatMap(s=>MOCK_SOURCES[s.id]?MOCK_SOURCES[s.id](s):[]);}
 // Seeded random numbers (mulberry32): the same seed always gives the same paper.
@@ -1012,7 +1035,7 @@ function mkBuild(bp,pool,recent,seed){const rnd=mkRng(seed);recent=recent instan
   for(let t=0;t<40;t++){const s=mkSelect(bp,pool,recent,true,rnd);if(s)return fin(mkShuffle(s,rnd));}
   return null;}
 // Score: one mark per right letter; a blank is wrong (no penalty).
-function mkScore(qids,answers,key=id=>(QBYID.get(id)||{}).a){return qids.reduce((n,id,i)=>n+(!!answers[i]&&answers[i]===key(id)?1:0),0);}
+function mkScore(qids,answers,key=id=>(mkQ(id)||{}).a){return qids.reduce((n,id,i)=>n+(!!answers[i]&&answers[i]===key(id)?1:0),0);}
 
 // ---- saved results: mockTests (a course field, like abilityTests): finished papers only, oldest first, at most 100
 // {id, startedAt, finishedAt, mode: timed|untimed, secondsUsed, autoSubmitted, qids (35, paper order), answers (35, A–E or ''),
@@ -1063,6 +1086,7 @@ function mkRecent(bp=MOCK_BLUEPRINT){const by=new Map();for(const p of [...mkPap
   return new Set([...by.values()].sort((a,b)=>a.startedAt<b.startedAt?-1:1).slice(-bp.noRepeatPapers).flatMap(p=>p.qids));}
 const mkNewId=()=>'mk-'+mkNow().toString(36)+'-'+Math.floor(Math.random()*2176782336).toString(36).padStart(6,'0');
 function mkStart(mode){if(!mkHere()||mkCurrent()||(mode!=='timed'&&mode!=='untimed'))return false;
+  if(mkNeedOc()){mkWithOc(()=>mkStart(mode));return false;}  // load the OC bank first, then build the paper
   const p=mkBuild(MOCK_BLUEPRINT,mkPool(),mkRecent(),Math.floor(Math.random()*4294967296));
   if(!p){showToast('Could not make a paper. Try again later.');return false;}
   const now=mkNow(),id=mkNewId(),startedAt=new Date(now).toISOString();
@@ -1084,9 +1108,9 @@ function mkOnReturn(){const r=mkCurrent();if(r&&mkLeft(r)<=0){mkFinish(true);ret
 // (called by the page's visibilitychange listener, next to retrySync)
 
 // ---- the test screen: one question, its options (stored order), Back / Flag / Next, the 35-box grid, Submit
-function mkShow(keep){const r=mkRun;if(!r)return goHome();reviewMode=false;galleryMode=false;const tv=document.getElementById('testView');
+function mkShow(keep){const r=mkRun;if(!r)return goHome();if(mkNeedOc(r.qids))return mkWithOc(()=>{if(mkRun===r)mkShow(keep);});reviewMode=false;galleryMode=false;const tv=document.getElementById('testView');
   if(!tv||tv.style.display!=='block'||mkShown!==r.id)showView('testView');else if(!keep)window.scrollTo(0,0);document.getElementById('navTitle').textContent='OC mock test';mkShown=r.id;
-  const i=r.i,q=QBYID.get(r.qids[i]),e=esc,timed=r.mode==='timed',left=mkLeft(r);
+  const i=r.i,q=mkQ(r.qids[i]),e=esc,timed=r.mode==='timed',left=mkLeft(r);
   let h='<div class="me-wrap mk"><section class="me-box ab-top"><div class="ab-bar"><div class="ab-pos" id="mkPos">'+e('Question '+(i+1)+' of '+MK_N)+'</div>'+
     '<div class="mk-clock"><span class="mk-clock-l">'+(timed?'Time left':'Time used')+'</span> <span class="ab-timer'+(timed&&left<=MOCK_BLUEPRINT.warnMinutes*60000?' low':'')+'" id="mkTimer" role="timer">'+e(mkClock(r))+'</span></div></div>'+
     '<div class="ab-note" id="mkNote" role="status"></div></section>';
@@ -1112,7 +1136,7 @@ function mkSubmitAsk(){if(!mkLive())return;const n=mkRun.answers.filter(a=>!a).l
   if(el)el.innerHTML='<div class="reset-panel show ab-ask" role="alertdialog" aria-label="Submit the test?"><p id="mkAskText">'+esc(n+' question'+(n===1?' is':'s are')+' not answered. Submit anyway?')+'</p><div class="reset-actions"><button type="button" class="q-submit" id="mkSubmitYes" onclick="mkFinish(false)">Submit</button><button type="button" class="me-btn" id="mkKeep" onclick="mkKeepGoing()">Keep going</button></div></div>';}
 function mkKeepGoing(){mkAskOpen=null;const el=document.getElementById('mkAsk');if(el)el.innerHTML='';}
 // Submit (or the time ran out: then the saved answers, finished at the end time). The result is saved in mockTests.
-function mkFinish(auto){const r=mkRun;if(!r||!mkHere()||r.key!==mkKey('mockRun'))return;const now=mkNow(),timed=r.mode==='timed',out=timed&&mkLeft(r)<=0;
+function mkFinish(auto){const r=mkRun;if(!r||!mkHere()||r.key!==mkKey('mockRun'))return;if(mkNeedOc(r.qids))return mkWithOc(()=>{if(mkRun===r)mkFinish(auto);},auto);const now=mkNow(),timed=r.mode==='timed',out=timed&&mkLeft(r)<=0;
   const fin=out?Date.parse(r.endsAt):now,t={id:r.id,startedAt:r.startedAt,finishedAt:new Date(fin).toISOString(),mode:r.mode,
     secondsUsed:Math.max(0,Math.round((fin-Date.parse(r.startedAt))/1000)),autoSubmitted:!!(auto||out),qids:[...r.qids],answers:[...r.answers],
     flagsCount:r.flags.filter(Boolean).length,score:mkScore(r.qids,r.answers),relaxed:[...r.relaxed]};
@@ -1123,14 +1147,14 @@ function mkDiscard(){if(!mkCurrent())return;mkDropRun();renderHome();}
 function mkResume(){if(!mkCurrent())return;if(mkOnReturn())return;mkShow();}
 
 // ---- result and review: score, mode, time used; then only the wrong and unanswered questions, in paper order
-function mkResult(id){const t=mockTests.find(x=>x.id===id);if(!t)return goHome();reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='OC mock test';mkShown=null;
-  const e=esc,miss=t.qids.map((qid,i)=>({qid,i})).filter(x=>{const q=QBYID.get(x.qid);return !q||t.answers[x.i]!==q.a;});
+function mkResult(id){const t=mockTests.find(x=>x.id===id);if(!t)return goHome();if(mkNeedOc(t.qids))return mkWithOc(()=>mkResult(id));reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='OC mock test';mkShown=null;
+  const e=esc,miss=t.qids.map((qid,i)=>({qid,i})).filter(x=>{const q=mkQ(x.qid);return !q||t.answers[x.i]!==q.a;});
   let h='<div class="me-wrap mk"><section class="me-box" id="mkResult"><h3>OC mock test result</h3><div class="mk-score" id="mkScore">'+e(t.score+' / '+MK_N)+'</div>'+
     '<p class="me-sub" id="mkMeta">'+e((t.mode==='timed'?'Timed':'Untimed')+' · time used '+mkClockText(t.secondsUsed)+' · '+fmtDay(sydneyDate(new Date(t.finishedAt))))+'</p>'+
     (t.autoSubmitted?'<p class="me-sub" id="mkAuto">The time ran out, so the test was submitted with the answers you had.</p>':'')+
     '<div class="reset-actions"><button type="button" class="q-submit" onclick="goHome()">Back to home</button></div></section>';
   h+='<section class="me-box" id="mkReview"><h3>'+e(miss.length?'Questions to look at again ('+miss.length+')':'Every question right ✅')+'</h3>'+(miss.length?'<p class="me-sub">Only the questions that were wrong or not answered, in the order of the paper.</p>':'');
-  for(const{qid,i}of miss){const q=QBYID.get(qid),a=t.answers[i];h+='<div class="mk-rev" data-i="'+e(i)+'" data-q="'+e(qid)+'"><div class="q-num">'+e('Question '+(i+1))+'</div>';
+  for(const{qid,i}of miss){const q=mkQ(qid),a=t.answers[i];h+='<div class="mk-rev" data-i="'+e(i)+'" data-q="'+e(qid)+'"><div class="q-num">'+e('Question '+(i+1))+'</div>';
     if(!q){h+='<p class="me-sub mk-gone">This question is no longer in the course, so it cannot be shown. It was marked with the answer key of the day.</p></div>';continue;}
     const opt=L=>q.mc[MC_LETTERS.indexOf(L)];
     h+='<div class="q-text">'+q.q+'</div>'+renderFig(q.fig)+'<div class="mc-list">'+q.mc.map((o,k)=>{const L=MC_LETTERS[k];return '<div class="mc-btn mk-ro'+(L===q.a?' ok':L===a?' bad':'')+'" data-l="'+L+'"><span class="mc-l">'+L+'</span><span class="mc-t">'+o+'</span></div>';}).join('')+'</div>'+

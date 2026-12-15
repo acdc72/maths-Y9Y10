@@ -1,6 +1,7 @@
 """Every table figure fits its figure box on a 320 px phone (PR #39 review, Phase 3b-3 fix round).
 
-For every course (Year 9, s4, s2, s3) and every fixture course (tests/fixtures: fx, fxf, fxg, fxh, fxi, fxj, fxm), every
+For every course (Year 9, s4, s2, s3), the OC bank (Phase 4b-1, as the test-only course fxoc) and every fixture course
+(tests/fixtures: fx, fxf, fxg, fxh, fxi, fxj, fxm), every
 question whose figure is drawn as an HTML table (a frequency table, a timetable, a stem-and-leaf plot, a two-way table…)
 is shown in a Practice card at 320 × 640 px, light and dark, with "Show diagrams" on. Its <figure> element must not
 scroll sideways (scrollWidth ≤ clientWidth: a table wider than its box would need a sideways swipe inside the card),
@@ -24,7 +25,13 @@ def ok(c, m):
 
 FIXTURES = [('fx', 'fx-course.js'), ('fxf', 'fx-figures-2b.js'), ('fxg', 'fx-figures-2b2.js'), ('fxh', 'fx-figures-2b3.js'),
             ('fxi', 'fx-figures-2b4.js'), ('fxj', 'fx-figures-2b5.js'), ('fxm', 'fx-marking.js')]
-COURSES = ['y9', 's4', 's2', 's3'] + [c for c, _ in FIXTURES]
+COURSES = ['y9', 's4', 's2', 's3', 'fxoc'] + [c for c, _ in FIXTURES]
+# Phase 4b-1: the OC bank (content/oc.js) is not a course; its figures are checked through a TEST-ONLY course 'fxoc' that
+# this test makes from the loaded bank (the same route as the fixture courses; index.html never shows the bank outside the
+# OC mock test). False on a page without the bank (main before Phase 4b-1).
+FXOC = """()=>typeof loadOcBank!=='function'?false:loadOcBank().then(()=>{COURSES.some(c=>c.id==='fxoc')||COURSES.push({id:'fxoc',title:'Fixture OC bank',
+  navTitle:'Fixture',short:'Fixture',ready:true,loaded:true,file:'',version:'test',unitWord:'units',keypad:false,pick:{OC:50},levelNames:{OC:'OC-style'},
+  units:[{id:1,num:'OC bank',title:'OC bank (test only)',strand:'Number and algebra',concepts:[],questionPool:OC_BANK.questions.map(q=>Object.assign({},q,{ch:1}))}]});return true;})"""
 SPARE = 4  # px a table must leave free in its figure box
 WIDE_STACK = '"DejaVu Sans", "Liberation Sans", Arial, sans-serif'
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output', 'fonts')
@@ -68,6 +75,7 @@ with sync_playwright() as p:
         for cid, file_ in FIXTURES:
             pg.evaluate(f"COURSES.some(c=>c.id==='{cid}')||COURSES.push({{id:'{cid}',title:'Fixture {cid}',navTitle:'Fixture',short:'Fixture',ready:true,file:'tests/fixtures/{file_}',version:'test',unitWord:'units'}})")
         pg.evaluate("typeof setShowDiagrams==='function'&&setShowDiagrams(true)")
+        pg.evaluate(FXOC)
         for cid in COURSES:
             if not pg.evaluate(f"!!COURSES.find(c=>c.id==='{cid}')"):
                 ok(True, f'{scheme}: {cid}: this page has no such course (main before it): nothing to check'); continue

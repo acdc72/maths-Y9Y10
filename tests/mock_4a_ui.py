@@ -12,8 +12,12 @@
   - untimed: time used; Submit with blanks asks "N questions not answered. Submit anyway?" (Keep going / Submit); reload
     resumes; discard asks first and stores nothing; the end time passing while away submits the paper on return;
   - the Parent view's "OC mock tests" list (newest first) fits the screen;
+  - Phase 4b-1: a paper with OC bank questions (content/oc.js, loaded when the paper is built): each oc question shows its
+    text, figure and 5 options, no hint, and fits; answered wrong and submitted, each oc question is in the review with the
+    answer given, the key, the hint, the strategy and its figure, and fits;
   - no page errors.
-Screenshots go to the given folder (tests/output/mock-4a). Usage: python mock_4a_ui.py [url] [shots]"""
+Screenshots go to the given folder (tests/output/mock-4a); at 320 px, every OC bank figure (light and dark, drawn by the
+test-only gallery course fxoc) and one review of an oc question also go to tests/output/oc-4b1. Usage: python mock_4a_ui.py [url] [shots]"""
 import sys, os, re, json
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from playwright.sync_api import sync_playwright
@@ -28,11 +32,17 @@ def ok(c, m):
 FITS = "document.documentElement.scrollWidth<=innerWidth"
 # every hint and strategy of the paper's questions, as plain text, that shows in the page's visible text
 LEAK = """(()=>{const t=document.body.innerText.replace(/\\s+/g,' '),r=mkRun;if(!r)return ['no run'];const out=[];
-  for(const id of r.qids){const q=QBYID.get(id);if(!q)continue;for(const s of [q.h,q.strategy]){if(!s)continue;
+  for(const id of r.qids){const q=(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))(id);if(!q)continue;for(const s of [q.h,q.strategy]){if(!s)continue;
     const p=plainText(String(s).replace(/<br>/g,' ')).replace(/\\s+/g,' ').trim();for(const part of p.split(/[.:]/).map(x=>x.trim()).filter(x=>x.length>=25))if(t.includes(part))out.push(part);}}return out;})()"""
 STATE = "(()=>{const L=readLocal('s3');return JSON.stringify({m:mistakes,s:chapterScores,p:progress,h:history,g:goalByDay,d:disputes,lm:L.mistakes,ls:L.scores,lp:L.progress,lh:L.history,lg:L.goalByDay});})()"
-FIG_INDEX = "mkRun.qids.findIndex(id=>{const q=QBYID.get(id);return q&&q.fig;})"
+FIG_INDEX = "mkRun.qids.findIndex(id=>{const q=(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))(id);return q&&q.fig;})"
 
+OC_SHOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output', 'oc-4b1')
+# the OC bank shown as a TEST-ONLY course (as in figure_labels_ui.py), for the figure screenshots only
+FXOC = """()=>loadOcBank().then(()=>{COURSES.some(c=>c.id==='fxoc')||COURSES.push({id:'fxoc',title:'Fixture OC bank',navTitle:'Fixture',short:'Fixture',ready:true,loaded:true,file:'',
+  version:'test',unitWord:'units',keypad:false,pick:{OC:50},levelNames:{OC:'OC-style'},units:[{id:1,num:'OC bank',title:'OC bank (test only)',strand:'Number and algebra',concepts:[],
+  questionPool:OC_BANK.questions.map(q=>Object.assign({},q,{ch:1}))}]});return true;})"""
+MQ = "(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))"
 DEVICES = [('phone320', {'width': 320, 'height': 640}), ('iphone390', {'width': 390, 'height': 844})]
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -112,20 +122,20 @@ with sync_playwright() as p:
             ok('Question 5 of 35' in pg.locator('#mkPos').inner_text() and re.match(r'30:0\d|29:5\d', pg.locator('#mkTimer').inner_text()), f'{tag}: Resume: back at question 5 with the time left')
             pg.click('#mkGrid .mk-cell[data-i="0"]'); ok(pg.get_attribute('#mk_B', 'aria-pressed') == 'true' and pg.get_attribute('#mkFlag', 'aria-pressed') == 'true', f'{tag}: after reload the answer and the flag are kept')
             # answer question 2 right, for the score
-            pg.click('#mkGrid .mk-cell[data-i="1"]'); key2 = pg.evaluate("QBYID.get(mkRun.qids[1]).a"); pg.click(f'#mk_{key2}')
+            pg.click('#mkGrid .mk-cell[data-i="1"]'); key2 = pg.evaluate("(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))(mkRun.qids[1]).a"); pg.click(f'#mk_{key2}')
             # ---- 5-minute warning
             left = pg.evaluate("Date.parse(mkRun.endsAt)-Date.now()"); pg.clock.run_for(int(left) - 5 * 60000 + 1500)
             ok('5 minutes left' in pg.locator('#mkNote').inner_text() and '5 minutes left' in pg.locator('#toast').inner_text() and 'low' in pg.get_attribute('#mkTimer', 'class'), f'{tag}: the 5-minute warning')
             shot('five-minute-warning', False)
             # ---- at 0: submitted
             pg.clock.run_for(5 * 60000 + 1500); pg.wait_for_selector('#mkResult')
-            t = pg.evaluate("mockTests[mockTests.length-1]"); key1 = pg.evaluate(f"QBYID.get({json.dumps(t['qids'][0])}).a")
+            t = pg.evaluate("mockTests[mockTests.length-1]"); key1 = pg.evaluate(f"(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))({json.dumps(t['qids'][0])}).a")
             ok(t['autoSubmitted'] and t['secondsUsed'] == 2400 and t['answers'][0] == 'B' and t['answers'][1] == key2 and t['score'] == 1 + (key1 == 'B') and 'The time ran out' in pg.locator('#mkResult').inner_text(),
                f'{tag}: at 0 the paper is submitted with the saved answers; the result says the time ran out')
             ok(pg.locator('#mkScore').inner_text() == f"{t['score']} / 35" and 'Timed' in pg.locator('#mkMeta').inner_text() and 'time used 40:00' in pg.locator('#mkMeta').inner_text(), f'{tag}: result: score / 35, mode, time used')
             shot('result', False)
             revs = pg.evaluate("[...document.querySelectorAll('#mkReview .mk-rev')].map(e=>+e.dataset.i)")
-            want = pg.evaluate("(()=>{const t=mockTests[mockTests.length-1];return t.qids.map((id,i)=>i).filter(i=>t.answers[i]!==QBYID.get(t.qids[i]).a);})()")
+            want = pg.evaluate("(()=>{const t=mockTests[mockTests.length-1];return t.qids.map((id,i)=>i).filter(i=>t.answers[i]!==(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))(t.qids[i]).a);})()")
             ok(revs == want and len(revs) == 35 - t['score'], f'{tag}: the review lists only the wrong and unanswered questions, in paper order ({len(revs)})')
             r0 = pg.locator('#mkReview .mk-rev').first.inner_text(); nh = pg.evaluate("[...document.querySelectorAll('#mkReview .mk-rev')].filter(e=>e.querySelector('.mk-hint')&&e.querySelector('.mk-strat')).length")
             ok(('Your answer:' in r0) and ('Correct answer:' in r0) and nh == len(revs) and 'Not answered' in pg.locator('#mkReview').inner_text() and pg.evaluate(FITS),
@@ -140,7 +150,7 @@ with sync_playwright() as p:
             pg.click('#mkUntimed'); pg.wait_for_selector('#mkCard')
             u0 = pg.locator('#mkTimer').inner_text(); pg.clock.run_for(65000); u1 = pg.locator('#mkTimer').inner_text()
             ok(u0 == '0:00' and u1 == '1:05' and 'Time used' in pg.locator('.mk-clock').inner_text(), f'{tag}: Untimed: time used ({u0} → {u1})')
-            ka = pg.evaluate("QBYID.get(mkRun.qids[0]).a"); pg.click(f'#mk_{ka}'); pg.click('#mkSubmit')
+            ka = pg.evaluate("(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))(mkRun.qids[0]).a"); pg.click(f'#mk_{ka}'); pg.click('#mkSubmit')
             ok(pg.locator('#mkAskText').inner_text() == '34 questions are not answered. Submit anyway?' and pg.locator('#mkSubmitYes').is_visible() and pg.locator('#mkKeep').is_visible(), f'{tag}: Submit with blanks: "34 questions are not answered. Submit anyway?"')
             el_shot('#mkAsk', 'blank-warning')
             pg.click('#mkKeep'); ok(pg.locator('#mkAskText').count() == 0 and pg.evaluate("!!mkRun"), f'{tag}: Keep going: back to the test')
@@ -166,6 +176,36 @@ with sync_playwright() as p:
             rows = pg.evaluate("[...document.querySelectorAll('#phMockTable tbody tr')].map(r=>r.dataset.id)")
             ok(rows == pg.evaluate("mockTests.map(t=>t.id).reverse()") and len(rows) == 3 and pg.evaluate(FITS), f'{tag}: Parent view: OC mock tests, newest first ({len(rows)} rows), fits')
             el_shot('#phMock', 'parent-list')
+            # ---- Phase 4b-1: a paper with OC bank questions runs and reviews on this screen
+            if pg.evaluate("typeof OC_BANK!=='undefined'"):
+                pg.evaluate('goHome()'); pg.wait_for_selector('#mockCard'); pg.click('#mkUntimed'); pg.wait_for_selector('#mkCard')
+                ocs = pg.evaluate("mkRun.qids.map((id,i)=>[id,i]).filter(x=>/^oc-/.test(x[0])).map(x=>x[1])")
+                ok(len(ocs) == 7 and pg.evaluate("OC_BANK.loaded"), f'{tag}: a paper with OC bank questions: {len(ocs)} of 35 (the bank loaded when the paper was built)')
+                bad = []; first_fig = None
+                for k, i in enumerate(ocs):
+                    pg.click(f'#mkGrid .mk-cell[data-i="{i}"]'); pg.wait_for_function(f"document.getElementById('mkCard').dataset.i==='{i}'")
+                    q = pg.evaluate(f"{MQ}(mkRun.qids[{i}])")
+                    c = pg.evaluate("(()=>{const c=document.getElementById('mkCard');return {html:c.innerHTML,opts:c.querySelectorAll('.mk-opt').length,fig:!!c.querySelector('figure'),hint:!!c.querySelector('.q-hint')}})()")
+                    if not (q['q'] in c['html'] and c['opts'] == 5 and c['fig'] == bool(q.get('fig')) and not c['hint'] and pg.evaluate(FITS)): bad.append(q['id'])
+                    if q.get('fig') and first_fig is None: first_fig = i; el_shot('#mkCard', 'oc-question')
+                    wrong = 'ABCDE'[('ABCDE'.index(q['a']) + 1) % 5]; pg.click(f'#mk_{wrong}')
+                ok(not bad, f'{tag}: each oc question on the test screen: its text, its figure (when it has one), 5 options, no hint; the page fits' + (f' — {bad}' if bad else ''))
+                pg.click('#mkSubmit'); pg.click('#mkSubmitYes'); pg.wait_for_selector('#mkResult')
+                rv = pg.evaluate("""[...document.querySelectorAll('#mkReview .mk-rev')].filter(e=>/^oc-/.test(e.dataset.q)).map(e=>{const q=mkQ(e.dataset.q);
+                  return {id:e.dataset.q,ok:e.innerHTML.includes(q.q)&&e.querySelectorAll('.mk-ro').length===5&&!!e.querySelector('.mk-ro.ok')&&!!e.querySelector('.mk-ro.bad')&&/Your answer:/.test(e.innerText)
+                    &&e.innerText.includes('Correct answer: '+q.a)&&!!e.querySelector('.mk-hint')&&!!e.querySelector('.mk-strat')&&!!e.querySelector('figure')===!!q.fig}})""")
+                ok(len(rv) == 7 and all(x['ok'] for x in rv) and pg.evaluate(FITS), f'{tag}: the review: every oc question answered wrong is listed ({len(rv)}) with the answer given, the key and its option, the hint, the strategy and its figure; fits')
+                if dev == 'phone320':
+                    os.makedirs(OC_SHOTS, exist_ok=True)
+                    sel = pg.evaluate("(()=>{const e=[...document.querySelectorAll('#mkReview .mk-rev')].find(e=>/^oc-/.test(e.dataset.q)&&e.querySelector('figure'))||[...document.querySelectorAll('#mkReview .mk-rev')].find(e=>/^oc-/.test(e.dataset.q));return e?e.dataset.q:''})()")
+                    pg.locator(f'#mkReview .mk-rev[data-q="{sel}"]').scroll_into_view_if_needed(); pg.locator(f'#mkReview .mk-rev[data-q="{sel}"]').screenshot(path=os.path.join(OC_SHOTS, f'{scheme}-review-{sel}.png'))
+                    # every OC bank figure at 320 px, through the test-only gallery course
+                    pg.evaluate('goHome()'); pg.wait_for_selector('#mockCard'); pg.evaluate(FXOC); pg.evaluate("switchCourse('fxoc')"); pg.wait_for_function("ACTIVE.id==='fxoc'", timeout=10000)
+                    pg.evaluate('renderGallery()'); pg.wait_for_selector('.gal-item'); ids = pg.evaluate("[...document.querySelectorAll('.gal-item[id^=\"g_oc-\"]')].map(e=>e.id)")
+                    for gid in ids: pg.locator('#' + gid).scroll_into_view_if_needed(); pg.locator('#' + gid).screenshot(path=os.path.join(OC_SHOTS, f'{scheme}-{gid[2:]}.png'))
+                    n_fig = pg.evaluate("OC_BANK.questions.filter(q=>q.fig).length")
+                    ok(len(ids) == n_fig and n_fig >= 10 and pg.evaluate(FITS), f'{tag}: every OC bank figure drawn at 320 px and saved ({len(ids)} of {n_fig}, tests/output/oc-4b1)')
+                    pg.evaluate("switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=10000)
             ok(not errs, f'{tag}: no page errors {errs[:2]}')
             ctx.close()
     b.close()

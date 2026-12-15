@@ -24,9 +24,10 @@ function load(code) {
 }
 function content(rel) {
   const p = path.join(ROOT, rel); if (!fs.existsSync(p)) return [];
-  let got = null; new Function("registerCourseContent", fs.readFileSync(p, "utf8"))(x => { got = x; }); return got ? got.units : [];
+  let got = null; new Function("registerCourseContent", "registerMockBank", fs.readFileSync(p, "utf8"))(x => { got = x; },  // the OC bank (content/oc.js, Phase 4b-1) as one unit
+    x => { got = { units: [{ id: "oc", num: "OC bank", concepts: [], questionPool: x.questions }] }; }); return got ? got.units : [];
 }
-const COURSES = [["s4", "content/s4.js"], ["s2", "content/s2.js"], ["s3", "content/s3.js"], ["fx", "tests/fixtures/fx-course.js"],
+const COURSES = [["s4", "content/s4.js"], ["s2", "content/s2.js"], ["s3", "content/s3.js"], ["oc", "content/oc.js"], ["fx", "tests/fixtures/fx-course.js"],
   ["fxf", "tests/fixtures/fx-figures-2b.js"], ["fxg", "tests/fixtures/fx-figures-2b2.js"], ["fxh", "tests/fixtures/fx-figures-2b3.js"],
   ["fxi", "tests/fixtures/fx-figures-2b4.js"], ["fxj", "tests/fixtures/fx-figures-2b5.js"], ["fxm", "tests/fixtures/fx-marking.js"]];
 const TABLE = f => f && (f.t === "freqtable" || f.t === "stemleaf");

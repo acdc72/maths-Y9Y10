@@ -3,6 +3,33 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-15 — Phase 4b-1: OC-style question bank, batch 1 (50 questions) in the OC mock test — PR #43, branch `feature/oc-bank-4b1`
+
+- **OC-style bank** (`content/oc.js`, 50 questions, written only by `python tests/sympy_oc_bank.py --write`; every
+  question, option, why note, hint and figure in `docs/oc-questions-review.md`). Our own questions at OC Mathematical
+  Reasoning level (Stage 2–3 content, no calculator, no Stage 4 content). Strands: Number and algebra 25, Measurement
+  and space 17, Statistics and probability 8; types word 16, pattern 13, spatial 13, data 8; 9 topics (at most 7 in
+  one); keys A–E 10 each. Every key computed (sympy, exact counting code, a cube-folding routine, a model check); every
+  wrong option models a named mistake. 13 figures of existing types (nets, cube stacks, squares, column, picture, dot
+  plot, two-way table, table).
+- **Not a course:** no picker entry, home page, Practice, Review mistakes, daily goal or gallery. `index.html` loads
+  the bank (`OC_BANK`, `content/oc.js?v=<sha256 prefix>`) only when an OC mock paper is built or a paper with oc
+  questions is reviewed. IDs `"oc-" + hashId("oc|" + (idq or q))`.
+- **Mock test** (`MOCK_BLUEPRINT` only; the engine is unchanged): oc 7 (4 / 2 / 1) + s3 L3 28 (13 / 12 / 3), totals
+  17 / 14 / 4. The oc topic is the unit for the unit cap and the no-neighbours rule; no-repeat covers both sources;
+  key spread 5–9 over the whole paper. A load failure says "Could not load the test questions…" and starts nothing.
+  An oc question reviews like an s3 one; old all-s3 attempts review as before; the `mockTests` shape is unchanged.
+  Later mixes documented, not built: after 4b-2 oc 14 + s3 21; after 4b-3 oc 20 + s3 15 (`docs/mock-test-4a.md` 9).
+- **Tests:** new `tests/sympy_oc_bank.py` and `tests/oc-bank.test.js` (in run-all); `tests/mock-4a.test.js` per
+  source; `tests/mock_4a_ui.py` runs and reviews a paper with oc questions at 320 and 390 px and saves every oc figure
+  (light and dark) and an oc review to `tests/output/oc-4b1/`; the oc figures are in `figures-2b`, `figures-2b2`,
+  `figures-2b3`, `table-render`, `figure_labels_ui` (both fonts) and `table_fit_ui`. `run-all.py --live` runs main's
+  copies of `mock-4a.test.js`, `oc-bank.test.js` and `sympy_oc_bank.py`.
+- No change to `content/s2.js`, `s3.js`, `s4.js`, their versions, `firestore.rules` or `firestore.indexes.json`.
+- Test results: local run-all 81/81 suites (79 on main + `oc-bank.test.js` 36/36 and `sympy_oc_bank.py` 33/33);
+  `mock-4a.test.js` 85/85, `mock_4a_ui.py` 166/166, `figure_labels_ui.py` 99/99, `table_fit_ui.py` 54/54. Before the
+  branch: main local 79/79, live 80/80.
+
 ## 2026-12-15 — Phase 4a: OC mock test engine (s3) — PR #42, branch `feature/oc-mock-4a`
 
 - **OC mock test** (Years 5–6 only: `mock: true` on s3; Year 9, s2 and s4 unchanged). The home card offers 35 multiple-choice

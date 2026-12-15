@@ -230,6 +230,14 @@
   progress, course switching, the Parent view and every study page that shows questions, hints, strategies or concept
   notes (a unit, Review mistakes, the gallery) are blocked; Home, Me, Resume and Discard stay open
   (tests/mock-4a.test.js, tests/mock_4a_ui.py).
+- OC-style bank (Phase 4b-1, docs/oc-questions-review.md): `content/oc.js` is generated; edit tests/sympy_oc_bank.py and
+  run it with `--write` (it rewrites content/oc.js, the `OC_BANK` version in index.html and the generated part of the
+  review doc). The bank is NOT a course: no picker entry, home page, Practice, Review mistakes, daily goal or gallery;
+  index.html loads it only when an OC mock paper is built or reviewed (tests/oc-bank.test.js). IDs are
+  `oc-` + hashId("oc|" + (idq or q)) (the same idq rule). Every question is our own (no NESA, Cambridge or commercial
+  OC-prep wording, not even reworded), 5 different options, each wrong option with a why note (review doc only), the key
+  computed in the generator; existing figure types only. The mock's oc source uses the topic as the unit; the mix per
+  source is in MOCK_BLUEPRINT (4b-1: oc 7 + s3 L3 28; the later mixes are in docs/mock-test-4a.md 9).
 - Picker order (fix/picker-order-year-groups, docs/courses-design.md 5.1): the picker and the Parent view show
   the courses youngest first, `PICK_ORDER` (Years 3–4, Years 5–6, Years 7–8, Year 9); `COURSES` keeps its own
   order (Year 9 first: the start-up course). A course whose units have `part` (s2, s3) groups its home cards
