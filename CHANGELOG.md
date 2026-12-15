@@ -3,6 +3,32 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-16 — Phase 4b-3: OC-style question bank, batch 3 (the last 50, 150 in all) — PR #45, branch `feature/oc-bank-4b3`
+
+- **Batch 3** (50 new questions in `content/oc.js`, written only by `python tests/sympy_oc_bank.py --write`; every
+  question, option, why note, hint, figure and "differs from batches 1 and 2 because …" note in
+  `docs/oc-questions-review.md`). Strands 25 / 17 / 8; types word 17, pattern 14, spatial 11, data 8; keys A 10, B 10,
+  C 12, D 9, E 9. Three new topics: Multiplication and division 7, Position, maps and directions 5, 3D objects and views
+  4; the other 34 questions are in earlier topics, each with its note (logic puzzles in Logic and chance). 18 topics in
+  the bank, at most 15 in one (the cap is now 20). One-step chance only. 7 figures of existing types (two grid maps,
+  cubes, a ruler, a two-set column graph, a dot plot, a picture graph).
+- **Batches 1 and 2 unchanged:** their 100 questions are the first 100 of `content/oc.js`, byte-identical to main.
+- **Mock test** (`MOCK_BLUEPRINT` counts only; the engine is unchanged): oc 20 (10 / 7 / 3) + s3 L3 15 (7 / 7 / 1),
+  totals 17 / 14 / 4, the last planned mix (`docs/mock-test-4a.md` 9: the plan is done).
+- **Generator:** batches 1–3; new topics per batch (batch 2 at least 4, batch 3 at least 3); bank topic cap 20;
+  "differs" notes and the near-duplicate check against every earlier batch; the review doc's topic table has a column
+  per batch; a two-set column graph's summary names both sets.
+- **Tests:** `oc-bank.test.js` (3 batches, new-topic minimums, bank cap 20, the new blueprint in 1000 seeded papers, and
+  a new check that the engine draws every oc figure: a 15 cm ruler with millimetre marks was drawn as nothing and only
+  the browser suites noticed); `mock-4a.test.js` (4b-3 source counts; the forced relax test keeps places − 1 fresh s3
+  S&P questions, none now); `mock_4a_ui.py` (a 20-oc paper; batch-3 figures, light and dark, and an oc review to
+  `tests/output/oc-4b3/`).
+- No change to `content/s2.js`, `s3.js`, `s4.js`, their versions, `firestore.rules` or `firestore.indexes.json`.
+- Test results: local run-all 81/81 suites, (a) against main and (b) as if merged (a temporary clone with main and
+  origin/main at the branch head 2f02bd9); the new or changed suites the same both ways: `sympy_oc_bank.py` 54/54,
+  `oc-bank.test.js` 41/41, `mock-4a.test.js` 85/85, `mock_4a_ui.py` 166/166, `figure_labels_ui.py` 99/99,
+  `table_fit_ui.py` 54/54, `table-render.test.js` 11/11, figures-2b 256, 2b2 404, 2b3 208, 2b4 87, 2b5 67.
+
 ## 2026-12-15 — Phase 4b-2: OC-style question bank, batch 2 (50 more, 100 in all) — PR #44, branch `feature/oc-bank-4b2`
 
 - **Batch 2** (50 new questions in `content/oc.js`, written only by `python tests/sympy_oc_bank.py --write`; every

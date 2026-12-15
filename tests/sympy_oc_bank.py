@@ -1,4 +1,4 @@
-"""OC-style question bank, batches 1 and 2 (Phases 4b-1, 4b-2): the only source of content/oc.js (docs/oc-questions-review.md).
+"""OC-style question bank, batches 1, 2 and 3 (Phases 4b-1, 4b-2, 4b-3): the only source of content/oc.js (docs/oc-questions-review.md).
 
 The bank is used ONLY by the OC mock test of the Years 5-6 course (s3, docs/mock-test-4a.md): it is not a course (no
 picker entry, no home page, no Practice, no Review mistakes, no daily goal, no gallery). index.html loads content/oc.js
@@ -7,12 +7,13 @@ content, no calculator, no Stage 4 content); every question is multiple choice w
 real mistake (its "why" note, shown only in docs/oc-questions-review.md).
 
 Each batch: 50 questions. Strands: Number and algebra 25, Measurement and space 17, Statistics and probability 8. Types
-(word, pattern, spatial, data) at least 8 each; at most 8 questions of one topic in a batch, at most 14 in the bank; each
+(word, pattern, spatial, data) at least 8 each; at most 8 questions of one topic in a batch, at most 20 in the bank; each
 key letter 8-12 times in each batch (the keys of a batch are placed on their own, so a later batch never moves an
-earlier key). Batch 1: at least 8 topics. Batch 2: at least 4 topics batch 1 does not have; a batch-2 question in a topic
-batch 1 also has carries a "differs from batch 1 because ..." note (review doc only), and no batch-2 question is a
-batch-1 question with only the numbers or names changed (a word-overlap check, and the review). Batch 1 stays byte-identical
-to the base ref (OC_BASE_REF, default origin/main): its questions are the first 50 lines of content/oc.js. The mock test
+earlier key). Batch 1: at least 8 topics. Batch 2: at least 4 topics batch 1 does not have; batch 3: at least 3 topics
+batches 1-2 do not have. A question of a later batch in a topic an earlier batch has carries a "differs from batch 1
+(batches 1 and 2) because ..." note (review doc only), and no later question is an earlier one with only the numbers or
+names changed (a word-overlap check, and the review). Chance is one-step only (Stage 3). The base ref's batches
+(OC_BASE_REF, default origin/main) stay byte-identical: they are the first lines of content/oc.js. The mock test
 uses the topic as the "unit" (unit cap, no two neighbours of one topic).
 
 Every answer is computed here (sympy Rational, exact integer code for counting and puzzles, a cube-folding routine for
@@ -29,7 +30,7 @@ Deliberate faults (always run in check mode): a wrong key, two options of equal 
 equal to the answer, a missing why note, a bad key spread, a wrong strand count, a topic with 9 questions, too few of a
 type, an unknown figure type, a Stage 4 sign (a negative number), a hint without "So the answer is", an unknown strategy,
 a name not on the made-up list, an option that is a bare letter, a stale version, a stale content file, a changed batch-1
-question, a topic with 15 questions in the bank, a missing "differs" note and a near-duplicate of a batch-1 question.
+question, a topic over the bank's topic cap, a missing "differs" note and a near-duplicate of a batch-1 question.
 """
 import copy, itertools, json, os, re, subprocess, sys
 from fractions import Fraction
@@ -50,9 +51,9 @@ DOC = os.path.join(ROOT, 'docs', 'oc-questions-review.md')
 STRANDS = {'Number and algebra': 25, 'Measurement and space': 17, 'Statistics and probability': 8}
 TYPES = ('word', 'pattern', 'spatial', 'data'); TYPE_MIN = 8
 TOPIC_MIN, TOPIC_MAX = 8, 8           # batch 1: at least 8 topics; at most 8 questions of one topic in a batch
-BANK_TOPIC_MAX = 14                   # at most 14 questions of one topic in the whole bank
-NEW_TOPIC_MIN = 4                     # batch 2: at least 4 topics batch 1 does not have
-BATCHES = (1, 2)
+BANK_TOPIC_MAX = 20                   # at most 20 questions of one topic in the whole bank (14 until Phase 4b-3)
+NEW_TOPIC_MIN = {2: 4, 3: 3}          # batch 2: at least 4 topics batch 1 does not have; batch 3: at least 3 new topics
+BATCHES = (1, 2, 3)
 KEY_RANGE = (8, 12)                   # each letter the key 8-12 times over the 50 of a batch
 N_Q = 50                              # questions in a batch
 # Strategy tags: the s3 list; a new tag only where none fits (listed in docs/oc-questions-review.md)
@@ -65,7 +66,7 @@ NAMES = S3.NAMES
 COMMON = {'After', 'April', 'At', 'Do', 'Each', 'Every', 'Four', 'Give', 'He', 'Her', 'How', 'In', 'Its', 'Juice', 'Lights', 'Machine', 'March', 'May', 'No', 'On',
           'She', 'Some', 'Squares', 'The', 'Then', 'They', 'This', 'Three', 'Tickets', 'To', 'Tuesday', 'Wharf', 'What', 'Which', 'Working', 'Yes',
           'About', 'All', 'Angle', 'Apples', 'Flour', 'For', 'Friday', 'It', 'Monday', 'Netball', 'Now', 'Of', 'One', 'Park', 'Road', 'School', 'Soccer', 'Step',
-          'Swimming', 'Tennis', 'There', 'Thursday', 'Tins', 'When'}   # batch 2   # capitalised words that are not names
+          'Swimming', 'Tennis', 'There', 'Thursday', 'Tins', 'When', 'An', 'And', 'Fiction', 'Five', 'From', 'Fuel', 'Home', 'Odd', 'Row', 'Two', 'Using', 'Who', 'Without'}   # batch 2   # capitalised words that are not names
 
 BANK = []
 BATCH = 1
@@ -922,6 +923,420 @@ OC(SP, T, 'data', 'The table shows the favourite colours of a class, with one nu
    note='batch 1 checks statements about a complete table; here a missing number is found first and then given as a fraction')
 
 # ============================================================================ key placement (each batch on its own: batch 1 exactly as in Phase 4b-1)
+BATCH = 3
+# Phase 4b-3, batch 3 (50 questions): Number and algebra 25, Measurement and space 17, Statistics and probability 8. New topics
+# (not in batches 1-2): Multiplication and division, Position, maps and directions, 3D objects and views. A question in
+# a topic an earlier batch has carries a note: how it differs from batches 1 and 2 (review doc only).
+
+# ============================================================================ Number and algebra (25)
+# ---- Multiplication and division (7)
+T = 'Multiplication and division'
+rw, ch, brk = 23, 18, 9; chairs = rw * ch - brk
+OC(NA, T, 'word', f'A school hall has {rw} rows of {ch} chairs. {brk} of the chairs are broken and are taken away. How many chairs are left?',
+   chairs, [(chairs, None), (rw * ch, 'forgot to take away the broken chairs'), (20 * ch + 3 * 8 - brk, 'worked out 23 × 18 as 20 × 18 + 3 × 8 (384)'),
+            (rw * ch - ch, 'took away a whole row of 18 chairs instead of 9'), (rw * ch + brk, 'added the 9 chairs instead of taking them away')],
+   f'Split 23 into 20 and 3: 20 × {ch} = {20 * ch} and 3 × {ch} = {3 * ch}.\n{20 * ch} + {3 * ch} = {rw * ch} chairs.\n{rw * ch} − {brk} = {chairs} chairs', 'Split and rearrange')
+
+wrong_ans = 216; start_n = R(wrong_ans, 6); right_ans = start_n / 6
+OC(NA, T, 'word', f'Mia should have divided a number by 6, but she multiplied it by 6 instead. Her answer was {wrong_ans}. What should her answer have been?',
+   right_ans, [(right_ans, None), (start_n, 'gave the number she started with'), (wrong_ans, 'gave her wrong answer'), (wrong_ans * 6, 'multiplied 216 by 6'),
+               (start_n - 6, 'took 6 away from 36 instead of dividing by 6')],
+   f'Undo the multiplying: {wrong_ans} ÷ 6 = {G(start_n)}, the number she started with.\nNow do what she should have done: {G(start_n)} ÷ 6 = {G(right_ans)}.\nCheck: {G(right_ans)} × 6 = {G(start_n)}', 'Working backwards')
+
+hd = R(16 * 35, 8); assert hd == 70
+OC(NA, T, 'pattern', '16 × 35 is the same as 8 × ? What is the missing number?',
+   hd, [(hd, None), (35, 'halved 16 but did not change 35'), (35 * 4, 'multiplied 35 by 4 instead of by 2'), (8 * 35, 'worked out 8 × 35'), (16 * 35, 'gave the value of 16 × 35')],
+   '8 is half of 16.\nTo keep the answer the same, double the other number: 35 × 2 = 70.\nCheck: 16 × 35 = 560 and 8 × 70 = 560', 'Spot the structure')
+
+stu, seats, cost_b = 230, 40, 120; buses = -(-stu // seats); bus_cost = buses * cost_b
+OC(NA, T, 'word', f'Each bus holds {seats} students. {stu} students go on a trip. Each bus costs ${cost_b}. What is the cost of the buses?',
+   bus_cost, [(bus_cost, None), ((stu // seats) * cost_b, 'used 5 buses (230 ÷ 40 rounded down)'), (R(stu, seats) * cost_b, 'paid for 5.75 buses'),
+              ((buses + 1) * cost_b, 'used one bus too many (7)'), (cost_b, 'gave the cost of one bus')],
+   f'{stu} ÷ {seats} = 5 remainder {stu % seats}: 5 buses hold {5 * seats} students, and {stu % seats} more need a bus.\nThey need {buses} buses.\n{buses} × ${cost_b} = ${G(bus_cost)}',
+   'Think about the remainder', fmt='money')
+
+divs = [d for d in range(1, 101) if 100 % d == 0]
+OC(NA, T, 'pattern', 'How many whole numbers from 1 to 100 divide exactly into 100?',
+   len(divs), [(len(divs), None), (len(divs) - 1, 'left out 100 itself'), (len(divs) - 2, 'left out 1 and 100'), (len(divs) + 1, 'counted 10 twice (10 × 10)'),
+               (5, 'stopped at 10 (1, 2, 4, 5, 10)')],
+   'Find them in pairs that multiply to 100: 1 × 100, 2 × 50, 4 × 25, 5 × 20, 10 × 10.\nThe numbers are 1, 2, 4, 5, 10, 20, 25, 50, 100 (10 is counted once).\n'
+   f'That is {len(divs)} numbers', 'List systematically')
+
+muf, per_box, per_crate = 400, 6, 8; per_c = per_box * per_crate; crates = muf // per_c
+OC(NA, T, 'word', f'A baker puts {per_box} muffins in each box and {per_crate} boxes in each crate. She makes {muf} muffins. How many crates can she fill completely?',
+   crates, [(crates, None), (crates + 1, 'rounded 8.33 crates up'), (muf // per_box, 'gave the number of full boxes'), (muf // per_crate, 'divided 400 by 8 only'),
+            (muf // (per_box + per_crate), 'used 6 + 8 = 14 muffins in a crate')],
+   f'One crate holds {per_box} × {per_crate} = {per_c} muffins.\n{muf} ÷ {per_c} = {crates} remainder {muf % per_c}.\nThe last {muf % per_c} muffins do not fill a crate, so {crates} crates are full',
+   'Think about the remainder')
+
+nn = 999 * 8
+OC(NA, T, 'pattern', 'Kofi works out 99 × 7 as 100 × 7 − 7. Using the same idea, what is 999 × 8?',
+   nn, [(nn, None), (8000 - 1, 'took away 1 instead of 8'), (8000 - 80, 'took away 80 instead of 8'), (8000 + 8, 'added 8 instead of taking it away'),
+        (8000 - 800, 'took away 800 instead of 8')],
+   '999 is 1 less than 1 000, so 999 × 8 is 8 less than 1 000 × 8.\n1 000 × 8 = 8 000.\n8 000 − 8 = 7 992', 'Spot the structure')
+
+# ---- Number puzzles (4)
+T = 'Number puzzles'
+sam = [n_ for n_ in range(21, 50) if n_ % 7 == 0 and n_ % 5 == 3]; assert len(sam) == 1; sam = sam[0]
+OC(NA, T, 'pattern', 'Sam thinks of a whole number between 20 and 50. It is a multiple of 7. When it is divided by 5, the remainder is 3. What is Sam\'s number?',
+   sam, [(sam, None), (21, 'took the first multiple of 7 and did not check the remainder'), (35, 'chose a multiple of 5 (remainder 0)'), (42, 'stopped at remainder 2'),
+         (33, 'took 30 + 3, which is not a multiple of 7')],
+   'Multiples of 7 between 20 and 50: 21, 28, 35, 42, 49.\nRemainders when divided by 5: 1, 3, 0, 2, 4.\nOnly 28 leaves 3', 'List systematically',
+   note='it joins two conditions on one number (a multiple of 7 and a remainder with 5) in a range, where batch 1 asks for the smallest number with the same remainder for four divisors')
+
+best = max((10 * a + b) * (10 * c + d) for a, b, c, d in itertools.permutations([3, 4, 5, 6]))
+OC(NA, T, 'pattern', 'Ella uses each of the digits 3, 4, 5 and 6 once to make two 2-digit numbers. She multiplies the two numbers. What is the largest answer she can get?',
+   best, [(best, None), (64 * 53, 'put 6 and 5 in the tens places but paired 6 with 4 (64 × 53)'), (65 * 43, 'put the two largest digits together (65 × 43)'),
+          (6543, 'made the largest 4-digit number instead of multiplying'), (63 + 54, 'added the two numbers instead of multiplying')],
+   'The largest digits, 6 and 5, go in the tens places.\nTry both ways: 63 × 54 = 3 402 and 64 × 53 = 3 392.\nThe largest answer is 3 402 (63 × 54)', 'Guess and check',
+   note='it finds the best arrangement of digits for a product, where batch 1 counts how many numbers the digits make')
+
+cons = [n_ for n_ in range(1, 90) if 4 * n_ + 6 == 90]; assert cons == [21]; c_top = cons[0] + 3
+OC(NA, T, 'pattern', 'Four whole numbers in a row (like 7, 8, 9, 10) add up to 90. What is the largest of the four numbers?',
+   c_top, [(c_top, None), (cons[0], 'gave the smallest number'), (R(90, 4), 'gave 90 ÷ 4, the middle of the four numbers'), (cons[0] + 2, 'gave the third number'),
+           (30, 'divided 90 by 3')],
+   '90 ÷ 4 = 22.5, so the numbers sit on either side of 22.5: 21, 22, 23, 24.\nCheck: 21 + 22 + 23 + 24 = 90.\nThe largest is 24', 'Spot the structure',
+   note='it uses numbers in a row and their middle value, where batch 2 finds three different numbers from both a sum and a product')
+
+d3 = sorted(100 * a + 10 * b + c for a, b, c in itertools.permutations(range(1, 10), 3) if a * b * c == 24)[0]
+OC(NA, T, 'pattern', 'A 3-digit number has three different digits, and its digits multiply to 24. What is the smallest such number?',
+   d3, [(d3, None), (146, 'found 1, 4 and 6 but not 1, 3 and 8'), (183, 'found 1, 3 and 8 but did not put them smallest first'), (234, 'used 2, 3 and 4, the first set that came to mind'),
+        (831, 'gave the largest number made from 1, 3 and 8')],
+   'Digits that multiply to 24, all different: 1, 3, 8 or 1, 4, 6 or 2, 3, 4.\nThe smallest numbers they make: 138, 146, 234.\nThe smallest is 138', 'List systematically',
+   note='it multiplies the digits and asks for the smallest number, where batch 1 adds the digits and gives clues about each place')
+
+# ---- Fractions and decimals (4)
+T = 'Fractions and decimals'
+FRC = [R(2, 5), R(5, 8), R(3, 7), R(7, 12), R(9, 20)]; close = min(FRC, key=lambda x: abs(x - R(1, 2)))
+OC(NA, T, 'pattern', 'Which of these fractions is closest to 1/2?',
+   close, [(close, None), (R(2, 5), 'thought 2/5 is closest because 2.5 is half of 5 (it is 1/10 away)'), (R(5, 8), 'thought 5/8 is closest because 4 is half of 8 (it is 1/8 away)'),
+           (R(3, 7), 'found 3/7 is 1/14 from a half but did not check the others'), (R(7, 12), 'found 7/12 is 1/12 from a half, but 1/20 is closer')],
+   'Compare each fraction with a half: 2/5 is 1/10 less, 5/8 is 1/8 more, 3/7 is 1/14 less, 7/12 is 1/12 more, 9/20 is 1/20 less.\n'
+   'The smallest gap is 1/20.\n9/20 is the closest to 1/2', 'Benchmark fractions', fmt='frac',
+   note='it compares five fractions with 1/2, where batch 2 works with fractions of amounts and of a bar')
+
+piz, sl = R(5, 2), R(1, 8); slices = piz / sl
+OC(NA, T, 'word', 'Mei has two and a half pizzas. She cuts all of them into slices that are each 1/8 of a pizza. How many slices does she get?',
+   slices, [(slices, None), (2 * 8, 'cut only the 2 whole pizzas'), (piz * 4, 'cut each pizza into quarters'), (3 * 8, 'took two and a half as 3 pizzas'),
+            (2 * 8 + 2, 'counted the half pizza as 2 slices')],
+   'Each whole pizza makes 8 slices: 2 × 8 = 16.\nHalf a pizza makes 4 slices.\n16 + 4 = 20 slices', 'Use the same-size whole',
+   note='it divides by a unit fraction (how many eighths in two and a half), where batch 2 divides decimals in metres')
+
+drank = 300; full_b = drank / (R(3, 4) - R(1, 2))
+OC(NA, T, 'word', f'Ben\'s water bottle is 3/4 full. He drinks {drank} mL. Now the bottle is 1/2 full. How much water does the bottle hold when it is full?',
+   full_b, [(full_b, None), (drank, 'gave the amount for 1/4 of the bottle'), (R(drank * 4, 3), 'took 300 mL as 3/4 of the bottle'), (2 * drank, 'took 300 mL as half of the bottle'),
+            (3 * drank, 'gave the amount when the bottle is 3/4 full')],
+   f'He drank 3/4 − 1/2 = 1/4 of the bottle.\nSo 1/4 of the bottle is {drank} mL.\nThe full bottle holds 4 × {drank} = {G(full_b)} mL', 'Bar model', fmt='mL',
+   note='the known amount is the gap between two fractions of the same bottle, where in batch 2 a known number of pens is the part left over')
+
+OC(NA, T, 'pattern', 'Which fraction is equal to 0.375?',
+   R(3, 8), [('3/8', R(3, 8), None), ('375/100', R(375, 100), 'used hundredths for three decimal places'), ('3/75', R(3, 75), 'wrote the digits 3 and 75 as the top and bottom numbers'),
+             ('37/100', R(37, 100), 'dropped the last digit'), ('3/5', R(3, 5), 'used the first and last digits')],
+   '0.375 = 375 thousandths = 375/1 000.\nDivide the top and bottom by 125: 375 ÷ 125 = 3 and 1 000 ÷ 125 = 8.\nSo 0.375 = 3/8 (check: 3 ÷ 8 = 0.375)', 'Spot the structure',
+   note='it changes a decimal into a fraction, where batch 2 adds and compares decimals')
+
+# ---- Number patterns (3)
+T = 'Number patterns'
+sq_d = 10 ** 2 - 9 ** 2
+OC(NA, T, 'pattern', 'Step 1 of a dot pattern has 1 dot, step 2 has 4 dots in a 2 by 2 square, step 3 has 9 dots in a 3 by 3 square, and so on. How many more dots does step 10 have than step 9?',
+   sq_d, [(sq_d, None), (100, 'gave the dots in step 10'), (81, 'gave the dots in step 9'), (2 * 9, 'added 9 dots to two sides but forgot the corner dot'), (10, 'added only one row of 10')],
+   'Step 10 has 10 × 10 = 100 dots and step 9 has 9 × 9 = 81 dots.\n100 − 81 = 19.\nCheck: a 9 by 9 square grows to 10 by 10 with a new row of 9, a new column of 9 and 1 corner dot: 9 + 9 + 1 = 19', 'Spot the structure',
+   note='it compares two square numbers next to each other, where batch 2 counts the border of a tile square')
+
+tri = [1, 1, 2]
+while len(tri) < 10: tri.append(sum(tri[-3:]))
+OC(NA, T, 'pattern', 'In the pattern 1, 1, 2, 4, 7, 13, … each number is the sum of the three numbers before it. What is the 9th number?',
+   tri[8], [(tri[8], None), (tri[7], 'gave the 8th number'), (tri[9], 'gave the 10th number'), (tri[6] + tri[7], 'added only the two numbers before it (24 + 44)'),
+            (sum(tri[4:8]), 'added the four numbers before it')],
+   'Keep adding the last three numbers: 4 + 7 + 13 = 24, 7 + 13 + 24 = 44, 13 + 24 + 44 = 81.\nThe pattern is 1, 1, 2, 4, 7, 13, 24, 44, 81.\nThe 9th number is 81', 'Work step by step',
+   note='each number is the sum of the three before it and a term is asked, where batch 1 adds two numbers and counts the even ones')
+
+before7 = sum(range(1, 7)); first7 = 2 * (before7 + 1) - 1
+OC(NA, T, 'pattern', 'Odd numbers are written in rows. Row 1: 1. Row 2: 3, 5. Row 3: 7, 9, 11. Row 4: 13, 15, 17, 19. And so on. What is the first number in row 7?',
+   first7, [(first7, None), (first7 - 2, 'gave the last number in row 6'), (first7 + 2, 'gave the second number in row 7'), (49, 'used 7 × 7'),
+            (before7, 'gave how many numbers come before row 7')],
+   f'Rows 1 to 6 hold 1 + 2 + 3 + 4 + 5 + 6 = {before7} odd numbers.\nThe first number in row 7 is the {before7 + 1}nd odd number.\nThe {before7 + 1}nd odd number is 2 × {before7 + 1} − 1 = {first7}',
+   'Spot the structure', note='it places odd numbers in growing rows and finds the start of a row, where batch 2 stacks tins and counts all of them')
+
+# ---- Money and shopping (3)
+T = 'Money and shopping'
+fee, per_t, bill = 15, R(1, 10), R(2340, 100); texts = (bill - fee) / per_t
+OC(NA, T, 'word', f'A phone plan costs ${fee} a month plus 10c for each text. In March, Lily\'s bill was ${M(bill)[1:]}. How many texts did she send?',
+   texts, [(texts, None), (bill / per_t, 'divided the whole bill by 10c'), ((bill - fee) * 100, 'used 1c for each text'), (fee / per_t, 'divided the $15 by 10c'),
+           (bill - fee, 'gave the dollars left for texts as the number of texts')],
+   f'Take off the monthly cost: ${M(bill)[1:]} − ${fee} = ${M(bill - fee)[1:]}.\n${M(bill - fee)[1:]} is {G((bill - fee) * 100)} cents.\n{G((bill - fee) * 100)} ÷ 10 = {G(texts)} texts',
+   'Working backwards', fmt='num', note='a fixed charge is taken off before dividing by the price of one text, where batch 1 mixes two prices in one group')
+
+cost_p, sell_p = R(4, 6), R(3, 4); profit1 = sell_p - cost_p; npens = 10 / profit1
+OC(NA, T, 'word', 'A shop buys pens at 6 for $4 and sells them at 4 for $3. How many pens must it sell to make a profit of $10?',
+   npens, [(npens, None), (12, 'found that 12 pens make $1 profit but did not multiply by 10'), (40, 'took $1 profit for each pack of 4 sold'), (60, 'took $1 profit for each pack of 6 bought'),
+           (100, 'thought each 10 pens (6 + 4) make $1')],
+   '12 pens cost 2 × $4 = $8 (two packs of 6) and sell for 3 × $3 = $9 (three packs of 4).\nSo 12 pens make $1 profit.\nFor $10: 10 × 12 = 120 pens', 'Lowest common multiple',
+   note='it finds the profit on a number of pens that fits both pack sizes, where batch 1 compares the cost of two pack sizes for one buyer')
+
+price_b = 8; want_b = 10
+buy_b = min(b_ for b_ in range(1, 20) if b_ + b_ // 3 >= want_b)
+OC(NA, T, 'word', f'A bookshop gives 1 free book for every 3 books you buy. Each book costs ${price_b}. Leo wants to go home with {want_b} books. What is the least he can pay?',
+   buy_b * price_b, [(buy_b * price_b, None), (want_b * price_b, 'paid for all 10 books'), ((buy_b - 1) * price_b, 'bought 7 books, which with 2 free make only 9'),
+                     (R(want_b * price_b * 3, 4), 'took a quarter off the price of 10 books'), ((buy_b + 1) * price_b, 'bought 9 books')],
+   f'Buying 7 books gives 2 free: 9 books, not enough.\nBuying 8 books gives 2 free (for 6 of them): 10 books.\n8 × ${price_b} = ${buy_b * price_b}', 'Guess and check', fmt='money',
+   note='the offer gives free books and he must reach a number of books, where batch 1 buys packs at a cheaper pack price')
+
+# ---- Rates and sharing (2)
+T = 'Rates and sharing'
+lpk, km_t, fuel = 6, 450, 2; litres = R(lpk * km_t, 100); fcost = litres * fuel
+OC(NA, T, 'word', f'A car uses {lpk} L of fuel for every 100 km. Fuel costs ${fuel} a litre. How much does the fuel cost for a {km_t} km trip?',
+   fcost, [(fcost, None), (litres, 'gave the litres of fuel, not the cost'), (lpk * fuel, 'gave the cost for 100 km'), (R(km_t, lpk) * fuel, 'divided 450 by 6 instead of using 6 L for each 100 km'),
+           (4 * lpk * fuel, 'used 400 km (4 lots of 100 km)')],
+   f'{km_t} km is 4.5 lots of 100 km.\nFuel: 4.5 × {lpk} L = {G(litres)} L.\nCost: {G(litres)} × ${fuel} = ${G(fcost)}', 'Unit rate', fmt='money',
+   note='it chains two rates (litres per 100 km, then dollars per litre), where batch 2 shares work between workers')
+
+wsp, wmin, bsp = 4, 45, 12; dist = R(wsp * wmin, 60); bmin = dist / bsp * 60
+OC(NA, T, 'word', f'Ravi walks to school at {wsp} km an hour, and it takes him {wmin} minutes. How long does the same trip take on his bike at {bsp} km an hour?',
+   bmin, [(f'{G(bmin)} min', bmin, None), (f'{G(dist)} min', dist, 'gave the distance (3 km) as the time'), (f'{G(R(wmin, 2))} min', R(wmin, 2), 'thought 3 times as fast takes half the time'),
+          (f'{wmin} min', wmin, 'thought the time stays the same'), (f'{wmin * 3} min', wmin * 3, 'multiplied by 3 instead of dividing')],
+   f'In 45 minutes (3/4 of an hour) he walks 3/4 × {wsp} = {G(dist)} km.\nOn the bike he goes {bsp} km in 60 minutes, so 1 km takes 5 minutes.\n{G(dist)} km takes {G(dist)} × 5 = {G(bmin)} minutes',
+   'Find the rate', note='it uses a speed to find a distance and then a new time, where batch 2 shares work between workers')
+
+# ---- Place value and estimation (2)
+T = 'Place value and estimation'
+ex = 398 * 52; ests = [2000, 15000, 20000, 24000, 200000]; close_e = min(ests, key=lambda x: abs(x - ex))
+OC(NA, T, 'pattern', 'Without working it out exactly, which of these is closest to 398 × 52?',
+   close_e, [(close_e, None), (2000, 'lost a zero (400 × 5)'), (200000, 'added a zero'), (15000, 'rounded both numbers down a long way (300 × 50)'), (24000, 'rounded 52 up to 60')],
+   '398 is close to 400 and 52 is close to 50.\n400 × 50 = 20 000.\nSo 398 × 52 is close to 20 000 (it is 20 696)', 'Spot the structure',
+   note='it estimates a product by rounding, where batch 2 rounds a single number')
+
+cands = [R(425, 100), R(428, 100), R(434, 100), R(4349, 1000), R(435, 100)]
+def r1(x): return (x * 10 + R(1, 2)) // 1 / 10
+notr = [c_ for c_ in cands if r1(c_) != R(43, 10)]; assert len(notr) == 1
+OC(NA, T, 'pattern', 'A number is rounded to one decimal place, and the answer is 4.3. Which of these could NOT be the number?',
+   notr[0], [('4.35', R(435, 100), None), ('4.25', R(425, 100), 'thought 4.25 rounds down to 4.2 (it rounds up to 4.3)'),
+             ('4.349', R(4349, 1000), 'thought the 9 at the end makes 4.349 round up to 4.4'), ('4.28', R(428, 100), 'looked at the 8 and thought 4.28 rounds past 4.3'),
+             ('4.34', R(434, 100), 'thought 4.34 is too far from 4.3')],
+   'Numbers that round to 4.3 are from 4.25 up to (but not including) 4.35.\n4.25, 4.28, 4.34 and 4.349 are in that range.\n4.35 rounds up to 4.4', 'Number line',
+   note='it asks which number cannot round to a given decimal, where batch 2 rounds whole numbers to tens and hundreds')
+
+# ============================================================================ Measurement and space (17)
+# ---- Position, maps and directions (5)
+T = 'Position, maps and directions'
+nroutes = len(set(itertools.permutations('RRRUUU')))
+OC(MS, T, 'spatial', 'A robot moves from Home to Park, one square at a time, only to the right or up. How many different shortest routes can it take?',
+   nroutes, [(nroutes, None), (6, 'counted the squares moved (3 + 3)'), (9, 'multiplied 3 by 3'), (2, 'counted only "all right, then all up" and "all up, then all right"'),
+             (8, 'doubled three times (2 × 2 × 2)')],
+   'Write in each square how many shortest routes reach it. Every square in Home\'s row or column (to the right or above) gets 1.\n'
+   'Every other square gets the number below it plus the number to its left; row by row up from Home: 1, 1, 1, 1 / 1, 2, 3, 4 / 1, 3, 6, 10 / 1, 4, 10, 20.\n'
+   'Park gets 20 routes', 'Count systematically', fig=S2.GM(6, 5, marks=[('B1', 'Home'), ('E4', 'Park')]))
+
+def walk(start, legs):
+    c_, r_ = ord(start[0]) - 65, int(start[1:])
+    for dx, dy, n_ in legs: c_ += dx * n_; r_ += dy * n_
+    return f'{chr(65 + c_)}{r_}'
+end_rt = walk('A3', [(1, 0, 3), (0, 1, 2), (-1, 0, 1)])
+OC(MS, T, 'spatial', 'Leo starts in the square marked S, facing east. He moves 3 squares forward, turns 90° anticlockwise and moves 2 squares, then turns 90° anticlockwise again and moves 1 square. Which square is he in now?',
+   end_rt, [(end_rt, end_rt, None), (walk('A3', [(1, 0, 3), (0, -1, 2), (-1, 0, 1)]), walk('A3', [(1, 0, 3), (0, -1, 2), (-1, 0, 1)]), 'turned clockwise both times'),
+            (walk('A3', [(1, 0, 3), (0, 1, 2), (1, 0, 1)]), walk('A3', [(1, 0, 3), (0, 1, 2), (1, 0, 1)]), 'turned clockwise the second time'),
+            (walk('A3', [(1, 0, 2), (0, 1, 1)]), walk('A3', [(1, 0, 2), (0, 1, 1)]), 'counted the square he started in as a move each time'),
+            (walk('A3', [(1, 0, 2), (0, 1, 3), (-1, 0, 1)]), walk('A3', [(1, 0, 2), (0, 1, 3), (-1, 0, 1)]), 'swapped the 3 squares and the 2 squares')],
+   'Facing east, 3 squares: A3 → D3.\n90° anticlockwise from east is north; 2 squares: D3 → D5.\n90° anticlockwise from north is west; 1 square: D5 → C5', 'Draw a diagram',
+   fig=S2.GM(6, 6, marks=[('A3', 'S')], compass=True))
+assert end_rt == 'C5'
+
+sc_m, map_cm = 250, R(74, 10); real = sc_m * map_cm
+OC(MS, T, 'word', f'On a map, 1 cm stands for {sc_m} m. Two towns are {G(map_cm)} cm apart on the map. How far apart are they really?',
+   real, [('1.85 km', real, None), ('18.5 km', real * 10, 'used 2 500 m for each centimetre'), (f'{G(sc_m * 7)} m', sc_m * 7, 'used 7 cm and dropped the 0.4'),
+          ('185 m', R(real, 10), 'multiplied 7.4 by 25'), ('257.4 m', sc_m + map_cm, 'added 7.4 to 250')],
+   f'7 cm stands for 7 × {sc_m} = {G(7 * sc_m)} m, and 0.4 cm stands for 0.4 × {sc_m} = {G(R(4, 10) * sc_m)} m.\n{G(7 * sc_m)} + {G(R(4, 10) * sc_m)} = {G(real)} m.\n{G(real)} m = 1.85 km',
+   'Convert units first')
+
+OC(MS, T, 'spatial', 'Three corners of a square are at (2, 1), (5, 1) and (5, 4). What are the coordinates of the fourth corner?',
+   '(2, 4)', [('(2, 4)', '(2, 4)', None), ('(4, 2)', '(4, 2)', 'wrote the two numbers the other way round'), ('(2, 5)', '(2, 5)', 'went up 4 from y = 1 instead of 3'),
+              ('(1, 4)', '(1, 4)', 'went one too far to the left'), ('(2, 3)', '(2, 3)', 'counted the squares above y = 1 as 2 instead of 3')],
+   'The side from (2, 1) to (5, 1) goes 3 across, so the square\'s sides are 3 long.\nFrom (5, 1) to (5, 4) goes 3 up.\nThe fourth corner is 3 up from (2, 1): (2, 4)', 'Draw a diagram')
+
+legs = [('north', 300), ('east', 400), ('south', 300)]; away = 400
+OC(MS, T, 'spatial', 'From her house, Mia walks 300 m north, then 400 m east, then 300 m south. How far is she from her house now?',
+   away, [('400 m', away, None), (f'{G(1000)} m', 1000, 'added every part of the walk'), ('700 m', 700, 'added 300 m and 400 m'), ('100 m', 100, 'took 300 m away from 400 m'),
+          ('600 m', 600, 'added the two 300 m parts')],
+   'The 300 m north and the 300 m south cancel out: she is back level with her house.\nOnly the 400 m east is left.\nShe is 400 m east of her house', 'Draw a diagram')
+
+# ---- 3D objects and views (4)
+T = '3D objects and views'
+pv_ = 12; pend = pv_ // 2; pedges = 3 * pend
+OC(MS, T, 'spatial', 'A prism has 12 vertices (corners). How many edges does it have?',
+   pedges, [(pedges, None), (pv_, 'gave the number of vertices'), (pend + 2, 'gave the number of faces'), (2 * pv_, 'doubled the vertices'), (pend, 'gave the sides of one end')],
+   'A prism has two equal ends. 12 vertices means each end has 6 corners: a hexagonal prism.\nEach end has 6 edges, and 6 edges join the two ends.\n6 + 6 + 6 = 18 edges', 'Visualise')
+
+VH = [[2, 3, 1], [1, 1, 2]]; front = sum(max(col) for col in zip(*VH)); side = sum(max(r_) for r_ in VH)
+OC(MS, T, 'spatial', 'This model is made of cubes. Its front row is the row nearer to you in the picture. Leo looks at the model from straight in front. How many squares does he see?',
+   front, [(front, None), (cube_count(VH), 'counted every cube'), (sum(VH[-1]), 'counted only the front row'), (side, 'counted the squares seen from the side'),
+           (sum(VH[0]), 'counted only the back row')],
+   'From the front, each column shows its tallest stack.\nLeft: the taller of 2 and 1 is 2. Middle: the taller of 3 and 1 is 3. Right: the taller of 1 and 2 is 2.\n2 + 3 + 2 = 7 squares',
+   'Count in layers / Visualise', fig=CUBES(VH))
+
+SOL = {'triangular prism': (5, 9, 6), 'square pyramid': (5, 8, 5), 'triangular pyramid': (4, 6, 4), 'pentagonal pyramid': (6, 10, 6), 'rectangular prism': (6, 12, 8)}
+for f_, e_, v_ in SOL.values(): assert f_ + v_ - e_ == 2
+sol = [k_ for k_, v_ in SOL.items() if v_ == (5, 9, 6)][0]
+OC(MS, T, 'spatial', 'Which solid has exactly 5 faces, 9 edges and 6 vertices?',
+   sol, [(sol, sol, None), ('square pyramid', 'square pyramid', 'matched only the 5 faces (it has 8 edges and 5 vertices)'),
+         ('pentagonal pyramid', 'pentagonal pyramid', 'matched only the 6 vertices (it has 6 faces and 10 edges)'),
+         ('triangular pyramid', 'triangular pyramid', 'saw "triangular" and chose the pyramid (4 faces, 6 edges)'),
+         ('rectangular prism', 'rectangular prism', 'thought of a box with no lid (a closed box has 6 faces and 12 edges)')],
+   'A triangular prism has 2 triangle ends and 3 rectangles: 5 faces.\nEdges: 3 on each end and 3 joining them: 9. Vertices: 3 on each end: 6.\nA square pyramid has 8 edges, so it does not match', 'Visualise')
+
+cube_routes = len(set(itertools.permutations('xyz')))
+OC(MS, T, 'spatial', 'An ant walks along the edges of a cube from one corner to the corner furthest away from it. It walks along as few edges as possible. How many different routes can it take?',
+   cube_routes, [(cube_routes, None), (3, 'counted the edges on one route'), (12, 'counted all the edges of the cube'), (8, 'counted the corners of the cube'), (9, 'multiplied 3 by 3')],
+   'The furthest corner is 1 edge across, 1 edge back and 1 edge up: every shortest route uses 3 edges, one in each direction.\n'
+   'The first edge can go 3 ways, then 2 ways, then 1 way.\n3 × 2 × 1 = 6 routes', 'Count systematically')
+
+# ---- Area and volume (2)
+T = 'Area and volume'
+gl_, gw_ = 12, 8; path_a = gl_ * gw_ - (gl_ - 2) * (gw_ - 2)
+OC(MS, T, 'spatial', f'A rectangular garden is {gl_} m long and {gw_} m wide. A path 1 m wide runs all the way round the inside edge of the garden. What is the area of the path?',
+   path_a, [(f'{path_a} m²', path_a, None), (f'{2 * (gl_ + gw_)} m²', 2 * (gl_ + gw_), 'used the perimeter (40 m) and counted each corner twice'),
+            (f'{(gl_ + 2) * (gw_ + 2) - gl_ * gw_} m²', (gl_ + 2) * (gw_ + 2) - gl_ * gw_, 'put the path round the outside of the garden'),
+            (f'{(gl_ - 2) * (gw_ - 2)} m²', (gl_ - 2) * (gw_ - 2), 'gave the area inside the path'), (f'{gl_ * gw_} m²', gl_ * gw_, 'gave the area of the whole garden')],
+   f'The whole garden: {gl_} × {gw_} = {gl_ * gw_} m².\nInside the path: ({gl_} − 2) × ({gw_} − 2) = {gl_ - 2} × {gw_ - 2} = {(gl_ - 2) * (gw_ - 2)} m².\n'
+   f'The path: {gl_ * gw_} − {(gl_ - 2) * (gw_ - 2)} = {path_a} m²', 'Subtract areas',
+   note='the path is a frame found by taking one rectangle from another, where batch 2 splits an L-shape into rectangles')
+
+bl, bw, bh, ce = 10, 6, 4, 2; ncb = (bl // ce) * (bw // ce) * (bh // ce)
+OC(MS, T, 'word', f'A block of cheese is {bl} cm long, {bw} cm wide and {bh} cm high. It is cut into cubes with edges of {ce} cm. How many cubes are there?',
+   ncb, [(ncb, None), (bl * bw * bh, 'gave the volume of the block'), (R(bl * bw * bh, ce), 'divided the volume by 2 instead of by 8'),
+         (R(bl * bw * bh, ce * ce), 'divided the volume by 4 (the area of one face of a cube)'), (bl // ce + bw // ce + bh // ce, 'added 5, 3 and 2 instead of multiplying')],
+   f'Along the length: {bl} ÷ {ce} = {bl // ce}. Along the width: {bw} ÷ {ce} = {bw // ce}. Up the height: {bh} ÷ {ce} = {bh // ce}.\n{bl // ce} × {bw // ce} × {bh // ce} = {ncb} cubes.\n'
+   f'Check: {bl * bw * bh} cm³ ÷ 8 cm³ = {ncb}', 'Count in layers / Visualise',
+   note='the block is cut into 2 cm cubes (each edge divided by 2), where batch 2 rebuilds 1 cm cubes into a tower')
+
+# ---- Length, mass and capacity (2)
+T = 'Length, mass and capacity'
+p3, p5 = R(21, 10), R(33, 10); book = (p5 - p3) / 2; box_kg = p3 - 3 * book
+OC(MS, T, 'word', 'A box with 3 books in it has a mass of 2.1 kg. The same box with 5 books in it has a mass of 3.3 kg. All the books have the same mass. What is the mass of the empty box?',
+   box_kg * 1000, [('300 g', box_kg * 1000, None), ('600 g', book * 1000, 'gave the mass of one book'), ('700 g', R(p3 * 1000, 3), 'divided 2.1 kg by 3, forgetting the box'),
+                   ('900 g', (p3 - 2 * book) * 1000, 'took away only 2 books from the first box'), ('1.2 kg', 2 * book * 1000, 'gave the mass of the 2 extra books')],
+   f'The second box has 2 more books and is {G(p5)} − {G(p3)} = {G(p5 - p3)} kg heavier.\nOne book: {G(p5 - p3)} ÷ 2 = {G(book)} kg. Three books: {G(3 * book)} kg.\n'
+   f'The box: {G(p3)} − {G(3 * book)} = {G(box_kg)} kg = {G(box_kg * 1000)} g', 'Balance reasoning',
+   note='two weighings are compared to find one book and then the box, where batch 2 reads one scale and takes off a known bowl')
+
+pa, pb, shp = 1, R(105, 10), R(35, 10); pen1 = pb - pa; pen2 = pen1 - shp; row5 = 5 * pen2      # in cm
+def mtr(cm_): return f'{G(R(cm_, 100))} m'
+OC(MS, T, 'word', f'The ruler shows a pencil. A second pencil is {G(shp)} cm shorter. Five pencils like the second one are laid end to end. How long is the row, in metres?',
+   row5, [(mtr(row5), row5, None), (mtr(row5 * 10), row5 * 10, f'changed {G(row5)} cm to {G(R(row5, 10))} m'), (mtr(5 * pen1), 5 * pen1, 'used the first pencil'),
+          (mtr(5 * (pb - shp)), 5 * (pb - shp), f'read the end of the pencil ({G(pb)} cm) as its length'), (mtr(5 * (pen1 + shp)), 5 * (pen1 + shp), f'added {G(shp)} cm instead of taking it away')],
+   f'The pencil goes from {pa} cm to {G(pb)} cm: {G(pb)} − {pa} = {G(pen1)} cm.\nThe second pencil: {G(pen1)} − {G(shp)} = {G(pen2)} cm. Five of them: 5 × {G(pen2)} = {G(row5)} cm.\n{G(row5)} cm = {mtr(row5)}',
+   'Read the scale', fig=S2.RU(11, [(pa, pb, 'pencil')], mm=True),
+   note='a length is read from a ruler (not from its zero) and used to build a row, where batch 2 counts steps over a distance')
+
+# ---- Time problems (2)
+T = 'Time problems'
+cls_, nweeks = 45, 10; tot_min = cls_ * nweeks
+def hmn(m_): return f'{m_ // 60} h {m_ % 60} min'
+OC(MS, T, 'word', f'A swimming class lasts {cls_} minutes. There is one class a week for {nweeks} weeks. How long are the classes altogether?',
+   tot_min, [(hmn(tot_min), tot_min, None), ('4 h 50 min', 290, 'wrote 450 minutes as 4 h 50 min'), ('7 h 5 min', 425, 'read 7.5 hours as 7 h 5 min'),
+             ('7 h 50 min', 470, 'read 7.5 hours as 7 h 50 min'), ('10 h 45 min', 645, 'added the 10 weeks and the 45 minutes')],
+   f'{nweeks} × {cls_} minutes = {tot_min} minutes.\n{tot_min} ÷ 60 = 7 remainder 30.\n{tot_min} minutes = 7 h 30 min', 'Convert units first',
+   note='it multiplies a length of time and changes minutes into hours and minutes, where batch 2 works across midnight and reads a timetable')
+
+nd, na_ = hm(11, 48), hm(14, 15); ed = nd + 25; ea = hm(14, 55); diff_t = (ea - ed) - (na_ - nd)
+OC(MS, T, 'word', 'Noah\'s train leaves at 11:48 am and arrives at 2:15 pm. Ella\'s train leaves 25 minutes after Noah\'s and arrives at 2:55 pm. How much longer is Ella\'s trip than Noah\'s?',
+   diff_t, [(f'{diff_t} min', diff_t, None), ('25 min', 25, 'compared only the times the trains leave'), ('40 min', 40, 'compared only the times the trains arrive'),
+            ('65 min', 65, 'added the 25 minutes and the 40 minutes'), ('162 min', ea - ed, "gave the length of Ella's trip")],
+   f'Noah: 11:48 am to 2:15 pm is {hmn(na_ - nd)}.\nElla leaves at {t12(ed)} and arrives at 2:55 pm: {hmn(ea - ed)}.\n{hmn(ea - ed)} − {hmn(na_ - nd)} = {diff_t} min', 'Work step by step',
+   note='it compares two trips that start and end at different times, where batch 2 finds one trip, a wait or a fast clock')
+assert diff_t == 15
+
+# ---- Shapes and symmetry (2)
+T = 'Shapes and symmetry'
+hx = 6; diag = hx * (hx - 3) // 2
+OC(MS, T, 'spatial', 'A diagonal joins two corners of a shape that are not next to each other. How many diagonals does a shape with 6 sides have?',
+   diag, [(diag, None), (hx, 'counted the sides'), (2 * diag, 'counted each diagonal twice, once from each end'), (3, 'counted only the diagonals through the middle'),
+          (hx * (hx - 1) // 2, 'counted every line between two corners, the sides too')],
+   'From each corner, a diagonal goes to every corner except itself and its 2 neighbours: 6 − 3 = 3 diagonals.\n6 corners × 3 = 18, but that counts each diagonal from both ends.\n18 ÷ 2 = 9 diagonals',
+   'Count systematically', note='it counts diagonals of a shape, where batch 1 counts rectangles in a grid of squares')
+
+per_r = 48; wid = R(per_r, 2 * 4); ln = 3 * wid; ar = wid * ln
+OC(MS, T, 'spatial', f'A rectangle is 3 times as long as it is wide. Its perimeter is {per_r} cm. What is its area?',
+   ar, [(ar, None), (R(per_r, 4) ** 2, 'used a square with sides 48 ÷ 4'), (ln, 'gave the length'), (wid * wid, 'squared the width'), (R(per_r, 4) * 3 * R(per_r, 4), 'used 4 parts for the whole perimeter (width 12, length 36)')],
+   f'Half the perimeter is a length and a width: {per_r} ÷ 2 = {per_r // 2} cm, which is 3 + 1 = 4 equal parts.\nWidth: {per_r // 2} ÷ 4 = {G(wid)} cm. Length: 3 × {G(wid)} = {G(ln)} cm.\n'
+   f'Area: {G(wid)} × {G(ln)} = {G(ar)} cm²', 'Bar model', fmt='cm²',
+   note='the length is a multiple of the width and the perimeter is split into parts, where batch 1 joins 4 rectangles into a square')
+
+# ============================================================================ Statistics and probability (8)
+# ---- Data displays (3)
+T = 'Data displays'
+BB = {'t': 'column', 'need': 'R', 'cats': ['Mon', 'Tue', 'Wed', 'Thu'], 'vals': [6, 9, 4, 8], 'vals2': [7, 4, 10, 8], 'names': ['Boys', 'Girls'], 'step': 1, 'x': 'Day', 'y': 'Students'}
+tots = [a_ + b_ for a_, b_ in zip(BB['vals'], BB['vals2'])]; most = max(tots)
+OC(SP, T, 'data', 'The column graph shows how many boys and how many girls borrowed library books each day. On the day when the most students borrowed books altogether, how many students borrowed books?',
+   most, [(most, None), (10, 'read the tallest single column (girls on Wednesday)'), (tots[2], 'added the columns of the day with the tallest column (Wednesday)'),
+          (8, 'read only one column on Thursday'), (tots[1], 'chose Tuesday, the day with the most boys')],
+   f'Add the two columns for each day: Mon 6 + 7 = {tots[0]}, Tue 9 + 4 = {tots[1]}, Wed 4 + 10 = {tots[2]}, Thu 8 + 8 = {tots[3]}.\nThe most is on Thursday.\n{most} students', 'Read the scale',
+   fig=BB, note='it adds two columns for each day and compares the totals, where batch 2 finds a missing day from a total')
+
+QZ = {4: 1, 5: 3, 6: 4, 7: 6, 8: 5, 9: 2}; nq = sum(QZ.values()); hi_ = QZ[8] + QZ[9]; fq = R(hi_, nq)
+OC(SP, T, 'data', 'The dot plot shows the quiz scores of a class. What fraction of the class scored 8 or more?',
+   fq, [(fq, None), (R(hi_, nq - hi_), 'compared with the students below 8 (7 out of 14)'), (R(QZ[9], nq), 'counted only the scores of 9'), (R(QZ[8], nq), 'counted only the scores of 8'),
+        (R(QZ[7] + hi_, nq), 'counted the scores of 7 as well')],
+   f'Count every dot: 1 + 3 + 4 + 6 + 5 + 2 = {nq} students.\n8 or more: {QZ[8]} + {QZ[9]} = {hi_} students.\nThe fraction is {hi_}/{nq} = {F(fq)}', 'Use the fraction', fmt='frac',
+   fig=DOT(4, 9, QZ, 'Quiz score'), note='it turns a count from a dot plot into a fraction of the class, where batch 1 totals goals and batch 2 finds a missing count in a table')
+
+PG = PIC(['Fiction', 'Science', 'History', 'Sport'], [24, 16, 8, 20], 4, 'books'); new_per = 8
+OC(SP, T, 'data', f'In the picture graph each symbol stands for 4 books. The graph is drawn again with each symbol standing for {new_per} books. How many symbols will the Fiction row have?',
+   R(24, new_per), [(R(24, new_per), None), (6, 'kept the same number of symbols'), (R(6 * new_per, 4), 'multiplied the 6 symbols by 8 and divided by 4'), (24, 'gave the number of books'),
+                    (6 * new_per, 'multiplied 6 symbols by 8')],
+   f'The Fiction row has 6 symbols of 4 books: 6 × 4 = 24 books.\nWith {new_per} books for each symbol: 24 ÷ {new_per} = {G(R(24, new_per))}.\nThe row will have {G(R(24, new_per))} symbols', 'Work step by step',
+   fig=PG, note='it changes the key of a picture graph, where batch 1 reads and compares rows with the same key')
+
+# ---- Chance and likelihood (3)
+T = 'Chance and likelihood'
+n_b, p_r, add_r = 12, R(1, 4), 4; red0 = n_b * p_r; p_new = (red0 + add_r) / (n_b + add_r)
+OC(SP, T, 'data', f'A bag has {n_b} counters. Some are red and the rest are blue. The chance of taking a red counter is 1/4. Sam puts {add_r} more red counters into the bag. What is the chance of taking a red counter now?',
+   p_new, [(p_new, None), ((red0 + add_r) / n_b, 'added the 4 red counters but did not add them to the total'), (R(1 + add_r, 4 + add_r), 'added 4 to the top and the bottom of 1/4'),
+           (red0 / (n_b + add_r), 'added 4 to the total but not to the red counters'), (p_r, 'thought the chance stays the same')],
+   f'Red at the start: 1/4 of {n_b} = {G(red0)}.\nNow there are {G(red0)} + {add_r} = {G(red0 + add_r)} red counters out of {n_b} + {add_r} = {n_b + add_r}.\nThe chance is {G(red0 + add_r)} out of {n_b + add_r}: {F(p_new)}',
+   'Use the fraction', fmt='frac', note='the bag changes and the chance is worked out again, where batch 2 uses a chance to find a count')
+
+DIE = {'a number less than 5': 4, 'a number greater than 3': 3, 'an odd number': 3, 'a number less than 3': 2, 'a 6': 1}
+more = [k_ for k_, v_ in DIE.items() if v_ > 3]; assert len(more) == 1
+OC(SP, T, 'data', 'A normal die is rolled once. Which of these is more likely than rolling an even number?',
+   more[0], [(more[0], more[0], None), ('a number greater than 3', 'a number greater than 3', 'thought 4, 5 and 6 beat 2, 4 and 6 (both are 3 of the 6 numbers)'),
+             ('an odd number', 'an odd number', 'thought odd numbers are more likely (3 of the 6, the same as even)'),
+             ('a number less than 3', 'a number less than 3', 'counted 1, 2 and 3 (only 1 and 2 are less than 3)'), ('a 6', 'a 6', 'thought 6 is the most likely number')],
+   'An even number is 2, 4 or 6: 3 of the 6 numbers.\nLess than 5 is 1, 2, 3 or 4: 4 of the 6 numbers. Greater than 3 and odd are 3 of 6 each; less than 3 is 2 of 6; a 6 is 1 of 6.\n'
+   'Only "a number less than 5" is more likely', 'List systematically', note='it compares the chances of several events, where batch 2 works out one chance as a fraction')
+
+spins, reds = 200, 58; parts = round(R(reds, spins) * 10)
+OC(SP, T, 'data', f'A spinner has 10 equal parts, and some of them are red. Kai spins it {spins} times and it lands on red {reds} times. About how many of the 10 parts are red?',
+   parts, [(parts, None), (reds, 'gave the number of red results'), (R(reds, 10), 'divided 58 by 10'), (2, 'took 58 out of 200 as about 2 out of 10'), (29, 'gave 58 out of 200 as 29 out of 100')],
+   f'{reds} out of {spins} is about 60 out of 200, which is 3 out of 10.\nEach part should come up about 1/10 of the time: 200 ÷ 10 = 20 times.\n{reds} ÷ 20 is about 3, so about 3 parts are red', 'Expected = probability × trials',
+   note='it works back from results to the spinner, where batch 2 works from a die to an expected count')
+assert parts == 3
+
+# ---- Logic and chance (2)
+T = 'Logic and chance'
+KIDS = ['Ana', 'Ben', 'Kai', 'Mia', 'Sam']
+def lines(skip=()):
+    out = []
+    for p_ in itertools.permutations(KIDS):
+        pos = {k_: i_ for i_, k_ in enumerate(p_)}
+        rules = {'kai': pos['Kai'] == 0, 'mia': pos['Mia'] == pos['Ana'] + 1, 'sam': pos['Sam'] == 4, 'ben': abs(pos['Ben'] - pos['Kai']) != 1}
+        if all(v_ for k_, v_ in rules.items() if k_ not in skip): out.append(p_)
+    return out
+L0 = lines(); assert len(L0) == 1; ahead = L0[0][3]
+OC(SP, T, 'data', 'Ana, Ben, Kai, Mia and Sam stand in a line. Kai is first. Sam is last. Mia is directly behind Ana. Ben is not next to Kai. Who is directly in front of Sam?',
+   ahead, [(ahead, ahead, None), ('Mia', 'Mia', 'left out the clue "Ben is not next to Kai" (Ben second, Mia fourth)'), ('Ana', 'Ana', 'gave who is directly behind Kai, not who is in front of Sam'),
+           ('Kai', 'Kai', 'gave the person at the front of the line'), ('It cannot be worked out', 'unknown', 'thought the clues are not enough')],
+   'Kai is 1st and Sam is 5th, so Ana, Mia and Ben fill places 2 to 4, with Mia just after Ana.\nBen is not next to Kai, so Ben is not 2nd: Ana is 2nd, Mia 3rd, Ben 4th.\nBen is directly in front of Sam',
+   'Draw a diagram', note='it orders people from clues about places in a line, where batch 1 reasons about clubs, a Venn count and the worst case')
+assert [L_[3] for L_ in lines(skip=('ben',))].count('Mia') == 1
+
+TALL = [('Jun', 'Ella'), ('Ella', 'Ruby'), ('Ruby', 'Max'), ('Max', 'Priya')]   # (taller, shorter)
+order = [p_ for p_ in itertools.permutations(['Ella', 'Ruby', 'Max', 'Jun', 'Priya']) if all(p_.index(a_) < p_.index(b_) for a_, b_ in TALL)]; assert len(order) == 1
+OC(SP, T, 'data', 'Ella is taller than Ruby. Max is shorter than Ruby. Jun is taller than Ella. Priya is shorter than Max. Who is the second tallest?',
+   order[0][1], [(order[0][1], order[0][1], None), ('Jun', 'Jun', 'gave the tallest'), ('Ruby', 'Ruby', 'gave the one in the middle'), ('Max', 'Max', 'gave the second shortest'),
+                 ('Priya', 'Priya', 'gave the shortest')],
+   'Put them in order from the clues: Jun is above Ella, Ella above Ruby, Ruby above Max, Max above Priya.\nTallest to shortest: Jun, Ella, Ruby, Max, Priya.\nThe second tallest is Ella', 'Draw a diagram',
+   note='it orders five people from four comparisons, where batch 1 asks which statement about clubs must be true')
+
 KEYS = {b_: place_keys([e for e in BANK if e['batch'] == b_]) for b_ in BATCHES}
 for e in BANK:  # an option that is a sentence ends with its own full stop: no "..". at the end of the hint
     if e.get('h_full', '').endswith('..'): e['h_full'] = e['h_full'][:-1]
@@ -944,7 +1359,7 @@ def ordered(bank):
         if (e['strand'], e['topic']) not in tops: tops.append((e['strand'], e['topic']))
     tops.sort(key=lambda st: STRAND_ORDER.index(st[0]))
     return [e for st in tops for e in bank if (e['strand'], e['topic']) == st]
-HEADER = ('// OC-style question bank (Phases 4b-1 and 4b-2): docs/oc-questions-review.md. Used ONLY by the OC mock test of the Years 5-6\n'
+HEADER = ('// OC-style question bank (Phases 4b-1, 4b-2 and 4b-3): docs/oc-questions-review.md. Used ONLY by the OC mock test of the Years 5-6\n'
           '// course (docs/mock-test-4a.md); not a course. Loaded by index.html only when a mock paper is built or reviewed (OC_BANK,\n'
           "// with this file's content hash as its version). GENERATED by tests/sympy_oc_bank.py --write: do not edit by hand.\n")
 def content_order(bank):
@@ -957,7 +1372,11 @@ def content_js(bank=None):
 OC_RE = re.compile(r"(const OC_BANK=\{id:'oc',file:'content/oc\.js',version:')([0-9a-f]{10}|<generated>)(')")
 
 MARKER = '<!-- generated by tests/sympy_oc_bank.py --write: everything below this line -->'
-def fig_summary(f): return S3.fig_summary(f)
+def fig_summary(f):
+    s_ = S3.fig_summary(f)
+    if f.get('t') == 'column' and f.get('vals2'):        # two columns a category (Phase 4b-3): name both sets
+        s_ += f"; {f['names'][0]}: " + ', '.join(f'{c_} {v_}' for c_, v_ in zip(f['cats'], f['vals'])) + f"; {f['names'][1]}: " + ', '.join(f'{c_} {v_}' for c_, v_ in zip(f['cats'], f['vals2']))
+    return s_
 def review_part(bank=None):
     bank = ordered(bank or BANK)
     md = [MARKER, '', '## The mix', '']
@@ -967,18 +1386,18 @@ def review_part(bank=None):
         for s_ in STRANDS:
             md.append(f'| {s_} | ' + ' | '.join(str(sum(1 for e in part if e['strand'] == s_ and e['type'] == t_)) for t_ in TYPES) + f" | {sum(1 for e in part if e['strand'] == s_)} |")
         md += ['| Total | ' + ' | '.join(str(sum(1 for e in part if e['type'] == t_)) for t_ in TYPES) + f' | {len(part)} |', '']
-    md += ['| Topic | Strand | Batch 1 | Batch 2 | Bank |', '|---|---|---|---|---|']
+    md += ['| Topic | Strand | ' + ' | '.join(f'Batch {b_}' for b_ in BATCHES) + ' | Bank |', '|---|---|' + '---|' * (len(BATCHES) + 1)]
     seen_t = []
     for e in bank:
         if e['topic'] not in seen_t:
             seen_t.append(e['topic']); n_ = [sum(1 for z in bank if z['topic'] == e['topic'] and z['batch'] == b_) for b_ in BATCHES]
-            md.append(f"| {e['topic']} | {e['strand']} | {n_[0]} | {n_[1]} | {sum(n_)} |")
+            md.append(f"| {e['topic']} | {e['strand']} | " + ' | '.join(map(str, n_)) + f" | {sum(n_)} |")
     for b_ in BATCHES:
         md += ['', f'Keys, batch {b_}: ' + ', '.join(f"{L_} {sum(1 for e in bank if e['batch'] == b_ and e['a'] == L_)}" for L_ in 'ABCDE') + '.']
     md += ['', '## Questions', '',
            f'{len(bank)} questions, grouped by strand and topic. Every answer and option below was computed in tests/sympy_oc_bank.py. The key is in bold;',
-           'each wrong option shows the mistake it models (its "why" note, not shown in the app). A batch-2 question in a topic batch 1 also has says',
-           'how it differs from batch 1.', '']
+           'each wrong option shows the mistake it models (its "why" note, not shown in the app). A question of a later batch in a topic an earlier',
+           'batch has says how it differs from the earlier batches.', '']
     cur = None
     for e in bank:
         if (e['strand'], e['topic']) != cur:
@@ -991,7 +1410,7 @@ def review_part(bank=None):
         md.append(f"- **Answer:** {e['a']}")
         md.append(f"- **Figure:** {fig_summary(e['fig'])}" if e['fig'] else '- **Figure:** none')
         md.append(f"- **Hint:** {esc_md(hint(e)).replace(chr(10), ' ')}")
-        if e.get('note'): md.append(f"- **Differs from batch 1 because** {esc_md(e['note'])}.")
+        if e.get('note'): md.append(f"- **Differs from {'batch 1' if e['batch'] == 2 else 'batches 1 and 2'} because** {esc_md(e['note'])}.")
         if e.get('replaces'): md.append(f"- **Replaces** `{e['replaces'][0]}` (\"{esc_md(e['replaces'][1])}\") in its place: {esc_md(e['replaces'][2])}.")
         md.append('')
     return '\n'.join(md) + '\n'
@@ -1056,7 +1475,7 @@ def run_checks(bank, content_text, html_text, doc_text, base=None):
         topn = {t_: sum(1 for e in bb if e['topic'] == t_) for t_ in tops if any(e['topic'] == t_ for e in bb)}
         if b_ == 1: rule, okt = f'at least {TOPIC_MIN} topics', len(topn) >= TOPIC_MIN
         else:
-            new_t = [t_ for t_ in topn if not any(e['topic'] == t_ and e['batch'] < b_ for e in bank)]; rule, okt = f'at least {NEW_TOPIC_MIN} topics no earlier batch has ({len(new_t)})', len(new_t) >= NEW_TOPIC_MIN
+            new_t = [t_ for t_ in topn if not any(e['topic'] == t_ and e['batch'] < b_ for e in bank)]; rule, okt = f'at least {NEW_TOPIC_MIN[b_]} topics no earlier batch has ({len(new_t)})', len(new_t) >= NEW_TOPIC_MIN[b_]
         chk(pre + f'topics: {rule}, at most {TOPIC_MAX} questions in one', okt and max(topn.values()) <= TOPIC_MAX, json.dumps(topn))
         keys = {L_: sum(1 for e in bb if e['a'] == L_) for L_ in 'ABCDE'}
         chk(pre + f'keys: each letter A–E the key {KEY_RANGE[0]}–{KEY_RANGE[1]} times', all(KEY_RANGE[0] <= v <= KEY_RANGE[1] for v in keys.values()), json.dumps(keys))
@@ -1065,9 +1484,9 @@ def run_checks(bank, content_text, html_text, doc_text, base=None):
         max(bankn.values()) <= BANK_TOPIC_MAX and all(len(v) == 1 for v in tops.values()) and all(0 < len(t_) <= 30 for t_ in bankn), json.dumps(bankn))
     nb_ = [qid(e) for e in bank if e['batch'] > 1 and any(z['topic'] == e['topic'] and z['batch'] < e['batch'] for z in bank) and not (e.get('note') or '').strip()]
     nb_ += [qid(e) + ' (batch 1)' for e in bank if e['batch'] == 1 and e.get('note')]
-    chk('notes: every batch-2 question in a topic batch 1 also has says how it differs from batch 1 (and only those of later batches have a note)', not nb_, '; '.join(nb_[:5]))
+    chk('notes: every question of a later batch in a topic an earlier batch has says how it differs (and only those have a note)', not nb_, '; '.join(nb_[:5]))
     nd = [f'{qid(e)} ~ {qid(z)} ({overlap(e, z):.2f})' for e in bank if e['batch'] > 1 for z in bank if z['batch'] < e['batch'] and overlap(e, z) >= NEAR_DUP]
-    chk(f'near-duplicates: no batch-2 question shares {NEAR_DUP:.0%} or more of its words (numbers and names aside) with a batch-1 question', not nd, '; '.join(nd[:4]))
+    chk(f'near-duplicates: no question shares {NEAR_DUP:.0%} or more of its words (numbers and names aside) with a question of an earlier batch', not nd, '; '.join(nd[:4]))
     base = BASE_LINES if base is None else base
     cur = [l_.rstrip(',') for l_ in content_text.split('\n') if l_.startswith('    {')]
     # the base ref holds whole batches: batch 1 on main before the 4b-2 merge, batches 1 and 2 after it (the as-if-merged run)
@@ -1173,7 +1592,8 @@ if __name__ == '__main__':
     def real_name(B): B[2]['q'] = B[2]['q'].replace('Mia', 'Zyx')
     def b1_changed(B): B[4]['h_full'] = B[4]['h_full'].replace('equally', 'evenly')
     def big_bank_topic(B):
-        for e in [z for z in B if z['batch'] == 2 and z['strand'] == 'Number and algebra' and z['topic'] != 'Number patterns'][:5]: e['topic'] = 'Number patterns'
+        n_np = sum(1 for z in B if z['topic'] == 'Number patterns')
+        for e in [z for z in B if z['batch'] > 1 and z['strand'] == 'Number and algebra' and z['topic'] != 'Number patterns'][:BANK_TOPIC_MAX + 1 - n_np]: e['topic'] = 'Number patterns'
     def no_note(B): next(e for e in B if e['batch'] == 2 and e.get('note'))['note'] = None
     def near_dup(B):
         e = copy.deepcopy(next(z for z in B if z['batch'] == 1 and z['topic'] == 'Money and shopping')); e['q'] = re.sub(r'\d+', lambda m: str(int(m.group()) + 1), e['q']).replace('Ella', 'Ivy')
@@ -1184,7 +1604,7 @@ if __name__ == '__main__':
               ('a missing why note', no_why, 'options'), ('a bad key spread', bad_spread, 'batch 1: keys'), ('a wrong strand count', strand_moved, 'batch 1: strands'),
               ('a topic with 9 questions', big_topic, 'batch 1: topics'), ('too few data questions', few_type, 'batch 1: types'), ('an unknown figure type', new_fig, 'figures: existing'),
               ('a negative number', negative, 'level'), ('a hint without "So the answer is"', no_answer_line, 'hints'), ('an unknown strategy', bad_strategy, 'strategies'), ('a name not on the made-up list', real_name, 'names'), ('an option that is the letter "B"', letter_opt, 'options'),
-              ('a changed batch-1 hint', b1_changed, 'earlier batches byte-identical'), ('a topic with 15 questions in the bank', big_bank_topic, 'bank: topics'),
+              ('a changed batch-1 hint', b1_changed, 'earlier batches byte-identical'), (f'a topic with {BANK_TOPIC_MAX + 1} questions in the bank', big_bank_topic, 'bank: topics'),
               ('a batch-2 question without its "differs" note', no_note, 'notes'), ('a batch-1 question with only the numbers and a name changed, added to batch 2', near_dup, 'near-duplicates'),
               ('a two-spin chance question', two_spins, 'level: one-step'), ('a coin-and-die chance question', coin_die, 'level: one-step')]
     fres = []
