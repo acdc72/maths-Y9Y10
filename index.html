@@ -264,6 +264,24 @@ details.ab-more summary{cursor:pointer;font-size:.85rem;color:var(--ab-sec);padd
 .ab-ask p{font-size:.88rem;margin-bottom:8px;}
 .ab-scroll{max-width:100%;overflow-x:auto;}
 .ab-table th[scope=row]{font-weight:400;}
+/* OC mock test (Phase 4a) */
+.mc-btn.on{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface2));}
+.mk-clock{display:flex;align-items:baseline;gap:6px;}.mk-clock-l{font-size:.78rem;color:var(--muted);}
+.mk-nav{display:flex;justify-content:space-between;gap:8px;margin-top:12px;}.mk-nav button{min-height:44px;}
+.mk-flag[aria-pressed=true]{border-color:var(--warn);color:var(--warn);font-weight:700;}
+.mk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:4px;}
+.mk-cell{position:relative;min-height:40px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;}
+.mk-cell.ans,.mk-key.ans{background:var(--accent);border-color:var(--accent);color:#fff;}
+.mk-cell.flag::after{content:'⚑';position:absolute;top:0;right:3px;font-size:.7rem;color:var(--warn);}
+.mk-cell.cur{outline:2px solid var(--text);outline-offset:1px;}
+.mk-legend{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 4px;font-size:.78rem;color:var(--muted);}
+.mk-key{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border);border-radius:3px;background:var(--surface2);}
+.mk-key.flag{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 30%,var(--surface2));}
+.mk-score{font-size:1.7rem;font-weight:800;margin:4px 0;}
+.mk-rev{border-top:1px solid var(--border);padding-top:12px;margin-top:12px;}.mk-ro{cursor:default;}
+.mk-line{font-size:.88rem;margin-top:8px;}
+#mockCard .reset-actions button,.mk .reset-actions button{min-height:44px;}
+.mk-link{background:none;border:none;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -290,6 +308,7 @@ details.ab-more summary{cursor:pointer;font-size:.85rem;color:var(--ab-sec);padd
   </div>
   <div id="reviewCardSlot"></div>
   <div id="abilitySlot"></div>
+  <div id="mockSlot"></div>
   <div class="chapter-grid" id="chapterGrid"></div>
 </div>
 <div id="lessonView" class="lesson">
@@ -340,7 +359,7 @@ const COURSES=[
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
-  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'}];
+  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -351,8 +370,10 @@ const readyCourses=()=>COURSES.filter(c=>c.ready).sort((a,b)=>pickRank(a)-pickRa
 // A question's level label: Year 9 "Section A"; another course the first part of its level name ("Level 1").
 const levelLabel=l=>ACTIVE.inline?'Section '+l:String((ACTIVE.levelNames||{})[l]||l).split(' — ')[0];
 const COURSE_ID_RE=/^[a-z][a-z0-9]{1,7}$/;
-// The eight fields saved per course (users/{uid}/courses/{id}) and the account-wide daily goal fields (users/{uid}).
-const COURSE_FIELDS=['progress','scores','disputes','mistakes','mastered','disputesRemoved','resetAt','abilityTests'];
+// The fields saved per course (users/{uid}/courses/{id}) and the account-wide daily goal fields (users/{uid}).
+const COURSE_FIELDS=['progress','scores','disputes','mistakes','mastered','disputesRemoved','resetAt','abilityTests','mockTests'];
+// Year 9's legacy copy in users/{uid} (the dual write) keeps the eight fields it had: mockTests (Phase 4a) is never in it.
+const LEGACY_FIELDS=COURSE_FIELDS.filter(f=>f!=='mockTests');
 const DAILY_FIELDS=['history','goalByDay','dailyGoal','goalSetAt','goalFrom'];
 const pickF=(o,fs)=>{const r={};o=o||{};fs.forEach(f=>{if(o[f]!==undefined)r[f]=o[f];});return r;};
 // Make c the current course: CHAPTERS, QBYID and CHBYID are its units and questions.
@@ -380,10 +401,10 @@ function plainText(s){return String(s).replace(/<sup>(.*?)<\/sup>/g,'^($1)').rep
 const isV2=s=>!!s&&typeof s==='object'&&s.v===SCORES_VERSION;
 function legacyOf(s){return typeof s==='number'?s:(s&&typeof s==='object'&&typeof s.legacy==='number'?s.legacy:null);}
 let disputes=[],mistakes={},mastered={},disputesRemoved={},resetAt='';
-function snapshot(){return{progress,scores:chapterScores,disputes,mistakes,mastered,disputesRemoved,resetAt,history,goalByDay,dailyGoal,goalSetAt,goalFrom,abilityTests};}
-function normData(d){d=d||{};return{progress:d.progress||{},scores:d.scores||{},disputes:Array.isArray(d.disputes)?d.disputes:[],mistakes:d.mistakes||{},mastered:d.mastered||{},disputesRemoved:d.disputesRemoved||{},resetAt:d.resetAt||'',history:d.history||{},goalByDay:d.goalByDay||{},dailyGoal:GOAL_CHOICES.includes(d.dailyGoal)?d.dailyGoal:10,goalSetAt:d.goalSetAt||'',goalFrom:d.goalFrom||'',abilityTests:cleanAbility(d.abilityTests)};}
+function snapshot(){return{progress,scores:chapterScores,disputes,mistakes,mastered,disputesRemoved,resetAt,history,goalByDay,dailyGoal,goalSetAt,goalFrom,abilityTests,mockTests};}
+function normData(d){d=d||{};return{progress:d.progress||{},scores:d.scores||{},disputes:Array.isArray(d.disputes)?d.disputes:[],mistakes:d.mistakes||{},mastered:d.mastered||{},disputesRemoved:d.disputesRemoved||{},resetAt:d.resetAt||'',history:d.history||{},goalByDay:d.goalByDay||{},dailyGoal:GOAL_CHOICES.includes(d.dailyGoal)?d.dailyGoal:10,goalSetAt:d.goalSetAt||'',goalFrom:d.goalFrom||'',abilityTests:cleanAbility(d.abilityTests),mockTests:cleanMock(d.mockTests)};}
 function applyData(d){applyCourse(d);applyDaily(d);}
-function applyCourse(d){const n=normData(d);progress=n.progress;chapterScores=n.scores;disputes=n.disputes;mistakes=n.mistakes;mastered=n.mastered;disputesRemoved=n.disputesRemoved;resetAt=n.resetAt;abilityTests=n.abilityTests;}
+function applyCourse(d){const n=normData(d);progress=n.progress;chapterScores=n.scores;disputes=n.disputes;mistakes=n.mistakes;mastered=n.mastered;disputesRemoved=n.disputesRemoved;resetAt=n.resetAt;abilityTests=n.abilityTests;mockTests=n.mockTests;}
 function applyDaily(d){const n=normData(d);history=n.history;goalByDay=n.goalByDay;dailyGoal=n.dailyGoal;goalSetAt=n.goalSetAt;goalFrom=n.goalFrom;}
 // Merge two copies of the saved data (local and cloud). Pure: returns a new object.
 function mergeData(a,b){
@@ -417,7 +438,8 @@ function mergeData(a,b){
   const goalByDay={...(a.goalByDay||{})};for(const[k,v]of Object.entries(b.goalByDay||{}))goalByDay[k]=goalByDay[k]?Math.min(goalByDay[k],v):v;
   const g=(b.goalSetAt||'')>(a.goalSetAt||'')?b:a;
   // ability tests: union by test; a part done on both sides keeps the first sitting (cleanAbility, abMergeTest)
-  return{progress,scores,disputes,mistakes,mastered,disputesRemoved,resetAt:R,history,goalByDay,dailyGoal:g.dailyGoal||a.dailyGoal||b.dailyGoal||10,goalSetAt:g.goalSetAt||'',goalFrom:g.goalFrom||'',abilityTests:mergeAbility(a.abilityTests,b.abilityTests)};
+  // mock tests: union by attempt id; the same id on both sides keeps the earlier finishedAt (cleanMock)
+  return{progress,scores,disputes,mistakes,mastered,disputesRemoved,resetAt:R,history,goalByDay,dailyGoal:g.dailyGoal||a.dailyGoal||b.dailyGoal||10,goalSetAt:g.goalSetAt||'',goalFrom:g.goalFrom||'',abilityTests:mergeAbility(a.abilityTests,b.abilityTests),mockTests:mergeMock(a.mockTests,b.mockTests)};
 }
 // Mistakes book: a wrong answer adds it (and clears its correct days); 2 correct answers on 2 different days master it.
 function recordWrong(q){if(!q||!q.id)return;const now=new Date().toISOString(),day=sydneyDate(),m=mistakes[q.id];
@@ -472,11 +494,11 @@ try{firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.
 // history, goalByDay, dailyGoal, goalSetAt, goalFrom, abilityTests } plus parentEmails (linked parents, lower-case, at most 2) and
 // displayName (from Google at sign-in, shown to a linked parent). Who may read it: firestore.rules.
 function userDoc(uid){return fbDb.collection('users').doc(uid);}
-const LS={progress:'y9progress',scores:'y9scores',disputes:'y9disputes',mistakes:'y9mistakes',mastered:'y9mastered',disputesRemoved:'y9disputesRemoved',resetAt:'y9resetAt',history:'y9history',goalByDay:'y9goalByDay',dailyGoal:'y9dailyGoal',goalSetAt:'y9goalSetAt',goalFrom:'y9goalFrom',abilityTests:'y9abilityTests'};
+const LS={progress:'y9progress',scores:'y9scores',disputes:'y9disputes',mistakes:'y9mistakes',mastered:'y9mastered',disputesRemoved:'y9disputesRemoved',resetAt:'y9resetAt',history:'y9history',goalByDay:'y9goalByDay',dailyGoal:'y9dailyGoal',goalSetAt:'y9goalSetAt',goalFrom:'y9goalFrom',abilityTests:'y9abilityTests',mockTests:'y9mockTests'};
 const lsKey=(c,f)=>c==='y9'||DAILY_FIELDS.includes(f)?LS[f]:c+f;
 const lsMeta=(c,k)=>(c==='y9'?'y9':c)+k;  // y9localUpdatedAt / y9mergedAt (Year 9 and the daily fields); s4localUpdatedAt, ...
 function localGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function readLocal(c=ACTIVE.id){const r=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};const o={};for(const f of Object.keys(LS))o[f]=r(lsKey(c,f),f==='disputes'||f==='abilityTests'?[]:f==='resetAt'||f==='goalSetAt'||f==='goalFrom'?'':f==='dailyGoal'?10:{});return o;}
+function readLocal(c=ACTIVE.id){const r=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};const o={};for(const f of Object.keys(LS))o[f]=r(lsKey(c,f),f==='disputes'||f==='abilityTests'||f==='mockTests'?[]:f==='resetAt'||f==='goalSetAt'||f==='goalFrom'?'':f==='dailyGoal'?10:{});return o;}
 function loadProgress(){if(fbUser)return;applyData(readLocal());}
 // Cloud writes replace every progress field whole, so removed mistakes/disputes and resets are really removed. One batch:
 // the current course's document users/{uid}/courses/{id} (its eight course fields, schema, updatedAt: never a daily field)
@@ -499,13 +521,13 @@ async function retrySync(){if(!fbUser||!fbDb||syncBusy||courseBusy||isSynced())r
   if(r){if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();}
   return r;}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',()=>{retrySync();});
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')retrySync();});
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){retrySync();mkOnReturn();}});
 let courseIds=[];const courseData={};
 const cleanCourseIds=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&COURSE_ID_RE.test(x)))].slice(0,20);
 function courseDoc(uid,c){return userDoc(uid).collection('courses').doc(c);}
-// A course document holds only the eight course fields (+ schema, updatedAt).
+// A course document holds only the course fields (COURSE_FIELDS: + schema, updatedAt).
 function courseDocData(d){return Object.assign(pickF(d,COURSE_FIELDS),{schema:1,updatedAt:new Date().toISOString()});}
-function accountData(daily,courses){const a=Object.assign(pickF(daily,DAILY_FIELDS),{courseIds:[...courseIds],lastCourse:ACTIVE.id});if(courses.y9)Object.assign(a,pickF(courses.y9,COURSE_FIELDS));return a;}
+function accountData(daily,courses){const a=Object.assign(pickF(daily,DAILY_FIELDS),{courseIds:[...courseIds],lastCourse:ACTIVE.id});if(courses.y9)Object.assign(a,pickF(courses.y9,LEGACY_FIELDS));return a;}
 function cloudBatch(uid,daily,courses){const b=fbDb.batch();for(const[c,d]of Object.entries(courses))b.set(courseDoc(uid,c),courseDocData(d));
   const a=accountData(daily,courses);b.set(userDoc(uid),a,{mergeFields:Object.keys(a)});return b.commit();}
 function cloudSave(uid,d){const c=ACTIVE.id;if(!courseIds.includes(c))courseIds=[...courseIds,c];courseData[c]=pickF(d,COURSE_FIELDS);
@@ -545,7 +567,7 @@ let lastCloudWrite=Promise.resolve(true);
 function renderAuth(){const el=document.getElementById('navAuth');if(!el)return;el.innerHTML='';if(!fbAuth)return;if(fbUser){const name=fbUser.displayName||fbUser.email||'Signed in';const av=document.createElement('span');av.className='auth-avatar';av.textContent=name.trim().charAt(0).toUpperCase();const nm=document.createElement('span');nm.className='auth-name';nm.textContent=name;const out=document.createElement('button');out.className='auth-link';out.textContent='Sign out';out.onclick=signOut;el.append(av,nm,out);}else{const b=document.createElement('button');b.className='auth-btn';b.title='Sign in with Google';const ex=document.createElement('span');ex.className='auth-extra';ex.textContent=' with Google';b.append('Sign in',ex);b.onclick=signIn;el.append(b);}}
 function signIn(){if(!fbAuth)return;const p=new firebase.auth.GoogleAuthProvider();fbAuth.signInWithPopup(p).catch(e=>{const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-environment')return fbAuth.signInWithRedirect(p);if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')showToast('Sign-in failed: '+((e&&e.message)||e));});}
 function signOut(){if(fbAuth)fbAuth.signOut();}
-if(fbAuth){fbAuth.onAuthStateChanged(async u=>{fbUser=u;synced={uid:null,ids:new Set(),daily:false};renderAuth();if(u){if(await loadCloudProgress(u.uid))storeDisplayName(u);}else{parentEmails=[];loadProgress();}findStudents(u);if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();});}
+if(fbAuth){fbAuth.onAuthStateChanged(async u=>{if(mkRun&&mkRun.key.split(':').pop()!==(u?u.uid:'local')){const tv=document.getElementById('testView');mkRun=null;mkStopTick();if(tv&&tv.style.display==='block'&&mkShown)goHome();}fbUser=u;synced={uid:null,ids:new Set(),daily:false};renderAuth();if(u){if(await loadCloudProgress(u.uid))storeDisplayName(u);}else{parentEmails=[];loadProgress();}findStudents(u);if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();});}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 // The practice set: per level, in the course's order (Year 9: 5 A, 5 B, 3 C, 2 D).
 function pickQuestions(pool){const P=ACTIVE.pick,s={};Object.keys(P).forEach(k=>s[k]=[]);pool.forEach(q=>{if(s[q.s])s[q.s].push(q);});return Object.keys(P).flatMap(k=>shuffle(s[k]).slice(0,Math.min(P[k],s[k].length)));}
@@ -559,7 +581,7 @@ const PART_ORDER=['A','A/B','B'];
 function homeUnits(){if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map(ch=>[null,ch]);const out=[];
   for(const p of PART_ORDER){const us=CHAPTERS.filter(ch=>ch.part===p);us.forEach((ch,i)=>out.push([i?null:ch.year+' topics',ch]));}
   CHAPTERS.filter(ch=>!PART_ORDER.includes(ch.part)).forEach(ch=>out.push([null,ch]));return out;}
-function renderHome(){loadProgress();const done=Object.values(progress).filter(Boolean).length,total=CHAPTERS.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;homeUnits().forEach(([hd,ch])=>{if(hd){const g=document.createElement('h3');g.className='unit-group';g.textContent=hd;grid.appendChild(g);}else if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}</div><div class="card-title">${ch.title}</div><div class="card-strand">${ch.strand}</div>${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
+function renderHome(){loadProgress();const done=Object.values(progress).filter(Boolean).length,total=CHAPTERS.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';if(mkOnReturn())return;const ms=document.getElementById('mockSlot');if(ms)ms.innerHTML=mkHere()?mkHomeHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;homeUnits().forEach(([hd,ch])=>{if(hd){const g=document.createElement('h3');g.className='unit-group';g.textContent=hd;grid.appendChild(g);}else if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}</div><div class="card-title">${ch.title}</div><div class="card-strand">${ch.strand}</div>${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
 
 // ---- Course picker (2.6): shown only when two or more courses are ready. Switching loads the course's content file
 // (Loading…; on an error the current course stays open), keeps the daily goal, and shows that course's home.
@@ -570,7 +592,7 @@ function setCourseChrome(){const c=ACTIVE;document.title=c.title;const h=documen
   if(h)h.textContent=c.title;if(n)n.textContent=' '+c.navTitle;if(l)l.title=c.navTitle;}
 let courseBusy=false;
 async function switchCourse(id){const c=courseById(id);if(!c||!c.ready||c===ACTIVE||courseBusy)return false;if(abGuard(()=>switchCourse(id)))return false;
-  const say=t=>{const m=document.getElementById('courseMsg');if(m)m.textContent=t;};courseBusy=true;say('Loading…');
+  const say=t=>{const m=document.getElementById('courseMsg');if(m)m.textContent=t;};if(mkBusy()){say(MK_BUSY_MSG);showToast(MK_BUSY_MSG);return false;}courseBusy=true;say('Loading…');
   try{await loadCourseContent(c);}catch(e){courseBusy=false;say('Could not load '+c.short+'. Check the connection and try again.');return false;}
   const prev=ACTIVE,before=pickF(snapshot(),COURSE_FIELDS);if(fbUser)courseData[ACTIVE.id]=before;
   useCourse(c);
@@ -621,6 +643,7 @@ function cleanStudent(raw,course){const r=isObj(raw)?raw:{},C=isObj(course)?cour
   o.disputes=(Array.isArray(C.disputes)?C.disputes:[]).filter(isObj).slice(0,200).map(d=>({qid:cleanStr(d.qid,80),ch:chOf(d.ch),q:cleanStr(d.q,2000),
     given:cleanStr(d.given,300),stored:cleanStr(d.stored,300),alts:(Array.isArray(d.alts)?d.alts:[]).map(a=>cleanStr(a,300)).filter(Boolean).slice(0,20),at:cleanIso(d.at),day:cleanDay(d.day)}));
   o.abilityTests=cleanAbility(C.abilityTests);
+  o.mockTests=cleanMock(C.mockTests);
   return o;}
 // The parent's own choices (in the parent's own document): accepted and declined student uids.
 function cleanChoice(raw){const r=isObj(raw)?raw:{},ids=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&UID_RE.test(x)))].slice(0,50);
@@ -705,20 +728,21 @@ let parentCourse='y9';
 const parentCourses=s=>readyCourses().filter(c=>c.inline||(s.courses&&s.courses[c.id]));
 const parentData=s=>parentCourse==='y9'||!s.courses||!s.courses[parentCourse]?s.data:Object.assign({},s.data,s.courses[parentCourse]);
 function pickParentCourse(id){if(!courseById(id))return;parentCourse=id;renderParent();}
-async function openParent(){if(!parentStudents.length||abGuard(openParent))return;reviewMode=false;galleryMode=false;showView('parentView');document.getElementById('navTitle').textContent='Parent view';renderParent();await refreshStudent();}
+async function openParent(){if(!parentStudents.length||abGuard(openParent))return;if(mkBusy()){showToast(MK_BUSY_MSG);return;}reviewMode=false;galleryMode=false;showView('parentView');document.getElementById('navTitle').textContent='Parent view';renderParent();await refreshStudent();}
 async function refreshStudent(){const s=parentStudents[parentPick];if(!s||!fbDb)return;
   try{const snap=await fbDb.collection('users').doc(s.uid).get();if(snap.exists){const raw=snap.data()||{};Object.assign(s,cleanCourses(raw,await studentCourses(s.uid,raw)));s.name=s.data.displayName;s.err='';}}catch(e){s.err='Could not load the latest data. Showing what was loaded at sign-in.';}
   if(parentStudents[parentPick]===s)renderParent();}
 function pickStudent(i){if(!parentStudents[i])return;parentPick=i;renderParent();refreshStudent();}
 function fmtDay(day,short){try{return new Intl.DateTimeFormat('en-AU',short?{timeZone:'UTC',day:'numeric',month:'short'}:{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(day+'T00:00:00Z'));}catch(e){return day;}}
 // The last Sydney day with any activity: a counted answer, a test score, a mistake, a correct retry, a dispute, a mastered question
-// or an ability test part.
+// an ability test part or an OC mock test.
 function lastActive(S){const day=iso=>{try{return iso?sydneyDate(new Date(iso)):'';}catch(e){return '';}},ds=[];
   for(const[k,v]of Object.entries(S.history))if(v>0)ds.push(k);
   for(const sc of Object.values(S.scores))if(isV2(sc)&&sc.at)ds.push(day(sc.at));
   for(const m of Object.values(S.mistakes)){ds.push(day(m.at));(m.correctDays||[]).forEach(x=>ds.push(x));}
   S.disputes.forEach(d=>ds.push(d.day||day(d.at)));for(const v of Object.values(S.mastered))ds.push(day(v));
   for(const t of S.abilityTests)for(const p of Object.values(t.parts))ds.push(day(p.at));
+  for(const t of S.mockTests)ds.push(day(t.finishedAt));
   return ds.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort().pop()||'';}
 // Everything the parent view shows, from a student's saved data (pure: reads only).
 function parentStats(raw,today=sydneyDate()){const S=normData(raw);
@@ -727,7 +751,7 @@ function parentStats(raw,today=sydneyDate()){const S=normData(raw);
   const per=new Map();book.forEach(m=>per.set(m.q.ch,(per.get(m.q.ch)||0)+1));
   const top=[...book].sort((a,b)=>b.wrong-a.wrong||(a.at<b.at?1:a.at>b.at?-1:0)).slice(0,10);
   return{done:CHAPTERS.filter(c=>S.progress[c.id]).length,total:CHAPTERS.length,today:S.history[today]||0,goal:goalFor(today,S),cur:currentStreak(today,S),best:bestStreak(S),last:lastActive(S),
-    days,book:book.length,perCh:CHAPTERS.filter(c=>per.has(c.id)).map(c=>({ch:c,n:per.get(c.id)})),top,disputes:S.disputes,scores:S.scores,progress:S.progress,ability:S.abilityTests};}
+    days,book:book.length,perCh:CHAPTERS.filter(c=>per.has(c.id)).map(c=>({ch:c,n:per.get(c.id)})),top,disputes:S.disputes,scores:S.scores,progress:S.progress,ability:S.abilityTests,mock:S.mockTests};}
 function historyChart(days){const W=320,H=156,L=30,R=8,T=12,B=28,cw=(W-L-R)/days.length,top=Math.max(5,...days.map(d=>Math.max(d.n,d.goal))),y=v=>+(T+(H-T-B)*(1-v/top)).toFixed(1),e=esc;
   const met=days.filter(d=>d.met).length,sum=days.reduce((a,d)=>a+d.n,0);
   let h='<svg class="ph-chart" viewBox="0 0 '+e(W)+' '+e(H)+'" role="img" aria-label="'+e('Correct answers per day for the last 30 days: goal met on '+met+' of 30 days, '+sum+' correct answers in all. The same numbers are in the table below.')+'">';
@@ -771,7 +795,7 @@ function renderParentNow(){const el=document.getElementById('parentView');if(!el
   st.disputes.forEach(d=>{h+='<div class="dispute-item"><div class="dispute-meta">'+e(chName(d.ch)+' · '+(d.at?sydneyStamp(d.at):d.day?fmtDay(d.day):'date unknown'))+'</div><div class="dispute-q">'+e(d.q)+'</div><div class="dispute-row"><span>Answer given:</span> <b>'+e(d.given)+'</b></div><div class="dispute-row"><span>Stored answer:</span> <b>'+e(d.stored)+'</b></div></div>';});
   h+='</section>';
   // ability tests (results and study plan), and a placeholder for the planned exams (docs/requirements-assessment.md)
-  if(ACTIVE.ability)h+=abParentHtml(st.ability,st.progress)+'<section class="me-box" id="phExams"><h3>Exams</h3><p class="me-empty">Not available yet. Results will show here when exams are added.</p></section>';h+='</div>';
+  if(ACTIVE.ability)h+=abParentHtml(st.ability,st.progress)+'<section class="me-box" id="phExams"><h3>Exams</h3><p class="me-empty">Not available yet. Results will show here when exams are added.</p></section>';if(ACTIVE.mock)h+=mkParentHtml(st.mock);h+='</div>';
   el.innerHTML=h;}
 // ---- Ability test → study plan (docs/requirements-assessment.md, part A; decisions in docs/ability-test.md) ----
 // Four parts of 15 minutes. In each part: one B question per chapter, then for each chapter a C/D question if its B was
@@ -937,6 +961,193 @@ function abParentHtml(list,prog){const e=esc,done=list.filter(abComplete).sort((
     return '<li data-ch="'+e(p.ch)+'" data-rating="'+e(p.rating)+'"><span class="ab-tick">'+(prog[p.ch]?'✅':'⬜')+'</span><span class="ab-main"><span class="ab-name">'+e(c.num+' · '+c.title)+'</span><span class="ab-what">'+abBadge(p.rating)+' '+e(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+e(p.year8)+'</span>':'')+'</span></li>';}).join('')+'</ol>';
   return h+'</section>';}
 function copyParentDisputes(){const s=parentStudents[parentPick];if(s)withCourse(courseById(parentCourse)||COURSES[0],()=>copyDisputes(normData(parentData(s)).disputes,'pCopyMsg','pCopyText'));}
+
+// ---- OC mock test (Phase 4a, docs/mock-test-4a.md): a course with mock: true (s3) only ----
+// A 35-question multiple-choice paper, a new random paper each time, timed (40 min, wall clock) or untimed. No hints and
+// no marking until the paper is submitted; answers never go into Review mistakes, scores, Mark Done, Today or the goal.
+// The paper's mix is MOCK_BLUEPRINT (one object): each source gives its own count per strand; the unit cap, the key spread,
+// the adjacency rule and the no-repeat rule are for the whole paper. Phase 4b adds a source ("oc") to sources and to
+// MOCK_SOURCES; the engine (mkBuild) does not change.
+const MOCK_BLUEPRINT={total:35,minutes:40,warnMinutes:5,unitCap:2,keyMin:5,keyMax:9,noRepeatPapers:2,
+  sources:[{id:'course',level:'L3',n:35,strands:{'Number and algebra':17,'Measurement and space':14,'Statistics and probability':4}}],
+  relaxOrder:['no-repeat','adjacency']};  // relaxed in this order only; strand counts, the unit cap and the key spread never
+// A source's questions as pool items {id, unit, strand, key, src}: "course" = the current course's multiple-choice questions
+// of one level (s3 L3: 144 questions, 6 per unit).
+const MOCK_SOURCES={course:src=>CHAPTERS.flatMap(u=>(u.questionPool||[]).filter(q=>q.s===src.level&&Array.isArray(q.mc)&&q.mc.length===5&&MC_LETTERS.includes(q.a))
+  .map(q=>({id:q.id,unit:u.id,strand:u.strand,key:q.a,src:src.id})))};
+const MC_LETTERS=['A','B','C','D','E'];
+function mkPool(bp=MOCK_BLUEPRINT){return bp.sources.flatMap(s=>MOCK_SOURCES[s.id]?MOCK_SOURCES[s.id](s):[]);}
+// Seeded random numbers (mulberry32): the same seed always gives the same paper.
+function mkRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function mkShuffle(a,rnd){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// Choose the questions: per source and strand, its count, at most unitCap from one unit, then swaps (same source and
+// strand) until every letter is the key keyMin–keyMax times. reuse: questions of the recent papers may be used; prefer:
+// as few of them as possible (else any, so that the order rule can still be met).
+function mkSelect(bp,pool,recent,reuse,rnd,prefer=true){const per={},out=[],ok=x=>reuse||!recent.has(x.id),groups=[];
+  for(const s of bp.sources)for(const[strand,n]of Object.entries(s.strands)){
+    let c=mkShuffle(pool.filter(x=>x.src===s.id&&x.strand===strand&&ok(x)),rnd);if(reuse&&prefer)c=[...c.filter(x=>!recent.has(x.id)),...c.filter(x=>recent.has(x.id))];
+    let k=0;for(const x of c){if(k===n)break;if((per[x.unit]||0)>=bp.unitCap)continue;per[x.unit]=(per[x.unit]||0)+1;out.push(x);k++;}
+    if(k<n)return null;groups.push({src:s.id,strand});}
+  const cnt={};MC_LETTERS.forEach(L=>cnt[L]=0);out.forEach(x=>cnt[x.key]++);
+  for(let step=0;step<300;step++){const over=MC_LETTERS.filter(L=>cnt[L]>bp.keyMax),under=MC_LETTERS.filter(L=>cnt[L]<bp.keyMin);if(!over.length&&!under.length)return out;
+    const from=x=>over.length?over.includes(x.key):cnt[x.key]>bp.keyMin,to=y=>under.length?under.includes(y.key):cnt[y.key]<bp.keyMax,inP=new Set(out.map(x=>x.id)),sw=[];
+    for(const x of out){if(!from(x))continue;for(const y of pool)if(!inP.has(y.id)&&y.src===x.src&&y.strand===x.strand&&ok(y)&&to(y)&&y.key!==x.key&&(y.unit===x.unit||(per[y.unit]||0)<bp.unitCap))sw.push([x,y]);}
+    if(!sw.length)return null;let best=sw;if(reuse&&prefer){const d=([x,y])=>recent.has(y.id)-recent.has(x.id),m=Math.min(...sw.map(d));best=sw.filter(w=>d(w)===m);}
+    const[x,y]=best[Math.floor(rnd()*best.length)];out[out.indexOf(x)]=y;cnt[x.key]--;cnt[y.key]++;per[x.unit]--;per[y.unit]=(per[y.unit]||0)+1;}
+  return null;}
+// Order: random, never two questions of one unit next to each other (a unit with more than half of what is left goes
+// first). null if that cannot be done.
+function mkArrange(items,rnd){let left=mkShuffle(items,rnd);const out=[];
+  while(left.length){const by={};left.forEach(x=>by[x.unit]=(by[x.unit]||0)+1);const last=out.length?out[out.length-1].unit:undefined,big=Object.keys(by).find(u=>by[u]*2>left.length+1);
+    if(big!==undefined&&String(last)===big)return null;const c=left.filter(x=>big!==undefined?String(x.unit)===big:x.unit!==last);if(!c.length)return null;
+    const x=c[Math.floor(rnd()*c.length)];out.push(x);left=left.filter(y=>y!==x);}
+  return out;}
+// The paper: {qids, relaxed}. Every rule first; then questions of the recent papers allowed (no-repeat relaxed); then
+// any order (adjacency relaxed as well). relaxed lists the rules the paper really breaks. null: no paper meets the strand
+// counts, the unit cap and the key spread (never relaxed).
+function mkBuild(bp,pool,recent,seed){const rnd=mkRng(seed);recent=recent instanceof Set?recent:new Set(recent||[]);
+  const fin=items=>{const rel=[];if(items.some(x=>recent.has(x.id)))rel.push('no-repeat');if(items.some((x,i)=>i&&items[i-1].unit===x.unit))rel.push('adjacency');
+    return{qids:items.map(x=>x.id),relaxed:bp.relaxOrder.filter(r=>rel.includes(r))};};
+  for(const reuse of [false,true])for(let t=0;t<40;t++){const s=mkSelect(bp,pool,recent,reuse,rnd,t<20);if(!s)continue;const a=mkArrange(s,rnd);if(a)return fin(a);}
+  for(let t=0;t<40;t++){const s=mkSelect(bp,pool,recent,true,rnd);if(s)return fin(mkShuffle(s,rnd));}
+  return null;}
+// Score: one mark per right letter; a blank is wrong (no penalty).
+function mkScore(qids,answers,key=id=>(QBYID.get(id)||{}).a){return qids.reduce((n,id,i)=>n+(!!answers[i]&&answers[i]===key(id)?1:0),0);}
+
+// ---- saved results: mockTests (a course field, like abilityTests): finished papers only, oldest first, at most 100
+// {id, startedAt, finishedAt, mode: timed|untimed, secondsUsed, autoSubmitted, qids (35, paper order), answers (35, A–E or ''),
+//  flagsCount, score, relaxed: rules the paper broke}. Cleaned on every read (own data and the parent path).
+const MK_N=MOCK_BLUEPRINT.total,MK_MAX=100,MK_MAX_SEC=30*86400,MK_ID_RE=/^mk-[0-9a-z]{6,12}-[0-9a-z]{6}$/,MK_QID_RE=/^[a-z][a-z0-9]{1,7}-[0-9a-z]{1,7}$/;
+function cleanMockOne(t){if(!isObj(t))return null;const id=typeof t.id==='string'&&MK_ID_RE.test(t.id)?t.id:'',startedAt=cleanIso(t.startedAt),finishedAt=cleanIso(t.finishedAt);
+  const mode=t.mode==='timed'||t.mode==='untimed'?t.mode:'';
+  if(!id||!startedAt||!finishedAt||!mode||!Array.isArray(t.qids)||!Array.isArray(t.answers)||t.qids.length!==MK_N||t.answers.length!==MK_N)return null;
+  const qids=t.qids.map(q=>typeof q==='string'&&MK_QID_RE.test(q)?q:''),answers=t.answers.map(a=>typeof a==='string'&&MC_LETTERS.includes(a)?a:'');
+  return{id,startedAt,finishedAt,mode,secondsUsed:cleanNum(t.secondsUsed,mode==='timed'?MOCK_BLUEPRINT.minutes*60:MK_MAX_SEC),autoSubmitted:t.autoSubmitted===true,qids,answers,
+    flagsCount:cleanNum(t.flagsCount,MK_N),score:Math.min(cleanNum(t.score,MK_N),answers.filter(Boolean).length),
+    relaxed:MOCK_BLUEPRINT.relaxOrder.filter(r=>Array.isArray(t.relaxed)&&t.relaxed.includes(r))};}
+// Union by id; the same id on both sides keeps the copy with the earlier finishedAt; the newest 100 by finishedAt.
+function cleanMock(v){const by=new Map(),key=t=>t.finishedAt+'|'+JSON.stringify(t);
+  for(const raw of (Array.isArray(v)?v:[]).slice(0,1000)){const t=cleanMockOne(raw);if(!t)continue;const cur=by.get(t.id);if(!cur||key(t)<key(cur))by.set(t.id,t);}
+  return [...by.values()].sort((a,b)=>a.finishedAt<b.finishedAt?-1:a.finishedAt>b.finishedAt?1:a.id<b.id?-1:1).slice(-MK_MAX);}
+function mergeMock(a,b){return cleanMock([...cleanMock(a),...cleanMock(b)]);}
+let mockTests=[];
+
+// ---- the paper in progress: on this device only (localStorage), never in the cloud. Key: course and signed-in uid or
+// 'local'. Saved after every answer, flag and move. {id, startedAt, mode, endsAt (timed), qids, answers, flags, i, relaxed}
+// mockPapers:<course>:<who>: the last papers started on this device (discarded ones included) for the no-repeat rule.
+let mkRun=null,mkTimerId=null,mkWarned=false,mkAskOpen=null,mkShown=null;
+const mkNow=()=>Date.now();
+const mkWho=()=>fbUser?fbUser.uid:'local';
+const mkKey=k=>k+':'+ACTIVE.id+':'+mkWho();
+const mkHere=()=>!!(ACTIVE&&ACTIVE.mock&&ACTIVE.loaded);
+function mkCleanRun(r){if(!isObj(r))return null;const id=typeof r.id==='string'&&MK_ID_RE.test(r.id)?r.id:'',startedAt=cleanIso(r.startedAt),mode=r.mode==='timed'||r.mode==='untimed'?r.mode:'';
+  const endsAt=mode==='timed'?cleanIso(r.endsAt):'';if(!id||!startedAt||!mode||(mode==='timed'&&!endsAt))return null;
+  if(!Array.isArray(r.qids)||r.qids.length!==MK_N||!r.qids.every(q=>typeof q==='string'&&MK_QID_RE.test(q)))return null;
+  const arr=(v,f)=>Array.from({length:MK_N},(_,i)=>f(Array.isArray(v)?v[i]:undefined));
+  return{id,startedAt,mode,endsAt,qids:[...r.qids],answers:arr(r.answers,a=>typeof a==='string'&&MC_LETTERS.includes(a)?a:''),flags:arr(r.flags,f=>f===true),
+    i:Number.isInteger(r.i)&&r.i>=0&&r.i<MK_N?r.i:0,relaxed:MOCK_BLUEPRINT.relaxOrder.filter(x=>Array.isArray(r.relaxed)&&r.relaxed.includes(x))};}
+function mkReadRun(){if(!mkHere())return null;try{return mkCleanRun(JSON.parse(localStorage.getItem(mkKey('mockRun'))||'null'));}catch(e){return null;}}
+function mkSaveRun(){if(!mkRun)return;try{localStorage.setItem(mkRun.key,JSON.stringify(pickF(mkRun,['id','startedAt','mode','endsAt','qids','answers','flags','i','relaxed'])));}catch(e){}}
+function mkDropRun(){if(mkRun){try{localStorage.removeItem(mkRun.key);}catch(e){}}mkRun=null;mkStopTick();mkAskOpen=null;}
+// The test on this device for this course and user (read once into mkRun); null if none.
+function mkCurrent(){if(!mkHere())return null;if(mkRun&&mkRun.key===mkKey('mockRun'))return mkRun;const r=mkReadRun();mkRun=r?Object.assign(r,{key:mkKey('mockRun')}):null;if(mkRun)mkStartTick();return mkRun;}
+// Course switching and the Parent view wait while a test is in progress.
+const mkBusy=()=>!!mkCurrent();
+const MK_BUSY_MSG='Finish or discard the OC mock test first.';
+function mkPapers(){try{const v=JSON.parse(localStorage.getItem(mkKey('mockPapers'))||'[]');return (Array.isArray(v)?v:[]).filter(p=>isObj(p)&&typeof p.id==='string'&&cleanIso(p.startedAt)&&Array.isArray(p.qids)).slice(-10);}catch(e){return [];}}
+// IDs of the last noRepeatPapers papers started (finished ones from mockTests, any device; discarded ones from this device).
+function mkRecent(bp=MOCK_BLUEPRINT){const by=new Map();for(const p of [...mkPapers(),...mockTests])by.set(p.id,p);
+  return new Set([...by.values()].sort((a,b)=>a.startedAt<b.startedAt?-1:1).slice(-bp.noRepeatPapers).flatMap(p=>p.qids));}
+const mkNewId=()=>'mk-'+mkNow().toString(36)+'-'+Math.floor(Math.random()*2176782336).toString(36).padStart(6,'0');
+function mkStart(mode){if(!mkHere()||mkCurrent()||(mode!=='timed'&&mode!=='untimed'))return false;
+  const p=mkBuild(MOCK_BLUEPRINT,mkPool(),mkRecent(),Math.floor(Math.random()*4294967296));
+  if(!p){showToast('Could not make a paper. Try again later.');return false;}
+  const now=mkNow(),id=mkNewId(),startedAt=new Date(now).toISOString();
+  mkRun={id,startedAt,mode,endsAt:mode==='timed'?new Date(now+MOCK_BLUEPRINT.minutes*60000).toISOString():'',qids:p.qids,answers:Array(MK_N).fill(''),flags:Array(MK_N).fill(false),i:0,relaxed:p.relaxed,key:mkKey('mockRun')};
+  try{localStorage.setItem(mkKey('mockPapers'),JSON.stringify([...mkPapers(),{id,startedAt,qids:p.qids}].slice(-5)));}catch(e){}
+  mkWarned=false;mkSaveRun();mkStartTick();mkShow();return true;}
+function mkStartTick(){if(mkTimerId==null)mkTimerId=setInterval(mkTick,1000);}
+function mkStopTick(){if(mkTimerId!=null){clearInterval(mkTimerId);mkTimerId=null;}}
+const mkLeft=r=>r&&r.mode==='timed'?Date.parse(r.endsAt)-mkNow():Infinity;
+const mkClockText=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
+function mkClock(r=mkRun){if(!r)return '';return r.mode==='timed'?mkClockText(Math.ceil(mkLeft(r)/1000)):mkClockText((mkNow()-Date.parse(r.startedAt))/1000);}
+// Every second (and on return to the page): the clock; the 5-minute warning; at 0 the paper is submitted.
+function mkTick(){const r=mkRun;if(!r){mkStopTick();return;}if(!mkHere()||r.key!==mkKey('mockRun'))return;
+  const left=mkLeft(r);if(left<=0)return mkFinish(true);
+  const t=document.getElementById('mkTimer');if(t){t.textContent=mkClock(r);if(t.classList)t.classList.toggle('low',left<=MOCK_BLUEPRINT.warnMinutes*60000);}
+  if(left<=MOCK_BLUEPRINT.warnMinutes*60000){const n=document.getElementById('mkNote');if(n&&!n.textContent)n.textContent=MOCK_BLUEPRINT.warnMinutes+' minutes left. Check your answers, then submit.';
+    if(!mkWarned){mkWarned=true;showToast(MOCK_BLUEPRINT.warnMinutes+' minutes left.');}}}
+function mkOnReturn(){const r=mkCurrent();if(r&&mkLeft(r)<=0){mkFinish(true);return true;}return false;}
+// (called by the page's visibilitychange listener, next to retrySync)
+
+// ---- the test screen: one question, its options (stored order), Back / Flag / Next, the 35-box grid, Submit
+function mkShow(keep){const r=mkRun;if(!r)return goHome();reviewMode=false;galleryMode=false;const tv=document.getElementById('testView');
+  if(!tv||tv.style.display!=='block'||mkShown!==r.id)showView('testView');else if(!keep)window.scrollTo(0,0);document.getElementById('navTitle').textContent='OC mock test';mkShown=r.id;
+  const i=r.i,q=QBYID.get(r.qids[i]),e=esc,timed=r.mode==='timed',left=mkLeft(r);
+  let h='<div class="me-wrap mk"><section class="me-box ab-top"><div class="ab-bar"><div class="ab-pos" id="mkPos">'+e('Question '+(i+1)+' of '+MK_N)+'</div>'+
+    '<div class="mk-clock"><span class="mk-clock-l">'+(timed?'Time left':'Time used')+'</span> <span class="ab-timer'+(timed&&left<=MOCK_BLUEPRINT.warnMinutes*60000?' low':'')+'" id="mkTimer" role="timer">'+e(mkClock(r))+'</span></div></div>'+
+    '<div class="ab-note" id="mkNote" role="status"></div></section>';
+  h+='<div class="q-card mk-q" id="mkCard" data-q="'+e(r.qids[i])+'" data-i="'+e(i)+'"><div class="q-num">'+e('Question '+(i+1))+(r.flags[i]?' · ⚑ Flagged':'')+'</div>';
+  if(!q)h+='<p class="me-sub">This question is no longer in the course. Go on to the next one; it counts as not answered.</p>';
+  else h+='<div class="q-text" id="mkText">'+q.q+'</div>'+renderFig(q.fig)+'<div class="mc-list" role="group" aria-labelledby="mkText">'+q.mc.map((o,k)=>{const L=MC_LETTERS[k],on=r.answers[i]===L;
+    return '<button type="button" class="mc-btn mk-opt'+(on?' on':'')+'" id="mk_'+L+'" data-l="'+L+'" aria-pressed="'+on+'" aria-label="'+e(L+': '+plainText(o))+'" onclick="mkChoose(\''+L+'\')"><span class="mc-l">'+L+'</span><span class="mc-t">'+o+'</span></button>';}).join('')+'</div>';
+  h+='<div class="mk-nav"><button type="button" class="me-btn" id="mkBack" onclick="mkGo('+(i-1)+')"'+(i?'':' disabled')+'>← Back</button>'+
+    '<button type="button" class="me-btn mk-flag" id="mkFlag" aria-pressed="'+r.flags[i]+'" onclick="mkFlag()">'+(r.flags[i]?'⚑ Flagged':'⚑ Flag')+'</button>'+
+    '<button type="button" class="q-submit" id="mkNext" onclick="mkGo('+(i+1)+')"'+(i<MK_N-1?'':' disabled')+'>Next →</button></div></div>';
+  const nAns=r.answers.filter(Boolean).length;
+  h+='<section class="me-box"><div class="me-head"><h3>'+e(nAns+' of '+MK_N+' answered')+'</h3></div><div class="mk-grid" id="mkGrid" role="group" aria-label="Go to a question">'+r.qids.map((_,k)=>{const a=!!r.answers[k],f=r.flags[k];
+    return '<button type="button" class="mk-cell'+(a?' ans':'')+(f?' flag':'')+(k===i?' cur':'')+'" data-i="'+k+'" aria-label="'+e('Question '+(k+1)+': '+(a?'answered':'not answered')+(f?', flagged':''))+'"'+(k===i?' aria-current="true"':'')+' onclick="mkGo('+k+')">'+(k+1)+'</button>';}).join('')+'</div>'+
+    '<div class="mk-legend"><span><i class="mk-key ans"></i>Answered</span><span><i class="mk-key flag"></i>Flagged</span><span><i class="mk-key"></i>Not answered</span></div>'+
+    '<div class="reset-actions"><button type="button" class="q-submit" id="mkSubmit" onclick="mkSubmitAsk()">Submit the test</button><button type="button" class="me-btn" id="mkLeave" onclick="goHome()">Leave for now</button></div>'+
+    '<p class="me-sub">'+e(timed?'Leaving does not stop the clock. Resume from the home page.':'You can leave and resume from the home page.')+'</p><div id="mkAsk"></div></section></div>';
+  document.getElementById('testView').innerHTML=h;if(mkAskOpen==='submit')mkSubmitAsk();mkTick();}
+function mkLive(){return mkRun&&mkHere()&&mkRun.key===mkKey('mockRun')&&mkLeft(mkRun)>0;}
+function mkChoose(L){if(!mkLive()||!MC_LETTERS.includes(L))return;mkRun.answers[mkRun.i]=L;mkSaveRun();mkShow(true);}
+function mkFlag(){if(!mkLive())return;mkRun.flags[mkRun.i]=!mkRun.flags[mkRun.i];mkSaveRun();mkShow(true);}
+function mkGo(i){if(!mkLive()||!Number.isInteger(i)||i<0||i>=MK_N)return;mkRun.i=i;mkAskOpen=null;mkSaveRun();mkShow();}
+function mkSubmitAsk(){if(!mkLive())return;const n=mkRun.answers.filter(a=>!a).length;if(!n)return mkFinish(false);mkAskOpen='submit';const el=document.getElementById('mkAsk');
+  if(el)el.innerHTML='<div class="reset-panel show ab-ask" role="alertdialog" aria-label="Submit the test?"><p id="mkAskText">'+esc(n+' question'+(n===1?' is':'s are')+' not answered. Submit anyway?')+'</p><div class="reset-actions"><button type="button" class="q-submit" id="mkSubmitYes" onclick="mkFinish(false)">Submit</button><button type="button" class="me-btn" id="mkKeep" onclick="mkKeepGoing()">Keep going</button></div></div>';}
+function mkKeepGoing(){mkAskOpen=null;const el=document.getElementById('mkAsk');if(el)el.innerHTML='';}
+// Submit (or the time ran out: then the saved answers, finished at the end time). The result is saved in mockTests.
+function mkFinish(auto){const r=mkRun;if(!r||!mkHere()||r.key!==mkKey('mockRun'))return;const now=mkNow(),timed=r.mode==='timed',out=timed&&mkLeft(r)<=0;
+  const fin=out?Date.parse(r.endsAt):now,t={id:r.id,startedAt:r.startedAt,finishedAt:new Date(fin).toISOString(),mode:r.mode,
+    secondsUsed:Math.max(0,Math.round((fin-Date.parse(r.startedAt))/1000)),autoSubmitted:!!(auto||out),qids:[...r.qids],answers:[...r.answers],
+    flagsCount:r.flags.filter(Boolean).length,score:mkScore(r.qids,r.answers),relaxed:[...r.relaxed]};
+  if(timed)t.secondsUsed=Math.min(t.secondsUsed,MOCK_BLUEPRINT.minutes*60);
+  mkDropRun();mockTests=cleanMock([...mockTests,t]);saveProgress();mkResult(t.id);}
+function mkDiscardAsk(){const el=document.getElementById('mkDiscardPanel');if(el)el.innerHTML='<div class="reset-panel show ab-ask" role="alertdialog" aria-label="Discard the test?"><p>Discard this test? Your answers are not kept, and it is not added to your results.</p><div class="reset-actions"><button type="button" class="me-btn danger" id="mkDiscardYes" onclick="mkDiscard()">Discard the test</button><button type="button" class="me-btn" id="mkDiscardNo" onclick="renderHome()">Keep it</button></div></div>';}
+function mkDiscard(){if(!mkCurrent())return;mkDropRun();renderHome();}
+function mkResume(){if(!mkCurrent())return;if(mkOnReturn())return;mkShow();}
+
+// ---- result and review: score, mode, time used; then only the wrong and unanswered questions, in paper order
+function mkResult(id){const t=mockTests.find(x=>x.id===id);if(!t)return goHome();reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='OC mock test';mkShown=null;
+  const e=esc,miss=t.qids.map((qid,i)=>({qid,i})).filter(x=>{const q=QBYID.get(x.qid);return !q||t.answers[x.i]!==q.a;});
+  let h='<div class="me-wrap mk"><section class="me-box" id="mkResult"><h3>OC mock test result</h3><div class="mk-score" id="mkScore">'+e(t.score+' / '+MK_N)+'</div>'+
+    '<p class="me-sub" id="mkMeta">'+e((t.mode==='timed'?'Timed':'Untimed')+' · time used '+mkClockText(t.secondsUsed)+' · '+fmtDay(sydneyDate(new Date(t.finishedAt))))+'</p>'+
+    (t.autoSubmitted?'<p class="me-sub" id="mkAuto">The time ran out, so the test was submitted with the answers you had.</p>':'')+
+    '<div class="reset-actions"><button type="button" class="q-submit" onclick="goHome()">Back to home</button></div></section>';
+  h+='<section class="me-box" id="mkReview"><h3>'+e(miss.length?'Questions to look at again ('+miss.length+')':'Every question right ✅')+'</h3>'+(miss.length?'<p class="me-sub">Only the questions that were wrong or not answered, in the order of the paper.</p>':'');
+  for(const{qid,i}of miss){const q=QBYID.get(qid),a=t.answers[i];h+='<div class="mk-rev" data-i="'+e(i)+'" data-q="'+e(qid)+'"><div class="q-num">'+e('Question '+(i+1))+'</div>';
+    if(!q){h+='<p class="me-sub mk-gone">This question is no longer in the course, so it cannot be shown. It was marked with the answer key of the day.</p></div>';continue;}
+    const opt=L=>q.mc[MC_LETTERS.indexOf(L)];
+    h+='<div class="q-text">'+q.q+'</div>'+renderFig(q.fig)+'<div class="mc-list">'+q.mc.map((o,k)=>{const L=MC_LETTERS[k];return '<div class="mc-btn mk-ro'+(L===q.a?' ok':L===a?' bad':'')+'" data-l="'+L+'"><span class="mc-l">'+L+'</span><span class="mc-t">'+o+'</span></div>';}).join('')+'</div>'+
+      '<p class="mk-line mk-your">'+(a?'Your answer: <b>'+e(a)+'</b> · '+opt(a):'Your answer: <b>Not answered</b>')+'</p><p class="mk-line mk-right">Correct answer: <b>'+e(q.a)+'</b> · '+opt(q.a)+'</p>'+
+      (q.h?'<div class="q-hint show mk-hint">'+q.h+'</div>':'')+(q.strategy?'<p class="mk-line mk-strat">Strategy: '+e(plainText(q.strategy))+'</p>':'')+'</div>';}
+  document.getElementById('testView').innerHTML=h+'</section></div>';}
+
+// ---- home card: start (timed or untimed), or resume / discard; the last result
+function mkHomeHtml(){const r=mkCurrent(),last=mockTests[mockTests.length-1],e=esc;
+  let h='<section class="ab-home" id="mockCard"><h2>📝 OC mock test</h2><p class="me-sub">'+e(MK_N+' questions, multiple choice A–E, no calculator.')+'</p>';
+  if(r){const n=r.answers.filter(Boolean).length;h+='<p class="me-sub" id="mkInProgress">'+e('A test is in progress: '+n+' of '+MK_N+' answered'+(r.mode==='timed'?', '+mkClock(r)+' left (the clock keeps running).':', untimed.'))+'</p>'+
+    '<div class="reset-actions"><button type="button" class="q-submit" id="mkResume" onclick="mkResume()">Resume test</button><button type="button" class="me-btn" id="mkDiscard" onclick="mkDiscardAsk()">Discard</button></div><div id="mkDiscardPanel"></div>';}
+  else h+='<div class="reset-actions"><button type="button" class="q-submit" id="mkTimed" onclick="mkStart(\'timed\')">'+e('Timed ('+MOCK_BLUEPRINT.minutes+' min)')+'</button><button type="button" class="me-btn" id="mkUntimed" onclick="mkStart(\'untimed\')">Untimed</button></div>';
+  if(last)h+='<p class="me-sub" id="mkLast">'+e('Last: '+last.score+' / '+MK_N+', '+last.mode+', '+fmtDay(sydneyDate(new Date(last.finishedAt)),true))+' · <button type="button" class="mk-link" id="mkLastReview" onclick="mkResult(\''+e(last.id)+'\')">See the review</button></p>';
+  return h+'</section>';}
+// Parent view "OC mock tests": newest first, date, mode, score and time used. Every value escaped (data from cleanMock).
+function mkParentHtml(list){const e=esc,L=[...(Array.isArray(list)?list:[])].reverse();let h='<section class="me-box" id="phMock"><h3>OC mock tests</h3>';
+  if(!L.length)return h+'<p class="me-empty">No OC mock test done yet.</p></section>';
+  return h+'<p class="me-sub">Newest first. Score out of '+e(MK_N)+'; a question not answered counts as wrong.</p><table class="ph-table" id="phMockTable"><thead><tr><th scope="col">Date</th><th scope="col">Mode</th><th scope="col">Score</th><th scope="col">Time used</th></tr></thead><tbody>'+
+    L.map(t=>'<tr data-id="'+e(t.id)+'"><td>'+e(fmtDay(sydneyDate(new Date(t.finishedAt))))+'</td><td>'+e(t.mode==='timed'?'Timed':'Untimed')+'</td><td>'+e(t.score+' / '+MK_N)+'</td><td>'+e(mkClockText(t.secondsUsed)+(t.autoSubmitted?' (time ran out)':''))+'</td></tr>').join('')+'</tbody></table></section>';}
 
 // ---- Views: Me panel and Review mistakes ----
 let reviewMode=false,reviewChapter=null;

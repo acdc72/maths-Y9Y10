@@ -1,5 +1,5 @@
-"""Browser check: a (made-up) student puts an HTML payload in EVERY field of their own document and links a parent's
-email. The parent's prompt, Parent view (with its table), Refresh and Me panel must add 0 elements and run no script.
+"""Browser check: a (made-up) student puts an HTML payload in EVERY field of their own document (and of the OC mock
+tests in their Years 5–6 course document, Phase 4a) and links a parent's email. The parent's prompt, Parent view (with its table), Refresh and Me panel must add 0 elements and run no script.
 A fake Firebase is served in place of the Google scripts; nothing reaches the real project.
 Usage: python parent_xss_ui.py [url]"""
 import os, sys
@@ -32,10 +32,14 @@ INIT = r"""window.__xss=0;window.__FB={user:{uid:'p1',displayName:'Test Parent',
     history:{[T]:X,[d(-1)]:X,[d(-2)]:7,[X]:X},goalByDay:{[T]:X,[d(-2)]:X,[X]:X},
     scores:{1:{v:2,best:X,of:X,at:X},2:X,3:{v:2,legacy:X},[X]:{v:2,best:X,of:X}},
     mistakes:{[qid]:{ch:X,wrong:X,at:X,added:X,lastWrong:X,correctDays:[X]},[X]:{wrong:X}},mastered:{[qid]:X,[X]:X},disputesRemoved:{[X]:X},
-    disputes:[{qid:X,ch:X,q:X,given:X,stored:X,alts:[X],at:X,day:X},X,{ch:1,q:X,given:X,stored:X,at:X}],abilityTests}};}};"""
+    disputes:[{qid:X,ch:X,q:X,given:X,stored:X,alts:[X],at:X,day:X},X,{ch:1,q:X,given:X,stored:X,at:X}],abilityTests,courseIds:['s3',X]},
+    'evil/courses/s3':{mockTests:[X,{id:X,startedAt:X,finishedAt:X,mode:X,secondsUsed:X,autoSubmitted:X,qids:X,answers:X,flagsCount:X,score:X,relaxed:X,[X]:X},
+      {id:'mk-abcdef-123456',startedAt:'2026-12-14T00:00:00.000Z',finishedAt:'2026-12-14T00:40:00.000Z',mode:'timed',secondsUsed:2400,autoSubmitted:true,qids:Array(35).fill('s3-aaaaaaa'),answers:Array(35).fill('A'),flagsCount:3,score:20,relaxed:[]},
+      {id:'mk-abcdef-777777',startedAt:X,finishedAt:'2026-12-15T00:30:00.000Z',mode:'untimed',secondsUsed:X,autoSubmitted:X,qids:Array(35).fill(X),answers:Array(35).fill(X),flagsCount:X,score:X,relaxed:[X],[X]:X}],progress:{[X]:X}}};}};"""
 
 # Elements the payload would add, and script it would run.
-COUNT = "(()=>({added:document.querySelectorAll('img,x-pwn,svg[onload],[onerror]').length,scripts:document.scripts.length,xss:window.__xss}))()"
+# (a course content file the app loads itself, content/<course>.js, is not counted: the Years 5-6 course is read for the OC mock tests)
+COUNT = "(()=>({added:document.querySelectorAll('img,x-pwn,svg[onload],[onerror]').length,scripts:[...document.scripts].filter(s=>!/\\/content\\/[a-z0-9]+\\.js(\\?|$)/.test(s.src)).length,xss:window.__xss}))()"
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -68,6 +72,15 @@ with sync_playwright() as p:
                f'{tag}: Ability tests section shows the valid test (18 ratings, 18-chapter plan) and no payload text')
             sw = pg.evaluate("(()=>{const s=document.querySelector('#phAbility .ab-scroll');return s?[s.scrollWidth,s.clientWidth,document.documentElement.scrollWidth,innerWidth]:null})()")
             ok(sw and sw[2] <= sw[3], f'{tag}: the Ability tests table never widens the page (page {sw[2] if sw else "?"} / {sw[3] if sw else "?"} px)')
+            # OC mock tests (Phase 4a): the Years 5–6 chip, then the list (cleaned, escaped)
+            if pg.evaluate("typeof mkParentHtml==='function'"):
+                pg.evaluate("pickParentCourse('s3')"); pg.wait_for_timeout(300)
+                if pg.locator('#phMock').count() == 0: pg.evaluate('refreshStudent()'); pg.wait_for_timeout(800); pg.evaluate("pickParentCourse('s3')"); pg.wait_for_timeout(300)
+                clean('Years 5–6 Parent view (OC mock tests)')
+                rows = pg.evaluate("[...document.querySelectorAll('#phMockTable tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
+                ok(len(rows) == 1 and pg.locator('#phMock').is_visible() and 'X"' not in pg.locator('#phMock').inner_text() and '20 / 35' in rows[0] and pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),
+                   f'{tag}: OC mock tests: only the valid attempt (20 / 35), no payload text, fits ({rows})')
+                pg.evaluate("pickParentCourse('y9')"); pg.wait_for_timeout(200)
             # injected elements can cover the buttons: click from script so the steps still run and report
             for step, js in [('history table open', "document.querySelector('#phHistory details').open=true"),
                              ('after Refresh', 'refreshStudent()'), ("parent's Me panel", 'openMe()'), ('back on Home', 'goHome()')]:

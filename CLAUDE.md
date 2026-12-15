@@ -206,9 +206,11 @@
   (tests/ids-snapshot.test.js). A new course's IDs are
   `<course>-hashId("<course>|" + (idq or q))`; never feed a course ID into
   the Year 9 hash.
-- A course document `users/{uid}/courses/{courseId}` holds only the eight
-  course fields (progress, scores, disputes, mistakes, mastered,
-  disputesRemoved, resetAt, abilityTests) plus schema and updatedAt. The
+- A course document `users/{uid}/courses/{courseId}` holds only the course
+  fields (`COURSE_FIELDS`: progress, scores, disputes, mistakes, mastered,
+  disputesRemoved, resetAt, abilityTests, and mockTests since Phase 4a) plus
+  schema and updatedAt. Year 9's legacy copy in `users/{uid}` keeps the first
+  eight (never mockTests). The
   daily goal fields (history, goalByDay, dailyGoal, goalSetAt, goalFrom)
   are account-wide: only on `users/{uid}`, never in a course document.
   No course field goes to `users/{uid}` except Year 9's legacy copy.
@@ -218,6 +220,14 @@
   markers are set only after the batch succeeds.
 - Only courses with content are `ready` (offered). With one ready course
   there is no picker and nothing changes on screen.
+- OC mock test (Phase 4a, docs/mock-test-4a.md): only a course with `mock: true` (s3) shows it. The paper's mix is the
+  one object `MOCK_BLUEPRINT` (sources with their strand counts; unit cap 2, no two of one unit next to each other, each
+  key 5–9 times, no question of the last 2 papers); rules are relaxed only in its `relaxOrder` (no-repeat, then
+  adjacency), never the strand counts, the unit cap or the key spread. Options keep their stored order. Mock answers
+  never reach Review mistakes, mastery, scores, Mark Done, Today or the daily goal. The test in progress is on the
+  device only (localStorage `mockRun:<course>:<uid or local>`, never the cloud); finished attempts are the course field
+  `mockTests` (last 100, cleaned on every read, merged by id keeping the earlier finishedAt). While a test is in
+  progress, course switching and the Parent view are blocked (tests/mock-4a.test.js, tests/mock_4a_ui.py).
 - Picker order (fix/picker-order-year-groups, docs/courses-design.md 5.1): the picker and the Parent view show
   the courses youngest first, `PICK_ORDER` (Years 3–4, Years 5–6, Years 7–8, Year 9); `COURSES` keeps its own
   order (Year 9 first: the start-up course). A course whose units have `part` (s2, s3) groups its home cards

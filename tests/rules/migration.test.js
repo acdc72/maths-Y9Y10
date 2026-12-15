@@ -17,6 +17,8 @@ const FIXTURE = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'fx-course.
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8085').split(':');
 const PARENT = 'parent.one@example.com';
 const COURSE_FIELDS = ['progress', 'scores', 'disputes', 'mistakes', 'mastered', 'disputesRemoved', 'resetAt', 'abilityTests'];
+// a course document may also hold mockTests (Phase 4a: the OC mock tests, a course field never in Year 9's legacy copy)
+const DOC_FIELDS = [...COURSE_FIELDS, 'mockTests'];
 const DAILY_FIELDS = ['history', 'goalByDay', 'dailyGoal', 'goalSetAt', 'goalFrom'];
 
 let P = 0, F = 0;
@@ -92,7 +94,7 @@ const quiet = { log() {}, warn() {}, error() {}, info() {} };
     let acct = await read('users/m1'), y9 = await read('users/m1/courses/y9');
     chk(r1.wrote && !!y9, 'legacy-only: the sign-in batch wrote users/{uid}/courses/y9');
     chk(y9 && same(pick(y9, COURSE_FIELDS), pick(legacy, COURSE_FIELDS)), 'legacy-only: courses/y9 equals the legacy course fields');
-    chk(y9 && Object.keys(y9).every(k => COURSE_FIELDS.includes(k) || k === 'schema' || k === 'updatedAt'), 'course document holds only the 8 course fields + schema + updatedAt (no daily field)');
+    chk(y9 && Object.keys(y9).every(k => DOC_FIELDS.includes(k) || k === 'schema' || k === 'updatedAt'), 'course document holds only the course fields + schema + updatedAt (no daily field)');
     chk(y9 && y9.schema === 1 && typeof y9.updatedAt === 'string', 'course document has schema 1 and updatedAt');
     chk(acct && Object.keys(legacy).every(k => k in acct), 'legacy-only: no field of the account document deleted');
     chk(acct && same(pick(acct, Object.keys(legacy)), legacy), 'legacy-only: the legacy fields are unchanged');
@@ -160,7 +162,7 @@ const quiet = { log() {}, warn() {}, error() {}, info() {} };
     r8.app.setCh({ id: 1 }); r8.app.setScores({ 0: true, 1: true, 2: true }); r8.app.markChapterDone(); await r8.app.lastCloudWrite; await new Promise(r => setTimeout(r, 300));
     const fx = await read('users/m8/courses/fx'); acct = await read('users/m8');
     chk(switched && fx && fx.progress[1] === true, 'another course: switching and finishing a unit writes users/{uid}/courses/fx');
-    chk(fx && Object.keys(fx).every(k => COURSE_FIELDS.includes(k) || k === 'schema' || k === 'updatedAt'), 'another course: its course document holds no daily field');
+    chk(fx && Object.keys(fx).every(k => DOC_FIELDS.includes(k) || k === 'schema' || k === 'updatedAt'), 'another course: its course document holds no daily field');
     chk(acct && same(pick(acct, COURSE_FIELDS), pick(legacy, COURSE_FIELDS)), 'another course: the account\'s Year 9 legacy fields are unchanged');
     chk(acct && same(acct.courseIds, ['y9', 'fx']) && acct.lastCourse === 'fx', 'another course: courseIds [y9, fx], lastCourse fx');
     chk(acct && DAILY_FIELDS.every(f => f in acct), 'another course: the daily fields stay on the account document');
@@ -195,7 +197,7 @@ const quiet = { log() {}, warn() {}, error() {}, info() {} };
     ['(6) the local data is dropped in the sign-in merge', 'let m=pickF(f?mergeData(pickF(readLocal(c),COURSE_FIELDS),remote):mergeData(remote,{}),COURSE_FIELDS);', 'let m=pickF(mergeData(remote,{}),COURSE_FIELDS);', 'local + legacy: courses/y9 has the local and the cloud progress'],
     ['(10a) the display name written before the sign-in read (pending write races the read)', 'if(u){if(await loadCloudProgress(u.uid))storeDisplayName(u);}', 'if(u){storeDisplayName(u);await loadCloudProgress(u.uid);}', 'legacy-only: courses/y9 equals the legacy course fields'],
     ['(11) no guard: a save while not synced replaces the cloud copy (main\'s behaviour)', 'if(isSynced()){cloudSave(', 'if(fbUser&&fbDb){cloudSave(', 'back online: courses/y9 and the legacy fields = cloud + local (nothing lost)'],
-    ['(9) a daily field written to a course document', 'b.set(courseDoc(uid,c),courseDocData(d));', 'b.set(courseDoc(uid,c),Object.assign(courseDocData(d),daily));', 'course document holds only the 8 course fields + schema + updatedAt (no daily field)'],
+    ['(9) a daily field written to a course document', 'b.set(courseDoc(uid,c),courseDocData(d));', 'b.set(courseDoc(uid,c),Object.assign(courseDocData(d),daily));', 'course document holds only the course fields + schema + updatedAt (no daily field)'],
   ];
   for (const [name, from, to, expect] of FAULTS) {
     const n = CODE.split(from).length - 1;

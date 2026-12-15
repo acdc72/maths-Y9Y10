@@ -3,6 +3,51 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Phase 4a: OC mock test engine (s3) — branch `feature/oc-mock-4a`
+
+- **OC mock test** (Years 5–6 only: `mock: true` on s3; Year 9, s2 and s4 unchanged). The home card offers 35 multiple-choice
+  questions (A–E, no calculator), **Timed (40 min)** or **Untimed**, with the last result. Each paper is new and random,
+  made by `mkBuild` from the one config object `MOCK_BLUEPRINT`. 4a uses one source, s3 L3 (144 questions):
+  - strands: Number and algebra 17, Measurement and space 14, Statistics and probability 4;
+  - at most 2 questions from one unit, and never two from one unit next to each other;
+  - each letter is the key 5–9 times;
+  - no question from the last 2 papers (finished or discarded);
+  - options in their stored order;
+  - relax order: no-repeat, then adjacency (recorded in `relaxed`). Strand counts, the unit cap and the key spread are
+    never relaxed.
+  Phase 4b can add an "oc" source without engine changes.
+- **The test:**
+  - One question per screen, with Back / Next, a Flag toggle and a 35-box grid.
+  - No hint, strategy, keypad or marking. Timed: a countdown on the wall clock, a 5-minute warning, auto-submit at 0.
+    Untimed: time used.
+  - Submit with blanks asks "N questions are not answered. Submit anyway?".
+  - The test in progress is saved on the device after every answer, flag and move (`mockRun:<course>:<uid or local>`,
+    never in the cloud). Reload, phone lock and closing the tab resume it, and the clock keeps running; if the end time
+    passed, the paper is submitted on return. Discard asks first and stores nothing.
+  - Course switching and the Parent view wait until the test is finished or discarded.
+  - Mock answers never reach Review mistakes, mastery, scores, Mark Done, Today or the daily goal.
+- **Result and review:** the score out of 35 (a blank is wrong), the mode and the time used. Then only the wrong and
+  unanswered questions, in paper order, with the choice or "Not answered", the correct letter and option, the hint and
+  the strategy. No comparison with past attempts.
+- **Storage (option A):** a new course field `mockTests` (`COURSE_FIELDS`), saved like `abilityTests` (`s3mockTests`
+  when signed out; `users/{uid}/courses/s3` when signed in). It holds the last 100 attempts, merged by id keeping the
+  earlier `finishedAt`, and is cleaned on every read. Year 9's legacy copy in `users/{uid}` never gets it. No change to
+  `firestore.rules`, `firestore.indexes.json` or any content file (`content/s2.js`, `s3.js`, `s4.js` and their versions
+  unchanged).
+- **Parent view (s3):** an "OC mock tests" list, newest first: date, mode, score / 35, time used. Every value is cleaned
+  and escaped.
+- **Tests:**
+  - New `tests/mock-4a.test.js` (77 checks): 1000 seeded papers, no-repeat over 300 papers, the relax order on forced
+    pools, seed, scoring, the flow, merge, cap, cleaning, content = main, and 12 deliberate faults.
+  - New `tests/mock_4a_ui.py` (136 checks): fake clock, 320 and 390 px, light and dark.
+  - `parent_xss.test.js` and `parent_xss_ui.py`: a payload in every `mockTests` field of the s3 course document.
+  - `rules/migration.test.js`: a course document may hold `mockTests`.
+  - `picker-order.test.js`: since PR #41 is merged, its "rest of the script = main" check now compares the picker's own
+    lines with main's.
+  - Screenshots: `tests/output/mock-4a/` (not committed). Results: see the PR.
+- Docs: `docs/mock-test-4a.md` (new), CLAUDE.md (course field and mock test rules), README, tests/README.md,
+  docs/courses-design.md.
+
 ## 2026-12-15 — Picker order and topics by year — PR #41, branch `fix/picker-order-year-groups`
 
 - **Picker order** (UI only, no content change): the course picker and the Parent view's course chips show the courses
