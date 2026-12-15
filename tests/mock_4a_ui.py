@@ -17,7 +17,8 @@
     answer given, the key, the hint, the strategy and its figure, and fits;
   - no page errors.
 Screenshots go to the given folder (tests/output/mock-4a); at 320 px, every OC bank figure (light and dark, drawn by the
-test-only gallery course fxoc) and one review of an oc question also go to tests/output/oc-4b1. Usage: python mock_4a_ui.py [url] [shots]"""
+test-only gallery course fxoc; every figure is drawn and checked, the batch-2 ones saved, Phase 4b-2) and one review of an oc question
+also go to tests/output/oc-4b2. Usage: python mock_4a_ui.py [url] [shots]"""
 import sys, os, re, json
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from playwright.sync_api import sync_playwright
@@ -37,7 +38,8 @@ LEAK = """(()=>{const t=document.body.innerText.replace(/\\s+/g,' '),r=mkRun;if(
 STATE = "(()=>{const L=readLocal('s3');return JSON.stringify({m:mistakes,s:chapterScores,p:progress,h:history,g:goalByDay,d:disputes,lm:L.mistakes,ls:L.scores,lp:L.progress,lh:L.history,lg:L.goalByDay});})()"
 FIG_INDEX = "mkRun.qids.findIndex(id=>{const q=(typeof mkQ==='function'?mkQ:id=>QBYID.get(id))(id);return q&&q.fig;})"
 
-OC_SHOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output', 'oc-4b1')
+OC_SHOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output', 'oc-4b2')
+OC_N = "MOCK_BLUEPRINT.sources.find(s=>s.id==='oc').n"   # oc questions in a paper (Phase 4b-2: 14)
 # the OC bank shown as a TEST-ONLY course (as in figure_labels_ui.py), for the figure screenshots only
 FXOC = """()=>loadOcBank().then(()=>{COURSES.some(c=>c.id==='fxoc')||COURSES.push({id:'fxoc',title:'Fixture OC bank',navTitle:'Fixture',short:'Fixture',ready:true,loaded:true,file:'',
   version:'test',unitWord:'units',keypad:false,pick:{OC:50},levelNames:{OC:'OC-style'},units:[{id:1,num:'OC bank',title:'OC bank (test only)',strand:'Number and algebra',concepts:[],
@@ -180,7 +182,8 @@ with sync_playwright() as p:
             if pg.evaluate("typeof OC_BANK!=='undefined'"):
                 pg.evaluate('goHome()'); pg.wait_for_selector('#mockCard'); pg.click('#mkUntimed'); pg.wait_for_selector('#mkCard')
                 ocs = pg.evaluate("mkRun.qids.map((id,i)=>[id,i]).filter(x=>/^oc-/.test(x[0])).map(x=>x[1])")
-                ok(len(ocs) == 7 and pg.evaluate("OC_BANK.loaded"), f'{tag}: a paper with OC bank questions: {len(ocs)} of 35 (the bank loaded when the paper was built)')
+                n_oc = pg.evaluate(OC_N)
+                ok(len(ocs) == n_oc == 14 and pg.evaluate("OC_BANK.loaded"), f'{tag}: a paper with OC bank questions: {len(ocs)} of 35 (the bank loaded when the paper was built)')
                 bad = []; first_fig = None
                 for k, i in enumerate(ocs):
                     pg.click(f'#mkGrid .mk-cell[data-i="{i}"]'); pg.wait_for_function(f"document.getElementById('mkCard').dataset.i==='{i}'")
@@ -194,7 +197,7 @@ with sync_playwright() as p:
                 rv = pg.evaluate("""[...document.querySelectorAll('#mkReview .mk-rev')].filter(e=>/^oc-/.test(e.dataset.q)).map(e=>{const q=mkQ(e.dataset.q);
                   return {id:e.dataset.q,ok:e.innerHTML.includes(q.q)&&e.querySelectorAll('.mk-ro').length===5&&!!e.querySelector('.mk-ro.ok')&&!!e.querySelector('.mk-ro.bad')&&/Your answer:/.test(e.innerText)
                     &&e.innerText.includes('Correct answer: '+q.a)&&!!e.querySelector('.mk-hint')&&!!e.querySelector('.mk-strat')&&!!e.querySelector('figure')===!!q.fig}})""")
-                ok(len(rv) == 7 and all(x['ok'] for x in rv) and pg.evaluate(FITS), f'{tag}: the review: every oc question answered wrong is listed ({len(rv)}) with the answer given, the key and its option, the hint, the strategy and its figure; fits')
+                ok(len(rv) == n_oc and all(x['ok'] for x in rv) and pg.evaluate(FITS), f'{tag}: the review: every oc question answered wrong is listed ({len(rv)}) with the answer given, the key and its option, the hint, the strategy and its figure; fits')
                 if dev == 'phone320':
                     os.makedirs(OC_SHOTS, exist_ok=True)
                     sel = pg.evaluate("(()=>{const e=[...document.querySelectorAll('#mkReview .mk-rev')].find(e=>/^oc-/.test(e.dataset.q)&&e.querySelector('figure'))||[...document.querySelectorAll('#mkReview .mk-rev')].find(e=>/^oc-/.test(e.dataset.q));return e?e.dataset.q:''})()")
@@ -202,9 +205,11 @@ with sync_playwright() as p:
                     # every OC bank figure at 320 px, through the test-only gallery course
                     pg.evaluate('goHome()'); pg.wait_for_selector('#mockCard'); pg.evaluate(FXOC); pg.evaluate("switchCourse('fxoc')"); pg.wait_for_function("ACTIVE.id==='fxoc'", timeout=10000)
                     pg.evaluate('renderGallery()'); pg.wait_for_selector('.gal-item'); ids = pg.evaluate("[...document.querySelectorAll('.gal-item[id^=\"g_oc-\"]')].map(e=>e.id)")
-                    for gid in ids: pg.locator('#' + gid).scroll_into_view_if_needed(); pg.locator('#' + gid).screenshot(path=os.path.join(OC_SHOTS, f'{scheme}-{gid[2:]}.png'))
+                    new = set(pg.evaluate("OC_BANK.questions.slice(50).filter(q=>q.fig).map(q=>'g_'+q.id)"))   # batch 2: the questions after the first 50
+                    for gid in ids:
+                        if gid in new: pg.locator('#' + gid).scroll_into_view_if_needed(); pg.locator('#' + gid).screenshot(path=os.path.join(OC_SHOTS, f'{scheme}-{gid[2:]}.png'))
                     n_fig = pg.evaluate("OC_BANK.questions.filter(q=>q.fig).length")
-                    ok(len(ids) == n_fig and n_fig >= 10 and pg.evaluate(FITS), f'{tag}: every OC bank figure drawn at 320 px and saved ({len(ids)} of {n_fig}, tests/output/oc-4b1)')
+                    ok(len(ids) == n_fig and new <= set(ids) and len(new) >= 10 and pg.evaluate(FITS), f'{tag}: every OC bank figure drawn at 320 px ({len(ids)} of {n_fig}); the {len(new)} batch-2 figures saved to tests/output/oc-4b2')
                     pg.evaluate("switchCourse('s3')"); pg.wait_for_function("ACTIVE.id==='s3'", timeout=10000)
             ok(not errs, f'{tag}: no page errors {errs[:2]}')
             ctx.close()

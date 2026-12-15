@@ -72,9 +72,10 @@ check(HTML, "").forEach(([c, m]) => ok(c, m));
 const cr = rules(style(HTML)).filter(([s]) => /fig-compact/.test(s));
 const fsz = (cr.find(([s, b]) => /font-size/.test(b)) || [, ""])[1], pad = (cr.find(([s, b]) => /padding/.test(b)) || [, ""])[1];
 ok(/font-size:\s*\.88rem/.test(fsz) && /padding:\s*7px 8px/.test(pad), `compact tables: font-size .88rem (others .95rem) and cells 7px 8px (others 7px 16px) — "${fsz}", "${pad}"`);
-const s3c = tables(A0).filter(([w, f]) => f.compact);
+const s3c = tables(A0).filter(([w, f]) => f.compact && !w.startsWith("oc ")), occ = tables(A0).filter(([w, f]) => f.compact && w.startsWith("oc "));
 ok(s3c.length === 3 && s3c.every(([w]) => w.startsWith("s3 unit 22")) && new Set(s3c.map(([, f]) => f.caption)).size === 2 && s3c.some(([, f]) => f.caption === "Bus timetable") && s3c.some(([, f]) => f.caption === "Train timetable"),
   `the compact tables are the s3 unit 22 timetables: ${s3c.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
+ok(occ.length === 1 && occ[0][1].caption === "Bus timetable", `the OC bank (Phase 4b-2) has one compact table, its bus timetable: ${occ.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
 
 // deliberate faults: each must be caught
 function fault(name, from, to) {

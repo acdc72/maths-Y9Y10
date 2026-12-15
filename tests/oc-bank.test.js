@@ -1,12 +1,14 @@
-// Phase 4b-1: the OC-style question bank (content/oc.js, docs/oc-questions-review.md) and its place in the OC mock test
-// (docs/mock-test-4a.md), as the app sees it with a mocked page (signed out). Checks:
+// Phases 4b-1 and 4b-2: the OC-style question bank (content/oc.js, docs/oc-questions-review.md) and its place in the OC mock
+// test (docs/mock-test-4a.md), as the app sees it with a mocked page (signed out). Checks:
 //  1. content/oc.js: the schema of every question (q, 5 different options, key A-E, hint ending "So the answer is X: <option>.",
-//     strategy, figure of an existing type, strand, topic, type; no why notes in the app), the batch-1 mix, IDs unique and
-//     "oc-" + hashId("oc|" + (idq or q)), stable against origin/main (when main has the file), the version in index.html;
+//     strategy, figure of an existing type, strand, topic, type; no why notes in the app), the mix of each batch of 50 (batch 1
+//     = the first 50, batch 2 the next 50: strands 25 / 17 / 8, types, at most 8 of a topic, keys 8-12; batch 2 at least 4 new
+//     topics) and of the bank (at most 14 of a topic), IDs unique and "oc-" + hashId("oc|" + (idq or q)), the same IDs as the
+//     review doc, every question of the base ref (OC_BASE_REF, default origin/main) byte-identical and in its place, the version;
 //  2. oc is not a course: not in COURSES or the picker, and no oc question, hint or figure in any course's units, home,
 //     Practice, Review mistakes (even with an oc ID planted in the mistakes book), Today or the gallery; the bank is not
 //     loaded on the s3 home, only when a paper is built (and when a paper with oc questions is reviewed);
-//  3. 1000 seeded papers with the new blueprint: oc 7 (4 / 2 / 1) + s3 L3 28 (13 / 12 / 3), unit cap 2 for s3 units and oc
+//  3. 1000 seeded papers with MOCK_BLUEPRINT (4b-2: oc 14 = 7 / 5 / 2 + s3 L3 21 = 10 / 9 / 2), unit cap 2 for s3 units and oc
 //     topics, no neighbours of one unit or topic, keys 5-9, nothing relaxed; no-repeat over 2 papers covers both sources;
 //  4. reviews: an oc question shows its question, figure, options, the answer given, the key, the hint and the strategy; an
 //     old all-s3 attempt still cleans and reviews (without loading the bank); an oc ID no longer in the bank says so;
@@ -25,7 +27,8 @@ if (!/const OC_BANK=/.test(CODE)) { ok(true, "this page has no OC bank yet (main
 const realTimeout = setTimeout, wait = ms => new Promise(r => realTimeout(r, ms));
 const NOW0 = Date.parse("2026-12-15T09:00:00+11:00"); let NOW = NOW0;
 const OC_FILE = path.join(ROOT, "content", "oc.js"), OC_TEXT = fs.readFileSync(OC_FILE, "utf8");
-const gitShow = rel => { for (const ref of ["origin/main", "main"]) { try { return execSync(`git show ${ref}:${rel}`, { cwd: ROOT, maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) {} } return null; };
+const BASE_REF = process.env.OC_BASE_REF || "origin/main";
+const gitShow = rel => { for (const ref of [BASE_REF, "origin/main", "main"]) { try { return execSync(`git show ${ref}:${rel}`, { cwd: ROOT, maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) {} } return null; };
 
 function boot(src, store = {}, files = {}) {
   const raw = {}, loads = []; let A;
@@ -54,7 +57,11 @@ const allHtml = b => Object.values(b.raw).map(x => String(x.innerHTML) + "\n" + 
 let BANKX = null; new Function("registerCourseContent", "registerMockBank", OC_TEXT)(() => {}, x => { BANKX = x; });
 const QS = BANKX ? BANKX.questions : [];
 const STRANDS = { "Number and algebra": 25, "Measurement and space": 17, "Statistics and probability": 8 }, TYPES = ["word", "pattern", "spatial", "data"];
-const FIG_TYPES = new Set(["squares", "cubes", "net", "column", "picture", "dotplot", "freqtable", "twoway", "venn", "polygon", "numberline", "gridmap", "clock", "fraction", "angpoint", "rectilinear", "ruler", "jug", "dial", "timeline", "line", "grid"]);
+const FIG_TYPES = new Set(["squares", "cubes", "net", "column", "picture", "dotplot", "freqtable", "twoway", "venn", "sector", "polygon", "numberline", "gridmap", "clock", "fraction", "angpoint", "rectilinear", "ruler", "jug", "dial", "timeline", "line", "grid"]);
+const NB = 2;   // batches of 50 (Phase 4b-2)
+// the mix this phase sets (docs/mock-test-4a.md 9): the app's MOCK_BLUEPRINT must be exactly this
+const WANT = { oc: { "Number and algebra": 7, "Measurement and space": 5, "Statistics and probability": 2 }, course: { "Number and algebra": 10, "Measurement and space": 9, "Statistics and probability": 2 } };
+const OC_N = 14;
 const KEYS = new Set(["s", "q", "mc", "a", "h", "strategy", "fig", "strand", "topic", "type", "idq"]);
 function schemaBad(qs) {
   const bad = [];
@@ -74,22 +81,29 @@ function schemaBad(qs) {
 
 (async () => {
   // ---- 1. the file
-  ok(QS.length === 50 && BANKX.id === "oc" && BANKX.level === "OC", `content/oc.js: registerMockBank({id:'oc', level:'OC'}) with ${QS.length} questions`);
+  ok(QS.length === NB * 50 && BANKX.id === "oc" && BANKX.level === "OC", `content/oc.js: registerMockBank({id:'oc', level:'OC'}) with ${QS.length} questions (${NB} batches of 50)`);
   const sb = schemaBad(QS);
   ok(!sb.length, "schema: every question has q, 5 different options, a key A–E, a hint of at least 3 lines ending \"So the answer is X: <option>.\", a strategy, a figure of an existing type (if any), strand, topic, type, and no why notes" + (sb.length ? ` — ${sb.slice(0, 3)}` : ""));
-  const cnt = f => QS.reduce((o, q) => (o[f(q)] = (o[f(q)] || 0) + 1, o), {});
-  const sc = cnt(q => q.strand), tc = cnt(q => q.type), tp = cnt(q => q.topic), kc = cnt(q => q.a);
-  ok(JSON.stringify(Object.keys(STRANDS).map(k => sc[k])) === JSON.stringify(Object.values(STRANDS)) && TYPES.every(t => tc[t] >= 8) && Object.keys(tp).length >= 8 && Math.max(...Object.values(tp)) <= 8
-    && "ABCDE".split("").every(L => kc[L] >= 8 && kc[L] <= 12), `mix: strands 25 / 17 / 8, every type at least 8 (${JSON.stringify(tc)}), ${Object.keys(tp).length} topics, at most 8 in one, keys 8–12 each (${JSON.stringify(kc)})`);
+  const cnt = (qs, f) => qs.reduce((o, q) => (o[f(q)] = (o[f(q)] || 0) + 1, o), {});
+  for (let b = 0; b < NB; b++) {
+    const qs = QS.slice(50 * b, 50 * b + 50), sc = cnt(qs, q => q.strand), tc = cnt(qs, q => q.type), tp = cnt(qs, q => q.topic), kc = cnt(qs, q => q.a);
+    const earlier = new Set(QS.slice(0, 50 * b).map(q => q.topic)), fresh = Object.keys(tp).filter(t => !earlier.has(t));
+    ok(JSON.stringify(Object.keys(STRANDS).map(k => sc[k])) === JSON.stringify(Object.values(STRANDS)) && TYPES.every(t => tc[t] >= 8) && (b ? fresh.length >= 4 : Object.keys(tp).length >= 8) && Math.max(...Object.values(tp)) <= 8
+      && "ABCDE".split("").every(L => kc[L] >= 8 && kc[L] <= 12), `batch ${b + 1} mix: strands 25 / 17 / 8, every type at least 8 (${JSON.stringify(tc)}), ${b ? fresh.length + " topics no earlier batch has" : Object.keys(tp).length + " topics"}, at most 8 in one, keys 8–12 each (${JSON.stringify(kc)})`);
+  }
+  { const tp = cnt(QS, q => q.topic), ts = {}; QS.forEach(q => (ts[q.topic] = ts[q.topic] || new Set()).add(q.strand));
+    ok(Math.max(...Object.values(tp)) <= 14 && Object.values(ts).every(x => x.size === 1), `the bank: at most 14 questions in one topic, each topic in one strand (${JSON.stringify(tp)})`); }
   const b0 = boot(CODE);
   const ids = QS.map(q => "oc-" + b0.A.hashId("oc|" + (q.idq || q.q)));
-  ok(new Set(ids).size === 50 && ids.every(id => /^oc-[0-9a-z]{7}$/.test(id)), "IDs: 50 different oc- IDs, \"oc-\" + hashId(\"oc|\" + (idq or q))");
+  ok(new Set(ids).size === QS.length && ids.every(id => /^oc-[0-9a-z]{7}$/.test(id)), `IDs: ${QS.length} different oc- IDs, "oc-" + hashId("oc|" + (idq or q))`);
   const docIds = [...fs.readFileSync(path.join(ROOT, "docs", "oc-questions-review.md"), "utf8").matchAll(/`(oc-[0-9a-z]{7})`/g)].map(m => m[1]);
-  ok(JSON.stringify(docIds) === JSON.stringify(ids), "IDs: the same IDs, in the same order, as docs/oc-questions-review.md (the reviewed list)");
+  ok(docIds.length === ids.length && JSON.stringify([...docIds].sort()) === JSON.stringify([...ids].sort()), "IDs: the same IDs as docs/oc-questions-review.md (the reviewed list, grouped by strand and topic)");
   const mainOc = gitShow("content/oc.js");
   if (mainOc) { let mq = []; new Function("registerCourseContent", "registerMockBank", mainOc.toString("utf8"))(() => {}, x => { mq = x.questions; });
-    const mids = mq.map(q => "oc-" + b0.A.hashId("oc|" + (q.idq || q.q))); ok(mids.every(id => ids.includes(id)), `IDs stable: every ID of main's content/oc.js is still here (${mids.length})`); }
-  else ok(true, "IDs stable: main has no content/oc.js yet (the first batch); later batches are checked against it");
+    const mids = mq.map(q => "oc-" + b0.A.hashId("oc|" + (q.idq || q.q))); ok(mids.every(id => ids.includes(id)), `IDs stable: every ID of ${BASE_REF}'s content/oc.js is still here (${mids.length})`);
+    const same = mq.filter((q, i) => JSON.stringify(q) === JSON.stringify(QS[i])).length;
+    ok(same === mq.length, `the base ref's ${mq.length} questions (${BASE_REF}) are byte-identical and in the same places (text, options, keys, hints, figures): ${same} of ${mq.length}`); }
+  else { ok(true, "IDs stable: the base ref has no content/oc.js yet (the first batch); later batches are checked against it"); ok(true, "the base ref has no questions to keep byte-identical"); }
   const v = crypto.createHash("sha256").update(fs.readFileSync(OC_FILE)).digest("hex").slice(0, 10);
   ok(b0.A.OC_BANK.version === v && b0.A.OC_BANK.file === "content/oc.js", `version: OC_BANK.version = ${v}, the first 10 hex of the sha256 of content/oc.js`);
   // the idq rule: a reworded question with idq keeps its ID
@@ -128,7 +142,7 @@ function schemaBad(qs) {
     const first = b.A.mkStart("timed"); ok(first === false && !b.A.mkRun && b.loads.filter(f => /oc\.js/.test(f)).length === 1, "Timed: the first tap loads content/oc.js (once) before the paper is built");
     await wait(10);
     const r = b.A.mkRun, oc = r ? r.qids.filter(id => /^oc-/.test(id)) : [];
-    ok(r && b.A.OC_BANK.loaded && oc.length === 7 && r.qids.length === 35, `then the paper starts: 35 questions, ${oc.length} from the OC bank`);
+    ok(r && b.A.OC_BANK.loaded && oc.length === OC_N && r.qids.length === 35, `then the paper starts: 35 questions, ${oc.length} from the OC bank (MOCK_BLUEPRINT: ${OC_N})`);
     const tv = () => b.el("testView").innerHTML; const k = r.qids.findIndex(id => /^oc-/.test(id)), q = b.A.mkQ(r.qids[k]); b.A.mkGo(k);
     ok(tv().includes(q.q) && q.mc.every(o => tv().includes(o)) && !tv().includes(q.h.slice(0, 30)) && !/Strategy:/.test(tv()), "an oc question on the test screen: its question and 5 options, no hint, no strategy");
     ok(q.fig ? /<figure|<svg|<table/.test(tv()) : true, "an oc question's figure is drawn on the test screen (when it has one)");
@@ -142,7 +156,7 @@ function schemaBad(qs) {
   }
   // ---- 3. 1000 seeded papers, both sources
   const b3 = await bootS3(); await b3.A.loadOcBank(); const A = b3.A, pool = A.mkPool();
-  const SRC = { oc: { "Number and algebra": 4, "Measurement and space": 2, "Statistics and probability": 1 }, course: { "Number and algebra": 13, "Measurement and space": 12, "Statistics and probability": 3 } };
+  const SRC = Object.fromEntries(A.MOCK_BLUEPRINT.sources.map(x => [x.id, x.strands])), MIX = A.MOCK_BLUEPRINT.sources.map(x => `${x.id} ${x.n} (${Object.values(x.strands).join(" / ")})`).join(" + ");
   const info = id => { const q = A.mkQ(id), o = /^oc-/.test(id); return q && { src: o ? "oc" : "course", unit: o ? "oc:" + q.topic : "u" + q.ch, strand: o ? q.strand : A.CHBYID.get(q.ch).strand, key: q.a, s: q.s }; };
   const rules = (p, recent = new Set()) => { const bad = [], x = p.qids.map(info);
     if (p.qids.length !== 35 || new Set(p.qids).size !== 35 || x.some(z => !z || z.s !== (z.src === "oc" ? "OC" : "L3"))) bad.push("count");
@@ -156,8 +170,8 @@ function schemaBad(qs) {
     for (let s = seed0; s < seed0 + n; s++) { const p = A.mkBuild(A.MOCK_BLUEPRINT, pool, new Set(), s); const b = p ? rules(p) : ["none"]; if (p) p.qids.forEach(id => seen.add(id)); b.forEach(z => out[z] = (out[z] || 0) + 1); if (b.length) fails++; }
     return { fails, out, seen }; };
   const T = tally(1000);
-  ok(T.fails === 0, `1000 seeded papers: oc 7 (4 / 2 / 1) + s3 L3 28 (13 / 12 / 3); at most 2 per s3 unit or oc topic; no neighbours of one unit or topic; keys 5–9; nothing relaxed (${JSON.stringify(T.out)})`);
-  ok(QS.every((q, i) => T.seen.has(ids[i])), "every one of the 50 oc questions appears in at least one of the 1000 papers");
+  ok(T.fails === 0 && JSON.stringify(SRC) === JSON.stringify(WANT), `1000 seeded papers: ${MIX}; at most 2 per s3 unit or oc topic; no neighbours of one unit or topic; keys 5–9; nothing relaxed (${JSON.stringify(T.out)})`);
+  ok(QS.every((q, i) => T.seen.has(ids[i])), `every one of the ${QS.length} oc questions appears in at least one of the 1000 papers`);
   { let bad = 0; const papers = [];
     for (let s = 1; s <= 300; s++) { const recent = new Set(papers.slice(-2).flat()), p = A.mkBuild(A.MOCK_BLUEPRINT, pool, recent, 7000 + s); if (!p || rules(p, recent).length) bad++; papers.push(p ? p.qids : []); }
     ok(bad === 0, "300 papers in a row: none shares an oc or s3 question with the 2 before it, every other rule met"); }
@@ -191,7 +205,7 @@ function schemaBad(qs) {
     const e = await bootS3(); e.A.mkStart("untimed"); await wait(10); const r = e.A.mkRun, h0 = JSON.stringify([e.A.history, e.A.goalByDay, e.A.mistakes]);
     r.qids.forEach((id, i) => { e.A.mkGo(i); e.A.mkChoose(/^oc-/.test(id) ? e.A.mkQ(id).a : "") ; });
     e.A.mkFinish(false); const t = e.A.mockTests[e.A.mockTests.length - 1];
-    ok(t && t.score === 7 && t.qids.filter(id => /^oc-/.test(id)).length === 7 && JSON.stringify([e.A.history, e.A.goalByDay, e.A.mistakes]) === h0, "a paper with only its oc questions answered right scores 7; nothing in Today, the goal or Review mistakes");
+    ok(t && t.score === OC_N && t.qids.filter(id => /^oc-/.test(id)).length === OC_N && JSON.stringify([e.A.history, e.A.goalByDay, e.A.mistakes]) === h0, `a paper with only its ${OC_N} oc questions answered right scores ${OC_N}; nothing in Today, the goal or Review mistakes`);
   }
 
   // ---- 5. no other content change; index.html changed only in the mock section
