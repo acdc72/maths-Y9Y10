@@ -39,7 +39,7 @@ else:
     url = f'http://localhost:{PORT}/'
 
 PY, NODE = sys.executable, 'node'
-MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py', 's2-bank.test.js', 'sympy_s2_bank.py', 's2_ui.py', 'figures-2b4.test.js', 'figures_2b4_ui.py', 'figures-2b5.test.js', 'figures_2b5_ui.py', 's3-bank.test.js', 'sympy_s3_bank.py', 's3_ui.py'}  # with --live: origin/main's copy of these suites
+MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py', 's2-bank.test.js', 'sympy_s2_bank.py', 's2_ui.py', 'figures-2b4.test.js', 'figures_2b4_ui.py', 'figures-2b5.test.js', 'figures_2b5_ui.py', 's3-bank.test.js', 'sympy_s3_bank.py', 's3_ui.py', 'mock-4a.test.js', 'oc-bank.test.js', 'sympy_oc_bank.py'}  # with --live: origin/main's copy of these suites
 MAIN_TREE = os.path.join(OUT, 'main-tree')
 shots = os.path.join(OUT, 'screenshots', mode)
 SUITES = [
@@ -84,7 +84,9 @@ SUITES = [
     ('Phase 2b-4 ruler, jug, kitchen scale dial and polygon dashed lines: scale and drawing rules, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b4.test.js', html]),
     ('Phase 2b-5 timeline: ticks, numbers, events and leaders, label levels, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b5.test.js', html]),
     ('Picker order (Years 3–4, 5–6, 7–8, Year 9) and topics by year: Parent view order, start-up and saved course, code = main elsewhere (deliberate faults)', [NODE, 'picker-order.test.js', html]),
-    ('OC mock test (Phase 4a, s3): 1000 seeded papers (strands 17/14/4, unit cap 2, no neighbours from one unit, keys 5-9), no-repeat over 2 papers, relax order, seed, scoring, review, resume, timer, blocks, merge, 100 cap, cleaning (deliberate faults)', [NODE, 'mock-4a.test.js', html]),
+    ('OC mock test (Phase 4a, s3): 1000 seeded papers (oc 7 + s3 L3 28 from Phase 4b-1; strands 17/14/4, unit cap 2, no neighbours from one unit or topic, keys 5-9), no-repeat over 2 papers, relax order, seed, scoring, review, resume, timer, blocks, merge, 100 cap, cleaning (deliberate faults)', [NODE, 'mock-4a.test.js', html]),
+    ('OC-style bank (Phase 4b-1): schema, mix, IDs, version, not a course (nothing outside the mock test), loaded only for a paper, 1000 papers from both sources, oc and old all-s3 reviews, content and code = main elsewhere (deliberate faults)', [NODE, 'oc-bank.test.js', html]),
+    ('sympy: every OC bank answer and option (mix, keys, why notes, nets folded, level, names, generated files, version, faults)', [PY, 'sympy_oc_bank.py', html]),
     ('Table figures: every table without compact renders and is styled byte for byte as main; compact rules reach compact tables only (deliberate faults)', [NODE, 'table-render.test.js', html]),
     ('Stage 2 bank in the app (visible course, 23 units, IDs and replacements, multiple choice, key spread, marking, strict units, student forms, practice set, figures, faults)', [NODE, 's2-bank.test.js', html]),
     ('sympy: every Stage 2 answer, alt and option (generated files, version, faults)', [PY, 'sympy_s2_bank.py', html]),
@@ -106,7 +108,7 @@ if not args.no_browser:
         ('Browser: diagrams step 3a (coordinate grids)', [PY, 'diagrams_step3a_ui.py', url, shots]),
         ('Browser: diagrams step 3b (parabolas and line graphs)', [PY, 'diagrams_step3b_ui.py', url, shots]),
         ('Browser: diagrams step 4 (solids and composite shapes)', [PY, 'diagrams_step4_ui.py', url, shots]),
-        ('Browser: figure labels (overlap, lines, marks at 320/390 px)', [PY, 'figure_labels_ui.py', url]),
+        ('Browser: figure labels (overlap, lines, marks at 320/390 px; every course, the OC bank and the fixtures)', [PY, 'figure_labels_ui.py', url]),
         ('Browser: parent link and Parent view', [PY, 'parent_view_ui.py', url, shots]),
         ('Browser: parent view security (HTML payload)', [PY, 'parent_xss_ui.py', url]),
         ('Browser: assessment bank never shown', [PY, 'assessment_bank_ui.py', url]),
@@ -122,8 +124,8 @@ if not args.no_browser:
     ('Browser: Phase 2b-5 timeline (fixture course, 4 devices, light and dark)', [PY, 'figures_2b5_ui.py', url]),
         ('Browser: Stage 2 course (visible: picker order, start-up, daily goal, 23 units under Year 3, Years 3–4 and Year 4 topics, practice, multiple choice, hint, Summary, gallery)', [PY, 's2_ui.py', url, shots]),
         ('Browser: Stage 3 course (visible: picker of 4 youngest first at 320 px, start-up, daily goal; 24 units under Year 5, Years 5–6 and Year 6 topics, practice, multiple choice, typed forms, hint, Summary, figures, gallery)', [PY, 's3_ui.py', url, shots]),
-        ('Browser: OC mock test (s3, fake clock, 320 and 390 px, light and dark: start, timed and untimed, grid and flags, reload and resume, 5-minute warning, auto-submit, blank warning, discard, blocks, review, Parent view list)', [PY, 'mock_4a_ui.py', url, os.path.join(OUT, 'mock-4a')]),
-        ('Browser: every table figure (Year 9, s4, s2, s3, fixtures) fits its figure box at 320 px with 4 px to spare, light and dark, in the page font and in DejaVu Sans', [PY, 'table_fit_ui.py', url]),
+        ('Browser: OC mock test (s3, fake clock, 320 and 390 px, light and dark: start, timed and untimed, grid and flags, reload and resume, 5-minute warning, auto-submit, blank warning, discard, blocks, review, Parent view list; a paper with OC bank questions and its review)', [PY, 'mock_4a_ui.py', url, os.path.join(OUT, 'mock-4a')]),
+        ('Browser: every table figure (Year 9, s4, s2, s3, OC bank, fixtures) fits its figure box at 320 px with 4 px to spare, light and dark, in the page font and in DejaVu Sans', [PY, 'table_fit_ui.py', url]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 

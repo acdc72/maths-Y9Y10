@@ -8,7 +8,7 @@ in `COURSES` (s3, Years 5–6). Year 9, s2 and s4 are unchanged. No course conte
 
 | Topic | Decision |
 |---|---|
-| Sources | 4a: every question comes from s3 L3 (144 questions, all multiple choice). The mix is one object, `MOCK_BLUEPRINT`, so Phase 4b can add a second source ("oc", 20 of 35) without engine changes. |
+| Sources | 4a: every question comes from s3 L3 (144 questions, all multiple choice). The mix is one object, `MOCK_BLUEPRINT`, so Phase 4b can add a second source ("oc", 20 of 35) without engine changes. From Phase 4b-1 (section 9): oc 7 + s3 L3 28. |
 | Timer | Chosen for each attempt: "Timed (40 min)" or "Untimed". Timed uses the wall clock (an end time), as the ability test does. |
 | Review | Only the wrong and unanswered questions, after the paper is submitted. No comparison with past attempts on the student's screen. |
 | When | Any time; no waiting period between attempts. |
@@ -17,6 +17,8 @@ in `COURSES` (s3, Years 5–6). Year 9, s2 and s4 are unchanged. No course conte
 | Storage | Option A: a new course field `mockTests` in `users/{uid}/courses/s3`, saved like `abilityTests` (section 4). |
 
 ## 2. The paper (`MOCK_BLUEPRINT`, `mkBuild` in `index.html`)
+
+Phase 4a (one source; Phase 4b-1 changed `sources`, section 9):
 
 ```
 {total: 35, minutes: 40, warnMinutes: 5, unitCap: 2, keyMin: 5, keyMax: 9, noRepeatPapers: 2,
@@ -167,3 +169,48 @@ Each finished attempt, oldest first:
   dark, with screenshots in `tests/output/mock-4a/`.
 - `tests/parent_xss.test.js` and `tests/parent_xss_ui.py`: a payload in every `mockTests` field of the student's s3
   course document. The parent's s3 view adds no element, runs no script, and shows only the valid attempts.
+
+## 9. Phase 4b-1: the OC-style bank as a second source
+
+Branch `feature/oc-bank-4b1`. The OC-style question bank, batch 1 (50 questions, `content/oc.js`, written only by
+`python tests/sympy_oc_bank.py --write`; every question in `docs/oc-questions-review.md`), is the paper's second source.
+The engine (`mkSelect`, `mkArrange`, `mkBuild`) is unchanged; only `MOCK_BLUEPRINT.sources`, `MOCK_SOURCES` and the
+question lookup changed.
+
+```
+sources: [{id: 'oc', level: 'OC', n: 7, strands: {'Number and algebra': 4, 'Measurement and space': 2,
+                                                  'Statistics and probability': 1}},
+          {id: 'course', level: 'L3', n: 28, strands: {'Number and algebra': 13, 'Measurement and space': 12,
+                                                       'Statistics and probability': 3}}]
+```
+
+- **Totals stay** Number and algebra 17, Measurement and space 14, Statistics and probability 4 (35).
+- **The oc "unit" is the topic** (`oc:<topic>`, never equal to an s3 unit number). The unit cap of 2 and the
+  no-neighbours rule apply to s3 units and oc topics alike; no-repeat over the last 2 papers covers both sources; the
+  key spread (each letter 5–9 times) is over the whole paper, and its swaps stay within one source and strand.
+- **oc is not a course.** It has no picker entry, home page, Practice, Review mistakes, daily goal or gallery. The bank
+  is `OC_BANK` in `index.html` (`content/oc.js?v=<version>`, the first 10 hex of the file's sha256, written by the
+  generator). IDs are `"oc-" + hashId("oc|" + (idq or q))`, the same `idq` rule as the courses.
+- **Loaded only when needed:** the s3 home does not load it. The first tap on Timed or Untimed loads it (once), then
+  builds the paper; if it cannot load, the student sees "Could not load the test questions. Check your connection and
+  try again." and no paper starts. A paper or review with oc questions on a fresh page (resume, the result, "See the
+  review", the time running out while away) loads it first. An old all-s3 attempt (Phase 4a) never loads it.
+- **Review:** an oc question shows the same as an s3 question: the question, its figure, the options, the answer
+  given, the key, the hint and the strategy. The `mockTests` shape is unchanged (qids may start with `oc-`); a qid that
+  is in neither the bank nor s3 still says "no longer in the course" and is never counted right.
+
+**Later mixes (planned, not built):**
+
+| After | oc | s3 L3 | Total |
+|---|---|---|---|
+| 4b-1 (this phase) | 7 (4 / 2 / 1) | 28 (13 / 12 / 3) | 35 (17 / 14 / 4) |
+| 4b-2 | 14 (7 / 5 / 2) | 21 (10 / 9 / 2) | 35 (17 / 14 / 4) |
+| 4b-3 | 20 (10 / 7 / 3) | 15 (7 / 7 / 1) | 35 (17 / 14 / 4) |
+
+(Number and algebra / Measurement and space / Statistics and probability.) Each later batch changes only the counts in
+`MOCK_BLUEPRINT.sources` and adds questions to `content/oc.js`.
+
+**Tests (Phase 4b-1):** `tests/oc-bank.test.js` (the bank, its isolation, 1000 papers from both sources, reviews, old
+attempts), `tests/sympy_oc_bank.py` (every answer and option), `tests/mock-4a.test.js` (now per source),
+`tests/mock_4a_ui.py` (a paper with oc questions and its review at 320 and 390 px), and the figure suites, which
+include every oc figure (docs/oc-questions-review.md).

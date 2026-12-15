@@ -38,6 +38,12 @@ argv = [a for i, a in enumerate(sys.argv) if a != '--font' and (i == 0 or sys.ar
 url = argv[1] if len(argv) > 1 else 'http://localhost:8000/'
 base = url.split('?')[0]
 res = []
+# Phase 4b-1: the OC bank (content/oc.js) is not a course; its figures are checked through a TEST-ONLY course 'fxoc' that
+# this test makes from the loaded bank (the same route as the fixture courses; index.html never shows the bank outside the
+# OC mock test). False on a page without the bank (main before Phase 4b-1).
+FXOC = """()=>typeof loadOcBank!=='function'?false:loadOcBank().then(()=>{COURSES.some(c=>c.id==='fxoc')||COURSES.push({id:'fxoc',title:'Fixture OC bank',
+  navTitle:'Fixture',short:'Fixture',ready:true,loaded:true,file:'',version:'test',unitWord:'units',keypad:false,pick:{OC:50},levelNames:{OC:'OC-style'},
+  units:[{id:1,num:'OC bank',title:'OC bank (test only)',strand:'Number and algebra',concepts:[],questionPool:OC_BANK.questions.map(q=>Object.assign({},q,{ch:1}))}]});return true;})"""
 def ok(c, m):
     res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + m)
 
@@ -450,6 +456,21 @@ def course_checks(pg, tag=''):
         pg.evaluate(f"courseById('s3').ready={'true' if s3was else 'false'}"); back_to_y9(pg)
     else:
         okt(True, 'Stage 3: this page has no s3 course yet (main before Phase 3b-1): nothing to check')
+
+    # Phase 4b-1: every figure of the OC bank (content/oc.js, used only by the OC mock test), as the test-only course fxoc,
+    # under the Stage 3 label rules (overlaps, lines through labels, ownership) and the wide-font checks.
+    if pg.evaluate(FXOC):
+        pg.evaluate("switchCourse('fxoc')"); pg.wait_for_function("ACTIVE.id==='fxoc'", timeout=10000); pg.evaluate('renderGallery()'); pg.wait_for_timeout(400)
+        n_oc = pg.evaluate("CHAPTERS.flatMap(u=>u.questionPool).filter(q=>q.fig&&!/<table/.test(renderFig(q.fig))).length")
+        moc = [f for f in pg.evaluate(MEASURE_S3) if f['id'].startswith('oc-')]; ooc = [f for f in pg.evaluate(OWN) if f['id'].startswith('oc-')]
+        badoc = [(f['id'], m) for f in moc + ooc for m in f['bad']]
+        for i, m in badoc: print(f'  {i}: {m}')
+        okt(n_oc >= 10 and len(moc) == n_oc and len(ooc) == n_oc and not badoc,
+           f'OC bank: every SVG figure ({len(moc)} of {n_oc}, {sum(f["n"] for f in moc)} labels) has no label on another label, a line, a tick, a dot or the axis' + (f' — {len(badoc)} problems' if badoc else ''))
+        MEAS['oc' + tag] = geo_checks(pg, 'oc-', okt, 'OC bank')
+        back_to_y9(pg)
+    else:
+        okt(True, 'OC bank: this page has no OC bank yet (main before Phase 4b-1): nothing to check')
 
 def back_to_y9(pg):
     pg.evaluate("switchCourse('y9')"); pg.wait_for_function("ACTIVE.id==='y9'", timeout=10000)

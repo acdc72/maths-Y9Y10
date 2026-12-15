@@ -1,7 +1,8 @@
-// Phase 4a: the OC mock test engine (docs/mock-test-4a.md), as the app sees it with a mocked page (signed out). Checks:
-//  1. 1000 seeded papers from s3 L3: 35 different questions, strands Number and algebra 17, Measurement and space 14,
-//     Statistics and probability 4; at most 2 from one unit; no two of one unit next to each other; each letter the key
-//     5-9 times; nothing relaxed;
+// Phase 4a: the OC mock test engine (docs/mock-test-4a.md), as the app sees it with a mocked page (signed out). Phase 4b-1:
+// the paper has two sources, the OC bank (content/oc.js, 7 questions: 4 / 2 / 1) and s3 L3 (28: 13 / 12 / 3). Checks:
+//  1. 1000 seeded papers: 35 different questions, each source's count per strand, strands Number and algebra 17,
+//     Measurement and space 14, Statistics and probability 4 in all; at most 2 from one s3 unit or one oc topic; no two of
+//     one unit or topic next to each other; each letter the key 5-9 times; nothing relaxed;
 //  2. no-repeat: a paper shares no question with the last 2 papers (finished, or discarded after the start);
 //  3. relax order when the pool is forced small: no-repeat first, then adjacency; strand counts, the unit cap and the key
 //     spread never (no paper then);
@@ -32,13 +33,13 @@ function boot(src, store = {}) {
   const el = id => raw[id] || (raw[id] = { id, style: {}, textContent: "", innerHTML: "", value: "", className: "", classList: cl(), append() {}, appendChild() {}, querySelectorAll: () => [], setAttribute() {}, remove() {}, focus() {} });
   const document = { getElementById: el, querySelector: () => ({ style: {}, classList: cl() }), querySelectorAll: () => [], addEventListener() {},
     createElement: t => ({ tag: t, style: {}, className: "", textContent: "", innerHTML: "", append() {}, classList: cl(), appendChild() {}, setAttribute() {}, remove() {} }),
-    head: { appendChild(s) { realTimeout(() => { const f = String(s.src).split("?")[0]; if (fs.existsSync(path.join(ROOT, f))) new Function("registerCourseContent", fs.readFileSync(path.join(ROOT, f), "utf8"))(A.registerCourseContent); s.onload && s.onload(); }, 0); } },
+    head: { appendChild(s) { realTimeout(() => { const f = String(s.src).split("?")[0]; if (fs.existsSync(path.join(ROOT, f))) new Function("registerCourseContent", "registerMockBank", fs.readFileSync(path.join(ROOT, f), "utf8"))(A.registerCourseContent, A.registerMockBank || (() => {})); s.onload && s.onload(); }, 0); } },
     body: { appendChild() {}, classList: cl() } };
   const D = function (...a) { return a.length ? new Date(...a) : new Date(NOW); }; D.now = () => NOW; D.parse = Date.parse; D.UTC = Date.UTC; D.prototype = Date.prototype;
   const toasts = [];
   A = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", "setTimeout", "setInterval", "clearInterval", "Date", src +
     `;showToast=t=>globalThis.__toasts.push(t);return {openChapter,openReview,renderGallery,openMe,get galleryMode(){return galleryMode},COURSES,COURSE_FIELDS,accountData,courseDocData,courseById,switchCourse,useCourse,registerCourseContent,renderHome,goHome,openParent,renderParentNow,mergeData,normData,snapshot,readLocal,cleanStudent,parentStats,saveProgress,
-      MOCK_BLUEPRINT,MOCK_SOURCES,mkPool,mkBuild,mkRng,mkScore,cleanMock,mergeMock,mkStart,mkChoose,mkFlag,mkGo,mkSubmitAsk,mkFinish,mkTick,mkCurrent,mkRecent,mkDiscard,mkDiscardAsk,mkResume,mkHomeHtml,mkParentHtml,mkResult,mkOnReturn,mkBusy,
+      MOCK_BLUEPRINT,MOCK_SOURCES,mkPool,registerMockBank:typeof registerMockBank==='function'?registerMockBank:null,loadOcBank:typeof loadOcBank==='function'?loadOcBank:null,mkQ:typeof mkQ==='function'?mkQ:(id=>QBYID.get(id)),get OC_BANK(){return typeof OC_BANK==='undefined'?null:OC_BANK},mkBuild,mkRng,mkScore,cleanMock,mergeMock,mkStart,mkChoose,mkFlag,mkGo,mkSubmitAsk,mkFinish,mkTick,mkCurrent,mkRecent,mkDiscard,mkDiscardAsk,mkResume,mkHomeHtml,mkParentHtml,mkResult,mkOnReturn,mkBusy,
       get mkRun(){return mkRun},set mkRun(v){mkRun=v},get mockTests(){return mockTests},set mockTests(v){mockTests=v},get ACTIVE(){return ACTIVE},get CHAPTERS(){return CHAPTERS},get QBYID(){return QBYID},get CHBYID(){return CHBYID},
       get history(){return history},get mistakes(){return mistakes},get chapterScores(){return chapterScores},get progress(){return progress},get goalByDay(){return goalByDay},set parentStudents(v){parentStudents=v}};`)(
     document, { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } }, undefined, { scrollTo() {}, addEventListener() {} }, { onLine: true },
@@ -46,15 +47,20 @@ function boot(src, store = {}) {
   globalThis.__toasts = toasts;
   return { A, el, store, toasts };
 }
-async function bootS3(src = CODE, store = {}) { const b = boot(src, store); b.A.renderHome(); const r = await b.A.switchCourse("s3"); await wait(5); return Object.assign(b, { switched: r }); }
+// s3, with the OC bank loaded (Phase 4b-1: the app loads it when a paper is built or reviewed; tests/oc-bank.test.js checks that path)
+async function bootS3(src = CODE, store = {}) { const b = boot(src, store); b.A.renderHome(); const r = await b.A.switchCourse("s3"); await wait(5); if (b.A.loadOcBank) await b.A.loadOcBank(); await wait(2); return Object.assign(b, { switched: r }); }
 
 // ---- the rules, checked on one paper (spec numbers, not the page's)
 const SPEC = { "Number and algebra": 17, "Measurement and space": 14, "Statistics and probability": 4 };
+const SRC = { oc: { "Number and algebra": 4, "Measurement and space": 2, "Statistics and probability": 1 }, course: { "Number and algebra": 13, "Measurement and space": 12, "Statistics and probability": 3 } };
+const isOc = id => /^oc-/.test(id);
 function rules(A, paper, recent = new Set()) {
-  const q = paper.qids.map(id => A.QBYID.get(id)), unit = q.map(x => x && x.ch), strand = q.map(x => x && A.CHBYID.get(x.ch).strand), bad = [];
+  const q = paper.qids.map(id => A.mkQ(id)), unit = q.map((x, i) => x && (isOc(paper.qids[i]) ? "oc:" + x.topic : x.ch)), strand = q.map((x, i) => x && (isOc(paper.qids[i]) ? x.strand : A.CHBYID.get(x.ch).strand)), bad = [];
   if (paper.qids.length !== 35 || new Set(paper.qids).size !== 35) bad.push("count");
-  if (!q.every(x => x && x.s === "L3" && Array.isArray(x.mc) && /^[A-E]$/.test(x.a))) bad.push("source");
+  if (!q.every((x, i) => x && x.s === (isOc(paper.qids[i]) ? "OC" : "L3") && Array.isArray(x.mc) && /^[A-E]$/.test(x.a))) bad.push("source");
   const sc = {}; strand.forEach(s => sc[s] = (sc[s] || 0) + 1); if (JSON.stringify(Object.keys(SPEC).map(k => sc[k] || 0)) !== JSON.stringify(Object.values(SPEC)) || Object.keys(sc).length !== 3) bad.push("strands");
+  for (const [src, want] of Object.entries(SRC)) { const c = {}; strand.forEach((s, i) => { if (isOc(paper.qids[i]) === (src === "oc")) c[s] = (c[s] || 0) + 1; });
+    if (JSON.stringify(Object.keys(want).map(k => c[k] || 0)) !== JSON.stringify(Object.values(want))) { bad.push("strands"); break; } }
   const uc = {}; unit.forEach(u => uc[u] = (uc[u] || 0) + 1); if (Object.values(uc).some(n => n > 2)) bad.push("cap");
   if (unit.some((u, i) => i && unit[i - 1] === u)) bad.push("adjacency");
   const kc = { A: 0, B: 0, C: 0, D: 0, E: 0 }; q.forEach(x => x && kc[x.a]++); if (Object.values(kc).some(n => n < 5 || n > 9)) bad.push("keys");
@@ -71,10 +77,12 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
 (async () => {
   const { A, el, store } = await bootS3();
   ok(A.ACTIVE.id === "s3" && A.ACTIVE.mock === true && A.COURSES.filter(c => c.mock).map(c => c.id).join() === "s3", "registry: mock: true on s3 only (y9, s2, s4 have no mock test)");
-  const pool = A.mkPool();
-  ok(pool.length === 144 && pool.every(x => A.QBYID.get(x.id).s === "L3" && x.key === A.QBYID.get(x.id).a), `the 4a pool: every s3 L3 question (${pool.length}), key = its answer letter`);
-  ok(JSON.stringify(A.MOCK_BLUEPRINT.sources.map(s => [s.id, s.n, s.strands])) === JSON.stringify([["course", 35, SPEC]]) && A.MOCK_BLUEPRINT.total === 35 && A.MOCK_BLUEPRINT.unitCap === 2 && A.MOCK_BLUEPRINT.keyMin === 5 && A.MOCK_BLUEPRINT.keyMax === 9 && A.MOCK_BLUEPRINT.noRepeatPapers === 2 && A.MOCK_BLUEPRINT.minutes === 40,
-    "MOCK_BLUEPRINT: one source (s3 L3) 35 = 17 + 14 + 4, unit cap 2, keys 5-9, no repeat over 2 papers, 40 minutes");
+  const pool = A.mkPool(), poolC = pool.filter(x => x.src === "course"), poolO = pool.filter(x => x.src === "oc");
+  ok(poolC.length === 144 && poolC.every(x => A.QBYID.get(x.id).s === "L3" && x.key === A.QBYID.get(x.id).a), `the pool: every s3 L3 question (${poolC.length}), key = its answer letter`);
+  ok(poolO.length === A.OC_BANK.questions.length && poolO.length >= 50 && poolO.every(x => isOc(x.id) && x.unit === "oc:" + A.mkQ(x.id).topic && x.strand === A.mkQ(x.id).strand && x.key === A.mkQ(x.id).a) && pool.length === poolC.length + poolO.length,
+    `the pool: every OC bank question (${poolO.length}), its topic as the unit, key = its answer letter`);
+  ok(JSON.stringify(A.MOCK_BLUEPRINT.sources.map(s => [s.id, s.n, s.strands])) === JSON.stringify([["oc", 7, SRC.oc], ["course", 28, SRC.course]]) && A.MOCK_BLUEPRINT.total === 35 && A.MOCK_BLUEPRINT.unitCap === 2 && A.MOCK_BLUEPRINT.keyMin === 5 && A.MOCK_BLUEPRINT.keyMax === 9 && A.MOCK_BLUEPRINT.noRepeatPapers === 2 && A.MOCK_BLUEPRINT.minutes === 40,
+    "MOCK_BLUEPRINT: oc 7 (4 + 2 + 1) and s3 L3 28 (13 + 12 + 3), 35 in all, unit cap 2, keys 5-9, no repeat over 2 papers, 40 minutes");
   ok(JSON.stringify(A.MOCK_BLUEPRINT.relaxOrder) === '["no-repeat","adjacency"]', "relax order: no-repeat, then adjacency");
 
   // 1. 1000 seeded papers
@@ -89,15 +97,16 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
   ok(seqRepeat(A, 300) === 0, "300 papers in a row: each shares no question with the 2 before it, every other rule met");
 
   // 3. relax order with a forced small pool
-  const SP = "Statistics and probability", sp = pool.filter(x => x.strand === SP), spUnits = [...new Set(sp.map(x => x.unit))];
+  const SP = "Statistics and probability", sp = pool.filter(x => x.strand === SP && x.src === "course"), spUnits = [...new Set(sp.map(x => x.unit))];
   {
-    // every S&P question but one per unit was in the last papers: 4 are needed, 2 are fresh -> no-repeat must relax
-    const keep = spUnits.map(u => sp.find(x => x.unit === u).id), recent = new Set(sp.filter(x => !keep.includes(x.id)).map(x => x.id));
+    // every s3 S&P question but one per unit was in the last papers: 3 are needed, 2 are fresh -> no-repeat must relax (the oc
+    // S&P place still has fresh questions)
+    const keep = spUnits.map(u => sp.find(x => x.unit === u).id), recent = new Set(sp.filter(x => !keep.includes(x.id)).map(x => x.id)), need = SRC.course[SP] - keep.length;
     let good = 0, n = 60;
     for (let s = 1; s <= n; s++) { const p = A.mkBuild(A.MOCK_BLUEPRINT, pool, recent, s), b = p ? rules(A, p, recent) : ["none"];
       const reused = p ? p.qids.filter(id => recent.has(id)).length : -1;
-      if (p && JSON.stringify(p.relaxed) === '["no-repeat"]' && JSON.stringify(b) === '["no-repeat"]' && reused === 2 && keep.every(id => p.qids.includes(id))) good++; }
-    ok(good === n, `forced: 2 fresh S&P questions for 4 places -> no-repeat relaxed (recorded), only 2 reused, every fresh one used, adjacency, strands, cap and keys kept (${good}/${n})`);
+      if (p && JSON.stringify(p.relaxed) === '["no-repeat"]' && JSON.stringify(b) === '["no-repeat"]' && reused === need && keep.every(id => p.qids.includes(id))) good++; }
+    ok(need >= 1 && good === n, `forced: ${keep.length} fresh s3 S&P questions for ${SRC.course[SP]} places -> no-repeat relaxed (recorded), only ${need} reused, every fresh one used, adjacency, strands, cap and keys kept (${good}/${n})`);
   }
   {
     // a tiny blueprint: 2 questions, only one unit -> adjacency must relax; with both recent, no-repeat too, in that order
@@ -115,7 +124,7 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
 
   // 5. scoring
   {
-    const ids = p1.qids, key = id => A.QBYID.get(id).a, wrong = L => "ABCDE"[("ABCDE".indexOf(L) + 1) % 5];
+    const ids = p1.qids, key = id => A.mkQ(id).a, wrong = L => "ABCDE"[("ABCDE".indexOf(L) + 1) % 5];
     ok(A.mkScore(ids, ids.map(key)) === 35 && A.mkScore(ids, ids.map(() => "")) === 0 && A.mkScore(ids, ids.map(id => wrong(key(id)))) === 0, "score: all right 35, all blank 0, all wrong 0");
     const ans = ids.map((id, i) => i % 3 === 0 ? key(id) : i % 3 === 1 ? "" : wrong(key(id)));
     ok(A.mkScore(ids, ans) === 12, "score: 12 right, 12 blank, 11 wrong -> 12 / 35 (a blank is wrong, no penalty)");
@@ -130,9 +139,9 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
     const R = A.mkRun, saved = () => JSON.parse(store["mockRun:s3:local"] || "null");
     ok(saved() && saved().qids.join() === R.qids.join() && saved().mode === "timed" && saved().endsAt === R.endsAt && saved().i === 0, "the paper in progress is saved on the device (mockRun:s3:local): paper, mode, end time, place");
     ok(rules(A, R).length === 0, "the app's paper meets every rule");
-    const tv = () => el("testView").innerHTML, q0 = A.QBYID.get(R.qids[0]);
+    const tv = () => el("testView").innerHTML, q0 = A.mkQ(R.qids[0]);
     ok(/Question 1 of 35/.test(tv()) && /id="mkTimer"/.test(tv()) && /Time left/.test(tv()) && (tv().match(/class="mc-btn mk-opt/g) || []).length === 5 && (tv().match(/class="mk-cell/g) || []).length === 35, "test screen: question 1 of 35, the countdown, 5 options, the 35-box grid");
-    const leak = R.qids.every(id => { const q = A.QBYID.get(id); return !q.h || !tv().includes(q.h.slice(0, 30)); }) && !/Strategy:|q-hint|sym-bar|sym-tip|Not quite|✅|❌/.test(tv());
+    const leak = R.qids.every(id => { const q = A.mkQ(id); return !q.h || !tv().includes(q.h.slice(0, 30)); }) && !/Strategy:|q-hint|sym-bar|sym-tip|Not quite|✅|❌/.test(tv());
     ok(leak, "test screen: no hint, no strategy, no keypad or Tip line, no right/wrong mark");
     ok(q0.mc.every((o, k) => tv().indexOf('data-l="' + "ABCDE"[k] + '"') >= 0) && tv().indexOf('id="mk_A"') < tv().indexOf('id="mk_E"'), "options in their stored order A–E");
     A.mkChoose("C"); ok(A.mkRun.answers[0] === "C" && saved().answers[0] === "C" && /id="mk_C"[^>]*aria-pressed="true"/.test(tv()), "choosing C: selected and saved");
@@ -153,14 +162,14 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
     B.A.mkResume(); ok(/Question 1 of 35/.test(B.el("testView").innerHTML) && /30:00/.test(B.el("testView").innerHTML), "resume: back at the saved question with the time left");
     // 5-minute warning and auto-submit at 0
     NOW += 25 * 60000 + 1000; B.A.mkTick(); ok(/5 minutes left/.test(B.el("mkNote").textContent) && globalThis.__toasts.some(t => /5 minutes left/.test(t)), "5 minutes left: the warning");
-    B.A.mkChoose("A"); B.A.mkGo(1); B.A.mkChoose(B.A.QBYID.get(B.A.mkRun.qids[1]).a);
+    B.A.mkChoose("A"); B.A.mkGo(1); B.A.mkChoose(B.A.mkQ(B.A.mkRun.qids[1]).a);
     NOW += 5 * 60000; B.A.mkTick();
     const t1 = B.A.mockTests[B.A.mockTests.length - 1];
     ok(!B.A.mkRun && !B.store["mockRun:s3:local"] && t1 && t1.autoSubmitted && t1.secondsUsed === 2400 && t1.finishedAt === R.endsAt && /id="mkResult"/.test(B.el("testView").innerHTML), "at 0 the paper is submitted: the saved answers, 40:00 used, finished at the end time, the result shown");
-    const k0 = B.A.QBYID.get(t1.qids[0]).a;
+    const k0 = B.A.mkQ(t1.qids[0]).a;
     ok(t1.answers[0] === "A" && t1.score === (k0 === "A" ? 1 : 0) + 1 && t1.flagsCount === 1 && t1.qids.join() === R.qids.join() && t1.mode === "timed", "the attempt: answers, score (blanks wrong), flags count, the exact paper");
     const rv = B.el("testView").innerHTML, idx = [...rv.matchAll(/class="mk-rev" data-i="(\d+)"/g)].map(m => +m[1]);
-    const want = t1.qids.map((id, i) => i).filter(i => t1.answers[i] !== B.A.QBYID.get(t1.qids[i]).a);
+    const want = t1.qids.map((id, i) => i).filter(i => t1.answers[i] !== B.A.mkQ(t1.qids[i]).a);
     ok(JSON.stringify(idx) === JSON.stringify(want) && idx.length === 34 - (k0 === "A" ? 1 : 0), "review: only the wrong and unanswered questions, in paper order");
     ok(/Not answered/.test(rv) && /Correct answer: <b>/.test(rv) && /mk-hint/.test(rv) && /Strategy:/.test(rv) && /Your answer: <b>/.test(rv), "review: your choice or Not answered, the correct letter and option, the hint and the strategy");
     ok(JSON.stringify({ h: B.A.history, m: B.A.mistakes, s: B.A.chapterScores, p: B.A.progress, g: B.A.goalByDay }) === JSON.stringify(before), "the test changes nothing in Today, the goal, Review mistakes, scores or Mark Done");
@@ -260,7 +269,7 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
   await fault("no unit cap", "if((per[x.unit]||0)>=bp.unitCap)continue;", "", A => bad(A, "cap"));
   await fault("no adjacency order", "const a=mkArrange(s,rnd);", "const a=mkShuffle(s,rnd);", A => bad(A, "adjacency"));
   await fault("no key spread", "if(!over.length&&!under.length)return out;", "return out;", A => bad(A, "keys"));
-  await fault("wrong strand counts", "'Measurement and space':14,'Statistics and probability':4", "'Measurement and space':15,'Statistics and probability':3", A => bad(A, "strands", 20));
+  await fault("wrong strand counts", "'Measurement and space':12,'Statistics and probability':3}", "'Measurement and space':13,'Statistics and probability':2}", A => bad(A, "strands", 20));
   await fault("recent papers ignored", "ok=x=>reuse||!recent.has(x.id)", "ok=x=>true", A => seqRepeat(A, 60) > 0);
   await fault("not seeded", "const rnd=mkRng(seed);", "const rnd=Math.random;", A => JSON.stringify(A.mkBuild(A.MOCK_BLUEPRINT, A.mkPool(), new Set(), 42)) !== JSON.stringify(A.mkBuild(A.MOCK_BLUEPRINT, A.mkPool(), new Set(), 42)));
   await fault("adjacency relaxed before no-repeat", "for(const reuse of [false,true])", "for(const reuse of [false])", A => {
