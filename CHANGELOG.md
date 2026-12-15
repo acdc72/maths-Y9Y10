@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 4b-3: OC-style question bank, batch 3 (the last 50, 150 in all) — branch `feature/oc-bank-4b3`
+## 2026-12-16 — Phase 4b-3: OC-style question bank, batch 3 (the last 50, 150 in all) — PR #45, branch `feature/oc-bank-4b3`
 
 - **Batch 3** (50 new questions in `content/oc.js`, written only by `python tests/sympy_oc_bank.py --write`; every
   question, option, why note, hint, figure and "differs from batches 1 and 2 because …" note in
