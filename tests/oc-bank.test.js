@@ -2,13 +2,13 @@
 // test (docs/mock-test-4a.md), as the app sees it with a mocked page (signed out). Checks:
 //  1. content/oc.js: the schema of every question (q, 5 different options, key A-E, hint ending "So the answer is X: <option>.",
 //     strategy, figure of an existing type, strand, topic, type; no why notes in the app), the mix of each batch of 50 (batch 1
-//     = the first 50, batch 2 the next 50: strands 25 / 17 / 8, types, at most 8 of a topic, keys 8-12; batch 2 at least 4 new
-//     topics) and of the bank (at most 14 of a topic), IDs unique and "oc-" + hashId("oc|" + (idq or q)), the same IDs as the
+//     = the first 50, batch 2 the next 50, batch 3 the last 50: strands 25 / 17 / 8, types, at most 8 of a topic, keys 8-12; batch 2 at least 4 new (batch 3 at least 3)
+//     topics) and of the bank (at most 20 of a topic), IDs unique and "oc-" + hashId("oc|" + (idq or q)), the same IDs as the
 //     review doc, every question of the base ref (OC_BASE_REF, default origin/main) byte-identical and in its place, the version;
 //  2. oc is not a course: not in COURSES or the picker, and no oc question, hint or figure in any course's units, home,
 //     Practice, Review mistakes (even with an oc ID planted in the mistakes book), Today or the gallery; the bank is not
 //     loaded on the s3 home, only when a paper is built (and when a paper with oc questions is reviewed);
-//  3. 1000 seeded papers with MOCK_BLUEPRINT (4b-2: oc 14 = 7 / 5 / 2 + s3 L3 21 = 10 / 9 / 2), unit cap 2 for s3 units and oc
+//  3. 1000 seeded papers with MOCK_BLUEPRINT (4b-3: oc 20 = 10 / 7 / 3 + s3 L3 15 = 7 / 7 / 1), unit cap 2 for s3 units and oc
 //     topics, no neighbours of one unit or topic, keys 5-9, nothing relaxed; no-repeat over 2 papers covers both sources;
 //  4. reviews: an oc question shows its question, figure, options, the answer given, the key, the hint and the strategy; an
 //     old all-s3 attempt still cleans and reviews (without loading the bank); an oc ID no longer in the bank says so;
@@ -42,7 +42,7 @@ function boot(src, store = {}, files = {}) {
   const D = function (...a) { return a.length ? new Date(...a) : new Date(NOW); }; D.now = () => NOW; D.parse = Date.parse; D.UTC = Date.UTC; D.prototype = Date.prototype;
   globalThis.__toasts = [];
   A = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", "setTimeout", "setInterval", "clearInterval", "Date", src +
-    `;showToast=t=>globalThis.__toasts.push(t);return {COURSES,readyCourses,coursePickHtml,courseById,switchCourse,registerCourseContent,registerMockBank,loadOcBank,OC_BANK,hashId,renderHome,goHome,openChapter,openReview,renderGallery,openMe,renderToday,
+    `;showToast=t=>globalThis.__toasts.push(t);return {COURSES,readyCourses,coursePickHtml,courseById,switchCourse,registerCourseContent,registerMockBank,loadOcBank,OC_BANK,hashId,renderFig,renderHome,goHome,openChapter,openReview,renderGallery,openMe,renderToday,
       MOCK_BLUEPRINT,mkPool,mkBuild,mkQ,mkStart,mkChoose,mkGo,mkFinish,mkResult,mkCurrent,mkTick,cleanMock,mkScore,
       get mkRun(){return mkRun},get mockTests(){return mockTests},set mockTests(v){mockTests=v},set mistakes(v){mistakes=v},get mistakes(){return mistakes},get history(){return history},get goalByDay(){return goalByDay},
       get ACTIVE(){return ACTIVE},get CHAPTERS(){return CHAPTERS},get QBYID(){return QBYID},get CHBYID(){return CHBYID},get currentQuestions(){return currentQuestions},get galleryMode(){return galleryMode}};`)(
@@ -58,10 +58,11 @@ let BANKX = null; new Function("registerCourseContent", "registerMockBank", OC_T
 const QS = BANKX ? BANKX.questions : [];
 const STRANDS = { "Number and algebra": 25, "Measurement and space": 17, "Statistics and probability": 8 }, TYPES = ["word", "pattern", "spatial", "data"];
 const FIG_TYPES = new Set(["squares", "cubes", "net", "column", "picture", "dotplot", "freqtable", "twoway", "venn", "sector", "polygon", "numberline", "gridmap", "clock", "fraction", "angpoint", "rectilinear", "ruler", "jug", "dial", "timeline", "line", "grid"]);
-const NB = 2;   // batches of 50 (Phase 4b-2)
+const NB = 3;   // batches of 50 (Phase 4b-3)
+const NEW_MIN = [0, 4, 3];   // topics no earlier batch has: batch 2 at least 4, batch 3 at least 3
 // the mix this phase sets (docs/mock-test-4a.md 9): the app's MOCK_BLUEPRINT must be exactly this
-const WANT = { oc: { "Number and algebra": 7, "Measurement and space": 5, "Statistics and probability": 2 }, course: { "Number and algebra": 10, "Measurement and space": 9, "Statistics and probability": 2 } };
-const OC_N = 14;
+const WANT = { oc: { "Number and algebra": 10, "Measurement and space": 7, "Statistics and probability": 3 }, course: { "Number and algebra": 7, "Measurement and space": 7, "Statistics and probability": 1 } };
+const OC_N = 20;
 const KEYS = new Set(["s", "q", "mc", "a", "h", "strategy", "fig", "strand", "topic", "type", "idq"]);
 function schemaBad(qs) {
   const bad = [];
@@ -88,12 +89,15 @@ function schemaBad(qs) {
   for (let b = 0; b < NB; b++) {
     const qs = QS.slice(50 * b, 50 * b + 50), sc = cnt(qs, q => q.strand), tc = cnt(qs, q => q.type), tp = cnt(qs, q => q.topic), kc = cnt(qs, q => q.a);
     const earlier = new Set(QS.slice(0, 50 * b).map(q => q.topic)), fresh = Object.keys(tp).filter(t => !earlier.has(t));
-    ok(JSON.stringify(Object.keys(STRANDS).map(k => sc[k])) === JSON.stringify(Object.values(STRANDS)) && TYPES.every(t => tc[t] >= 8) && (b ? fresh.length >= 4 : Object.keys(tp).length >= 8) && Math.max(...Object.values(tp)) <= 8
-      && "ABCDE".split("").every(L => kc[L] >= 8 && kc[L] <= 12), `batch ${b + 1} mix: strands 25 / 17 / 8, every type at least 8 (${JSON.stringify(tc)}), ${b ? fresh.length + " topics no earlier batch has" : Object.keys(tp).length + " topics"}, at most 8 in one, keys 8–12 each (${JSON.stringify(kc)})`);
+    ok(JSON.stringify(Object.keys(STRANDS).map(k => sc[k])) === JSON.stringify(Object.values(STRANDS)) && TYPES.every(t => tc[t] >= 8) && (b ? fresh.length >= NEW_MIN[b] : Object.keys(tp).length >= 8) && Math.max(...Object.values(tp)) <= 8
+      && "ABCDE".split("").every(L => kc[L] >= 8 && kc[L] <= 12), `batch ${b + 1} mix: strands 25 / 17 / 8, every type at least 8 (${JSON.stringify(tc)}), ${b ? fresh.length + " topics no earlier batch has (at least " + NEW_MIN[b] + ")" : Object.keys(tp).length + " topics"}, at most 8 in one, keys 8–12 each (${JSON.stringify(kc)})`);
   }
   { const tp = cnt(QS, q => q.topic), ts = {}; QS.forEach(q => (ts[q.topic] = ts[q.topic] || new Set()).add(q.strand));
-    ok(Math.max(...Object.values(tp)) <= 14 && Object.values(ts).every(x => x.size === 1), `the bank: at most 14 questions in one topic, each topic in one strand (${JSON.stringify(tp)})`); }
+    ok(Math.max(...Object.values(tp)) <= 20 && Object.values(ts).every(x => x.size === 1), `the bank: at most 20 questions in one topic, each topic in one strand (${JSON.stringify(tp)})`); }
   const b0 = boot(CODE);
+  { // Phase 4b-3: every figure is drawn (the engine returns "" for a figure it refuses, e.g. a ruler with mm marks over 14 cm)
+    const nf = QS.filter(q => q.fig), empty = nf.filter(q => !b0.A.renderFig(q.fig)).map(q => q.q.slice(0, 40));
+    ok(nf.length > 0 && !empty.length, `figures: every one of the ${nf.length} oc figures is drawn by renderFig` + (empty.length ? ` — not drawn: ${empty.slice(0, 3).join(" | ")}` : "")); }
   const ids = QS.map(q => "oc-" + b0.A.hashId("oc|" + (q.idq || q.q)));
   ok(new Set(ids).size === QS.length && ids.every(id => /^oc-[0-9a-z]{7}$/.test(id)), `IDs: ${QS.length} different oc- IDs, "oc-" + hashId("oc|" + (idq or q))`);
   const docIds = [...fs.readFileSync(path.join(ROOT, "docs", "oc-questions-review.md"), "utf8").matchAll(/^##### `(oc-[0-9a-z]{7})`/gm)].map(m => m[1]);   // question headers only (a "Replaces" note names an old ID)

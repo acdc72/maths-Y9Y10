@@ -52,8 +52,8 @@ async function bootS3(src = CODE, store = {}) { const b = boot(src, store); b.A.
 
 // ---- the rules, checked on one paper (spec numbers, not the page's)
 const SPEC = { "Number and algebra": 17, "Measurement and space": 14, "Statistics and probability": 4 };
-const SRC = { oc: { "Number and algebra": 7, "Measurement and space": 5, "Statistics and probability": 2 }, course: { "Number and algebra": 10, "Measurement and space": 9, "Statistics and probability": 2 } };
-const SRC_N = { oc: 14, course: 21 };   // Phase 4b-2 (docs/mock-test-4a.md 9)
+const SRC = { oc: { "Number and algebra": 10, "Measurement and space": 7, "Statistics and probability": 3 }, course: { "Number and algebra": 7, "Measurement and space": 7, "Statistics and probability": 1 } };
+const SRC_N = { oc: 20, course: 15 };   // Phase 4b-3 (docs/mock-test-4a.md 9)
 const isOc = id => /^oc-/.test(id);
 function rules(A, paper, recent = new Set()) {
   const q = paper.qids.map(id => A.mkQ(id)), unit = q.map((x, i) => x && (isOc(paper.qids[i]) ? "oc:" + x.topic : x.ch)), strand = q.map((x, i) => x && (isOc(paper.qids[i]) ? x.strand : A.CHBYID.get(x.ch).strand)), bad = [];
@@ -100,9 +100,9 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
   // 3. relax order with a forced small pool
   const SP = "Statistics and probability", sp = pool.filter(x => x.strand === SP && x.src === "course"), spUnits = [...new Set(sp.map(x => x.unit))];
   {
-    // every s3 S&P question but one was in the last papers: 2 are needed, 1 is fresh -> no-repeat must relax (the oc S&P
-    // places still have fresh questions)
-    const keep = [sp.find(x => x.unit === spUnits[0]).id], recent = new Set(sp.filter(x => !keep.includes(x.id)).map(x => x.id)), need = SRC.course[SP] - keep.length;
+    // every s3 S&P question but (places - 1) was in the last papers, so one place has no fresh question -> no-repeat must
+    // relax and exactly one is reused (4b-3: 1 place, no fresh one; the oc S&P places still have fresh questions)
+    const keep = spUnits.slice(0, SRC.course[SP] - 1).map(u => sp.find(x => x.unit === u).id), recent = new Set(sp.filter(x => !keep.includes(x.id)).map(x => x.id)), need = SRC.course[SP] - keep.length;
     let good = 0, n = 60;
     for (let s = 1; s <= n; s++) { const p = A.mkBuild(A.MOCK_BLUEPRINT, pool, recent, s), b = p ? rules(A, p, recent) : ["none"];
       const reused = p ? p.qids.filter(id => recent.has(id)).length : -1;
@@ -270,7 +270,7 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
   await fault("no unit cap", "if((per[x.unit]||0)>=bp.unitCap)continue;", "", A => bad(A, "cap"));
   await fault("no adjacency order", "const a=mkArrange(s,rnd);", "const a=mkShuffle(s,rnd);", A => bad(A, "adjacency"));
   await fault("no key spread", "if(!over.length&&!under.length)return out;", "return out;", A => bad(A, "keys"));
-  await fault("wrong strand counts", "'Measurement and space':9,'Statistics and probability':2}", "'Measurement and space':10,'Statistics and probability':1}", A => bad(A, "strands", 20));
+  await fault("wrong strand counts", "'Measurement and space':7,'Statistics and probability':1}", "'Measurement and space':6,'Statistics and probability':2}", A => bad(A, "strands", 20));
   await fault("recent papers ignored", "ok=x=>reuse||!recent.has(x.id)", "ok=x=>true", A => seqRepeat(A, 60) > 0);
   await fault("not seeded", "const rnd=mkRng(seed);", "const rnd=Math.random;", A => JSON.stringify(A.mkBuild(A.MOCK_BLUEPRINT, A.mkPool(), new Set(), 42)) !== JSON.stringify(A.mkBuild(A.MOCK_BLUEPRINT, A.mkPool(), new Set(), 42)));
   await fault("adjacency relaxed before no-repeat", "for(const reuse of [false,true])", "for(const reuse of [false])", A => {

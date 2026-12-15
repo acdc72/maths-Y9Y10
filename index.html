@@ -968,15 +968,15 @@ function copyParentDisputes(){const s=parentStudents[parentPick];if(s)withCourse
 // The paper's mix is MOCK_BLUEPRINT (one object): each source gives its own count per strand; the unit cap, the key spread,
 // the adjacency rule and the no-repeat rule are for the whole paper. Phase 4b-1 adds the source "oc" (the OC-style bank,
 // its topic as the unit); the engine (mkSelect, mkArrange, mkBuild) does not change. Mixes (docs/mock-test-4a.md 9): 4b-1 oc 7
-// (4/2/1) + course 28 (13/12/3); 4b-2 (this one) oc 14 (7/5/2) + course 21 (10/9/2); after 4b-3 (not built) oc 20 (10/7/3) + course 15 (7/7/1).
+// (4/2/1) + course 28 (13/12/3); 4b-2 oc 14 (7/5/2) + course 21 (10/9/2); 4b-3 (this one, the last) oc 20 (10/7/3) + course 15 (7/7/1).
 const MOCK_BLUEPRINT={total:35,minutes:40,warnMinutes:5,unitCap:2,keyMin:5,keyMax:9,noRepeatPapers:2,
-  sources:[{id:'oc',level:'OC',n:14,strands:{'Number and algebra':7,'Measurement and space':5,'Statistics and probability':2}},
-    {id:'course',level:'L3',n:21,strands:{'Number and algebra':10,'Measurement and space':9,'Statistics and probability':2}}],
+  sources:[{id:'oc',level:'OC',n:20,strands:{'Number and algebra':10,'Measurement and space':7,'Statistics and probability':3}},
+    {id:'course',level:'L3',n:15,strands:{'Number and algebra':7,'Measurement and space':7,'Statistics and probability':1}}],
   relaxOrder:['no-repeat','adjacency']};  // relaxed in this order only; strand counts, the unit cap and the key spread never
 // The OC-style question bank (Phase 4b-1, docs/oc-questions-review.md): NOT a course (no picker entry, home page, Practice,
 // Review mistakes, daily goal or gallery). Only the mock test uses it: content/oc.js is loaded only when a paper is built or
 // reviewed (?v= the first 10 hex of its sha256, written by tests/sympy_oc_bank.py --write). IDs: "oc-" + hashId("oc|" + (idq or q)).
-const OC_BANK={id:'oc',file:'content/oc.js',version:'c4f467270f',level:'OC',loaded:false,questions:[],byId:new Map()};
+const OC_BANK={id:'oc',file:'content/oc.js',version:'7e0ca32580',level:'OC',loaded:false,questions:[],byId:new Map()};
 function registerMockBank(x){if(!x||x.id!==OC_BANK.id||!Array.isArray(x.questions))return;
   x.questions.forEach(q=>{q.id=OC_BANK.id+'-'+hashId(OC_BANK.id+'|'+(q.idq||q.q));});
   Object.assign(OC_BANK,{questions:x.questions,byId:new Map(x.questions.map(q=>[q.id,q])),loaded:true});}
