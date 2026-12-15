@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 4b-1: OC-style question bank, batch 1 (50 questions) in the OC mock test — branch `feature/oc-bank-4b1`
+## 2026-12-15 — Phase 4b-1: OC-style question bank, batch 1 (50 questions) in the OC mock test — PR #43, branch `feature/oc-bank-4b1`
 
 - **OC-style bank** (`content/oc.js`, 50 questions, written only by `python tests/sympy_oc_bank.py --write`; every
   question, option, why note, hint and figure in `docs/oc-questions-review.md`). Our own questions at OC Mathematical
