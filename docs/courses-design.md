@@ -470,7 +470,8 @@ and `CHBYID` are now `let` and point at the current course (`useCourse`); `Y9_CH
 "chapters" / "units", the ability test card and `REVIEW_NOTES` come from the current course.
 
 **Data (2.1, 2.2, 2.7).** As designed. Every cloud write is one batch: the current course's document (only the eight
-course fields + `schema: 1` + `updatedAt`) and the account document with `mergeFields` (the daily fields, `courseIds`,
+course fields + `schema: 1` + `updatedAt`; since Phase 4a also `mockTests`, never in Year 9's legacy copy:
+docs/mock-test-4a.md) and the account document with `mergeFields` (the daily fields, `courseIds`,
 `lastCourse`, and for Year 9 the legacy copy). At every sign-in `syncCloud` reads the account document and the course
 documents of Year 9 and the current course, merges as in 2.2 (legacy fields into `courses/y9`; local data when this
 device changed since its last merge), writes one batch and sets the merged markers (`y9mergedAt`, which also covers the

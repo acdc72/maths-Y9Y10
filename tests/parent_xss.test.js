@@ -1,5 +1,6 @@
 // Parent view security: a student's document is untrusted. A (made-up) student puts an HTML payload in EVERY field of
-// their own document (abilityTests included) and links a parent's email; the parent's views must render 0 injected elements.
+// their own document (abilityTests included) and in every field of the OC mock tests (mockTests, s3 course document,
+// Phase 4a), and links a parent's email; the parent's views must render 0 injected elements.
 // Usage: node parent_xss.test.js [path/to/index.html]   (default: ../index.html)
 // All names and emails are made up.
 const fs = require("fs");
@@ -12,7 +13,9 @@ const mk = id => ({ id, style: {}, textContent: "", innerHTML: "", value: "", hi
 const el = id => els[id] || (els[id] = mk(id));
 els.navParent = Object.assign(mk("navParent"), { hidden: true });
 globalThis.window = { scrollTo() {} };
-const document = { getElementById: el, querySelector: () => mk("q"), querySelectorAll: () => [], createElement: t => mk(t), body: mk("body"), execCommand: () => true };
+const document = { getElementById: el, querySelector: () => mk("q"), querySelectorAll: () => [], createElement: t => mk(t), body: mk("body"), execCommand: () => true,
+  // a course content file (content/s3.js, for the OC mock tests) is run when the app adds its script
+  head: { appendChild(s) { setTimeout(() => { const f = require("path").join(__dirname, "..", String(s.src).split("?")[0]); if (require("fs").existsSync(f)) new Function("registerCourseContent", require("fs").readFileSync(f, "utf8"))(app.registerCourseContent); s.onload && s.onload(); }, 0); } } };
 const store = {}; const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v } };
 
 const cloud = {}, writes = []; let authCb;
@@ -26,7 +29,8 @@ const firebase = { initializeApp() {}, auth: Object.assign(() => ({ onAuthStateC
     ({ docs: Object.entries(cloud).filter(([, d]) => op === "array-contains" && Array.isArray(d[f]) && d[f].includes(v)).map(([id, d]) => ({ id, data: () => clone(d) })) }) }) }) }) };
 
 firebase.firestore = require(require("path").join(__dirname, "fs-compat.js"))(firebase.firestore);  // course layer: sub-collections and batch()
-const app = new Function("document", "localStorage", "firebase", "alert", "navigator", code + `;return{openParent,renderParent,renderMe,refreshStudent,parentStats,sydneyDate,dayShift,QBYID,
+const app = new Function("document", "localStorage", "firebase", "alert", "navigator", code + `;return{openParent,renderParent,renderMe,refreshStudent,parentStats,sydneyDate,dayShift,QBYID,pickParentCourse,registerCourseContent,courseById,
+  hasMock:typeof mkParentHtml==='function',
   acceptStudent:typeof acceptStudent==='function'?acceptStudent:null,get parentStudents(){return parentStudents}};`)(document, localStorage, firebase, () => {}, {});
 
 let P = 0, F = 0; const ok = (c, m) => { c ? P++ : F++; console.log((c ? "PASS " : "FAIL ") + m); };
@@ -59,6 +63,14 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
     disputes: [{ qid: X, ch: X, q: X, given: X, stored: X, alts: [X], at: X, day: X }, X, { ch: 1, q: X, given: X, stored: X, at: X }],
     abilityTests
   };
+  // OC mock tests (Phase 4a): the s3 course document, with the payload in every field; two attempts are valid in shape
+  const q35 = v => Array(35).fill(v), mkOk = { id: "mk-abcdef-123456", startedAt: "2026-12-14T00:00:00.000Z", finishedAt: "2026-12-14T00:40:00.000Z", mode: "timed", secondsUsed: 2400,
+    autoSubmitted: true, qids: q35("s3-aaaaaaa"), answers: q35("A"), flagsCount: 3, score: 20, relaxed: ["adjacency"] };
+  cloud.evil.courseIds = ["s3", X];
+  cloud["evil/courses/s3"] = { mockTests: [X, { id: X, startedAt: X, finishedAt: X, mode: X, secondsUsed: X, autoSubmitted: X, qids: X, answers: X, flagsCount: X, score: X, relaxed: X, [X]: X },
+    { ...mkOk, id: "mk-abcdef-654321", mode: X }, { ...mkOk, id: X }, mkOk,
+    { ...mkOk, id: "mk-abcdef-777777", finishedAt: "2026-12-15T00:30:00.000Z", secondsUsed: X, autoSubmitted: X, qids: q35(X), answers: q35(X), flagsCount: X, score: X, relaxed: [X], [X]: X }],
+    progress: { [X]: X }, abilityTests: X };
   await authCb({ uid: "p1", displayName: "Test Parent", email: "parent.one@example.com", emailVerified: true }); await tick();
   // nothing from the student's document may be rendered before the parent accepts, except the escaped name
   const before = [els.parentInvite, els.meView, els.parentView].map(e => e ? e.innerHTML : "").join("");
@@ -79,6 +91,15 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
     ok(injected(part.split("</section>")[0]) === 0, `section ${id}: 0 injected elements`);
   }
   ok(!/NaN|undefined|\[object Object\]/.test(html), "no NaN, undefined or [object Object] shown");
+  if (app.hasMock) {
+    await tick(); app.pickParentCourse("s3"); await tick();
+    const sh = els.parentView.innerHTML, mk = (sh.split('id="phMock"')[1] || "").split("</section>")[0];
+    ok(/id="phMock"/.test(sh) && injected(sh) === 0, `Years 5–6: Parent view with OC mock tests: 0 injected elements (got ${injected(sh)})`);
+    ok((mk.match(/<tr data-id=/g) || []).length === 2 && mk.indexOf("mk-abcdef-777777") < mk.indexOf("mk-abcdef-123456") && !mk.includes("X\"") && /20 \/ 35/.test(mk) && /0 \/ 35/.test(mk) && /40:00 \(time ran out\)/.test(mk) && /0:00/.test(mk),
+      "OC mock tests: only the 2 valid attempts, newest first; payload values cleaned (score 0, time 0:00, not auto-submitted) and never shown");
+    ok(!/NaN|undefined|\[object Object\]/.test(mk), "OC mock tests: no NaN, undefined or [object Object] shown");
+    app.pickParentCourse("y9");
+  } else ok(true, "this page has no OC mock tests (main before Phase 4a)");
   const ab = (html.split('id="phAbility"')[1] || "").split("</section>")[0];
   ok(/Latest complete test: done 4 Dec 2026/.test(ab) && (ab.match(/<tr data-ch=/g) || []).length === 18 && (ab.match(/<li data-ch=/g) || []).length === 18,
     "Ability tests: the valid test is shown (date, 18 ratings, 18-chapter plan); bad tests and parts are dropped");

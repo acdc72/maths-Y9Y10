@@ -80,8 +80,12 @@ async function run(code, quiet) {
     t(JSON.stringify(Z.homeUnits().map(([h, u]) => [h, u.num])) === JSON.stringify([["Year 4 topics", "Unit 1"], [null, "Unit 2"]]), "a group with no units has no heading (only part B: one heading)"); }
   // the rest of the code is main's
   let main = null; for (const ref of ["origin/main", "main"]) { try { main = execSync(`git show ${ref}:index.html`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); break; } catch (e) {} }
-  const sm = main && strip(script(main)), sb = strip(code);
-  t(main && sm === sb, "every line of the script but the picker order (PICK_ORDER, readyCourses) and the home unit list (homeUnits, renderHome) is main's: saving, start-up, sync and the daily goal unchanged");
+  // Before PR #41 was merged: every other line is main's. Once main has the picker (later branches change other code, such
+  // as Phase 4a's saving), the picker's own lines (PICK_ORDER, readyCourses, PART_ORDER, homeUnits) must be main's.
+  const picker = c => [/const PICK_ORDER=[^\n]*\n/, /const readyCourses=\(\)=>[^\n]*\n/, /const PART_ORDER=[^\n]*\n/, /function homeUnits\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/].map(r => (c.match(r) || [""])[0]).join("");
+  if (main && /const PICK_ORDER=/.test(script(main))) t(picker(script(main)) === picker(code) && picker(code).length > 200, "the picker order and the home unit list (PICK_ORDER, readyCourses, PART_ORDER, homeUnits) are main's (merged in PR #41)");
+  else { const sm = main && strip(script(main)), sb = strip(code);
+    t(main && sm === sb, "every line of the script but the picker order (PICK_ORDER, readyCourses) and the home unit list (homeUnits, renderHome) is main's: saving, start-up, sync and the daily goal unchanged"); }
   return R;
 }
 (async () => {
