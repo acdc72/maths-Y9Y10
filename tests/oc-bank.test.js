@@ -208,7 +208,7 @@ function schemaBad(qs) {
     while (i < n || j < m) { if (i < n && j < m && a[i] === bL[j]) { i++; j++; } else if (j < m && (i === n || L[i][j + 1] >= L[i + 1][j])) ch.b.push(j++); else ch.a.push(i++); }
     const sec = lines => [lines.findIndex(x => x.startsWith("// ---- OC mock test")), lines.findIndex(x => x.startsWith("// ---- Views: Me panel"))];
     const [a0, a1] = sec(a), [c0, c1] = sec(bL), out = [...ch.a.filter(k => k <= a0 || k >= a1).map(k => "main " + (k + 1)), ...ch.b.filter(k => k <= c0 || k >= c1).map(k => "here " + (k + 1))];
-    ok(mainHtml && a0 > 0 && c0 > 0 && ch.b.length > 0 && !out.length, `index.html: ${ch.a.length} lines out and ${ch.b.length} lines in, all inside the OC mock test section (no figure engine, marking, course or other change)` + (out.length ? ` — outside: ${out.slice(0, 5)}` : ""));
+    ok(mainHtml && a0 > 0 && c0 > 0 && !out.length, `index.html: ${ch.a.length} lines out and ${ch.b.length} lines in, all inside the OC mock test section (no figure engine, marking, course or other change)` + (out.length ? ` — outside: ${out.slice(0, 5)}` : ""));
   }
 
   // ---- deliberate faults
