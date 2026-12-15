@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 4a: OC mock test engine (s3) — branch `feature/oc-mock-4a`
+## 2026-12-15 — Phase 4a: OC mock test engine (s3) — PR #42, branch `feature/oc-mock-4a`
 
 - **OC mock test** (Years 5–6 only: `mock: true` on s3; Year 9, s2 and s4 unchanged). The home card offers 35 multiple-choice
   questions (A–E, no calculator), **Timed (40 min)** or **Untimed**, with the last result. Each paper is new and random,
