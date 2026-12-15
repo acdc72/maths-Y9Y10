@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Phase 4b-2: OC-style question bank, batch 2 (50 more, 100 in all) — branch `feature/oc-bank-4b2`
+## 2026-12-15 — Phase 4b-2: OC-style question bank, batch 2 (50 more, 100 in all) — PR #44, branch `feature/oc-bank-4b2`
 
 - **Batch 2** (50 new questions in `content/oc.js`, written only by `python tests/sympy_oc_bank.py --write`; every
   question, option, why note, hint, figure and "differs from batch 1 because …" note in `docs/oc-questions-review.md`).
@@ -42,6 +42,8 @@ before the branch workflow in `CLAUDE.md` was adopted.
   `figure_labels_ui.py` 99/99 / 99/99, `table_fit_ui.py` 54/54 / 54/54, figures-2b 256, 2b2 399, 2b3 198, 2b4 87, 2b5 67
   both ways. The first as-if-merged run caught one failure (`sympy_oc_bank.py` 45/46: its batch-1 check wanted exactly
   50 base lines, and the merged base has 100); fixed (the base ref may hold whole batches) and both runs repeated.
+  After the fix round (question 94, one-step chance check): run-all 81/81 against main and 81/81 as if merged;
+  `sympy_oc_bank.py` 49/49 (22 faults), `oc-bank.test.js` 39/39.
 
 ## 2026-12-15 — Phase 4b-1: OC-style question bank, batch 1 (50 questions) in the OC mock test — PR #43, branch `feature/oc-bank-4b1`
 
