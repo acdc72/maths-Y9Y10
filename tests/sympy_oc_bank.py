@@ -1059,9 +1059,11 @@ def run_checks(bank, content_text, html_text, doc_text, base=None):
     chk(f'near-duplicates: no batch-2 question shares {NEAR_DUP:.0%} or more of its words (numbers and names aside) with a batch-1 question', not nd, '; '.join(nd[:4]))
     base = BASE_LINES if base is None else base
     cur = [l_.rstrip(',') for l_ in content_text.split('\n') if l_.startswith('    {')]
-    if base: chk(f'batch 1 byte-identical to the base ref: its {len(base)} lines are the first lines of content/oc.js (same text, options, keys, hints, figures, IDs)', cur[:len(base)] == base and len(base) == N_Q,
+    # the base ref holds whole batches: batch 1 on main before the 4b-2 merge, batches 1 and 2 after it (the as-if-merged run)
+    if base: chk(f'earlier batches byte-identical to the base ref: its {len(base)} lines ({len(base) // N_Q} whole batch{'es' if len(base) // N_Q != 1 else ''}) are the first lines of content/oc.js (same text, options, keys, hints, figures, IDs)',
+                 cur[:len(base)] == base and len(base) % N_Q == 0 and len(base) <= len(cur),
                  f'{sum(1 for a_, b_ in zip(cur, base) if a_ != b_)} lines differ')
-    else: chk('batch 1 byte-identical to the base ref: the base ref has no content/oc.js (nothing to compare)', True)
+    else: chk('earlier batches byte-identical to the base ref: the base ref has no content/oc.js (nothing to compare)', True)
     mbad = []
     for e, i_ in zip(bank, ids):
         if len(e['mc']) != 5 or len(set(e['mc'])) != 5: mbad.append(f'{i_} not 5 different option texts')
@@ -1167,10 +1169,10 @@ if __name__ == '__main__':
               ('a missing why note', no_why, 'options'), ('a bad key spread', bad_spread, 'batch 1: keys'), ('a wrong strand count', strand_moved, 'batch 1: strands'),
               ('a topic with 9 questions', big_topic, 'batch 1: topics'), ('too few data questions', few_type, 'batch 1: types'), ('an unknown figure type', new_fig, 'figures: existing'),
               ('a negative number', negative, 'level'), ('a hint without "So the answer is"', no_answer_line, 'hints'), ('an unknown strategy', bad_strategy, 'strategies'), ('a name not on the made-up list', real_name, 'names'), ('an option that is the letter "B"', letter_opt, 'options'),
-              ('a changed batch-1 hint', b1_changed, 'batch 1 byte-identical'), ('a topic with 15 questions in the bank', big_bank_topic, 'bank: topics'),
+              ('a changed batch-1 hint', b1_changed, 'earlier batches byte-identical'), ('a topic with 15 questions in the bank', big_bank_topic, 'bank: topics'),
               ('a batch-2 question without its "differs" note', no_note, 'notes'), ('a batch-1 question with only the numbers and a name changed, added to batch 2', near_dup, 'near-duplicates')]
     fres = []
-    if BASE_LINES is None: FAULTS = [f_ for f_ in FAULTS if f_[2] != 'batch 1 byte-identical']
+    if BASE_LINES is None: FAULTS = [f_ for f_ in FAULTS if f_[2] != 'earlier batches byte-identical']
     for name, mut, expect in FAULTS:
         okv = faulty(mut, expect); fres.append(okv); print(('PASS ' if okv else 'FAIL ') + f'deliberate fault ({name}): caught by "{expect}…"')
     okv = faulty(lambda B: None, 'index.html', html=OC_RE.sub(lambda m: m.group(1) + '0123456789' + m.group(3), html_text)); fres.append(okv)
