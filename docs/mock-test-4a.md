@@ -61,9 +61,12 @@ in 2 units, and 2 papers use 8 of them, which leaves exactly 2 per unit for the 
     Untimed shows "Time used".
   - No hint, strategy, keypad, "Tip" line or right/wrong mark is ever on screen.
 - **Submit:** if any question is blank, "N questions are not answered. Submit anyway?" (Submit / Keep going).
-- **Leaving:** "Leave for now" or Home leaves the test open. A timed test's clock keeps running. Me and its settings stay
-  available.
-- **Blocked during a test:** course switching and the Parent view. Each shows "Finish or discard the OC mock test first."
+- **Leaving:** "Leave for now" or Home leaves the test open. A timed test's clock keeps running. Home, Me and its
+  settings, Resume test and Discard stay available.
+- **Blocked during a test** (timed or untimed): course switching, the Parent view, and every s3 page that shows
+  questions, hints, strategies or concept notes. That means opening a unit (its concepts and its practice), Review
+  mistakes (all, or one unit's), and the question gallery. Each shows "Finish or discard the OC mock test first." After
+  submit or discard, everything opens again (the repo owner's decision, 2026-12-15).
 - **Nothing else changes:** answers never reach Review mistakes, mastery, chapter scores, Mark Done, Today or the daily
   goal.
 
@@ -131,9 +134,9 @@ Each finished attempt, oldest first:
    timed mode and needs no extra state. A paper left open overnight shows a long time.
 3. **Relaxing no-repeat is partial:** the paper uses as few recent questions as it can, not the whole pool. `relaxed`
    lists a rule only when the paper really breaks it.
-4. **Leaving the test is allowed** (Home, "Leave for now", Me). Only course switching and the Parent view are blocked.
-   The practice pages of s3 stay open during an untimed test, so a student could look things up. The brief did not ask
-   to block them.
+4. **Study pages are blocked during a test** (the repo owner's decision, 2026-12-15, after the first review of PR #42):
+   a unit's concepts and practice, Review mistakes and the gallery wait, as do course switching and the Parent view.
+   Leaving to Home or Me is still allowed (Resume test and Discard are on Home).
 5. **Signed in, but the cloud not synced yet:** a finished attempt is saved on the device and merged at the next sync,
    like every other field.
 6. **`mockTests` is in every course document** (an empty list outside s3), as `abilityTests` already is. It is not in
@@ -155,10 +158,11 @@ Each finished attempt, oldest first:
   - the same seed gives the same paper;
   - scoring, the review list and the flow: start, answer, flag, move, reload, resume, the 5-minute warning, submit at 0,
     submit on return, discard, the blank warning;
-  - course switching and the Parent view are blocked during a test, and nothing reaches Today, mistakes or scores;
+  - course switching, the Parent view and the study pages (a unit, Review mistakes, the gallery) are blocked during a
+    test and open again after submit and after discard; nothing reaches Today, mistakes or scores;
   - the card is only in s3;
   - merge, the 100 cap and cleaning;
-  - 12 deliberate faults are caught.
+  - 14 deliberate faults are caught.
 - `tests/mock_4a_ui.py` (Playwright, fake clock, signed out): the same flows in a browser at 320 and 390 px, light and
   dark, with screenshots in `tests/output/mock-4a/`.
 - `tests/parent_xss.test.js` and `tests/parent_xss_ui.py`: a payload in every `mockTests` field of the student's s3

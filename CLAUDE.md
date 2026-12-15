@@ -227,7 +227,9 @@
   never reach Review mistakes, mastery, scores, Mark Done, Today or the daily goal. The test in progress is on the
   device only (localStorage `mockRun:<course>:<uid or local>`, never the cloud); finished attempts are the course field
   `mockTests` (last 100, cleaned on every read, merged by id keeping the earlier finishedAt). While a test is in
-  progress, course switching and the Parent view are blocked (tests/mock-4a.test.js, tests/mock_4a_ui.py).
+  progress, course switching, the Parent view and every study page that shows questions, hints, strategies or concept
+  notes (a unit, Review mistakes, the gallery) are blocked; Home, Me, Resume and Discard stay open
+  (tests/mock-4a.test.js, tests/mock_4a_ui.py).
 - Picker order (fix/picker-order-year-groups, docs/courses-design.md 5.1): the picker and the Parent view show
   the courses youngest first, `PICK_ORDER` (Years 3–4, Years 5–6, Years 7–8, Year 9); `COURSES` keeps its own
   order (Year 9 first: the start-up course). A course whose units have `part` (s2, s3) groups its home cards

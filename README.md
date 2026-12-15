@@ -85,8 +85,8 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
   one unit in a row, each letter the answer 5–9 times, and no question from the last 2 papers.
 - One question per screen with Back / Next, a Flag toggle and a 35-box grid; no hints and no marking until Submit.
   Timed: a countdown, a warning at 5 minutes, and the paper submits itself at 0. A test can be left and resumed on the
-  same device (the clock keeps running); Discard asks first. While a test is open, the course picker and the Parent
-  view wait.
+  same device (the clock keeps running); Discard asks first. While a test is open, the course picker, the Parent
+  view and the study pages (units, Review mistakes) wait until it is submitted or discarded.
 - The result is the score out of 35 (a blank is wrong), then a review of only the wrong and unanswered questions with
   the right answer, the hint and the strategy. Mock answers never count toward Today and never go into Review mistakes.
   Results sync with the course (`mockTests`, the last 100); a linked parent sees an "OC mock tests" list. Decisions:

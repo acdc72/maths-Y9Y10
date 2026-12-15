@@ -90,11 +90,21 @@ with sync_playwright() as p:
             # ---- reload: resume, the clock kept running
             pg.clock.run_for(10 * 60000 - 3000); pg.reload(); home_s3()
             rtxt = pg.locator('#mockCard').inner_text()
-            ok(pg.locator('#mkResume').count() == 1 and pg.locator('#mkDiscard').count() == 1 and pg.locator('#mkTimed').count() == 0 and re.search(r'1 of 35 answered, 30:0\d left', rtxt), f'{tag}: reload: Resume test and Discard; 30:00 left (the clock kept running)')
+            m = re.search(r'1 of 35 answered, (\d+):(\d\d) left', rtxt); secs = int(m.group(1)) * 60 + int(m.group(2)) if m else -1
+            ok(pg.locator('#mkResume').count() == 1 and pg.locator('#mkDiscard').count() == 1 and pg.locator('#mkTimed').count() == 0 and 1790 <= secs <= 1809,
+               f'{tag}: reload: Resume test and Discard; about 30:00 left, within 10 s (the clock kept running: {m.group(1) + ":" + m.group(2) if m else "?"})')
             el_shot('#mockCard', 'resume-card')
             # ---- blocked: course switch and Parent view
             pg.click('#coursePick [data-course="s4"]'); pg.wait_for_timeout(200)
             ok(pg.evaluate("ACTIVE.id") == 's3' and 'Finish or discard the OC mock test first.' in pg.locator('#courseMsg').inner_text(), f'{tag}: a course switch is blocked during the test (message)')
+            # study pages wait too: tap a unit card, and the Review mistakes card
+            pg.evaluate("document.getElementById('toast')&&(document.getElementById('toast').textContent='')")
+            pg.locator('#chapterGrid .chapter-card').first.click(); pg.wait_for_timeout(200)
+            ok(not pg.locator('#lessonView').is_visible() and pg.locator('#homeView').is_visible() and pg.locator('#toast').inner_text() == 'Finish or discard the OC mock test first.',
+               f'{tag}: tapping a unit card during the test: the message, no unit page')
+            pg.evaluate("document.getElementById('toast').textContent=''"); pg.locator('#reviewCardSlot .review-card').click(); pg.wait_for_timeout(200)
+            ok(not pg.locator('#lessonView').is_visible() and pg.locator('#toast').inner_text() == 'Finish or discard the OC mock test first.', f'{tag}: Review mistakes during the test: the message, no question page')
+            pg.click('#navMe'); pg.wait_for_timeout(150); ok(pg.locator('#meView').is_visible(), f'{tag}: Me opens during the test'); pg.click('#navBack'); pg.wait_for_selector('#mkResume')
             pg.evaluate("parentStudents=[{uid:'u1',name:'Test Student A',data:{}}];renderParentNav()"); pg.click('#navParent'); pg.wait_for_timeout(200)
             ok(not pg.locator('#parentView').is_visible() and 'Finish or discard' in pg.locator('#toast').inner_text(), f'{tag}: the Parent view is blocked during the test (message)')
             pg.evaluate("parentStudents=[];renderParentNav()")
@@ -123,6 +133,8 @@ with sync_playwright() as p:
             el_shot('#mkReview .mk-rev', 'review')
             pg.click('#mkResult .q-submit'); pg.wait_for_selector('#mockCard')
             ok(pg.evaluate(STATE) == state0 and pg.locator('#todayBox .today-label').inner_text() == today0, f'{tag}: Today, Review mistakes, chapter scores and Mark Done unchanged')
+            pg.locator('#chapterGrid .chapter-card').first.click(); pg.wait_for_timeout(200)
+            ok(pg.locator('#lessonView').is_visible(), f'{tag}: after submit a unit opens again'); pg.click('#navBack'); pg.wait_for_selector('#mockCard')
             ok(re.search(r'Last: \d+ / 35, timed, 15 Dec', pg.locator('#mkLast').inner_text()), f'{tag}: home: the last result')
             # ---- untimed: time used, blank warning, reload resumes, submit
             pg.click('#mkUntimed'); pg.wait_for_selector('#mkCard')

@@ -24,7 +24,9 @@ before the branch workflow in `CLAUDE.md` was adopted.
   - The test in progress is saved on the device after every answer, flag and move (`mockRun:<course>:<uid or local>`,
     never in the cloud). Reload, phone lock and closing the tab resume it, and the clock keeps running; if the end time
     passed, the paper is submitted on return. Discard asks first and stores nothing.
-  - Course switching and the Parent view wait until the test is finished or discarded.
+  - Course switching, the Parent view and every s3 study page (a unit's concepts and practice, Review mistakes, the
+    gallery) wait until the test is submitted or discarded: "Finish or discard the OC mock test first." (the repo
+    owner's decision, 2026-12-15). Home, Me, Resume test and Discard stay open.
   - Mock answers never reach Review mistakes, mastery, scores, Mark Done, Today or the daily goal.
 - **Result and review:** the score out of 35 (a blank is wrong), the mode and the time used. Then only the wrong and
   unanswered questions, in paper order, with the choice or "Not answered", the correct letter and option, the hint and
@@ -37,9 +39,12 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Parent view (s3):** an "OC mock tests" list, newest first: date, mode, score / 35, time used. Every value is cleaned
   and escaped.
 - **Tests:**
-  - New `tests/mock-4a.test.js` (77 checks): 1000 seeded papers, no-repeat over 300 papers, the relax order on forced
-    pools, seed, scoring, the flow, merge, cap, cleaning, content = main, and 12 deliberate faults.
-  - New `tests/mock_4a_ui.py` (136 checks): fake clock, 320 and 390 px, light and dark.
+  - New `tests/mock-4a.test.js` (84 checks): 1000 seeded papers, no-repeat over 300 papers, the relax order on forced
+    pools, seed, scoring, the flow, the blocked study pages, merge, cap, cleaning, content = main, and 14 deliberate
+    faults.
+  - New `tests/mock_4a_ui.py` (152 checks): fake clock, 320 and 390 px, light and dark. A unit card or Review mistakes
+    tapped during a test gives the message and no question page. The reload check accepts 29:50–30:09 left, because a
+    slower page load moves the fake clock a few seconds.
   - `parent_xss.test.js` and `parent_xss_ui.py`: a payload in every `mockTests` field of the s3 course document.
   - `rules/migration.test.js`: a course document may hold `mockTests`.
   - `picker-order.test.js`: since PR #41 is merged, its "rest of the script = main" check now compares the picker's own

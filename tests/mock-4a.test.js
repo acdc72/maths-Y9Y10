@@ -10,6 +10,8 @@
 //  6. merge (union by id, the same id keeps the earlier finishedAt), the 100 cap, cleaning of bad data;
 //  7. the test flow: start, answer, flag, move, resume state on the device, discard, course switch and Parent view blocked,
 //     nothing in Today, Review mistakes, scores or Mark Done; the card only in s3;
+//  9. the study pages wait during a test: a unit (concepts and practice), Review mistakes, the gallery; Home and Me stay
+//     open; everything opens again after submit and after discard;
 //  8. mockTests in course documents, not in Year 9's legacy copy; the visibility hook; content/s2, s3, s4.js = main;
 // then deliberate faults, one per rule, must each be caught. Usage: node mock-4a.test.js [index.html]
 const fs = require("fs"), path = require("path");
@@ -35,7 +37,7 @@ function boot(src, store = {}) {
   const D = function (...a) { return a.length ? new Date(...a) : new Date(NOW); }; D.now = () => NOW; D.parse = Date.parse; D.UTC = Date.UTC; D.prototype = Date.prototype;
   const toasts = [];
   A = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", "setTimeout", "setInterval", "clearInterval", "Date", src +
-    `;showToast=t=>globalThis.__toasts.push(t);return {COURSES,COURSE_FIELDS,accountData,courseDocData,courseById,switchCourse,useCourse,registerCourseContent,renderHome,goHome,openParent,renderParentNow,mergeData,normData,snapshot,readLocal,cleanStudent,parentStats,saveProgress,
+    `;showToast=t=>globalThis.__toasts.push(t);return {openChapter,openReview,renderGallery,openMe,get galleryMode(){return galleryMode},COURSES,COURSE_FIELDS,accountData,courseDocData,courseById,switchCourse,useCourse,registerCourseContent,renderHome,goHome,openParent,renderParentNow,mergeData,normData,snapshot,readLocal,cleanStudent,parentStats,saveProgress,
       MOCK_BLUEPRINT,MOCK_SOURCES,mkPool,mkBuild,mkRng,mkScore,cleanMock,mergeMock,mkStart,mkChoose,mkFlag,mkGo,mkSubmitAsk,mkFinish,mkTick,mkCurrent,mkRecent,mkDiscard,mkDiscardAsk,mkResume,mkHomeHtml,mkParentHtml,mkResult,mkOnReturn,mkBusy,
       get mkRun(){return mkRun},set mkRun(v){mkRun=v},get mockTests(){return mockTests},set mockTests(v){mockTests=v},get ACTIVE(){return ACTIVE},get CHAPTERS(){return CHAPTERS},get QBYID(){return QBYID},get CHBYID(){return CHBYID},
       get history(){return history},get mistakes(){return mistakes},get chapterScores(){return chapterScores},get progress(){return progress},get goalByDay(){return goalByDay},set parentStudents(v){parentStudents=v}};`)(
@@ -209,6 +211,31 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
     ok(/id="phMock"/.test(ph) && ph.indexOf(mk(2).id) < ph.indexOf(mk(1).id) && /Untimed/.test(ph) && /1:02:05/.test(ph) && /7 \/ 35/.test(ph), "Parent view: OC mock tests, newest first: date, mode, score / 35, time used");
   }
 
+  // 9. study pages blocked during a test (the repo owner's decision, 2026-12-15)
+  const studyBlocked = async (src = CODE) => {
+    const G = await bootS3(src), A2 = G.A, shown = v => G.el(v).style.display === "block", u = A2.CHAPTERS[0], R = {};
+    const tryAll = () => { const o = {}; G.el("lessonView").style.display = "none";
+      A2.openChapter(u); o.unit = shown("lessonView"); A2.goHome();
+      A2.openReview(null); o.review = shown("lessonView"); A2.goHome();
+      A2.openReview(u.id); o.reviewUnit = shown("lessonView"); A2.goHome();
+      return o; };
+    R.before = tryAll();
+    A2.mkStart("untimed"); A2.goHome(); globalThis.__toasts.length = 0;
+    R.during = tryAll(); R.toasts = globalThis.__toasts.filter(t => t === "Finish or discard the OC mock test first.").length;
+    G.el("meView").innerHTML = ""; A2.renderGallery(); R.gallery = A2.galleryMode || /id="g_/.test(G.el("meView").innerHTML);
+    A2.openMe(); R.me = shown("meView"); A2.goHome(); R.home = G.el("homeView").style.display !== "none" && /id="mkResume"/.test(G.el("mockSlot").innerHTML);
+    A2.mkFinish(false); R.afterSubmit = tryAll();
+    A2.mkStart("timed"); R.during2 = tryAll(); A2.goHome(); A2.mkDiscard(); R.afterDiscard = tryAll();
+    return R; };
+  {
+    const R = await studyBlocked(), all = o => o.unit && o.review && o.reviewUnit, none = o => !o.unit && !o.review && !o.reviewUnit;
+    ok(all(R.before), "before a test: a unit, Review mistakes and a unit's Review mistakes open");
+    ok(none(R.during) && none(R.during2) && R.toasts === 3, "during a test (untimed and timed): a unit (concepts and practice), Review mistakes and a unit's Review mistakes do not open; each says \"Finish or discard the OC mock test first.\"");
+    ok(!R.gallery, "during a test: the gallery (every question and hint) does not open");
+    ok(R.me && R.home, "during a test: Me and Home open; Home offers Resume test");
+    ok(all(R.afterSubmit) && all(R.afterDiscard), "after submit and after discard: every study page opens again");
+  }
+
   // 8. storage shape, the page hooks, no content change
   {
     const acct = A.accountData({}, { y9: { progress: { 1: true }, abilityTests: [], mockTests: [{ id: "x" }] } }), doc = A.courseDocData({ progress: {}, mockTests: [] });
@@ -249,6 +276,8 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
     mode: "timed", secondsUsed: 1, qids: Array(35).fill("s3-aaaaaaa"), answers: Array(35).fill(""), score: 0, flagsCount: 0 }))).length !== 100);
   await fault("letters not cleaned", "answers=t.answers.map(a=>typeof a==='string'&&MC_LETTERS.includes(a)?a:'')", "answers=t.answers.map(a=>a)", A => A.cleanMock([{ id: "mk-aaaaaa-bbbbbb", startedAt: "2026-12-15T00:00:00.000Z", finishedAt: "2026-12-15T00:10:00.000Z",
     mode: "timed", secondsUsed: 1, qids: Array(35).fill("s3-aaaaaaa"), answers: Array(35).fill("<b>"), score: 0, flagsCount: 0 }])[0].answers[0] !== "");
+  await fault("a unit opens during a test", "function openChapter(ch){if(mkBlock())return;", "function openChapter(ch){", async () => { const R = await studyBlocked(CODE.replace("function openChapter(ch){if(mkBlock())return;", "function openChapter(ch){")); return R.during.unit; });
+  await fault("Review mistakes opens during a test", "function openReview(chId){if(mkBlock())return;", "function openReview(chId){", async () => { const R = await studyBlocked(CODE.replace("function openReview(chId){if(mkBlock())return;", "function openReview(chId){")); return R.during.review; });
   await fault("hint shown during the test", "'<div class=\"q-text\" id=\"mkText\">'+q.q+'</div>'", "'<div class=\"q-text\" id=\"mkText\">'+q.q+'</div><div class=\"q-hint\">'+q.h+'</div>'", (A, b) => { A.mkStart("untimed"); return /q-hint/.test(b.el("testView").innerHTML); });
   done();
 })();
