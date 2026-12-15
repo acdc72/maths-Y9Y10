@@ -24,7 +24,10 @@ before the branch workflow in `CLAUDE.md` was adopted.
   S&P questions, none now); `mock_4a_ui.py` (a 20-oc paper; batch-3 figures, light and dark, and an oc review to
   `tests/output/oc-4b3/`).
 - No change to `content/s2.js`, `s3.js`, `s4.js`, their versions, `firestore.rules` or `firestore.indexes.json`.
-- Test results: TEST_RESULTS
+- Test results: local run-all 81/81 suites, (a) against main and (b) as if merged (a temporary clone with main and
+  origin/main at the branch head 2f02bd9); the new or changed suites the same both ways: `sympy_oc_bank.py` 54/54,
+  `oc-bank.test.js` 41/41, `mock-4a.test.js` 85/85, `mock_4a_ui.py` 166/166, `figure_labels_ui.py` 99/99,
+  `table_fit_ui.py` 54/54, `table-render.test.js` 11/11, figures-2b 256, 2b2 404, 2b3 208, 2b4 87, 2b5 67.
 
 ## 2026-12-15 — Phase 4b-2: OC-style question bank, batch 2 (50 more, 100 in all) — PR #44, branch `feature/oc-bank-4b2`
 
