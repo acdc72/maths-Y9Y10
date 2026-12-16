@@ -3,6 +3,32 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Reduce token use: --quiet runner, rules split — branch `chore/reduce-tokens`
+
+- **`tests/run-all.py`:** new `--quiet` (works with `--live` and `--no-browser`): prints only each failed suite with its
+  log path and the final "N of M suites passed." line. Every run, quiet or not, writes the full summary table to
+  `tests/output/summary-<local|live>.md` (UTF-8), named in the final line. Without `--quiet` the progress lines and the
+  table print as before; exit codes unchanged. Fix: the course migration suite wrote `<mode>-rules_emulator.log` and
+  overwrote the rules suite's log; it now writes `<mode>-migration.log`. Usage text updated.
+- **`CLAUDE.md` → `docs/claude-rules.md`:** the figure, marking, assessment bank, Stage 2, Stage 3, OC mock test and
+  bank, and courses and picker bullets moved word for word to `docs/claude-rules.md` (one section each). `CLAUDE.md`
+  keeps the git, documentation, testing and account rules and the core content and course rules, and gains "Detailed
+  rules (MUST read before the change)" (which section to read for which change) and "Reading and output rules (save
+  tokens)". Testing rules: the full run uses `--quiet`; "Report the summary table" is now "Report the final count and
+  any failed suites". `CLAUDE.md` 23,215 → 8,146 characters. Rule check (scratch script, not committed): all 58 bullets
+  of main's `CLAUDE.md` found exactly once across the two files, except the 2 changed Testing bullets; removing one
+  bullet makes the check fail.
+- **`README.md`:** no fixed suite counts; figure groups say which courses use them (no longer "engine only"); Stage 3
+  is offered (not "hidden until Phase 3b-3"); all four offered courses named; the Parent view's Ability tests, Exams and
+  OC mock tests described as built; the docs row says the ability test is built and only the exam is on hold, and lists
+  `docs/claude-rules.md`; `--quiet` and the summary file. **`tests/README.md`:** no fixed suite counts; `--quiet`, the
+  summary file and the migration log name.
+- No change to `index.html`, `content/`, any test suite, any question, `firestore.rules` or `firestore.indexes.json`.
+- Test results: before the change (main 8abe246) local 81/81 and `--live` 82/82; on the branch `--no-browser --quiet`
+  49/49 and full local `--quiet` 81/81. Characters printed by a full local run: 38,419 before, 64 with `--quiet`. A
+  deliberate fault in a temporary clone: `--quiet` printed the FAIL line with its log path and exited 1. No suite
+  changed, so the two-way check (against main and as if merged) does not apply.
+
 ## 2026-12-16 — Phase 4b-3: OC-style question bank, batch 3 (the last 50, 150 in all) — PR #45, branch `feature/oc-bank-4b3`
 
 - **Batch 3** (50 new questions in `content/oc.js`, written only by `python tests/sympy_oc_bank.py --write`; every

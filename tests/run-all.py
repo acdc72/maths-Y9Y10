@@ -4,8 +4,12 @@ Usage (from the repo root or from tests/):
   python tests/run-all.py              test the local ../index.html (browser suites at http://localhost:8000)
   python tests/run-all.py --live       test https://acdc72.github.io/maths-Y9Y10/ (and check it matches origin/main)
   python tests/run-all.py --no-browser skip the Playwright suites
+  python tests/run-all.py --quiet      print only failed suites (with their log path) and the final line;
+                                       works with --live and --no-browser
 
-Each suite prints a last line "RESULT <passed>/<total>". Logs and screenshots go to tests/output/ (git-ignored).
+Each suite prints a last line "RESULT <passed>/<total>". Logs and screenshots go to tests/output/ (git-ignored):
+one log per suite in tests/output/logs/<local|live>-<suite>.log. In every mode the full summary table is also written
+to tests/output/summary-<local|live>.md (UTF-8); the final line "N of M suites passed." names that file.
 Exit code 0 only if every suite passes.
 
 With --live, the suites that check a course's content (MAIN_COPY below) run as origin/main has them, from a copy of
@@ -23,6 +27,7 @@ PORT = 8000
 ap = argparse.ArgumentParser()
 ap.add_argument('--live', action='store_true', help='test the live site instead of the local file')
 ap.add_argument('--no-browser', action='store_true', help='skip the Playwright suites')
+ap.add_argument('--quiet', action='store_true', help='print only failed suites (with their log path) and the final line')
 args = ap.parse_args()
 mode = 'live' if args.live else 'local'
 os.makedirs(os.path.join(OUT, 'logs'), exist_ok=True)
@@ -142,8 +147,12 @@ if not args.live and not args.no_browser:
         except Exception: time.sleep(0.2)
 
 rows = []
-def record(name, passed, total, secs, ok, note=''):
+def record(name, passed, total, secs, ok, note='', log=''):
     rows.append((name, passed, total, secs, ok, note))
+    if args.quiet:
+        if not ok:
+            print(f"FAIL  {name}: {passed}/{total}{'  ' + note if note else ''}{'  log: ' + log if log and log not in note else ''}", flush=True)
+        return
     print(f"{'PASS' if ok else 'FAIL'}  {name}: {passed}/{total}  ({secs:.1f}s){'  ' + note if note else ''}", flush=True)
 
 try:
@@ -164,6 +173,8 @@ try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
         log = p.stdout + p.stderr
         slug = cmd[1].split('.')[0]
+        if len(cmd) > 2 and cmd[2].endswith(('.js', '.py')):  # a runner with its own suite (rules_emulator.py migration.test.js)
+            slug = cmd[2].split('.')[0]
         open(os.path.join(OUT, 'logs', f'{mode}-{slug}.log'), 'w', encoding='utf-8').write(log)
         res = [l for l in log.splitlines() if l.startswith('RESULT ')]
         if res:
@@ -171,18 +182,24 @@ try:
         else:
             a, b = 0, 0
         ok = p.returncode == 0 and bool(res) and a == b
-        note = '' if ok else ('crashed: ' + (log.strip().splitlines() or ['no output'])[-1][:120] if not res else 'see tests/output/logs/' + f'{mode}-{slug}.log')
-        record(name, a, b, time.time() - t0, ok, note)
+        logpath = f'tests/output/logs/{mode}-{slug}.log'
+        note = '' if ok else ('crashed: ' + (log.strip().splitlines() or ['no output'])[-1][:120] if not res else 'see ' + logpath)
+        record(name, a, b, time.time() - t0, ok, note, logpath)
 finally:
     if server: server.terminate()
 
-# ---- summary table
-print(f'\nSummary ({mode}: {LIVE if args.live else "local index.html"})\n')
+# ---- summary table (printed unless --quiet; always written to tests/output/summary-<mode>.md)
 w = max(len(r[0]) for r in rows)
-print(f"| {'Suite'.ljust(w)} | Passed / total | Time | Result |")
-print(f"|{'-' * (w + 2)}|----------------|------|--------|")
+table = [f'Summary ({mode}: {LIVE if args.live else "local index.html"})', '',
+         f"| {'Suite'.ljust(w)} | Passed / total | Time | Result |",
+         f"|{'-' * (w + 2)}|----------------|------|--------|"]
 for name, a, b, secs, ok, _ in rows:
-    print(f"| {name.ljust(w)} | {f'{a} / {b}'.rjust(14)} | {f'{secs:.0f}s'.rjust(4)} | {('pass' if ok else 'FAIL').ljust(6)} |")
+    table.append(f"| {name.ljust(w)} | {f'{a} / {b}'.rjust(14)} | {f'{secs:.0f}s'.rjust(4)} | {('pass' if ok else 'FAIL').ljust(6)} |")
 bad = [r for r in rows if not r[4]]
-print(f'\n{len(rows) - len(bad)} of {len(rows)} suites passed.' + (' Failed: ' + ', '.join(r[0] for r in bad) if bad else ''))
+summary_file = f'tests/output/summary-{mode}.md'
+final = f'{len(rows) - len(bad)} of {len(rows)} suites passed.' + (' Failed: ' + ', '.join(r[0] for r in bad) + '.' if bad else '') + f' Summary: {summary_file}'
+open(os.path.join(OUT, f'summary-{mode}.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(table + ['', final]) + '\n')
+if not args.quiet:
+    print('\n' + '\n'.join(table))
+print(('\n' if not args.quiet else '') + final)
 sys.exit(1 if bad else 0)

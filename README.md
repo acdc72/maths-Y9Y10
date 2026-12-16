@@ -38,21 +38,21 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
   13, 16, 17), coordinate grids with points, intervals, lines, a circle and parabolas, drawn to scale (Ch 11 and 17; a sketch with no grid or scale numbers when the answer is a point or an equation; a numbered grid when the question says “Use the graph”), solids (cubes, prisms, cylinders, cones, spheres; hidden edges dashed) and composite shapes (Ch 1, 2 and 16), and the Summary cards for congruence tests, special quadrilaterals, similar triangles, trigonometry, gradient and the equation of a line, graphs of quadratics, composite areas, and surface area and volume. Open `index.html?gallery` to see every diagram in the app on one page, with its alt text. Answers are shown there
   only when the app runs locally (`localhost` or `127.0.0.1`), never on the live site.
   Plan and progress: `docs/diagram-audit.md`.
-  **Data and graph figures** (engine only, no question uses them yet; `docs/figures-2b.md`): dot plots, column graphs,
+  **Data and graph figures** (used in Stage 2, Stage 3 and Stage 4; `docs/figures-2b.md`): dot plots, column graphs,
   picture graphs, sector graphs, line and distance–time graphs, tree diagrams, two-way tables and Venn diagrams, each
   value on a tick, a grid line or a half symbol so it can be read; the answer is never printed in the figure.
-  **Geometry and number figures** (engine only, no question uses them yet; `docs/figures-2b2.md`): number lines,
+  **Geometry and number figures** (used in Stage 2, Stage 3 and Stage 4; `docs/figures-2b2.md`): number lines,
   analogue clocks, fraction models (bars, circles, hundredths grids), circles with their parts, any polygon (kites,
   regular polygons, exterior angles), parallel lines and a transversal, angles at a point, L-shapes and other
   right-angled shapes, cube stacks and nets, drawn to scale; the tests fold every net into its solid.
-  **Grid maps and squares** (engine only, no question uses them yet; `docs/figures-2b3.md`): grid maps with cell
+  **Grid maps and squares** (used in Stage 2 and Stage 3; `docs/figures-2b3.md`): grid maps with cell
   references (columns A, B, C… along the bottom, rows 1, 2, 3… from the bottom up), marks, a route and a compass; shapes
   on a unit-square grid with half squares, up to 3 shapes and a dashed mirror line; and side-by-side column graphs
   (two series with a key).
-  **Rulers, jugs, kitchen scales and symmetry lines** (engine only, no question uses them yet; `docs/figures-2b4.md`):
+  **Rulers, jugs, kitchen scales and symmetry lines** (used in Stage 2 and Stage 3; `docs/figures-2b4.md`):
   a centimetre ruler (with millimetre marks, up to 2 objects lying along it), a measuring jug in mL or L, a round
   kitchen scale dial in g or kg, and dashed lines on any polygon from a vertex or a side's midpoint.
-  **Timelines** (engine only, no question uses them yet; `docs/figures-2b5.md`): a horizontal timeline for years, days
+  **Timelines** (used in Stage 3; `docs/figures-2b5.md`): a horizontal timeline for years, days
   or hours, with ticks, numbers (spaced out automatically when they would be too close), an optional unit and up to 6
   events, each a dot with a leader to its label (or "?" for the event to find), above and below the line on two levels.
 - **Mark Done** records the chapter as complete and saves the best score ("Best x / 15" on the chapter card).
@@ -152,7 +152,10 @@ and escaped before it is shown. It is read only and shows:
 - **Chapters:** the best Practice score per chapter; old scores (from before scores were kept per test) are greyed.
 - **Review mistakes:** how many per chapter, and the 10 most-missed questions.
 - **Disputed answers:** question, answer given, stored answer and date, with **Copy all**.
-- **Ability tests** and **Exams:** empty for now (requirements in `docs/requirements-assessment.md`).
+- **Ability tests** (Year 9): the latest complete test's rating per chapter (with up to 2 earlier tests), its study
+  plan, which parts ran out of time, and a test in progress; "No ability test done yet." until one is done.
+- **Exams** (Year 9): "Not available yet"; the exam is on hold (`docs/requirements-assessment.md`).
+- **OC mock tests** (Years 5–6): every finished paper, newest first, with date, mode, score and time used.
 
 ## Progress and sign-in
 
@@ -175,8 +178,9 @@ and escaped before it is shown. It is read only and shows:
   - Nothing is written to the cloud until that sign-in read has worked. If it fails (offline), answers are saved on
     the device as when signed out, the Me panel says "Not synced yet", and the app tries again when it is back online,
     when the page is shown again, or on a save 30 s after the last try (`docs/courses-design.md` 2.12).
-- Only courses that have content are offered: Year 9 and "Years 7–8 Review" (Stage 4: 10 Year 7 units and 8 Year 8
-  units, 396 questions).
+- Only courses that have content are offered, and all four are: "Years 3–4 Review" (Stage 2, `s2`), "Years 5–6
+  Review" (Stage 3, `s3`), "Years 7–8 Review" (Stage 4, `s4`: 10 Year 7 units and 8 Year 8 units, 396 questions) and
+  "Year 9 Maths Review" (`y9`).
 - In Year 9, "Your study plan" gives each chapter rated Weak or Developing one "Practise in Years 7–8: Unit N Title"
   button per matching Stage 4 unit (`S4_LINK`); it switches to Years 7–8 and opens that unit.
   The home page has a picker, youngest first (Years 3–4, Years 5–6, Years 7–8, Year 9; the Parent view uses the same
@@ -216,21 +220,24 @@ python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 python tests/run-all.py          # full run against the local index.html
 python tests/run-all.py --live   # full run against the live site
+python tests/run-all.py --quiet  # print only failed suites (with their log path) and the final line
 ```
 
 The Firestore rule tests need Java 21 or later (the Firebase CLI is installed locally in `tests/rules/` on the first run).
-Use `--no-browser` to skip the Playwright suites. `tests/README.md` lists what each suite covers. The full run has 74
-suites locally and 75 with `--live` (which also checks that the live page matches origin/main).
+Use `--no-browser` to skip the Playwright suites. `tests/README.md` lists what each suite covers. The final line of
+run-all gives the number of suites; `--live` adds one check (that the live page matches origin/main). `--quiet` works
+with `--live` and `--no-browser`. Every run writes the full summary table to `tests/output/summary-local.md` or
+`summary-live.md`, and the final line names that file.
 
 ## Repo structure
 
 | Path | What it is |
 |---|---|
 | `index.html` | The whole app: HTML, CSS, JavaScript, the course list (`COURSES`) and all Year 9 chapter content in one file. |
-| `content/` | Content of the other courses, one file each (`content/s4.js`: Stage 4, "Years 7–8 Review", generated by `tests/sympy_s4_bank.py`; `content/s2.js`: Stage 2, "Years 3–4 Review", generated by `tests/sympy_s2_bank.py`; `content/s3.js`: Stage 3, "Years 5–6 Review", hidden until Phase 3b-3, generated by `tests/sympy_s3_bank.py`), loaded only when the course is chosen; and `content/oc.js`, the OC-style bank (not a course), generated by `tests/sympy_oc_bank.py` and loaded only by the OC mock test. |
-| `CLAUDE.md` | Project rules: git workflow, documentation, content and testing rules. |
+| `content/` | Content of the other courses, one file each (`content/s4.js`: Stage 4, "Years 7–8 Review", generated by `tests/sympy_s4_bank.py`; `content/s2.js`: Stage 2, "Years 3–4 Review", generated by `tests/sympy_s2_bank.py`; `content/s3.js`: Stage 3, "Years 5–6 Review", generated by `tests/sympy_s3_bank.py`), loaded only when the course is chosen; and `content/oc.js`, the OC-style bank (not a course), generated by `tests/sympy_oc_bank.py` and loaded only by the OC mock test. |
+| `CLAUDE.md` | Project rules: git workflow, documentation, content and testing rules, and which section of `docs/claude-rules.md` to read before a change. |
 | `CHANGELOG.md` | What changed in each release, with test summaries. |
-| `docs/` | Plans, review lists and decision records: `docs/marking-2a.md` (marking fixes, answer types and the Year 9 marking changes for review), `docs/figures-2b.md` (the data and graph figure types: data formats, drawing and accuracy rules), `docs/figures-2b2.md` (the geometry and number figure types), `docs/figures-2b4.md` (rulers, jugs, kitchen scale dials and dashed lines on a polygon), `docs/figures-2b5.md` (the timeline), `docs/figures-2b3.md` (grid maps, squares and side-by-side column graphs), `docs/new-questions-review.md` (the added questions), `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak), `docs/decisions-review-chapters.md` (how the Ch 10 / Ch 20 review chapters are covered) `docs/diagram-audit.md` (which questions and Summary cards need diagrams, and the plan for a diagram engine) `docs/requirements-assessment.md` (the on-hold ability test and exam), `docs/courses-design.md` (the course layer: more than one course; design, decisions and as-built notes), `docs/mock-test-4a.md` (the OC mock test: blueprint, relax order, resume rules, data shape), `docs/oc-questions-review.md` (the OC-style bank used only by the mock test: rules, mix and every question with its why notes) and `docs/s4-questions-review.md` (the Stage 4 questions, the answer-form and figure inventory, and the list deferred to Phase 2). |
+| `docs/` | Plans, review lists and decision records: `docs/marking-2a.md` (marking fixes, answer types and the Year 9 marking changes for review), `docs/figures-2b.md` (the data and graph figure types: data formats, drawing and accuracy rules), `docs/figures-2b2.md` (the geometry and number figure types), `docs/figures-2b4.md` (rulers, jugs, kitchen scale dials and dashed lines on a polygon), `docs/figures-2b5.md` (the timeline), `docs/figures-2b3.md` (grid maps, squares and side-by-side column graphs), `docs/new-questions-review.md` (the added questions), `docs/decisions-review-streak.md` (data fields and merge rules for disputes, scores, Review mistakes and the daily streak), `docs/decisions-review-chapters.md` (how the Ch 10 / Ch 20 review chapters are covered) `docs/diagram-audit.md` (which questions and Summary cards need diagrams, and the plan for a diagram engine) `docs/requirements-assessment.md` (the ability test, built in PR #17, and the exam, on hold), `docs/claude-rules.md` (the detailed rules for figures, marking, the assessment bank, Stage 2, Stage 3, the OC mock test and bank, and courses and the picker, moved from `CLAUDE.md`), `docs/courses-design.md` (the course layer: more than one course; design, decisions and as-built notes), `docs/mock-test-4a.md` (the OC mock test: blueprint, relax order, resume rules, data shape), `docs/oc-questions-review.md` (the OC-style bank used only by the mock test: rules, mix and every question with its why notes) and `docs/s4-questions-review.md` (the Stage 4 questions, the answer-form and figure inventory, and the list deferred to Phase 2). |
 | `firestore.rules` | Firestore security rules (tracked so changes are reviewed in PRs; tested in the emulator by `tests/rules_emulator.py`). |
 | `firestore.indexes.json` | Firestore single-field index exemptions for the progress maps (deployed by hand, like the rules). |
 | `tests/` | Every test suite and `run-all.py`, the full test run (see `tests/README.md`). Output goes to the git-ignored `tests/output/`. |
