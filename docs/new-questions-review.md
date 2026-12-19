@@ -1,6 +1,6 @@
 # New questions for review
 
-280 new questions. Every answer was recomputed from the question’s givens and agreed (method in brackets).
+280 new questions (and 59 more, the Year 9 additions of PR #47, in the last section). Every answer was recomputed from the question’s givens and agreed (method in brackets).
 
 ## Chapter 1
 - **[A]** Evaluate 4p − 3q when p = 2, q = −5.  
@@ -1258,3 +1258,286 @@
   *Checked by:* sympy, answer and all 3 alternatives
 
 <!-- step3b:end -->
+
+<!-- y9-additions:begin -->
+
+## Year 9 additions (feature/y9-additions): 59 new Practice questions
+
+Every answer was recomputed from the numbers in the question text (sympy, tests/sympy_new_bank.py) and agreed. The two tax questions (Ch 3) use the ATO resident tax rates for 2026–27, checked on 2026-12-16; **review the tax year each July**. The ability test does not cover these topics yet.
+
+### Chapter 1
+- **[A]** `1-1qo80gb` Write as a single fraction: x/5 + 2x/5.  
+  **Answer:** 3x/5 — also accepts: (3x)/5, 3/5x, 0.6x  
+  *Hint/model:* Same denominator, so add the numerators: x + 2x = 3x, giving 3x/5  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[A]** `1-00kpvq4` Write as a single fraction in simplest form: x/2 + x/3.  
+  **Answer:** 5x/6 — also accepts: (5x)/6, 5/6x  
+  *Hint/model:* Lowest common denominator 6: 3x/6 + 2x/6 = 5x/6  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** `1-03jcdsn` Write as a single fraction in simplest form: 3a/4 − a/6.  
+  **Answer:** 7a/12 — also accepts: (7a)/12, 7/12a  
+  *Hint/model:* Lowest common denominator 12: 9a/12 − 2a/12 = 7a/12  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** `1-18yub62` Simplify 2x/3 × 9/4.  
+  **Answer:** 3x/2 — also accepts: (3x)/2, 3/2x, 1.5x  
+  *Hint/model:* 18x/12 = 3x/2  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** `1-0o5i240` Simplify a/6 ÷ 3/4.  
+  **Answer:** 2a/9 — also accepts: (2a)/9, 2/9a  
+  *Hint/model:* Multiply by the reciprocal: a/6 × 4/3 = 4a/18 = 2a/9  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** `1-0isliug` A rectangular garden is x/2 m long and x/5 m wide. Write its perimeter as a single fraction in simplest form.  
+  **Answer:** 7x/5 — also accepts: (7x)/5, 7/5x, 1.4x, 7x/5 m  
+  *Hint/model:* Length + width = 5x/10 + 2x/10 = 7x/10. Perimeter = 2 × 7x/10 = 14x/10 = 7x/5 m  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[D]** `1-0obtkt1` Write as a single fraction: (x + 1)/2 + (x − 3)/5.  
+  **Answer:** (7x−1)/10 — also accepts: (7x-1)/10, 0.7x-0.1, 7x/10-1/10  
+  *Hint/model:* Lowest common denominator 10: (5(x + 1) + 2(x − 3))/10 = (5x + 5 + 2x − 6)/10 = (7x − 1)/10  
+  *Checked by:* sympy simplify(answer − expected) = 0
+
+### Chapter 3
+- **[A]** `3-1me77et` A $200 price rises by 10%, and then the new price rises by 10%. Find the final price.  
+  **Answer:** 242 — also accepts: $242  
+  *Hint/model:* 200 × 1.1 × 1.1 = 242. It is not a 20% rise, because the second 10% is worked out on $220  
+  *Checked by:* sympy exact value
+- **[A]** `3-1p7rbcb` $2000 is invested at 5% p.a., compounded yearly. Find the total value after 2 years.  
+  **Answer:** 2205 — also accepts: $2205  
+  *Hint/model:* 2000 × 1.05² = 2000 × 1.1025 = 2205  
+  *Checked by:* sympy exact value
+- **[B]** `3-0e5xiql` $4000 is invested at 5% p.a., compounded yearly, for 3 years. How much interest is earned?  
+  **Answer:** 630.50 — also accepts: $630.50  
+  *Hint/model:* 4000 × 1.05³ = 4630.50, so the interest is 4630.50 − 4000 = 630.50  
+  *Checked by:* sympy exact decimal (no float rounding)
+- **[B]** `3-1ac3n7e` A car costs $30 000. Each year it loses 20% of its value at the start of that year. Find its value after 3 years.  
+  **Answer:** 15360 — also accepts: $15360, 15 360, $15 360  
+  *Hint/model:* 30 000 × 0.8³ = 30 000 × 0.512 = 15 360  
+  *Checked by:* sympy exact value
+- **[B]** `3-1sdf4bi` Ria earns $24 per hour for the first 38 hours of a week. Extra hours are paid at time-and-a-half. Find her pay for a 42-hour week.  
+  **Answer:** 1056 — also accepts: $1056  
+  *Hint/model:* 38 × 24 = 912. Extra: 4 × (1.5 × 24) = 4 × 36 = 144. Total = 1056  
+  *Checked by:* sympy exact value
+- **[C]** `3-1ko6dod` $5000 is invested for 4 years. Plan A pays 6% p.a. simple interest. Plan B pays 5.5% p.a., compounded yearly. How much more interest does Plan A pay? Answer to the nearest cent.  
+  **Answer:** 5.88 — also accepts: $5.88  
+  *Hint/model:* Plan A: 5000 × 0.06 × 4 = 1200. Plan B: 5000 × 1.055⁴ − 5000 ≈ 1194.12. Difference = 1200 − 1194.12 = 5.88  
+  *Checked by:* sympy value rounded to the stated d.p.
+- **[C]** `3-1rir0i4` The table shows Australian income tax rates for 2026–27. Each rate applies only to the income in its own row. Find the income tax on a taxable income of $64 000. Do not include the Medicare levy.  
+  **Answer:** 9720 — also accepts: $9720, 9 720, $9 720  
+  *Hint/model:* First $18 200: no tax. Next: 15% of (45 000 − 18 200) = 15% of 26 800 = 4020. Last: 30% of (64 000 − 45 000) = 30% of 19 000 = 5700. Tax = 4020 + 5700 = 9720  
+  *Figure:* freqtable, always shown  
+  *Checked by:* sympy exact value
+- **[D]** `3-1ovizuy` The table shows Australian income tax rates for 2026–27. Each rate applies only to the income in its own row. The Medicare levy is an extra 2% of the whole taxable income. How much of a taxable income of $64 000 is left after income tax and the Medicare levy?  
+  **Answer:** 53000 — also accepts: $53000, 53 000, $53 000  
+  *Hint/model:* Income tax: 15% of 26 800 + 30% of 19 000 = 4020 + 5700 = 9720. Medicare levy: 2% of 64 000 = 1280. Left: 64 000 − 9720 − 1280 = 53 000  
+  *Figure:* freqtable, always shown  
+  *Checked by:* sympy exact value
+- **[D]** `3-0ck467i` An investment grows at 5% p.a., compounded yearly. After 2 years it is worth $6615. How much was invested?  
+  **Answer:** 6000 — also accepts: $6000  
+  *Hint/model:* P × 1.05² = 6615, so P = 6615 ÷ 1.1025 = 6000  
+  *Checked by:* sympy exact value
+- **[D]** `3-0m9pzg1` The population of a town falls by 5% each year. After how many whole years is it first below 80% of its starting size?  
+  **Answer:** 5 — also accepts: 5 years  
+  *Hint/model:* 0.95⁴ ≈ 0.815 (still above 0.8) and 0.95⁵ ≈ 0.774, so 5 years  
+  *Checked by:* sympy exact value
+
+### Chapter 6
+- **[C]** `6-0dxqzrh` A plumber charges $80 to visit and $65 for each hour of work. Write a formula for the cost, C dollars, of n hours of work.  
+  **Answer:** C=80+65n — also accepts: C=65n+80, 80+65n  
+  *Hint/model:* Fixed cost 80 plus 65 for each of the n hours: C = 80 + 65n  
+  *Checked by:* sympy simplify(answer − expected) = 0
+
+### Chapter 8
+- **[A]** `8-1pd1jzb` Write 45 000 in scientific notation.  
+  **Answer:** 4.5 × 10⁴ — also accepts: 4.5x10^4  
+  *Hint/model:* Move the decimal point 4 places: 45 000 = 4.5 × 10⁴  
+  *Checked by:* sympy exact value and the form m × 10ⁿ with 1 ≤ m < 10
+- **[A]** `8-0mo08yy` Write 0.000 71 in scientific notation.  
+  **Answer:** 7.1 × 10⁻⁴ — also accepts: 7.1x10^-4, 7.1x10^(-4)  
+  *Hint/model:* Move the decimal point 4 places to the right: 0.00071 = 7.1 × 10⁻⁴  
+  *Checked by:* sympy exact value and the form m × 10ⁿ with 1 ≤ m < 10
+- **[A]** `8-10y26qh` Write 3.2 × 10⁻³ as a decimal.  
+  **Answer:** 0.0032 — also accepts: .0032  
+  *Hint/model:* Divide 3.2 by 1000: 0.0032  
+  *Checked by:* sympy exact decimal (no float rounding)
+- **[A]** `8-0x81c4a` Round 47 382 to 2 significant figures.  
+  **Answer:** 47000 — also accepts: 47 000  
+  *Hint/model:* The first two significant figures are 4 and 7. The next digit is 3, so round down: 47 000  
+  *Checked by:* sympy exact value
+- **[B]** `8-0ngsrll` Round 0.060 48 to 3 significant figures.  
+  **Answer:** 0.0605 — also accepts: —  
+  *Hint/model:* Zeros at the front are not significant. The first three are 6, 0 and 4; the next digit is 8, so round up: 0.0605  
+  *Checked by:* sympy exact decimal (no float rounding)
+- **[B]** `8-15og14a` Find (3 × 10⁴) × (5 × 10³). Give your answer in scientific notation.  
+  **Answer:** 1.5 × 10⁸ — also accepts: 1.5x10^8  
+  *Hint/model:* 3 × 5 = 15 and 10⁴ × 10³ = 10⁷. 15 × 10⁷ = 1.5 × 10⁸  
+  *Checked by:* sympy exact value and the form m × 10ⁿ with 1 ≤ m < 10
+- **[B]** `8-09wf7fl` Find (8 × 10⁵) ÷ (2 × 10⁻²). Give your answer in scientific notation.  
+  **Answer:** 4 × 10⁷ — also accepts: 4x10^7  
+  *Hint/model:* 8 ÷ 2 = 4 and 10⁵ ÷ 10⁻² = 10⁵⁺² = 10⁷, so 4 × 10⁷  
+  *Checked by:* sympy exact value and the form m × 10ⁿ with 1 ≤ m < 10
+- **[B]** `8-0nwze9v` Evaluate 16^(3/4) without a calculator.  
+  **Answer:** 8 — also accepts: —  
+  *Hint/model:* 16^(1/4) = 2 and 2³ = 8  
+  *Checked by:* sympy exact value
+- **[B]** `8-0ro9q3p` Write 25^(−1/2) as a fraction.  
+  **Answer:** 1/5 — also accepts: 0.2  
+  *Hint/model:* 25^(1/2) = 5, and the negative index means the reciprocal: 1/5  
+  *Checked by:* sympy exact value
+- **[C]** `8-0jfeg5d` One sheet of paper is about 1 × 10⁻⁴ m thick. How many sheets are in a stack 5 cm high?  
+  **Answer:** 500 — also accepts: 500 sheets, 5x10^2, 5×10²  
+  *Hint/model:* 5 cm = 5 × 10⁻² m. (5 × 10⁻²) ÷ (1 × 10⁻⁴) = 5 × 10² = 500  
+  *Checked by:* sympy exact value
+- **[C]** `8-0apr33q` The mass of Earth is about 6 × 10²⁴ kg. The mass of the Moon is about 7.5 × 10²² kg. About how many times the mass of the Moon is the mass of Earth?  
+  **Answer:** 80 — also accepts: 80 times  
+  *Hint/model:* (6 × 10²⁴) ÷ (7.5 × 10²²) = 0.8 × 10² = 80  
+  *Checked by:* sympy exact value
+- **[C]** `8-1y7ji97` A rod is measured as 25 cm. The greatest possible error in this measurement is 0.5 cm. Write this error as a percentage of the measured length.  
+  **Answer:** 2 — also accepts: 2%  
+  *Hint/model:* 0.5 ÷ 25 × 100 = 2, so 2%  
+  *Checked by:* sympy exact value
+- **[D]** `8-0diu5pz` If a = 2 × 10⁵ and b = 4 × 10³, find a² ÷ b. Give your answer in scientific notation.  
+  **Answer:** 1 × 10⁷ — also accepts: 1x10^7, 10^7  
+  *Hint/model:* a² = 4 × 10¹⁰. (4 × 10¹⁰) ÷ (4 × 10³) = 1 × 10⁷  
+  *Checked by:* sympy exact value and the form m × 10ⁿ with 1 ≤ m < 10
+
+### Chapter 11
+- **[A]** `11-1l93b80` Write down the equation of the vertical line through (4, −1).  
+  **Answer:** x=4 — also accepts: —  
+  *Hint/model:* Every point on a vertical line has the same x-coordinate, so x = 4  
+  *Checked by:* script comparison
+- **[A]** `11-0vrlu9p` Write down the equation of the horizontal line through (−2, 6).  
+  **Answer:** y=6 — also accepts: —  
+  *Hint/model:* Every point on a horizontal line has the same y-coordinate, so y = 6  
+  *Checked by:* script comparison
+
+### Chapter 12
+- **[A]** `12-0kq0fwk` The Venn diagram shows how many of 30 students do music and how many do sport. One student is chosen at random. Find the probability that the student does both.  
+  **Answer:** 1/6 — also accepts: 5/30  
+  *Hint/model:* 5 students are in both circles: 5/30 = 1/6  
+  *Figure:* venn, always shown  
+  *Checked by:* sympy exact value
+- **[A]** `12-09h4ysa` The two-way table shows how 50 students travel to school. One student is chosen at random. Find the probability that the student walks.  
+  **Answer:** 9/25 — also accepts: 18/50  
+  *Hint/model:* 18 of the 50 students walk: 18/50 = 9/25  
+  *Figure:* twoway, always shown  
+  *Checked by:* sympy exact value
+- **[B]** `12-1xxpfgu` The Venn diagram shows how many of 30 students do music and how many do sport. One student is chosen at random. Find the probability that the student does music or sport (or both).  
+  **Answer:** 13/15 — also accepts: 26/30  
+  *Hint/model:* 12 + 5 + 9 = 26 students: 26/30 = 13/15  
+  *Figure:* venn, always shown  
+  *Checked by:* sympy exact value
+- **[B]** `12-0xgb089` The two-way table shows how 50 students travel to school. One student is chosen at random. Find the probability that the student is in Year 10 or catches the bus (or both).  
+  **Answer:** 19/25 — also accepts: 38/50  
+  *Hint/model:* Bus: 32. Year 10 and not by bus: 6. 32 + 6 = 38, so 38/50 = 19/25. Do not count the 14 students who are both twice  
+  *Figure:* twoway, always shown  
+  *Checked by:* sympy exact value
+- **[C]** `12-06i5jdy` A spinner is spun 200 times and lands on red 74 times. Use this result to estimate how many times it lands on red in 500 spins.  
+  **Answer:** 185 — also accepts: 185 times  
+  *Hint/model:* Relative frequency = 74/200 = 0.37. 0.37 × 500 = 185  
+  *Checked by:* sympy exact value
+- **[C]** `12-1ia2dtx` The Venn diagram shows 40 students. Find the probability that a student chosen at random plays tennis.  
+  **Answer:** 19/40 — also accepts: —  
+  *Hint/model:* Both: 40 − 14 − 11 − 7 = 8. Tennis: 11 + 8 = 19, so 19/40  
+  *Figure:* venn, always shown  
+  *Checked by:* sympy exact value
+- **[D]** `12-1hnm5ha` In a group of 40 people, 22 have a dog, 15 have a cat and 8 have neither. One person is chosen at random. Find the probability that the person has exactly one of these pets.  
+  **Answer:** 27/40 — also accepts: —  
+  *Hint/model:* 40 − 8 = 32 have a pet. 22 + 15 − 32 = 5 have both. Exactly one: 32 − 5 = 27, so 27/40  
+  *Checked by:* sympy exact value
+
+### Chapter 14
+- **[A]** `14-0no0chs` How many solutions do the simultaneous equations y = 2x + 3 and y = 2x − 1 have?  
+  **Answer:** 0 — also accepts: none, no solutions, no solution, zero  
+  *Hint/model:* Both lines have gradient 2, so they are parallel and never meet: no solutions  
+  *Checked by:* sympy exact value
+- **[B]** `14-0lar56i` Use the graph of the lines y = x + 1 and y = −x + 5. What is the value of x where the lines meet?  
+  **Answer:** 2 — also accepts: x=2  
+  *Hint/model:* The lines cross at (2, 3), so x = 2. Check: 2 + 1 = 3 and −2 + 5 = 3  
+  *Figure:* grid, always shown  
+  *Checked by:* sympy exact value
+
+### Chapter 15
+- **[A]** `15-1ovrsyv` Simplify 6x²/(9x).  
+  **Answer:** 2x/3 — also accepts: (2x)/3, 2/3x  
+  *Hint/model:* 6/9 = 2/3 and x²/x = x, so 2x/3  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** `15-1np0une` Simplify (x² − 9)/(x + 3).  
+  **Answer:** x−3 — also accepts: x-3, (x-3)  
+  *Hint/model:* x² − 9 = (x + 3)(x − 3). Cancel (x + 3) to get x − 3  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** `15-08ehxfk` Simplify (x² + 5x + 6)/(x² − 4).  
+  **Answer:** (x+3)/(x−2) — also accepts: (x+3)/(x-2)  
+  *Hint/model:* (x + 2)(x + 3) ÷ ((x + 2)(x − 2)) = (x + 3)/(x − 2)  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[B]** `15-1a9kff7` Write as a single fraction: 2/x + 3/x².  
+  **Answer:** (2x+3)/x² — also accepts: (2x+3)/x^2, (2x+3)/(x^2)  
+  *Hint/model:* Lowest common denominator x²: 2x/x² + 3/x² = (2x + 3)/x²  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** `15-0np4h02` Mia drives x km to the coast at 60 km/h and returns by the same road at 40 km/h. Write her total driving time, in hours, as a single fraction in simplest form.  
+  **Answer:** x/24 — also accepts: 1/24x, x/24 hours, x/24 h  
+  *Hint/model:* x/60 + x/40 = 2x/120 + 3x/120 = 5x/120 = x/24  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[D]** `15-0ozqy6z` Write as a single fraction: 1/(x + 1) + 1/(x + 2).  
+  **Answer:** (2x+3)/((x+1)(x+2)) — also accepts: (2x+3)/(x+1)(x+2), (2x+3)/((x+2)(x+1)), (2x+3)/(x+2)(x+1), (2x+3)/(x²+3x+2)  
+  *Hint/model:* Common denominator (x + 1)(x + 2): ((x + 2) + (x + 1))/((x + 1)(x + 2)) = (2x + 3)/((x + 1)(x + 2))  
+  *Checked by:* sympy simplify(answer − expected) = 0
+
+### Chapter 16
+- **[B]** `16-12thr6a` A triangular prism has right-angled triangle ends with sides 3 cm, 4 cm and 5 cm. The prism is 10 cm long. Find its total surface area.  
+  **Answer:** 132 — also accepts: 132 cm², 132 cm^2  
+  *Hint/model:* Two triangles: 2 × (½ × 3 × 4) = 12. Three rectangles: (3 + 4 + 5) × 10 = 120. Total = 132 cm²  
+  *Figure:* solid (triprism), helpful  
+  *Checked by:* sympy exact value
+- **[B]** `16-1jugmbq` Find the total surface area of a closed cylinder with radius 4 cm and height 6 cm (in terms of π).  
+  **Answer:** 80π — also accepts: 80π cm²  
+  *Hint/model:* Two circles: 2 × π × 4² = 32π. Curved surface: 2π × 4 × 6 = 48π. Total = 80π cm²  
+  *Figure:* solid (cyl), helpful  
+  *Checked by:* sympy simplify(answer − expected) = 0
+- **[C]** `16-1qo10ez` A cylindrical tin with no lid has radius 5 cm and height 12 cm. The outside, including the base, is painted. Find the painted area, to the nearest square centimetre.  
+  **Answer:** 456 — also accepts: 456 cm²  
+  *Hint/model:* One circle: 25π. Curved surface: 2π × 5 × 12 = 120π. Total = 145π ≈ 456 cm²  
+  *Figure:* solid (cyl), helpful  
+  *Checked by:* sympy value rounded to the stated d.p.
+
+### Chapter 18
+- **[A]** `18-1fvycz1` The graph shows a car’s distance from home during a trip. For how many hours did the car stop?  
+  **Answer:** 2 — also accepts: 2 hours  
+  *Hint/model:* The graph is flat from 1 h to 3 h, so the car stopped for 2 hours  
+  *Figure:* line, always shown  
+  *Checked by:* sympy exact value
+- **[B]** `18-1ni3v7n` The graph shows a car’s distance from home during a trip. Find its average speed, in km/h, after the stop.  
+  **Answer:** 70 — also accepts: 70 km/h  
+  *Hint/model:* From 3 h to 5 h the car goes from 60 km to 200 km: 140 km in 2 h = 70 km/h  
+  *Figure:* line, always shown  
+  *Checked by:* sympy exact value
+- **[C]** `18-051c66p` A tank holds 60 L of water. Water flows out at a steady 4 L per minute. Write a formula for the volume, V litres, left after t minutes.  
+  **Answer:** V=60−4t — also accepts: V=60-4t, 60-4t  
+  *Hint/model:* Start with 60 and take away 4 for each minute: V = 60 − 4t  
+  *Checked by:* sympy simplify(answer − expected) = 0
+
+### Chapter 19
+- **[A]** `19-06yvb5g` The table shows how long 20 students took to solve a puzzle. How many students took less than 20 minutes?  
+  **Answer:** 10 — also accepts: 10 students  
+  *Hint/model:* Add the first two groups: 4 + 6 = 10  
+  *Figure:* freqtable, always shown  
+  *Checked by:* sympy exact value
+- **[B]** `19-14adq4h` The table shows how long 20 students took to solve a puzzle. Use the middle of each group (5, 15, 25 and 35 minutes) to estimate the mean time, in minutes.  
+  **Answer:** 19 — also accepts: 19 minutes  
+  *Hint/model:* (5×4 + 15×6 + 25×8 + 35×2) ÷ 20 = 380 ÷ 20 = 19  
+  *Figure:* freqtable, always shown  
+  *Checked by:* sympy exact value
+- **[B]** `19-0a3m8yr` The back-to-back stem-and-leaf plot shows the test marks of two classes. Find the difference between the two medians.  
+  **Answer:** 6 — also accepts: 6 marks  
+  *Hint/model:* Each class has 7 marks, so the median is the 4th. Class A: 52, 58, 61, 64, … gives 64. Class B: 55, 63, 66, 70, … gives 70. 70 − 64 = 6  
+  *Figure:* freqtable, always shown  
+  *Checked by:* sympy exact value
+- **[C]** `19-0f9nzgf` The table shows how long 20 students took to solve a puzzle. What percentage of the students took 20 minutes or more?  
+  **Answer:** 50 — also accepts: 50%  
+  *Hint/model:* 8 + 2 = 10 students. 10 ÷ 20 × 100 = 50%  
+  *Figure:* freqtable, always shown  
+  *Checked by:* sympy exact value
+- **[D]** `19-1ez5a06` A grouped table has group centres 5, 15 and 25. Their frequencies are 3, x and 5. The estimated mean is 17. Find x.  
+  **Answer:** 2 — also accepts: x=2  
+  *Hint/model:* (15 + 15x + 125) ÷ (8 + x) = 17, so 140 + 15x = 136 + 17x and x = 2  
+  *Checked by:* sympy exact value
+
+<!-- y9-additions:end -->

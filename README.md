@@ -14,6 +14,14 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - Questions are written for this app; textbook text is never copied (the repo is public).
 - Switching between **Summary** and **Practice** keeps the set: typed answers, ticks and the score stay.
 - Each chapter has a **Summary** tab (key concepts, worked examples, formula pills) and a **Practice** tab.
+- **Year 9 additions (PR #47):** 59 more Practice questions and 12 more Summary cards on topics the pools lacked: algebraic
+  fractions (Ch 1, 15), compound interest, depreciation, wages and income tax with a rates table (Ch 3), scientific notation,
+  significant figures, fractional indices and percentage error (Ch 8), the equations of vertical and horizontal lines (Ch 11),
+  Venn diagrams, two-way tables and relative frequency (Ch 12), solving by a graph and parallel lines (Ch 14), surface area of
+  prisms and cylinders (Ch 16), formulas from a rate (Ch 6) and travel graphs (Ch 18), and grouped data, back-to-back stem-and-leaf plots
+  (Ch 19). Every Ch 1–19 pool is still drawn 5 A + 5 B + 3 C + 2 D. The ability test does not cover the new topics yet.
+  Not built yet (they need new figure features): inequalities on a number line and drawn histograms. Review notes:
+  `docs/new-questions-review.md` (the two tax questions use the ATO resident rates for 2026–27; review the year each July).
 - Practice sets are drawn from a question pool in four sections:
   - **A** — direct practice, **B** — multi-step, **C** — word problems, **D** — challenge.
   - A set is 5 A + 5 B + 3 C + 2 D questions. Every chapter has at least 8 A, 8 B, 5 C and 4 D questions,
@@ -38,7 +46,7 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
   13, 16, 17), coordinate grids with points, intervals, lines, a circle and parabolas, drawn to scale (Ch 11 and 17; a sketch with no grid or scale numbers when the answer is a point or an equation; a numbered grid when the question says “Use the graph”), solids (cubes, prisms, cylinders, cones, spheres; hidden edges dashed) and composite shapes (Ch 1, 2 and 16), and the Summary cards for congruence tests, special quadrilaterals, similar triangles, trigonometry, gradient and the equation of a line, graphs of quadratics, composite areas, and surface area and volume. Open `index.html?gallery` to see every diagram in the app on one page, with its alt text. Answers are shown there
   only when the app runs locally (`localhost` or `127.0.0.1`), never on the live site.
   Plan and progress: `docs/diagram-audit.md`.
-  **Data and graph figures** (used in Stage 2, Stage 3 and Stage 4; `docs/figures-2b.md`): dot plots, column graphs,
+  **Data and graph figures** (used in Stage 2, Stage 3 and Stage 4, and in Year 9 Ch 3, 12, 14, 18 and 19 since PR #47; `docs/figures-2b.md`): dot plots, column graphs,
   picture graphs, sector graphs, line and distance–time graphs, tree diagrams, two-way tables and Venn diagrams, each
   value on a tick, a grid line or a half symbol so it can be read; the answer is never printed in the figure.
   **Geometry and number figures** (used in Stage 2, Stage 3 and Stage 4; `docs/figures-2b2.md`): number lines,

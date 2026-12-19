@@ -1235,3 +1235,26 @@ The repo owner chose a Stage 3 exception, like the "Use the graph" rule (5.10):
   it ends under the number's 3.5-unit halo (about 1.9 units from the ink). The tick numbers are drawn after the grid
   lines, so the halo covers that end. For s3 only (`MEASURE_S3`), a light grid line drawn before a tick number must stay
   at least 1 unit clear of its ink; every other line keeps the full halo, and Year 9, s4 and s2 are measured as before.
+
+### 5.14 Year 9 additions (feature/y9-additions, PR #47)
+
+59 new Practice questions and 12 new Summary cards for Year 9 (list: `docs/new-questions-review.md`, last section). 17 of the
+questions have a figure of a type the engine already had; no new figure type and no card figure.
+
+| Figure | Questions |
+|---|---|
+| Venn diagram, 2 circles (REQUIRED) | 12-0kq0fwk, 12-1xxpfgu (Music, Sport), 12-1ia2dtx (Soccer, Tennis; the overlap is "?") |
+| Two-way table (REQUIRED) | 12-09h4ysa, 12-0xgb089 |
+| Frequency table (REQUIRED) | 19-06yvb5g, 19-14adq4h, 19-0f9nzgf (grouped data); 3-1rir0i4, 3-1ovizuy (tax rates, `compact`); 19-0a3m8yr (back-to-back stem-and-leaf, `compact`) |
+| Line graph (REQUIRED) | 18-1fvycz1, 18-1ni3v7n (a car's distance from home) |
+| Numbered grid, two lines (REQUIRED, "Use the graph") | 14-0lar56i (`y = x + 1` and `y = −x + 5`; the answer is a number, so 5.10 allows the numbered grid) |
+| Solids (HELPFUL) | 16-12thr6a (triangular prism), 16-1jugmbq and 16-1qo10ez (cylinders) |
+
+- The three compact tables are the only Year 9 tables with `compact: true` (`tests/table-render.test.js`, `tests/table_fit_ui.py`).
+- **One engine change:** a Venn set-name label that contains a descender letter (g, j, p, q, y) sits 4 units higher. With
+  "Sport" the circle's top ran through the p (`tests/figure_labels_ui.py`). Every Venn figure whose names have no
+  descender is drawn byte for byte as before (`tests/y9-additions.test.js`; owner decision for this PR).
+- The stem-and-leaf table is a frequency-table figure with three columns (Class A leaves, Stem, Class B leaves), not a
+  `stemleaf` figure (that type has one set of leaves).
+- **Known limits.** The ability test (`ASSESSMENT`) does not cover the new topics yet. Inequalities on a number line and
+  drawn histograms need new figure features and are not in this set.

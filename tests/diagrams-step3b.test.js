@@ -67,7 +67,10 @@ const lv = (qs, s) => qs.filter(q => s.includes(q.s)).length;
 const n17 = NEWQ.filter(q => q.chId === 17), n11 = NEWQ.filter(q => q.chId === 11);
 ok(n17.length === 12 && lv(n17, "A") === 4 && lv(n17, "B") === 4 && lv(n17, "CD") === 4, `Ch 17: 12 new graph questions, 4 A, 4 B, 4 C/D (${n17.length}: ${lv(n17, "A")}, ${lv(n17, "B")}, ${lv(n17, "CD")})`);
 ok(n11.length === 6 && lv(n11, "A") === 2 && lv(n11, "B") === 2 && lv(n11, "CD") === 2, `Ch 11: 6 new line questions, 2 A, 2 B, 2 C/D (${n11.length}: ${lv(n11, "A")}, ${lv(n11, "B")}, ${lv(n11, "CD")})`);
-ok(NEWQ.length === 18 && NEWQ.every(q => q.chId === 11 || q.chId === 17), "the new grid figures are only in Ch 11 and Ch 17 (no other chapter in this step)");
+// feature/y9-additions adds one numbered grid with two lines in Ch 14 (14-0lar56i, "Use the graph of the lines ..."); it is the only exception
+const Y9A = ["14-0lar56i"];
+ok(NEWQ.length === 19 && NEWQ.every(q => q.chId === 11 || q.chId === 17 || Y9A.includes(q.id)) && NEWQ.filter(q => Y9A.includes(q.id)).length === 1,
+  "the new grid figures are only in Ch 11 and Ch 17 (no other chapter in this step), and the one Year 9 additions grid in Ch 14 (14-0lar56i)");
 ok(n17.every(q => (q.fig.curves || []).length === 1), "every new Ch 17 question draws its parabola (curves)");
 ok(n11.every(q => (q.fig.lines || []).length === 1 && !q.fig.curves), "every new Ch 11 question draws one straight line");
 ok(NEWQ.every(q => typeof q.h === "string" && q.h.length > 25 && q.a && Array.isArray(q.alts) && q.alts.length >= 1), "every new question has an answer, alternatives and a hint with the worked model answer");
@@ -83,8 +86,8 @@ ok(numbered.every(q => /^Use the graph/.test(q.q) && q.fig.need === "R" && (isNu
   `numbered grids (${numbered.length}) only for "Use the graph" questions whose answer is a number or a list of x-values, and REQUIRED` + list(numbered.filter(q => !/^Use the graph/.test(q.q) || !(isNum(q.a) || isXList(q.a))).map(q => q.id)));
 ok(sketches.every(q => !/Use the graph/.test(q.q) && q.fig.need === "H"), `every other new figure (${sketches.length}) is a HELPFUL sketch`);
 ok(NEWQ.filter(q => isCoord(q.a) || isEq(q.a)).every(q => q.fig.style === "sketch"), "every new question whose answer is a coordinate or an equation has a sketch");
-ok(NEWQ.every(q => !!q.fig.read === (q.fig.style !== "sketch" && /^Use the graph/.test(q.q))), 'the 6 "Use the graph" grids, and only they, are read grids (read: true)');
-ok(numbered.length === 6 && sketches.length === 12, `6 numbered grids (3 in each chapter) and 12 sketches (${numbered.length}, ${sketches.length})`);
+ok(NEWQ.every(q => !!q.fig.read === (q.fig.style !== "sketch" && /^Use the graph/.test(q.q))), 'the 7 "Use the graph" grids, and only they, are read grids (read: true)');
+ok(numbered.length === 7 && sketches.length === 12, `7 numbered grids (3 in each chapter, and 1 in Ch 14) and 12 sketches (${numbered.length}, ${sketches.length})`);
 ok(isXList("x=1 or x=5") && !isEq("x=1 or x=5") && isEq("x=−1") && isEq("y=x²−3x−4") && isEq("b=4, c=5") && isCoord("(3,−2)"), "the rule's answer checks: x=1 or x=5 is a list of x-values; x=−1, y=x²−3x−4 and b=4, c=5 are equations");
 
 // ---- per figure checks (new questions and the new card figures)
@@ -152,9 +155,12 @@ for (const it of items) {
   for (const l of G.lines.filter(l => l["data-eq"])) {
     const [m, c] = l["data-eq"].split(" ").map(Number), A = [+l.x1, +l.y1], B = [+l.x2, +l.y2];
     const on = x => { const p = [x * G.u, -(m * x + c) * G.u]; return Math.abs((B[0] - A[0]) * (A[1] - p[1]) - (A[0] - p[0]) * (B[1] - A[1])) / Math.hypot(B[0] - A[0], B[1] - A[1]) < 0.3; };
-    const L = (f.lines || []).find(L => L.eq), F = L && fn(L.eq);
-    ok(on(0) && on(1) && F && Math.abs(F(0) - c) < 1e-9 && Math.abs(F(1) - F(0) - m) < 1e-9, `${id}: the line ${L && L.eq} is drawn through (0, ${c}) and (1, ${m + c})`);
+    // each drawn line is tested against its own equation (a figure may have two lines, Ch 14)
+    const L = (f.lines || []).find(L => { const F = L.eq && fn(L.eq); return F && Math.abs(F(0) - c) < 1e-9 && Math.abs(F(1) - F(0) - m) < 1e-9; });
+    ok(on(0) && on(1) && !!L, `${id}: the line ${L ? L.eq : "(no equation of the figure matches it)"} is drawn through (0, ${c}) and (1, ${m + c})`);
   }
+  ok(G.lines.filter(l => l["data-eq"]).length === (f.lines || []).filter(L => L.eq).length && (f.lines || []).filter(L => L.eq).every(L => { const F = fn(L.eq); return F && G.lines.some(l => { if (!l["data-eq"]) return false; const [m, c] = l["data-eq"].split(" ").map(Number); return Math.abs(F(0) - c) < 1e-9 && Math.abs(F(1) - F(0) - m) < 1e-9; }); }),
+    `${id}: every line of the figure is drawn, once, on its own equation (${(f.lines || []).filter(L => L.eq).length})`);
   // nothing outside the viewBox
   const inVB = (x, y) => x >= G.vb[0] - 0.5 && x <= G.vb[2] + 0.5 && y >= G.vb[1] - 0.5 && y <= G.vb[3] + 0.5;
   const strokes = [...G.lines.flatMap(l => [[+l.x1, +l.y1], [+l.x2, +l.y2]]), ...G.circles.map(c => [+c.cx, +c.cy]), ...G.polys.flatMap(p => pairsOf(p.points)), ...G.paths.flatMap(p => pairsOf(p.d.replace(/[MQL]/g, " ")))];
@@ -234,7 +240,7 @@ const nearDup = (x, y) => { const wx = words(x.q), wy = words(y.q), jw = jac(wx,
 const others = all.filter(q => !NEWQ.includes(q)), dP = [], dB = [], dN = [];
 NEWQ.forEach(x => { others.forEach(q => { const j = nearDup(x, q); if (j != null) dP.push(`${x.id} ~ ${q.id}`); }); app.ASSESSMENT.forEach(b => { const j = nearDup(x, b); if (j != null) dB.push(`${x.id} ~ bank "${b.q.slice(0, 40)}"`); }); });
 NEWQ.forEach((x, i) => NEWQ.slice(i + 1).forEach(y => { const j = nearDup(x, y); if (j != null) dN.push(`${x.id} ~ ${y.id}`); }));
-ok(others.length === 519 && app.ASSESSMENT.length === 162, `the near-duplicate check covers the other ${others.length} Practice questions and the ${app.ASSESSMENT.length} bank questions`);
+ok(others.length === 577 && app.ASSESSMENT.length === 162, `the near-duplicate check covers the other ${others.length} Practice questions and the ${app.ASSESSMENT.length} bank questions`);
 ok(!dP.length && !dB.length && !dN.length, "no new question is a near-duplicate of a Practice question, a bank question or another new question" + list([...dP, ...dB, ...dN]));
 ok(nearDup({ q: "Use the graph of y = x² − 6x + 5. What are the x-intercepts?" }, NEWQ.find(q => /x² − 6x \+ 5/.test(q.q))) != null && nearDup({ q: "Find the x-intercepts of y = m² + 4m − 5." }, NEWQ.find(q => /x² \+ 4x − 5\./.test(q.q))) != null,
   "the near-duplicate check catches a copy and the same expression with the letter renamed");

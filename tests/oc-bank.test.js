@@ -226,7 +226,13 @@ function schemaBad(qs) {
     while (i < n || j < m) { if (i < n && j < m && a[i] === bL[j]) { i++; j++; } else if (j < m && (i === n || L[i][j + 1] >= L[i + 1][j])) ch.b.push(j++); else ch.a.push(i++); }
     const sec = lines => [lines.findIndex(x => x.startsWith("// ---- OC mock test")), lines.findIndex(x => x.startsWith("// ---- Views: Me panel"))];
     const [a0, a1] = sec(a), [c0, c1] = sec(bL), out = [...ch.a.filter(k => k <= a0 || k >= a1).map(k => "main " + (k + 1)), ...ch.b.filter(k => k <= c0 || k >= c1).map(k => "here " + (k + 1))];
-    ok(mainHtml && a0 > 0 && c0 > 0 && !out.length, `index.html: ${ch.a.length} lines out and ${ch.b.length} lines in, all inside the OC mock test section (no figure engine, marking, course or other change)` + (out.length ? ` — outside: ${out.slice(0, 5)}` : ""));
+    // PR #47 (Year 9 additions): this check belongs to PR #45, which changed only the OC mock test section. It is limited so that it
+    // does not block later PRs: when a change touches a line of the section, every changed line must still be inside it (as
+    // before); when no line of the section changes, the section is main's, byte for byte, and other PRs have their own suites.
+    const inSec = [...ch.a.filter(k => k > a0 && k < a1), ...ch.b.filter(k => k > c0 && k < c1)];
+    ok(mainHtml && a0 > 0 && c0 > 0 && (!inSec.length || !out.length),
+      inSec.length ? `index.html: ${ch.a.length} lines out and ${ch.b.length} lines in, all inside the OC mock test section (no figure engine, marking, course or other change)` + (out.length ? ` — outside: ${out.slice(0, 5)}` : "")
+        : `index.html: the OC mock test section is main's, line for line (${ch.a.length} lines out and ${ch.b.length} lines in, all outside it); the "only inside the section" limit applies to a change of the section`);
   }
 
   // ---- deliberate faults

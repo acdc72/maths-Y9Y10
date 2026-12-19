@@ -42,12 +42,16 @@ if (require.main === module) {
   let P = 0, F = 0; const ok = (c, m) => { c ? P++ : F++; console.log((c ? "PASS " : "FAIL ") + m); };
   const html = fs.readFileSync(file, "utf8"), A = loadHtml(html);
   const snap = JSON.parse(fs.readFileSync(SNAP, "utf8")).ids, now = list(A);
-  ok(snap.length >= 699, `snapshot holds ${snap.length} Year 9 IDs (537 Practice + 162 assessment at the start)`);
+  ok(snap.length >= 699, `snapshot holds ${snap.length} Year 9 IDs (537 Practice + 162 assessment at the start, + 59 Practice in feature/y9-additions)`);
   for (const [c, m] of compare(snap, now)) ok(c, m);
   // the same IDs as main (origin/main, or main if there is no remote copy)
   const { execSync } = require("child_process"); let mainHtml = "";
   for (const ref of ["origin/main", "main"]) { try { mainHtml = execSync(`git show ${ref}:index.html`, { cwd: path.join(__dirname, ".."), encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); break; } catch (e) {} }
-  if (mainHtml) { const fromMain = list(loadHtml(mainHtml)); ok(!compare(fromMain, now).some(([c]) => !c), `every Year 9 ID equals main's (${fromMain.length} on main)`); }
+  // feature/y9-additions (PR #47) adds exactly these 59 Practice questions; every other ID is main's, unchanged. Once merged, main has them too.
+  const Y9A = new Set(["1-1qo80gb", "1-00kpvq4", "1-03jcdsn", "1-18yub62", "1-0o5i240", "1-0isliug", "1-0obtkt1", "3-1me77et", "3-1p7rbcb", "3-0e5xiql", "3-1ac3n7e", "3-1sdf4bi", "3-1ko6dod", "3-1rir0i4", "3-1ovizuy", "3-0ck467i", "3-0m9pzg1", "6-0dxqzrh", "8-1pd1jzb", "8-0mo08yy", "8-10y26qh", "8-0x81c4a", "8-0ngsrll", "8-15og14a", "8-09wf7fl", "8-0nwze9v", "8-0ro9q3p", "8-0jfeg5d", "8-0apr33q", "8-1y7ji97", "8-0diu5pz", "11-1l93b80", "11-0vrlu9p", "12-0kq0fwk", "12-09h4ysa", "12-1xxpfgu", "12-0xgb089", "12-06i5jdy", "12-1ia2dtx", "12-1hnm5ha", "14-0no0chs", "14-0lar56i", "15-1ovrsyv", "15-1np0une", "15-08ehxfk", "15-1a9kff7", "15-0np4h02", "15-0ozqy6z", "16-12thr6a", "16-1jugmbq", "16-1qo10ez", "18-1fvycz1", "18-1ni3v7n", "18-051c66p", "19-06yvb5g", "19-14adq4h", "19-0a3m8yr", "19-0f9nzgf", "19-1ez5a06"]);
+  if (mainHtml) { const fromMain = list(loadHtml(mainHtml)), onMain = new Set(fromMain.map(e => e.id)), cmp = compare(fromMain, now), added = now.filter(e => !onMain.has(e.id));
+    ok(cmp[0][0] && cmp[2][0] && added.every(e => Y9A.has(e.id)) && (added.length === 0 || added.length === Y9A.size) && [...Y9A].every(id => now.some(e => e.id === id)),
+      `every Year 9 ID of main (${fromMain.length}) is still here, unchanged, and the only IDs that are not main's are the ${Y9A.size} of the Year 9 additions (${added.length} not on main)` + (added.length && added.some(e => !Y9A.has(e.id)) ? " — unexpected: " + added.filter(e => !Y9A.has(e.id)).slice(0, 5).map(e => e.id).join(", ") : "")); }
   else ok(false, "main's index.html could not be read with git");
   if (A.register) {
     // a new course's IDs: "<course>-" + 7 characters; never a Year 9 form (a digit or T<digit> first), never a Year 9 ID

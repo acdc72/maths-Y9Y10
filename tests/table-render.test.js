@@ -72,9 +72,13 @@ check(HTML, "").forEach(([c, m]) => ok(c, m));
 const cr = rules(style(HTML)).filter(([s]) => /fig-compact/.test(s));
 const fsz = (cr.find(([s, b]) => /font-size/.test(b)) || [, ""])[1], pad = (cr.find(([s, b]) => /padding/.test(b)) || [, ""])[1];
 ok(/font-size:\s*\.88rem/.test(fsz) && /padding:\s*7px 8px/.test(pad), `compact tables: font-size .88rem (others .95rem) and cells 7px 8px (others 7px 16px) — "${fsz}", "${pad}"`);
-const s3c = tables(A0).filter(([w, f]) => f.compact && !w.startsWith("oc ")), occ = tables(A0).filter(([w, f]) => f.compact && w.startsWith("oc "));
+const s3c = tables(A0).filter(([w, f]) => f.compact && !w.startsWith("oc ") && !w.startsWith("Year 9 ")), occ = tables(A0).filter(([w, f]) => f.compact && w.startsWith("oc "));
 ok(s3c.length === 3 && s3c.every(([w]) => w.startsWith("s3 unit 22")) && new Set(s3c.map(([, f]) => f.caption)).size === 2 && s3c.some(([, f]) => f.caption === "Bus timetable") && s3c.some(([, f]) => f.caption === "Train timetable"),
   `the compact tables are the s3 unit 22 timetables: ${s3c.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
+// feature/y9-additions: exactly three compact Year 9 tables, the two tax tables (Ch 3) and the back-to-back stem-and-leaf table (Ch 19)
+const y9c = tables(A0).filter(([w, f]) => f.compact && w.startsWith("Year 9 "));
+ok(y9c.map(([w]) => w).sort().join() === ["Year 9 19-0a3m8yr", "Year 9 3-1ovizuy", "Year 9 3-1rir0i4"].sort().join(),
+  `the compact Year 9 tables are the two tax tables and the back-to-back stem-and-leaf table: ${y9c.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
 ok(occ.length === 1 && occ[0][1].caption === "Bus timetable", `the OC bank (Phase 4b-2) has one compact table, its bus timetable: ${occ.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
 
 // deliberate faults: each must be caught
