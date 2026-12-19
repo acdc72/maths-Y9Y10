@@ -34,7 +34,13 @@ before the branch workflow in `CLAUDE.md` was adopted.
   `docs/courses-design.md`, `docs/diagram-audit.md` (5.14), `tests/README.md`.
 - **Known limits:** the ability test does not cover the new topics; inequalities on a number line and drawn histograms need
   new figure features.
-- Test results: RESULTS_PLACEHOLDER
+- Test results: before the change (main 65b02ff) local 81/81 and `--live` 82/82. On the branch (head 2b77e66): full local `--quiet`
+  82/82 (81 suites plus the new one), and as if merged (a temporary clone with `main` and `origin/main` at the branch head)
+  82/82. New suite 22/22 in both. An earlier full run on the first commit was 81/82: `y9_pixels_ui.py` failed once on a
+  difference of 1 colour level in the top bar (320 px dark, all 3 tries); the same suite passed 33/33 twice on its own and in
+  both full runs after. The first full run also failed `figure_labels_ui.py` (the p of "Sport" in the Venn figures): fixed by
+  the Venn set-name rule above (99/99 after). Screenshots of the 17 figures and the 12 cards at 320 px, light and dark: no
+  sideways scroll, no figure outside its box, no number split over two lines, no label touching a line (not committed).
 
 ## 2026-12-19 — Reduce token use: --quiet runner, rules split — branch `chore/reduce-tokens` (released, PR #46)
 
