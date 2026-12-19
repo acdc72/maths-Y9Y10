@@ -67,13 +67,16 @@ const EXPECT = {
   "16-04f3ume": ["solid", "cyl"], "16-1i6e1h4": ["solid", "cyl"], "16-1raevxf": ["solid", "cyl"], "16-118ssbc": ["solid", "cyl"], "16-1tu0954": ["solid", "cyl"],
   "16-0lpipgk": ["solid", "cone"], "16-07go9cr": ["solid", "cone"], "16-0fzydhh": ["solid", "cone"], "16-14kfffc": ["solid", "pair", ["sphere", "cyl"]],
   "16-14o3ouw": ["solid", "pair", ["cone", "box"]], "16-1y0lpol": ["solid", "hemicyl"], "1-05c3a3n": ["solid", "box"], "2-17akyuh": ["solid", "cyl"],
-  "16-08vbeb3": ["comp", "semi"], "16-1f9k7jj": ["comp", "hole"], "16-17jp8x4": ["comp", "hex"] };
+  "16-08vbeb3": ["comp", "semi"], "16-1f9k7jj": ["comp", "hole"], "16-17jp8x4": ["comp", "hex"],
+  // feature/y9-additions: three more Ch 16 solids (a triangular prism and two cylinders), HELPFUL, with the same per-figure checks
+  "16-12thr6a": ["solid", "triprism"], "16-1jugmbq": ["solid", "cyl"], "16-1qo10ez": ["solid", "cyl"] };
 const IDS = Object.keys(EXPECT), REQ = ["2-17akyuh", "16-08vbeb3"];
 const UNKNOWN = { "16-0lpipgk": "s", "16-1tu0954": "r", "16-14kfffc": "h", "16-14o3ouw": "d", "2-17akyuh": "?" };
 const NOTSCALE = ["16-1raevxf", "16-1tu0954", "16-14kfffc", "16-14o3ouw", "1-05c3a3n"];
 const ANSWERS = { "16-1vmcgvw": "96", "16-00x3vgj": "13.5", "16-1s07agw": "108", "16-0vszacr": "60", "16-1d6d8m6": "120", "16-04f3ume": "80π", "16-1i6e1h4": "200π",
   "16-1raevxf": "2121", "16-118ssbc": "6280", "16-1tu0954": "3", "16-0lpipgk": "13", "16-07go9cr": "96π", "16-0fzydhh": "12π", "16-14kfffc": "4", "16-14o3ouw": "5.65",
-  "16-1y0lpol": "504π", "1-05c3a3n": "x³+4x²", "2-17akyuh": "10.8", "16-08vbeb3": "69.8", "16-1f9k7jj": "211.7", "16-17jp8x4": "10.39" };
+  "16-1y0lpol": "504π", "1-05c3a3n": "x³+4x²", "2-17akyuh": "10.8", "16-08vbeb3": "69.8", "16-1f9k7jj": "211.7", "16-17jp8x4": "10.39",
+  "16-12thr6a": "132", "16-1jugmbq": "80π", "16-1qo10ez": "456" };
 
 // ---- the checks for one figure: returns a list of problems (empty = all good)
 // ctx: { text (question or card text), answer (or null), unknown (letter or null), kind, notScale (true/false/null), card }
@@ -182,13 +185,13 @@ const ctxQ = q => ({ text: q.q, answer: q.a, unknown: UNKNOWN[q.id] || null, kin
 
 // ---- 1. the questions and their figures
 const Q = IDS.map(byId);
-ok(Q.every(Boolean), `all 21 questions are in the app (${Q.filter(Boolean).length})` + list(IDS.filter(i => !byId(i))));
+ok(Q.every(Boolean), `all 24 questions are in the app (${Q.filter(Boolean).length})` + list(IDS.filter(i => !byId(i))));
 const wrongT = IDS.filter(i => { const q = byId(i), e = EXPECT[i]; return !q || !q.fig || q.fig.t !== e[0] || q.fig.kind !== e[1] || (e[2] && (q.fig.items || []).map(g => g.kind).join() !== e[2].join()); });
-ok(!wrongT.length, "every one has a figure of the right type: 16 solids in Ch 16 and the Ch 1 and Ch 2 solids (t: solid), 3 composite shapes (t: comp)" + list(wrongT));
+ok(!wrongT.length, "every one has a figure of the right type: 19 solids in Ch 16 and the Ch 1 and Ch 2 solids (t: solid), 3 composite shapes (t: comp)" + list(wrongT));
 if (wrongT.length || !Q.every(Boolean)) { console.log("RESULT " + pass + "/" + (pass + fail)); process.exit(1); }  // nothing more to check without the figures
-ok(Q.filter(q => q.chId === 16).length === 19 && byId("1-05c3a3n").chId === 1 && byId("2-17akyuh").chId === 2, "19 in Ch 16, 1-05c3a3n in Ch 1, 2-17akyuh in Ch 2");
+ok(Q.filter(q => q.chId === 16).length === 22 && byId("1-05c3a3n").chId === 1 && byId("2-17akyuh").chId === 2, "22 in Ch 16, 1-05c3a3n in Ch 1, 2-17akyuh in Ch 2");
 const needBad = IDS.filter(i => (byId(i).fig.need === "R") !== REQ.includes(i) || !["R", "H"].includes(byId(i).fig.need));
-ok(!needBad.length, "REQUIRED only on 2-17akyuh and 16-08vbeb3; the other 19 HELPFUL" + list(needBad));
+ok(!needBad.length, "REQUIRED only on 2-17akyuh and 16-08vbeb3; the other 22 HELPFUL" + list(needBad));
 const newSolids = all.filter(q => q.fig && ["solid", "comp"].includes(q.fig.t)).map(q => q.id).filter(i => !IDS.includes(i));
 ok(!newSolids.length, "no other question has a solid or composite figure (the assessment bank and the NO questions are later)" + list(newSolids));
 const htmlQ = Object.fromEntries(Q.map(q => [q.id, app.renderFig(q.fig)]));
@@ -214,7 +217,7 @@ ok(["16-0lpipgk", "16-0fzydhh"].every(id => tags(H(id), "line").some(l => l["dat
 ok(["16-04f3ume", "16-1i6e1h4", "16-118ssbc", "16-1tu0954", "2-17akyuh", "16-1y0lpol", "16-1s07agw"].every(id => T(id, t => t["data-role"] === "h").every(t => tags(H(id), "line").some(l => l["data-dim"] && l["data-dim"] && t["data-own"].startsWith(Number(l.x1).toFixed(1))))),
   "a cylinder's or prism's height is on a dimension line beside it");
 const radius = IDS.flatMap(id => T(id, t => t["data-role"] === "r").map(t => id));
-ok(radius.length === 14, `all 14 radius labels in the 21 questions are tagged; every radius label is tagged and checked against its own radius line (${radius.length})`);
+ok(radius.length === 16, `all 16 radius labels in the 24 questions are tagged; every radius label is tagged and checked against its own radius line (${radius.length})`);
 const notes = IDS.filter(id => /Not to scale/.test(H(id)));
 ok(notes.sort().join() === NOTSCALE.slice().sort().join(), `"Not to scale" on exactly ${NOTSCALE.join(", ")} (a size made up, or 16-1raevxf: 30 cm deep against a 1.5 m radius)` + list(notes));
 

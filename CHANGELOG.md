@@ -3,6 +3,45 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Year 9 additions: 59 Practice questions and 12 Summary cards — branch `feature/y9-additions` (2026-12-20)
+
+- **Practice (`index.html`, `EXTRA_QUESTIONS`, only through `tests/sympy_new_bank.py --write`):** 59 new questions, each at the end
+  of its chapter's pool: Ch 1 (7, algebraic fractions), Ch 3 (10, compound interest, depreciation, wages, income tax with a
+  rates table), Ch 6 (1), Ch 8 (13, scientific notation, significant figures, fractional indices, percentage error), Ch 11 (2),
+  Ch 12 (7, Venn diagrams, two-way tables, relative frequency), Ch 14 (2, parallel lines, solving by a graph), Ch 15 (6, algebraic
+  fractions), Ch 16 (3, surface area), Ch 18 (3, travel graph, formula), Ch 19 (5, grouped data, back-to-back stem-and-leaf).
+  17 have a figure of an existing type (Venn, two-way table, frequency table, line graph, numbered grid, triangular prism,
+  cylinder). Every answer recomputed by sympy from the numbers in the question; every ID equals the approved check value.
+  `8-0ngsrll` (round to 3 s.f.) has `kind: "word"` with `accept`, on purpose. The two tax questions use the ATO resident
+  rates for 2026–27 (checked 2026-12-16): review the year each July. No question or ID of main changed.
+- **Summary cards (`index.html`, `CHAPTERS`):** 12 new cards at the end of the cards of Ch 1, 3 (2), 8 (3), 12 (2), 14, 15, 18
+  and 19. Existing cards, formulas and the base question pools are byte-identical.
+- **`tests/sympy_new_bank.py`:** kinds `dec` and `sci`, superscript minus in `parse()`, the question ID as a check value,
+  `--write` appends the new questions (safe to run twice), the review file gets one new section.
+  **`docs/new-questions-review.md`:** that section (59 entries).
+- **One figure-engine change (owner's choice, for the review):** a Venn set-name label that contains g, j, p, q or y sits 4
+  units higher. The circle's top ran through the p of "Sport" in 12-0kq0fwk and 12-1xxpfgu (`figure_labels_ui.py`). No other
+  Venn figure changed, byte for byte (tested). No change to marking, `content/*.js`, the ability test bank, rules or indexes.
+- **Tests:** new `tests/y9-additions.test.js` (in run-all): IDs, levels, chapters, stored answers, the 12 cards, every right
+  form marked right and every wrong form not by the real `markAnswer`, cross-check collisions 0, figures render and do not
+  state the answer, no near-duplicate, no card example that is a Practice question, main's content unchanged, the Venn rule,
+  and 11 deliberate faults. Narrowed, each for the new content only: `assessment-bank.test.js` and `assessment_bank_ui.py`
+  (537 → 596 Practice), `diagrams-step3b.test.js` (the Ch 14 grid, 577 other Practice, each line against its own equation),
+  `diagrams-step4.test.js` (3 more solids), `ids-snapshot.test.js` + `ids-y9.json` (59 IDs added, 699 unchanged),
+  `marking-diff.test.js` (59 new listed, their answers right), `oc-bank.test.js` (the "only inside the OC section" limit now
+  applies to a change of that section), `table-render.test.js` (3 compact Year 9 tables), `wording-step0.test.js` (6 table
+  figures), `y9_pixels_ui.py` (the pools are cut to main's questions for the screenshots). Docs: README, `docs/claude-rules.md`,
+  `docs/courses-design.md`, `docs/diagram-audit.md` (5.14), `tests/README.md`.
+- **Known limits:** the ability test does not cover the new topics; inequalities on a number line and drawn histograms need
+  new figure features.
+- Test results: before the change (main 65b02ff) local 81/81 and `--live` 82/82. On the branch (head 2b77e66): full local `--quiet`
+  82/82 (81 suites plus the new one), and as if merged (a temporary clone with `main` and `origin/main` at the branch head)
+  82/82. New suite 22/22 in both. An earlier full run on the first commit was 81/82: `y9_pixels_ui.py` failed once on a
+  difference of 1 colour level in the top bar (320 px dark, all 3 tries); the same suite passed 33/33 twice on its own and in
+  both full runs after. The first full run also failed `figure_labels_ui.py` (the p of "Sport" in the Venn figures): fixed by
+  the Venn set-name rule above (99/99 after). Screenshots of the 17 figures and the 12 cards at 320 px, light and dark: no
+  sideways scroll, no figure outside its box, no number split over two lines, no label touching a line (not committed).
+
 ## 2026-12-19 — Reduce token use: --quiet runner, rules split — branch `chore/reduce-tokens` (released, PR #46)
 
 - **`tests/run-all.py`:** new `--quiet` (works with `--live` and `--no-browser`): prints only each failed suite with its

@@ -28,7 +28,12 @@ const pageHtml = fs.readFileSync(file, "utf8"), same = script(mainHtml) === scri
 const M = loadHtml(mainHtml), B = loadHtml(pageHtml);
 const qs = A => [...A.CHAPTERS.flatMap(c => c.questionPool), ...A.ASSESSMENT];
 const mq = new Map(qs(M).map(q => [q.id, q])), bq = qs(B);
-ok(bq.length === mq.size && bq.every(q => mq.has(q.id)), `the same ${bq.length} Year 9 questions on main and here`);
+// feature/y9-additions (PR #47) adds 59 Practice questions: every question of main is still here, and the only others are those 59
+// (listed as new: their IDs are in tests/ids-y9.json). Once the PR is merged, main has them and there are none "new".
+const SNAPIDS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "ids-y9.json"), "utf8")).ids.map(e => e.id));
+const newQs = bq.filter(q => !mq.has(q.id)), hereIds = new Set(bq.map(q => q.id));
+ok([...mq.keys()].every(id => hereIds.has(id)) && bq.length === mq.size + newQs.length && newQs.every(q => SNAPIDS.has(q.id)) && (newQs.length === 0 || newQs.length === 59),
+  `the ${mq.size} Year 9 questions of main are all here, and ${newQs.length ? "the only new ones are the " + newQs.length + " of the Year 9 additions (in the ID snapshot)" : "there are no new ones"}`);
 
 // ---- the student forms of Phase 2a, made from a stored answer
 const SUPD = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" };
@@ -122,5 +127,8 @@ ok(!r2w.length, `no change from right to wrong over ${n} (question, input) pairs
 ok(!unlisted.length, `every change is in tests/marking-changes-2a.json (${diffs.length} changes, ${approved.length} listed)` + (unlisted.length ? " — not listed: " + unlisted.slice(0, 5).map(d => `${d.id} "${d.input}" ${d.before}->${d.after}`).join("; ") : ""));
 if (same) ok(true, "this page's script is main's: no entry of the list is checked for being stale");
 else ok(!stale.length, "every entry of the list still gets its approved result here (none stale)" + (stale.length ? " — stale: " + stale.slice(0, 5).map(d => `${d.id} "${d.input}"`).join("; ") : ""));
-ok(correctOk === bq.length, `every stored answer is marked correct here (${correctOk}/${bq.length})`);
+const newOk = newQs.filter(q => tryMark(B, q.a, q) === true).length;  // the loop above skips a new question (no main copy to compare with)
+ok(correctOk + newOk === bq.length, `every stored answer is marked correct here (${correctOk + newOk}/${bq.length}; ${newOk} of them new)`);
+const newBad = newQs.flatMap(q => [q.a, ...(q.alts || [])].filter(z => tryMark(B, z, q) !== true).map(z => `${q.id} "${z}"`));
+ok(!newBad.length, `every stored answer and alternative of the ${newQs.length} new questions is marked correct here` + (newBad.length ? " — " + newBad.slice(0, 5).join("; ") : ""));
 console.log("RESULT " + P + "/" + (P + F)); process.exit(F ? 1 : 0);

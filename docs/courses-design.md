@@ -41,7 +41,7 @@ CHAPTERS.forEach(ch=>ch.questionPool.forEach(q=>{q.ch=ch.id;q.id=ch.id+'-'+hashI
 - Inputs: the chapter number `ch.id` and the question text: `q.idq` if present (the old text of a reworded question),
   else `q.q`. The text is hashed exactly as stored, HTML tags included.
 - Hash: 32-bit FNV-1a over code points (`>>>0`), in base 36, padded to 7 characters.
-- Practice ID: `<chapter>-<7 chars>`, for example `16-14o3ouw`. 537 Practice questions in 18 chapters (Ch 1–9, 11–19),
+- Practice ID: `<chapter>-<7 chars>`, for example `16-14o3ouw`. 596 Practice questions in 18 chapters (Ch 1–9, 11–19; 537 at the start, 59 added in `feature/y9-additions`, PR #47),
   all IDs unique; 17 carry an `idq`.
 - Assessment ID (`index.html:306–307`): `'T'+q.ch+'-'+hashId('T|'+q.ch+'|'+(q.idq||q.q))`, for example `T16-…`. 162
   questions. The `T` prefix keeps them apart from Practice IDs; they are not in `QBYID`.
@@ -308,7 +308,8 @@ document's maps are keyed exactly like today's. `AB_ID_RE` gets a per-course for
 **The ID snapshot test** (Phase 0b, `tests/ids-snapshot.test.js`, in run-all):
 
 - A committed file `tests/ids-y9.json` made from `main` at the start of Phase 0b: for each of the 537 Practice and 162
-  assessment questions, `{id, ch, level, text hash}`.
+  assessment questions, `{id, ch, level, text hash}`. (PR #47 added the 59 IDs of its new Practice questions, so the file holds
+  758; the 699 older entries are unchanged.)
 - The test computes the same list from `git show main:index.html` and from the working `index.html` (with the course
   layer loaded) and fails on **any** difference in either direction from the snapshot: an ID missing, an ID added, an
   ID that now belongs to a different question, or a question whose ID changed. A deliberate Year 9 addition updates the
