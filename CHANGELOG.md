@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Reduce token use: --quiet runner, rules split — branch `chore/reduce-tokens`
+## 2026-12-19 — Reduce token use: --quiet runner, rules split — branch `chore/reduce-tokens` (released, PR #46)
 
 - **`tests/run-all.py`:** new `--quiet` (works with `--live` and `--no-browser`): prints only each failed suite with its
   log path and the final "N of M suites passed." line. Every run, quiet or not, writes the full summary table to
