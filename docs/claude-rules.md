@@ -83,6 +83,9 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   times the estimated width (`FIG_WIDE`); column category names at least 8 units apart; every label
   inside the viewBox. tests/figure_labels_ui.py checks them twice: in the page's font and in DejaVu
   Sans (docs/figures-2b.md section 1). Year 9 figures stay as they are.
+- Venn set names (PR #47): a set-name label that contains a descender letter (g, j, p, q, y) sits 4 units higher than one that
+  does not, so the circle's top never runs through it ("Sport"); every Venn figure whose names have no descender is drawn as before
+  (tests/y9-additions.test.js).
 - Table figures (chore/table-fit-fonts): every table figure fits its figure box on a 320 px card with 4 px to spare,
   light and dark, in the page's font and in DejaVu Sans (tests/table_fit_ui.py). A table too wide for that gets
   `compact: true` (a smaller font, narrower cells); a table without it renders and is styled byte for byte as main

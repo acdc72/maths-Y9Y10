@@ -62,6 +62,7 @@ SUITES = [
     ('Hint rule and nav', [NODE, 'hint-nav.test.js', html]),
     ('Review questions (Ch 10 and Ch 20)', [NODE, 'review-questions.test.js', html]),
     ('Wording fixes and step-0 tables', [NODE, 'wording-step0.test.js', html]),
+    ('Year 9 additions (59 Practice questions and 12 cards: IDs, marking, figures, no duplicates, base unchanged, deliberate faults)', [NODE, 'y9-additions.test.js', html]),
     ('Diagrams step 1 (right triangle, setting, gallery)', [NODE, 'diagrams-step1.test.js', html]),
     ('Diagrams step 2 (quadrilaterals, triangle pairs, proofs)', [NODE, 'diagrams-step2.test.js', html]),
     ('Diagrams step 3a (coordinate grid)', [NODE, 'diagrams-step3a.test.js', html]),

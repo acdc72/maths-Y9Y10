@@ -360,18 +360,100 @@ Q(19,'A',"Find the median of 14.2, 12.6, 13.1, 15.0, 12.9, 13.7, 14.8.","13.7",[
 Q(19,'B',"The mean of 9 numbers is 15. A 10th number is added and the mean becomes 16. What number was added?","25",["25"],"New total 160 − old total 135 = 25",'num',10*16-9*15,rv=20)
 Q(19,'C',"The mean of 8 numbers is 20. The numbers 26 and 34 are added. Find the new mean.","22",["22"],"(8 × 20 + 26 + 34) ÷ 10 = 220 ÷ 10 = 22",'num',Rational(8*20+26+34,10),rv=20)
 
+# ---------------- Year 9 additions (feature/y9-additions): 59 questions, appended at the end of their chapter by --write
+# add=True: --write appends it to EXTRA_QUESTIONS (the others already in index.html are only given their fig/idq). id= is the check value
+# the question's ID must equal (hashId of chapter|text). The value is recomputed here from the numbers in the question text.
+PTS = [[0,0],[1,60],[3,60],[5,200]]  # the car's travel graph (Ch 18), as drawn in the figure
+def _median(v): v = sorted(v); return Rational(v[len(v)//2]) if len(v) % 2 else Rational(v[len(v)//2-1]+v[len(v)//2], 2)
+# back-to-back stem-and-leaf (Ch 19): leaves of each row, the one nearest the stem first on the left side
+_STEM = [(5,'8 2','5'),(6,'7 4 1','3 6'),(7,'5 3','0 4 8'),(8,'','1')]
+_A = [10*s_+int(d) for s_,la,lb in _STEM for d in la.split()]; _B = [10*s_+int(d) for s_,la,lb in _STEM for d in lb.split()]
+SL = (_median(_B), _median(_A))  # (Class B median, Class A median); the question asks B - A
+
+Q(1,'A','Write as a single fraction: x/5 + 2x/5.','3x/5',['(3x)/5', '3/5x', '0.6x'],'Same denominator, so add the numerators: x + 2x = 3x, giving 3x/5','expr',x/5+2*x/5,id='1-1qo80gb',add=True)
+Q(1,'A','Write as a single fraction in simplest form: x/2 + x/3.','5x/6',['(5x)/6', '5/6x'],'Lowest common denominator 6: 3x/6 + 2x/6 = 5x/6','expr',x/2+x/3,id='1-00kpvq4',add=True)
+Q(1,'B','Write as a single fraction in simplest form: 3a/4 − a/6.','7a/12',['(7a)/12', '7/12a'],'Lowest common denominator 12: 9a/12 − 2a/12 = 7a/12','expr',3*a/4-a/6,id='1-03jcdsn',add=True)
+Q(1,'B','Simplify 2x/3 × 9/4.','3x/2',['(3x)/2', '3/2x', '1.5x'],'18x/12 = 3x/2','expr',2*x/3*Rational(9,4),id='1-18yub62',add=True)
+Q(1,'B','Simplify a/6 ÷ 3/4.','2a/9',['(2a)/9', '2/9a'],'Multiply by the reciprocal: a/6 × 4/3 = 4a/18 = 2a/9','expr',a/6/Rational(3,4),id='1-0o5i240',add=True)
+Q(1,'C','A rectangular garden is x/2 m long and x/5 m wide. Write its perimeter as a single fraction in simplest form.','7x/5',['(7x)/5', '7/5x', '1.4x', '7x/5 m'],'Length + width = 5x/10 + 2x/10 = 7x/10. Perimeter = 2 × 7x/10 = 14x/10 = 7x/5 m','expr',2*(x/2+x/5),id='1-0isliug',add=True)
+Q(1,'D','Write as a single fraction: (x + 1)/2 + (x − 3)/5.','(7x−1)/10',['(7x-1)/10', '0.7x-0.1', '7x/10-1/10'],'Lowest common denominator 10: (5(x + 1) + 2(x − 3))/10 = (5x + 5 + 2x − 6)/10 = (7x − 1)/10','expr',(x+1)/2+(x-3)/5,id='1-0obtkt1',add=True)
+Q(3,'A','A $200 price rises by 10%, and then the new price rises by 10%. Find the final price.','242',['$242'],'200 × 1.1 × 1.1 = 242. It is not a 20% rise, because the second 10% is worked out on $220','num',200*Rational(11,10)**2,id='3-1me77et',add=True)
+Q(3,'A','$2000 is invested at 5% p.a., compounded yearly. Find the total value after 2 years.','2205',['$2205'],'2000 × 1.05² = 2000 × 1.1025 = 2205','num',2000*Rational(21,20)**2,id='3-1p7rbcb',add=True)
+Q(3,'B','$4000 is invested at 5% p.a., compounded yearly, for 3 years. How much interest is earned?','630.50',['$630.50'],'4000 × 1.05³ = 4630.50, so the interest is 4630.50 − 4000 = 630.50','dec',4000*Rational(21,20)**3-4000,id='3-0e5xiql',add=True)
+Q(3,'B','A car costs $30 000. Each year it loses 20% of its value at the start of that year. Find its value after 3 years.','15360',['$15360', '15 360', '$15 360'],'30 000 × 0.8³ = 30 000 × 0.512 = 15 360','num',30000*Rational(4,5)**3,id='3-1ac3n7e',add=True)
+Q(3,'B','Ria earns $24 per hour for the first 38 hours of a week. Extra hours are paid at time-and-a-half. Find her pay for a 42-hour week.','1056',['$1056'],'38 × 24 = 912. Extra: 4 × (1.5 × 24) = 4 × 36 = 144. Total = 1056','num',38*24+(42-38)*Rational(3,2)*24,id='3-1sdf4bi',add=True)
+Q(3,'C','$5000 is invested for 4 years. Plan A pays 6% p.a. simple interest. Plan B pays 5.5% p.a., compounded yearly. How much more interest does Plan A pay? Answer to the nearest cent.','5.88',['$5.88'],'Plan A: 5000 × 0.06 × 4 = 1200. Plan B: 5000 × 1.055⁴ − 5000 ≈ 1194.12. Difference = 1200 − 1194.12 = 5.88','round',5000*Rational(6,100)*4-(5000*Rational(1055,1000)**4-5000),id='3-1ko6dod',add=True)
+Q(3,'C','The table shows Australian income tax rates for 2026–27. Each rate applies only to the income in its own row. Find the income tax on a taxable income of $64 000. Do not include the Medicare levy.','9720',['$9720', '9 720', '$9 720'],'First $18 200: no tax. Next: 15% of (45 000 − 18 200) = 15% of 26 800 = 4020. Last: 30% of (64 000 − 45 000) = 30% of 19 000 = 5700. Tax = 4020 + 5700 = 9720','num',Rational(15,100)*(45000-18200)+Rational(30,100)*(64000-45000),id='3-1rir0i4',add=True,fig={'t': 'freqtable', 'need': 'R', 'compact': True, 'caption': 'Resident tax rates (first three rows)', 'head': ['Taxable income', 'Tax rate'], 'rows': [['$0 – $18\xa0200', 'Nil'], ['$18\xa0201 – $45\xa0000', '15%'], ['$45\xa0001 – $135\xa0000', '30%']]})
+Q(3,'D','The table shows Australian income tax rates for 2026–27. Each rate applies only to the income in its own row. The Medicare levy is an extra 2% of the whole taxable income. How much of a taxable income of $64 000 is left after income tax and the Medicare levy?','53000',['$53000', '53 000', '$53 000'],'Income tax: 15% of 26 800 + 30% of 19 000 = 4020 + 5700 = 9720. Medicare levy: 2% of 64 000 = 1280. Left: 64 000 − 9720 − 1280 = 53 000','num',64000-(Rational(15,100)*(45000-18200)+Rational(30,100)*(64000-45000))-Rational(2,100)*64000,id='3-1ovizuy',add=True,fig={'t': 'freqtable', 'need': 'R', 'compact': True, 'caption': 'Resident tax rates (first three rows)', 'head': ['Taxable income', 'Tax rate'], 'rows': [['$0 – $18\xa0200', 'Nil'], ['$18\xa0201 – $45\xa0000', '15%'], ['$45\xa0001 – $135\xa0000', '30%']]})
+Q(3,'D','An investment grows at 5% p.a., compounded yearly. After 2 years it is worth $6615. How much was invested?','6000',['$6000'],'P × 1.05² = 6615, so P = 6615 ÷ 1.1025 = 6000','num',solve(P*Rational(21,20)**2-6615,P)[0],id='3-0ck467i',add=True)
+Q(3,'D','The population of a town falls by 5% each year. After how many whole years is it first below 80% of its starting size?','5',['5 years'],'0.95⁴ ≈ 0.815 (still above 0.8) and 0.95⁵ ≈ 0.774, so 5 years','num',min(i for i in range(1,100) if Rational(95,100)**i < Rational(80,100)),id='3-0m9pzg1',add=True)
+Q(6,'C','A plumber charges $80 to visit and $65 for each hour of work. Write a formula for the cost, C dollars, of n hours of work.','C=80+65n',['C=65n+80', '80+65n'],'Fixed cost 80 plus 65 for each of the n hours: C = 80 + 65n','expr',80+65*n,id='6-0dxqzrh',add=True)
+Q(8,'A','Write 45 000 in scientific notation.','4.5 × 10⁴',['4.5x10^4'],'Move the decimal point 4 places: 45 000 = 4.5 × 10⁴','sci',Integer(45000),id='8-1pd1jzb',add=True)
+Q(8,'A','Write 0.000 71 in scientific notation.','7.1 × 10⁻⁴',['7.1x10^-4', '7.1x10^(-4)'],'Move the decimal point 4 places to the right: 0.00071 = 7.1 × 10⁻⁴','sci',Rational(71,100000),id='8-0mo08yy',add=True)
+Q(8,'A','Write 3.2 × 10⁻³ as a decimal.','0.0032',['.0032'],'Divide 3.2 by 1000: 0.0032','dec',Rational(32,10)*Rational(1,1000),id='8-10y26qh',add=True)
+Q(8,'A','Round 47 382 to 2 significant figures.','47000',['47 000'],'The first two significant figures are 4 and 7. The next digit is 3, so round down: 47 000','num',Integer(int(float('%.1e' % 47382))),id='8-0x81c4a',add=True)
+Q(8,'B','Round 0.060 48 to 3 significant figures.','0.0605',[],'Zeros at the front are not significant. The first three are 6, 0 and 4; the next digit is 8, so round up: 0.0605','dec',Rational(str(float('%.2e' % 0.06048))),id='8-0ngsrll',add=True,appkind='word',accept=['.0605'])
+Q(8,'B','Find (3 × 10⁴) × (5 × 10³). Give your answer in scientific notation.','1.5 × 10⁸',['1.5x10^8'],'3 × 5 = 15 and 10⁴ × 10³ = 10⁷. 15 × 10⁷ = 1.5 × 10⁸','sci',(3*Integer(10)**4)*(5*Integer(10)**3),id='8-15og14a',add=True)
+Q(8,'B','Find (8 × 10⁵) ÷ (2 × 10⁻²). Give your answer in scientific notation.','4 × 10⁷',['4x10^7'],'8 ÷ 2 = 4 and 10⁵ ÷ 10⁻² = 10⁵⁺² = 10⁷, so 4 × 10⁷','sci',(8*Integer(10)**5)/(2*Rational(1,100)),id='8-09wf7fl',add=True)
+Q(8,'B','Evaluate 16^(3/4) without a calculator.','8',[],'16^(1/4) = 2 and 2³ = 8','num',Integer(16)**Rational(3,4),id='8-0nwze9v',add=True)
+Q(8,'B','Write 25^(−1/2) as a fraction.','1/5',['0.2'],'25^(1/2) = 5, and the negative index means the reciprocal: 1/5','num',Integer(25)**Rational(-1,2),id='8-0ro9q3p',add=True)
+Q(8,'C','One sheet of paper is about 1 × 10⁻⁴ m thick. How many sheets are in a stack 5 cm high?','500',['500 sheets', '5x10^2', '5×10²'],'5 cm = 5 × 10⁻² m. (5 × 10⁻²) ÷ (1 × 10⁻⁴) = 5 × 10² = 500','num',Rational(5,100)/Rational(1,10000),id='8-0jfeg5d',add=True)
+Q(8,'C','The mass of Earth is about 6 × 10²⁴ kg. The mass of the Moon is about 7.5 × 10²² kg. About how many times the mass of the Moon is the mass of Earth?','80',['80 times'],'(6 × 10²⁴) ÷ (7.5 × 10²²) = 0.8 × 10² = 80','num',(6*Integer(10)**24)/(Rational(75,10)*Integer(10)**22),id='8-0apr33q',add=True)
+Q(8,'C','A rod is measured as 25 cm. The greatest possible error in this measurement is 0.5 cm. Write this error as a percentage of the measured length.','2',['2%'],'0.5 ÷ 25 × 100 = 2, so 2%','num',Rational(1,2)/25*100,id='8-1y7ji97',add=True)
+Q(8,'D','If a = 2 × 10⁵ and b = 4 × 10³, find a² ÷ b. Give your answer in scientific notation.','1 × 10⁷',['1x10^7', '10^7'],'a² = 4 × 10¹⁰. (4 × 10¹⁰) ÷ (4 × 10³) = 1 × 10⁷','sci',(2*Integer(10)**5)**2/(4*Integer(10)**3),id='8-0diu5pz',add=True)
+Q(11,'A','Write down the equation of the vertical line through (4, −1).','x=4',[],'Every point on a vertical line has the same x-coordinate, so x = 4','text','x=%d' % (4,),id='11-1l93b80',add=True)
+Q(11,'A','Write down the equation of the horizontal line through (−2, 6).','y=6',[],'Every point on a horizontal line has the same y-coordinate, so y = 6','text','y=%d' % (6,),id='11-0vrlu9p',add=True)
+Q(12,'A','The Venn diagram shows how many of 30 students do music and how many do sport. One student is chosen at random. Find the probability that the student does both.','1/6',['5/30'],'5 students are in both circles: 5/30 = 1/6','num',Rational(5,12+9+5+4),id='12-0kq0fwk',add=True,fig={'t': 'venn', 'need': 'R', 'sets': ['Music', 'Sport'], 'n': {'a': 12, 'b': 9, 'ab': 5, 'out': 4}, 'total': 30})
+Q(12,'A','The two-way table shows how 50 students travel to school. One student is chosen at random. Find the probability that the student walks.','9/25',['18/50'],'18 of the 50 students walk: 18/50 = 9/25','num',Rational(12+6,50),id='12-09h4ysa',add=True,fig={'t': 'twoway', 'need': 'R', 'corner': '', 'rows': ['Year 9', 'Year 10', 'Total'], 'cols': ['Bus', 'Walk', 'Total'], 'cells': [[18, 12, 30], [14, 6, 20], [32, 18, 50]]})
+Q(12,'B','The Venn diagram shows how many of 30 students do music and how many do sport. One student is chosen at random. Find the probability that the student does music or sport (or both).','13/15',['26/30'],'12 + 5 + 9 = 26 students: 26/30 = 13/15','num',Rational(12+5+9,30),id='12-1xxpfgu',add=True,fig={'t': 'venn', 'need': 'R', 'sets': ['Music', 'Sport'], 'n': {'a': 12, 'b': 9, 'ab': 5, 'out': 4}, 'total': 30})
+Q(12,'B','The two-way table shows how 50 students travel to school. One student is chosen at random. Find the probability that the student is in Year 10 or catches the bus (or both).','19/25',['38/50'],'Bus: 32. Year 10 and not by bus: 6. 32 + 6 = 38, so 38/50 = 19/25. Do not count the 14 students who are both twice','num',Rational(14+6+18,50),id='12-0xgb089',add=True,fig={'t': 'twoway', 'need': 'R', 'corner': '', 'rows': ['Year 9', 'Year 10', 'Total'], 'cols': ['Bus', 'Walk', 'Total'], 'cells': [[18, 12, 30], [14, 6, 20], [32, 18, 50]]})
+Q(12,'C','A spinner is spun 200 times and lands on red 74 times. Use this result to estimate how many times it lands on red in 500 spins.','185',['185 times'],'Relative frequency = 74/200 = 0.37. 0.37 × 500 = 185','num',Rational(74,200)*500,id='12-06i5jdy',add=True)
+Q(12,'C','The Venn diagram shows 40 students. Find the probability that a student chosen at random plays tennis.','19/40',[],'Both: 40 − 14 − 11 − 7 = 8. Tennis: 11 + 8 = 19, so 19/40','num',Rational(11+(40-14-11-7),40),id='12-1ia2dtx',add=True,fig={'t': 'venn', 'need': 'R', 'sets': ['Soccer', 'Tennis'], 'n': {'a': 14, 'b': 11, 'ab': '?', 'out': 7}, 'total': 40})
+Q(12,'D','In a group of 40 people, 22 have a dog, 15 have a cat and 8 have neither. One person is chosen at random. Find the probability that the person has exactly one of these pets.','27/40',[],'40 − 8 = 32 have a pet. 22 + 15 − 32 = 5 have both. Exactly one: 32 − 5 = 27, so 27/40','num',Rational(22+15-2*(22+15-(40-8)),40),id='12-1hnm5ha',add=True)
+Q(14,'A','How many solutions do the simultaneous equations y = 2x + 3 and y = 2x − 1 have?','0',['none', 'no solutions', 'no solution', 'zero'],'Both lines have gradient 2, so they are parallel and never meet: no solutions','num',len(solve([y-(2*x+3),y-(2*x-1)],[x,y],dict=True)),id='14-0no0chs',add=True)
+Q(14,'B','Use the graph of the lines y = x + 1 and y = −x + 5. What is the value of x where the lines meet?','2',['x=2'],'The lines cross at (2, 3), so x = 2. Check: 2 + 1 = 3 and −2 + 5 = 3','num',solve([y-(x+1),y-(-x+5)],[x,y],dict=True)[0][x],id='14-0lar56i',add=True,fig={'t': 'grid', 'need': 'R', 'read': True, 'lines': [{'eq': 'y=x+1'}, {'eq': 'y=-x+5'}], 'x': [0, 6], 'y': [0, 6]})
+Q(15,'A','Simplify 6x²/(9x).','2x/3',['(2x)/3', '2/3x'],'6/9 = 2/3 and x²/x = x, so 2x/3','expr',cancel(6*x**2/(9*x)),id='15-1ovrsyv',add=True)
+Q(15,'B','Simplify (x² − 9)/(x + 3).','x−3',['x-3', '(x-3)'],'x² − 9 = (x + 3)(x − 3). Cancel (x + 3) to get x − 3','expr',cancel((x**2-9)/(x+3)),id='15-1np0une',add=True)
+Q(15,'B','Simplify (x² + 5x + 6)/(x² − 4).','(x+3)/(x−2)',['(x+3)/(x-2)'],'(x + 2)(x + 3) ÷ ((x + 2)(x − 2)) = (x + 3)/(x − 2)','expr',cancel((x**2+5*x+6)/(x**2-4)),id='15-08ehxfk',add=True)
+Q(15,'B','Write as a single fraction: 2/x + 3/x².','(2x+3)/x²',['(2x+3)/x^2', '(2x+3)/(x^2)'],'Lowest common denominator x²: 2x/x² + 3/x² = (2x + 3)/x²','expr',together(2/x+3/x**2),id='15-1a9kff7',add=True)
+Q(15,'C','Mia drives x km to the coast at 60 km/h and returns by the same road at 40 km/h. Write her total driving time, in hours, as a single fraction in simplest form.','x/24',['1/24x', 'x/24 hours', 'x/24 h'],'x/60 + x/40 = 2x/120 + 3x/120 = 5x/120 = x/24','expr',x/60+x/40,id='15-0np4h02',add=True)
+Q(15,'D','Write as a single fraction: 1/(x + 1) + 1/(x + 2).','(2x+3)/((x+1)(x+2))',['(2x+3)/(x+1)(x+2)', '(2x+3)/((x+2)(x+1))', '(2x+3)/(x+2)(x+1)', '(2x+3)/(x²+3x+2)'],'Common denominator (x + 1)(x + 2): ((x + 2) + (x + 1))/((x + 1)(x + 2)) = (2x + 3)/((x + 1)(x + 2))','expr',together(1/(x+1)+1/(x+2)),id='15-0ozqy6z',add=True)
+Q(16,'B','A triangular prism has right-angled triangle ends with sides 3 cm, 4 cm and 5 cm. The prism is 10 cm long. Find its total surface area.','132',['132 cm²', '132 cm^2'],'Two triangles: 2 × (½ × 3 × 4) = 12. Three rectangles: (3 + 4 + 5) × 10 = 120. Total = 132 cm²','num',2*Rational(1,2)*3*4+(3+4+5)*10,id='16-12thr6a',add=True,fig={'t': 'solid', 'kind': 'triprism', 'need': 'H', 'b': {'l': '4 cm', 'v': 4}, 'h': {'l': '3 cm', 'v': 3}, 'len': {'l': '10 cm', 'v': 10}})
+Q(16,'B','Find the total surface area of a closed cylinder with radius 4 cm and height 6 cm (in terms of π).','80π',['80π cm²'],'Two circles: 2 × π × 4² = 32π. Curved surface: 2π × 4 × 6 = 48π. Total = 80π cm²','expr',2*pi*4**2+2*pi*4*6,id='16-1jugmbq',add=True,fig={'t': 'solid', 'kind': 'cyl', 'need': 'H', 'r': {'l': '4 cm', 'v': 4}, 'h': {'l': '6 cm', 'v': 6}})
+Q(16,'C','A cylindrical tin with no lid has radius 5 cm and height 12 cm. The outside, including the base, is painted. Find the painted area, to the nearest square centimetre.','456',['456 cm²'],'One circle: 25π. Curved surface: 2π × 5 × 12 = 120π. Total = 145π ≈ 456 cm²','round',pi*5**2+2*pi*5*12,id='16-1qo10ez',add=True,fig={'t': 'solid', 'kind': 'cyl', 'need': 'H', 'r': {'l': '5 cm', 'v': 5}, 'h': {'l': '12 cm', 'v': 12}})
+Q(18,'A','The graph shows a car’s distance from home during a trip. For how many hours did the car stop?','2',['2 hours'],'The graph is flat from 1 h to 3 h, so the car stopped for 2 hours','num',[pb[0]-pa[0] for pa,pb in zip(PTS,PTS[1:]) if pa[1]==pb[1]][0],id='18-1fvycz1',add=True,fig={'t': 'line', 'need': 'R', 'x': {'from': 0, 'to': 5, 'step': 1, 'title': 'Time (h)'}, 'y': {'from': 0, 'to': 200, 'step': 20, 'title': 'Distance from home (km)'}, 'series': [{'pts': [[0, 0], [1, 60], [3, 60], [5, 200]]}]})
+Q(18,'B','The graph shows a car’s distance from home during a trip. Find its average speed, in km/h, after the stop.','70',['70 km/h'],'From 3 h to 5 h the car goes from 60 km to 200 km: 140 km in 2 h = 70 km/h','num',Rational(PTS[3][1]-PTS[2][1],PTS[3][0]-PTS[2][0]),id='18-1ni3v7n',add=True,fig={'t': 'line', 'need': 'R', 'x': {'from': 0, 'to': 5, 'step': 1, 'title': 'Time (h)'}, 'y': {'from': 0, 'to': 200, 'step': 20, 'title': 'Distance from home (km)'}, 'series': [{'pts': [[0, 0], [1, 60], [3, 60], [5, 200]]}]})
+Q(18,'C','A tank holds 60 L of water. Water flows out at a steady 4 L per minute. Write a formula for the volume, V litres, left after t minutes.','V=60−4t',['V=60-4t', '60-4t'],'Start with 60 and take away 4 for each minute: V = 60 − 4t','expr',60-4*t,id='18-051c66p',add=True)
+Q(19,'A','The table shows how long 20 students took to solve a puzzle. How many students took less than 20 minutes?','10',['10 students'],'Add the first two groups: 4 + 6 = 10','num',4+6,id='19-06yvb5g',add=True,fig={'t': 'freqtable', 'need': 'R', 'head': ['Time (minutes)', 'Number of students'], 'rows': [['0 to < 10', 4], ['10 to < 20', 6], ['20 to < 30', 8], ['30 to < 40', 2]]})
+Q(19,'B','The table shows how long 20 students took to solve a puzzle. Use the middle of each group (5, 15, 25 and 35 minutes) to estimate the mean time, in minutes.','19',['19 minutes'],'(5×4 + 15×6 + 25×8 + 35×2) ÷ 20 = 380 ÷ 20 = 19','num',Rational(sum(c*f for c,f in zip([5,15,25,35],[4,6,8,2])),sum([4,6,8,2])),id='19-14adq4h',add=True,fig={'t': 'freqtable', 'need': 'R', 'head': ['Time (minutes)', 'Number of students'], 'rows': [['0 to < 10', 4], ['10 to < 20', 6], ['20 to < 30', 8], ['30 to < 40', 2]]})
+Q(19,'B','The back-to-back stem-and-leaf plot shows the test marks of two classes. Find the difference between the two medians.','6',['6 marks'],'Each class has 7 marks, so the median is the 4th. Class A: 52, 58, 61, 64, … gives 64. Class B: 55, 63, 66, 70, … gives 70. 70 − 64 = 6','num',SL[0]-SL[1],id='19-0a3m8yr',add=True,fig={'t': 'freqtable', 'need': 'R', 'compact': True, 'caption': 'Key: 2 | 5 | 5 means 52 in Class A and 55 in Class B', 'head': ['Class A', 'Stem', 'Class B'], 'rows': [['8 2', '5', '5'], ['7 4 1', '6', '3 6'], ['5 3', '7', '0 4 8'], ['', '8', '1']]})
+Q(19,'C','The table shows how long 20 students took to solve a puzzle. What percentage of the students took 20 minutes or more?','50',['50%'],'8 + 2 = 10 students. 10 ÷ 20 × 100 = 50%','num',Rational(8+2,4+6+8+2)*100,id='19-0f9nzgf',add=True,fig={'t': 'freqtable', 'need': 'R', 'head': ['Time (minutes)', 'Number of students'], 'rows': [['0 to < 10', 4], ['10 to < 20', 6], ['20 to < 30', 8], ['30 to < 40', 2]]})
+Q(19,'D','A grouped table has group centres 5, 15 and 25. Their frequencies are 3, x and 5. The estimated mean is 17. Find x.','2',['x=2'],'(15 + 15x + 125) ÷ (8 + x) = 17, so 140 + 15x = 136 + 17x and x = 2','num',solve((5*3+15*x+25*5)/(3+x+5)-17,x)[0],id='19-1ez5a06',add=True)
+
 # ================= verification
 TR = standard_transformations + (implicit_multiplication_application, convert_xor)
 def parse(s):
     s = s.replace('−','-').replace('×','*').replace('÷','/').replace('π','pi')
-    sup = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹','0123456789')
-    s = re.sub(r'[⁰¹²³⁴⁵⁶⁷⁸⁹]+', lambda mm: '**' + mm.group(0).translate(sup), s)
+    sup = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁻','0123456789-')  # ⁻ (superscript minus) for 10⁻⁴: 10**-4
+    s = re.sub(r'[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+', lambda mm: '**' + mm.group(0).translate(sup) if '⁻' not in mm.group(0) else '**(' + mm.group(0).translate(sup) + ')', s)
     s = re.sub(r'√\(', 'sqrt(', s); s = re.sub(r'√(\d+)', r'sqrt(\1)', s)
     s = re.sub(r'^[A-Za-z]\s*=\s*', '', s.strip()).replace('°','').replace('$','')
     return parse_expr(s, local_dict={**SYM, 'pi': pi}, transformations=TR)
 
+def hash_id(t):
+    """hashId() of index.html (FNV-1a over code points, base 36, 7 characters)."""
+    h = 0x811c9dc5
+    for ch in t: h = ((h ^ ord(ch)) * 0x01000193) & 0xffffffff
+    return (np_base36(h)).rjust(7, '0')
+def np_base36(v):
+    d = '0123456789abcdefghijklmnopqrstuvwxyz'; o = ''
+    while v: o = d[v % 36] + o; v //= 36
+    return o or '0'
+def qid(e): return f"{e['ch']}-{hash_id(str(e['ch']) + '|' + (e.get('idq') or e['q']))}"
+
 def verify(e):
     kd, val, ans = e['kind'], e['val'], e['a']
+    if e.get('id') and e['id'] != qid(e): return False  # id= is a check value: it proves the text was copied exactly
     if kd == 'num':  return simplify(parse(ans) - val) == 0
     if kd == 'expr': return simplify(parse(ans) - val) == 0
     if kd == 'factor':
@@ -400,6 +482,14 @@ def verify(e):
     if kd == 'ineq':
         rel = parse_expr(ans.replace('−','-').replace('≤','<=').replace('≥','>='), local_dict=SYM, transformations=TR)
         return solve_univariate_inequality(rel, x, relational=False) == val
+    if kd == 'dec':  # a decimal written out, compared exactly (no float rounding)
+        return Rational(ans.replace(' ', '')) == val
+    if kd == 'sci':  # scientific notation "m × 10ⁿ": 1 <= m < 10 and the exact value
+        mm = re.fullmatch(r'(\d(?:\.\d+)?) × 10([⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)', ans)
+        if not mm: return False
+        ex = int(mm.group(2).translate(str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁻', '0123456789-')))
+        mant = Rational(mm.group(1))
+        return 1 <= mant < 10 and mant * Integer(10)**ex == val
     if kd == 'text':  return ans == val
     if kd == 'proof': return True
     return False
@@ -410,10 +500,16 @@ def as_app(e, old):
     if e.get('idq'): o['idq'] = e['idq']
     o['q'] = e['q']
     if e.get('fig'): o['fig'] = e['fig']
-    o.update(a=e['a'], alts=e['alts'], h=e['h'])
+    o.update(a=e['a'], alts=e['alts'])
+    if e.get('appkind'): o['kind'] = e['appkind']; o['accept'] = e['accept']  # the app's own marking fields (not the check type 'kind')
+    o['h'] = e['h']
     for kk in ('unordered', 'proof', 'rv'):
         if kk in old: o[kk] = old[kk]
     return o
+
+how_ = {'num':'sympy exact value','expr':'sympy simplify(answer − expected) = 0','factor':'sympy expand(answer) = question, and answer is a product',
+        'round':'sympy value rounded to the stated d.p.','set':'sympy solve() solution set','pairs':'sympy solve() of the system','list':'script',
+        'ineq':'sympy solve_univariate_inequality','dec':'sympy exact decimal (no float rounding)','sci':'sympy exact value and the form m × 10ⁿ with 1 ≤ m < 10','text':'script comparison','proof':'model proof (self-marked, not auto-checked)'}
 
 if __name__ == '__main__' and '--write' in sys.argv:
     import os
@@ -426,7 +522,16 @@ if __name__ == '__main__' and '--write' in sys.argv:
     i_ = src.index('const EXTRA_QUESTIONS='); j_ = src.index('\n', i_)
     EX = json.loads(src[i_ + len('const EXTRA_QUESTIONS='):j_].rstrip(';'))
     done = 0
-    for e in [e for e in NEW if e.get('fig') or e.get('idq')]:
+    # Year 9 additions (add=True): append at the end of the chapter's pool, in the order given; safe to run twice (a question
+    # already there is checked to be identical, not added again). Every other question stays byte-identical, in its place.
+    added = 0
+    for e in [e for e in NEW if e.get('add')]:
+        pool = EX[str(e['ch'])]; o = as_app(e, {})
+        hit = [k_ for k_, ob in enumerate(pool) if ob['q'] == e['q']]
+        assert len(hit) <= 1, f"in EXTRA_QUESTIONS more than once: {e['q']}"
+        if hit: assert pool[hit[0]] == o, f"already in EXTRA_QUESTIONS but different: {e['q']}"
+        else: pool.append(o); added += 1
+    for e in [e for e in NEW if (e.get('fig') or e.get('idq')) and not e.get('add')]:
         pool = EX[str(e['ch'])]
         hit = [k_ for k_, o in enumerate(pool) if o['q'] in (e['q'], e.get('idq'))]
         assert len(hit) == 1, f"not found once in EXTRA_QUESTIONS: {e['q']}"
@@ -437,8 +542,25 @@ if __name__ == '__main__' and '--write' in sys.argv:
     open(html, 'w', encoding='utf-8', newline='').write(src)
     md_p = os.path.join(here, '..', 'docs', 'new-questions-review.md'); md = open(md_p, encoding='utf-8', newline='').read()
     for e in [e for e in NEW if e.get('idq')]: md = md.replace(f"** {e['idq']}  ", f"** {e['q']}  ")
+    # the Year 9 additions: one section at the end of the review file, rewritten each time (the older entries stay as they are)
+    adds = [e for e in NEW if e.get('add')]
+    if adds:
+        BEGIN, END = '<!-- y9-additions:begin -->', '<!-- y9-additions:end -->'
+        if BEGIN in md: md = md[:md.index(BEGIN)].rstrip('\n') + '\n' + (md[md.index(END) + len(END):].lstrip('\n') if END in md else '')
+        sec = [BEGIN, '', f'## Year 9 additions (feature/y9-additions): {len(adds)} new Practice questions', '',
+               'Every answer was recomputed from the numbers in the question text (sympy, tests/sympy_new_bank.py) and agreed. '
+               'The two tax questions (Ch 3) use the ATO resident tax rates for 2026–27, checked on 2026-12-16; **review the tax year each July**. '
+               'The ability test does not cover these topics yet.', '']
+        for ch in sorted({e['ch'] for e in adds}):
+            sec.append(f'### Chapter {ch}')
+            for e in [e for e in adds if e['ch'] == ch]:
+                fg = f"  \n  *Figure:* {e['fig']['t']}" + (f" ({e['fig'].get('kind')})" if e['fig'].get('kind') else '') + f", {'always shown' if e['fig'].get('need') == 'R' else 'helpful'}" if e.get('fig') else ''
+                sec.append(f"- **[{e['s']}]** `{e['id']}` {e['q']}  \n  **Answer:** {e['a']} — also accepts: {', '.join(e['alts']) or '—'}  \n  *Hint/model:* {e['h']}{fg}  \n  *Checked by:* {how_[e['kind']]}")
+            sec.append('')
+        sec.append(END)
+        md = md.rstrip('\n') + '\n\n' + '\n'.join(sec) + '\n'
     open(md_p, 'w', encoding='utf-8', newline='').write(md)
-    print(f'wrote the fig and idq of {done} questions to {html}')
+    print(f'wrote the fig and idq of {done} questions and appended {added} new questions to {html}')
     sys.exit(0)
 
 if __name__ == '__main__':
@@ -460,9 +582,7 @@ if __name__ == '__main__':
         by.setdefault(e['ch'], []).append(o)
     js = 'const EXTRA_QUESTIONS=' + json.dumps({str(kk): vv for kk, vv in by.items()}, ensure_ascii=False, separators=(',', ':')) + ';'
     open(sys.argv[1], 'w', encoding='utf-8').write(js)
-    how = {'num':'sympy exact value','expr':'sympy simplify(answer − expected) = 0','factor':'sympy expand(answer) = question, and answer is a product',
-           'round':'sympy value rounded to the stated d.p.','set':'sympy solve() solution set','pairs':'sympy solve() of the system','list':'script',
-           'ineq':'sympy solve_univariate_inequality','text':'script comparison','proof':'model proof (self-marked, not auto-checked)'}
+    how = how_
     md = ['# New questions for review', '', f'{len(NEW)} new questions. Every answer was recomputed from the question’s givens and agreed (method in brackets).', '']
     for ch in sorted(by):
         md.append(f'## Chapter {ch}')

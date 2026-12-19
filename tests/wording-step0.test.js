@@ -85,7 +85,10 @@ ok(/<caption>Frequency table<\/caption>/.test(ftHtml) && /<th scope="col">Value<
 ok(app.renderFig(null) === "" && app.renderFig(undefined) === "" && app.renderFig({ t: "venn" }) === "" && app.renderFig({ t: "solid", kind: "pyramid" }) === "" && app.renderFig({ t: "comp", kind: "star" }) === "", "no fig, a data figure without its data (venn with no sets, Phase 2b-1), or an unknown solid or composite kind, draws nothing");
 ok(!/<script|<b>/.test(app.renderFig({ t: "freqtable", head: ["<b>x</b>"], rows: [["<script>", 1]] })), "fig labels are escaped");
 const withFig = app.CHAPTERS.flatMap(c => c.questionPool).filter(q => q.fig && /^(stemleaf|freqtable)$/.test(q.fig.t));
-ok(withFig.length === 2, `exactly the 2 step-0 questions have a table fig (${withFig.length})`);
+// feature/y9-additions: six more table figures, the two tax tables (Ch 3), the puzzle-time table (3 questions) and the back-to-back stem-and-leaf table (Ch 19)
+const Y9T = ["3-1rir0i4", "3-1ovizuy", "19-06yvb5g", "19-14adq4h", "19-0f9nzgf", "19-0a3m8yr"];
+ok(withFig.length === 8 && withFig.filter(q => !Y9T.includes(q.id)).length === 2 && Y9T.every(id => withFig.some(q => q.id === id)),
+  `exactly the 2 step-0 questions and the 6 Year 9 additions have a table fig (${withFig.length}; others: ${withFig.filter(q => !Y9T.includes(q.id)).length})`);
 
 app.cq = [sl, ft, app.QBYID.get("19-05c119p")]; app.buildQuestions();
 const ph = els.tabPractice.innerHTML;
