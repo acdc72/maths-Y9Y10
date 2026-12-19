@@ -270,18 +270,22 @@ function baseProblems(A) {
 }
 
 // ---- g. the one engine change: a Venn set name with a descender (g j p q y) sits 4 units higher; every other Venn figure is main's, byte for byte
+// (the byte comparison holds before and after the merge; the descender rule is measured on this page itself, against the same name with
+// its descender letters replaced, so it also holds when main already has the rule)
 function vennProblems(A) {
   const main = mainHtml(); if (!main) return ["main's index.html could not be read with git"];
   const M = load(main), pr = [], base = { n: { a: 3, b: 4, ab: 2, out: 5 }, total: 14, need: "R" };
-  const same = [["Soccer", "Tennis"], ["Netball", "Tennis"], ["A", "B"], ["Cats", "Birds"]], withDesc = [["Music", "Sport"], ["Dogs", "Cats"], ["Soccer", "Hockey"]];
-  const f = sets => Object.assign({ t: "venn", sets }, base);
-  same.forEach(sets => { if (A.renderFig(f(sets)) !== M.renderFig(f(sets))) pr.push(`${sets.join("/")}: not main's, byte for byte`); });
-  const y = html => [...html.matchAll(/<text[^>]*?\sy="([-\d.]+)"[^>]*?data-role="set\d"/g)].map(m => +m[1]);
-  const three = { t: "venn", sets: ["Soccer", "Tennis", "Netball"], n: { a: 1, b: 2, c: 3, ab: 1, ac: 1, bc: 1, abc: 1, out: 2 }, total: 12 };
+  const f = sets => Object.assign({ t: "venn", sets }, base), three = { t: "venn", sets: ["Soccer", "Tennis", "Netball"], n: { a: 1, b: 2, c: 3, ab: 1, ac: 1, bc: 1, abc: 1, out: 2 }, total: 12 };
+  [["Soccer", "Tennis"], ["Netball", "Tennis"], ["A", "B"], ["Cats", "Birds"].map(x => x.replace(/[gjpqy]/g, "o"))].forEach(sets => { if (A.renderFig(f(sets)) !== M.renderFig(f(sets))) pr.push(`${sets.join("/")}: not main's, byte for byte`); });
   if (A.renderFig(three) !== M.renderFig(three)) pr.push("a three-circle figure without descenders is not main's");
-  withDesc.forEach(sets => { const a = A.renderFig(f(sets)), m = M.renderFig(f(sets));
-    if (a === m) pr.push(`${sets.join("/")}: has a descender but is drawn as main draws it`);
-    else { const ya = y(a), ym = y(m); if (ya.length !== 2 || ym.length !== 2) pr.push(`${sets.join("/")}: the name labels could not be read`); sets.forEach((s, i) => { const want = ym[i] - (/[gjpqy]/.test(s) ? 4 : 0); if (Math.abs(ya[i] - want) > 0.11) pr.push(`${s}: name at y ${ya[i]}, main ${ym[i]}`); }); } });
+  const y = html => [...html.matchAll(/<text[^>]*?\sy="([-\d.]+)"[^>]*?data-role="set\d"/g)].map(m => +m[1]);
+  [["Music", "Sport"], ["Dogs", "Cats"], ["Soccer", "Hockey"], ["Gym", "Jazz"]].forEach(sets => {
+    const plainNames = sets.map(x => x.replace(/[gjpqy]/g, "o")), ya = y(A.renderFig(f(sets))), yp = y(A.renderFig(f(plainNames)));
+    if (ya.length !== 2 || yp.length !== 2) { pr.push(`${sets.join("/")}: the name labels could not be read`); return; }
+    sets.forEach((x, i) => { const want = yp[i] - (/[gjpqy]/.test(x) ? 4 : 0); if (Math.abs(ya[i] - want) > 0.11) pr.push(`${x}: name at y ${ya[i]}, expected ${want}`); });
+  });
+  const three2 = Object.assign({}, three, { sets: ["Dogs", "Soccer", "Netball"] }), y3 = y(A.renderFig(three2)), y3p = y(A.renderFig(Object.assign({}, three, { sets: ["Dooo", "Soccer", "Netball"] })));
+  if (y3.length !== 3 || Math.abs(y3[0] - (y3p[0] - 4)) > 0.11 || y3[1] !== y3p[1]) pr.push("three circles: the first name (Dogs) is not 4 units higher, or another name moved");
   return pr;
 }
 
@@ -353,7 +357,8 @@ const catches = (name, probs) => ok(probs.length > 0, `deliberate fault caught: 
   const A3 = Object.assign({}, app, { CHAPTERS: clone(app.CHAPTERS) }); const k = A3.CHAPTERS.find(c => c.id === 3).concepts.find(x => x.title === "Wages and income tax"); k.detail = k.detail.replace("\n", "\\n");
   catches("a literal backslash-n in a card", cardProblems(A3, CARDS));
 }
-{ // 8. the engine change missing (main's own engine: a name with a descender is not raised)
-  catches("Venn names with a descender not raised (main's engine)", vennProblems(load(mainHtml())));
+{ // 8. the engine change missing (this page with the descender rule taken out: a name with a descender is not raised)
+  const code0 = fs.readFileSync(file, "utf8"), broken = code0.replace("const dd=s=>/[gjpqy]/.test(String(s))?4:0", "const dd=s=>0");
+  catches("Venn names with a descender not raised (the rule taken out of the engine)", broken === code0 ? ["the rule was not found in the page"] : vennProblems(load(broken)));
 }
 console.log(`RESULT ${P}/${P + F}`); process.exit(F ? 1 : 0);
