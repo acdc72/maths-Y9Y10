@@ -1,6 +1,7 @@
 # Tests
 
-Every suite runs against `index.html`, the app itself, with no build step. The runner prints one summary table.
+Every suite runs against `index.html`, the app itself, with no build step. The runner prints one summary table and
+writes it to `tests/output/summary-<local|live>.md`.
 
 ## Run everything
 
@@ -8,12 +9,17 @@ Every suite runs against `index.html`, the app itself, with no build step. The r
 python tests/run-all.py               # local ../index.html; browser suites at http://localhost:8000
 python tests/run-all.py --live        # https://acdc72.github.io/maths-Y9Y10/, and check it equals origin/main
 python tests/run-all.py --no-browser  # skip the Playwright suites (fast, about 5 seconds)
+python tests/run-all.py --quiet       # print only failed suites (with their log path) and the final line
 ```
 
 - The runner starts and stops its own `python -m http.server 8000` for local browser tests. Port 8000 must be free.
 - With `--live` it downloads the live page to `tests/output/live-index.html`, tests that copy, and first checks that the
   live page is byte-for-byte the same as `origin/main:index.html`.
-- Logs go to `tests/output/logs/` and screenshots to `tests/output/screenshots/`. Both are git-ignored.
+- Logs go to `tests/output/logs/` (one per suite, `<local|live>-<suite>.log`; the course migration suite's is
+  `<mode>-migration.log`) and screenshots to `tests/output/screenshots/`. Both are git-ignored.
+- `--quiet` (with or without `--live` and `--no-browser`) prints only each failed suite with its log path, and the
+  final line "N of M suites passed.". Every run, quiet or not, writes the full summary table to
+  `tests/output/summary-local.md` or `tests/output/summary-live.md` (UTF-8), and the final line names that file.
 - The exit code is 0 only if every suite passes.
 
 ### As if merged (before every PR)
@@ -49,7 +55,8 @@ python -m playwright install chromium
 
 Each suite can also be run on its own from `tests/`, for example `node qa.test.js` or `python sympy_check.py`. The Node
 suites take an optional path to an `index.html`; the browser suites take an optional URL and screenshot folder. Every
-suite ends with a line `RESULT <passed>/<total>`. The full run has 74 suites locally and 75 with `--live`.
+suite ends with a line `RESULT <passed>/<total>`. The final line of run-all gives the number of suites; `--live` adds
+one check.
 
 | Suite | File | What it covers |
 |---|---|---|
