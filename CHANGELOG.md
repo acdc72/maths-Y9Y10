@@ -25,7 +25,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Tests:** new `tests/y9-additions.test.js` (in run-all): IDs, levels, chapters, stored answers, the 12 cards, every right
   form marked right and every wrong form not by the real `markAnswer`, cross-check collisions 0, figures render and do not
   state the answer, no near-duplicate, no card example that is a Practice question, main's content unchanged, the Venn rule,
-  and 9 deliberate faults. Narrowed, each for the new content only: `assessment-bank.test.js` and `assessment_bank_ui.py`
+  and 11 deliberate faults. Narrowed, each for the new content only: `assessment-bank.test.js` and `assessment_bank_ui.py`
   (537 → 596 Practice), `diagrams-step3b.test.js` (the Ch 14 grid, 577 other Practice, each line against its own equation),
   `diagrams-step4.test.js` (3 more solids), `ids-snapshot.test.js` + `ids-y9.json` (59 IDs added, 699 unchanged),
   `marking-diff.test.js` (59 new listed, their answers right), `oc-bank.test.js` (the "only inside the OC section" limit now
