@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 9 additions: 59 Practice questions and 12 Summary cards — branch `feature/y9-additions` (2026-12-20)
+## 2026-12-20 — Year 9 additions: 59 Practice questions and 12 Summary cards — branch `feature/y9-additions` (released, PR #47)
 
 - **Practice (`index.html`, `EXTRA_QUESTIONS`, only through `tests/sympy_new_bank.py --write`):** 59 new questions, each at the end
   of its chapter's pool: Ch 1 (7, algebraic fractions), Ch 3 (10, compound interest, depreciation, wages, income tax with a
