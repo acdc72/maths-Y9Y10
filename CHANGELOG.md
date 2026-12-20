@@ -30,11 +30,12 @@ before the branch workflow in `CLAUDE.md` was adopted.
   nothing else: `course-layer.test.js`, `picker-order.test.js`, `s2-bank.test.js`, `s3-bank.test.js`, `course_ui.py`, `s2_ui.py`, `s3_ui.py`,
   `s4_ui.py`. Docs: `CLAUDE.md` (the `COURSE_FIELDS` rule), `docs/claude-rules.md` ("Courses and picker"), `docs/courses-design.md`
   (part 6), `README.md`, `tests/README.md`.
-- **Known limits:** no Extension unit yet; no ability test or mock test for Year 10 (PR 8). For the owner: 3 approved questions match
-  an existing Year 9 question: `y10-0l2wm9e` "Find 15% of $240." is ability test question `T3-0ypzjbx`; `y10-0ix18cd`
-  "Expand and simplify (2x − 3)(x + 4)." is Year 9 `1-1szsp0i`; `y10-14pe9iu` (gradient of a line perpendicular to a line of gradient
-  2/3) has the shape of Year 9 `11-07qbx3g`. The text and IDs are as approved; `y10-bank.test.js` lists exactly these 3 pairs and
-  fails on any other, and fails when a listed pair stops being a near-duplicate.
+- **Owner review fixes (same PR):** the 3 questions that repeated a Year 9 or ability test question were replaced in the same place
+  (`y10-0l2wm9e` -> `y10-0g1hpnu` "Find 35% of $260."; `y10-0ix18cd` -> `y10-1povxz0` "Expand and simplify (3x − 2)(x + 5).";
+  `y10-14pe9iu` -> `y10-0zocase` perpendicular to 3x − 4y + 8 = 0), so there are no known duplicates now (the `KNOWN` list in
+  `y10-bank.test.js` is empty and gone). 3 card examples changed: GST ($330, not the $220 of question 6), and compound interest and
+  rationalise the denominator (each step on its own line, so nothing splits at 320 px). Nothing was live, so no saved progress is lost.
+- **Known limits:** no Extension unit yet; no ability test or mock test for Year 10 (PR 8).
 - Test results: main 88d157d, before the change: local 82/82 and `--live` 83/83. On the branch (head f8dec6a, before this entry): full
   local `--quiet` 86/86, and as if merged (a temporary clone with `main` and `origin/main` at f8dec6a) 86/86. An earlier as-if-merged run
   (head 28784b2) was 85/86: `picker-order.test.js` compared main's picker lines with the branch's; fixed in f8dec6a by undoing the

@@ -106,13 +106,10 @@ const nearDup = (x, y) => { const wx = words(x.q), wy = words(y.q), jw = jac(wx,
     || (nx.length >= 2 && nx.join(",") === ny.join(",") && wx.length >= 6 && wy.length >= 6 && jw >= 0.6) ? jw : null; };
 const y9q = [...app.Y9_CHAPTERS.flatMap(c => c.questionPool), ...app.ASSESSMENT];
 const dupProblems = qs => { const pr = []; qs.forEach(x => y9q.forEach(o => { if (nearDup(x, o) != null) pr.push(`${x.id} ~ ${o.id || "bank"} "${String(o.q).slice(0, 40)}"`); })); return pr; };
-// Owner review (PR "y10-shell"): three approved questions match an existing Year 9 question. The text is approved and its ID is a hash of it,
-// so it is not changed here: these exact pairs are listed in the PR for the owner to replace in a later PR. Any other pair fails, and a
-// listed pair that is no longer a near-duplicate fails too (so the list shrinks when a question is replaced).
-const KNOWN = ["y10-0l2wm9e ~ T3-0ypzjbx", "y10-0ix18cd ~ 1-1szsp0i", "y10-14pe9iu ~ 11-07qbx3g"];
-const newDups = qs => dupProblems(qs).filter(x => !KNOWN.includes(x.split(' "')[0]));
-ok(!newDups(Q).length, `no y10 question is a near-duplicate of one of the ${y9q.length} Year 9 Practice and ability test questions, but the ${KNOWN.length} pairs listed for the owner` + list(newDups(Q)));
-ok(KNOWN.every(k => dupProblems(Q).some(x => x.startsWith(k + ' "'))), "each of the 3 listed pairs (15% of $240; (2x − 3)(x + 4); the perpendicular gradient) is still a near-duplicate: remove it from KNOWN when its question is replaced");
+// Owner review (PR #48): the 3 questions that repeated a Year 9 or ability test question were replaced, so there is no exception any more:
+// every y10 question must be new.
+const newDups = qs => dupProblems(qs);
+ok(!newDups(Q).length, `no y10 question is a near-duplicate of one of the ${y9q.length} Year 9 Practice and ability test questions (no exception)` + list(newDups(Q)));
 const dupInside = qs => { const pr = []; qs.forEach((x, i) => qs.forEach((o, j) => { if (j > i && nearDup(x, o) != null) pr.push(`${x.id} ~ ${o.id}`); })); return pr; };
 ok(!dupInside(Q).length, "no y10 question is a near-duplicate of another y10 question" + list(dupInside(Q)));
 
@@ -134,7 +131,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 { const u = clone(U); u[1].questionPool[1].id = u[1].questionPool[0].id; ok(idProblems(u, APPROVED).length > 0, "deliberate fault: a repeated ID is caught"); }
 { const u = clone(U), y = app.Y9_CHAPTERS[2].questionPool[0]; u[0].questionPool[0].q = y.q; ok(newDups(u.flatMap(x => x.questionPool)).length > 0, "deliberate fault: a copy of another Year 9 Practice question (not a listed pair) is caught"); }
 { const u = clone(U), q = u[0].questionPool[0]; u[0].concepts[0].detail = u[0].concepts[0].detail.replace(/<div class="worked">/, `<div class="worked">${q.q.replace(/[.?]$/, "")}:\n`); ok(cardProblems(u).length > 0, "deliberate fault: a card whose worked example is a Practice question is caught"); }
-{ const bad = APPROVED.map(d => ({ ...d })); bad[0].no = ["36"]; ok(markProblems(U, bad).length > 0, "deliberate fault: a \"no\" form that is accepted is caught"); }
+{ const bad = APPROVED.map(d => ({ ...d })); bad[0].no = ["91"]; ok(markProblems(U, bad).length > 0, "deliberate fault: a \"no\" form that is accepted is caught"); }
 { const u = clone(rawUnits); u[2].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count is caught"); }
 { const t = FILE.replace('"s":"A"', '"tag":"Core","s":"A"'); ok(/"(tag|ok|no)"\s*:/.test(t), "deliberate fault: a tag in the content file is caught by the field check"); }
 done();

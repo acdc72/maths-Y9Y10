@@ -37,7 +37,7 @@ LEVEL_NAMES = {'A': 'Section A — Direct Practice', 'B': 'Section B — Multi-s
                'D': 'Section D — Challenge (HSC)'}  # = COURSES[0].levelNames (checked against index.html below)
 
 BANK_JSONL = r'''
-{"id": "y10-0l2wm9e", "unit": 1, "s": "A", "tag": "Core", "q": "Find 15% of $240.", "a": "36", "alts": ["$36"], "h": "15% = 0.15, and 0.15 × 240 = 36", "ok": ["36", "$36"], "no": ["3.6", "360"]}
+{"id": "y10-0g1hpnu", "unit": 1, "s": "A", "tag": "Core", "q": "Find 35% of $260.", "a": "91", "alts": ["$91"], "h": "35% = 0.35, and 0.35 × 260 = 91", "ok": ["91", "$91"], "no": ["9.1", "169"]}
 {"id": "y10-0dnl5e2", "unit": 1, "s": "A", "tag": "Core", "q": "Write 0.375 as a percentage.", "a": "37.5", "alts": ["37.5%"], "h": "Multiply by 100: 0.375 × 100 = 37.5%", "ok": ["37.5", "37.5%"], "no": ["0.375", "3.75"]}
 {"id": "y10-1w6okps", "unit": 1, "s": "A", "tag": "Core", "q": "A shirt costs $80. It is discounted by 25%. Find the sale price.", "a": "60", "alts": ["$60"], "h": "Pay 75% of the price: 0.75 × 80 = 60", "ok": ["60", "$60"], "no": ["20", "55"]}
 {"id": "y10-06qwaje", "unit": 1, "s": "A", "tag": "Core", "q": "An item costs $150 before GST. GST is 10%. Find the price including GST.", "a": "165", "alts": ["$165"], "h": "Price with GST = 1.1 × 150 = 165", "ok": ["165", "$165"], "no": ["150", "160"]}
@@ -75,7 +75,7 @@ BANK_JSONL = r'''
 {"id": "y10-1ta54u2", "unit": 3, "s": "A", "tag": "Core", "q": "Solve 5x − 7 = 3x + 9.", "a": "8", "alts": ["x=8"], "h": "5x − 3x = 9 + 7, so 2x = 16 and x = 8", "ok": ["8", "x=8"], "no": ["1", "2"]}
 {"id": "y10-0ux46gy", "unit": 3, "s": "A", "tag": "Advanced", "q": "Factorise 3x² + 11x + 6.", "a": "(3x+2)(x+3)", "alts": ["(x+3)(3x+2)"], "h": "Find two numbers that multiply to 3 × 6 = 18 and add to 11: 9 and 2. 3x² + 9x + 2x + 6 = 3x(x + 3) + 2(x + 3) = (3x + 2)(x + 3)", "ok": ["(3x+2)(x+3)", "(x+3)(3x+2)"], "no": ["(3x+1)(x+6)", "(3x+3)(x+2)"]}
 {"id": "y10-0w26vfc", "unit": 3, "s": "A", "tag": "Core", "q": "Solve 3x + 4 < 19.", "a": "x<5", "alts": ["x < 5"], "h": "3x < 15, so x < 5", "ok": ["x<5", "x < 5"], "no": ["x>5", "5"]}
-{"id": "y10-0ix18cd", "unit": 3, "s": "A", "tag": "Core", "q": "Expand and simplify (2x − 3)(x + 4).", "a": "2x²+5x−12", "alts": ["2x^2+5x-12"], "h": "2x² + 8x − 3x − 12 = 2x² + 5x − 12", "ok": ["2x²+5x−12", "2x^2+5x-12"], "no": ["2x²−12", "2x²+11x−12"]}
+{"id": "y10-1povxz0", "unit": 3, "s": "A", "tag": "Core", "q": "Expand and simplify (3x − 2)(x + 5).", "a": "3x²+13x−10", "alts": ["3x^2+13x-10"], "h": "3x² + 15x − 2x − 10 = 3x² + 13x − 10", "ok": ["3x²+13x−10", "3x^2 + 13x - 10"], "no": ["3x²−10", "3x²+17x−10"]}
 {"id": "y10-1ymtpbv", "unit": 3, "s": "B", "tag": "Advanced", "q": "Factorise 6x² + x − 12.", "a": "(3x−4)(2x+3)", "alts": ["(2x+3)(3x−4)", "(2x+3)(3x-4)"], "h": "Numbers that multiply to 6 × (−12) = −72 and add to 1: 9 and −8. 6x² + 9x − 8x − 12 = 3x(2x + 3) − 4(2x + 3) = (3x − 4)(2x + 3)", "ok": ["(3x−4)(2x+3)", "(2x+3)(3x-4)"], "no": ["(3x+4)(2x−3)", "(6x−4)(x+3)"]}
 {"id": "y10-1586iqn", "unit": 3, "s": "B", "tag": "Core", "q": "Solve (x + 4)/2 + (x − 1)/5 = 6.", "a": "6", "alts": ["x=6"], "h": "Multiply every term by 10: 5(x + 4) + 2(x − 1) = 60. 5x + 20 + 2x − 2 = 60, so 7x = 42 and x = 6", "ok": ["6", "x=6"], "no": ["5", "42"]}
 {"id": "y10-0bmw037", "unit": 3, "s": "B", "tag": "Core", "q": "Solve −2x + 5 ≥ 11.", "a": "x≤−3", "alts": ["x<=-3", "x ≤ −3"], "h": "−2x ≥ 6. Dividing by a negative number reverses the sign: x ≤ −3", "ok": ["x≤−3", "x<=-3"], "no": ["x≥−3", "−3"]}
@@ -90,7 +90,7 @@ BANK_JSONL = r'''
 {"id": "y10-1rfqnpl", "unit": 3, "s": "D", "tag": "Advanced", "q": "Solve 3/(x + 1) = 2/(x − 3).", "a": "11", "alts": ["x=11"], "h": "Cross-multiply: 3(x − 3) = 2(x + 1). 3x − 9 = 2x + 2, so x = 11. Check: x = 11 does not make a denominator 0.", "ok": ["11", "x=11"], "no": ["−11", "7"]}
 {"id": "y10-1r328ko", "unit": 4, "s": "A", "tag": "Core", "q": "Find the gradient of the line 2x + 5y − 10 = 0.", "a": "−2/5", "alts": ["-2/5", "-0.4", "m=-2/5"], "h": "Make y the subject: 5y = −2x + 10, so y = −2x/5 + 2. The gradient is −2/5", "ok": ["−2/5", "-0.4"], "no": ["2/5", "−5/2"]}
 {"id": "y10-0m5elm6", "unit": 4, "s": "A", "tag": "Core", "q": "Find the equation of the line with gradient 3 that passes through (2, −1). Give it in the form y = mx + c.", "a": "y=3x−7", "alts": ["y=3x-7"], "h": "y − (−1) = 3(x − 2), so y + 1 = 3x − 6 and y = 3x − 7", "ok": ["y=3x−7", "y = 3x - 7"], "no": ["y=3x+7", "y=3x−5"]}
-{"id": "y10-14pe9iu", "unit": 4, "s": "A", "tag": "Advanced", "q": "A line has gradient 2/3. Find the gradient of a line perpendicular to it.", "a": "−3/2", "alts": ["-3/2", "-1.5", "m=-3/2"], "h": "Perpendicular gradients multiply to −1: m = −1 ÷ (2/3) = −3/2. Flip the fraction and change the sign.", "ok": ["−3/2", "-1.5"], "no": ["3/2", "−2/3"]}
+{"id": "y10-0zocase", "unit": 4, "s": "A", "tag": "Advanced", "q": "Find the gradient of a line perpendicular to 3x − 4y + 8 = 0.", "a": "−4/3", "alts": ["-4/3", "m=-4/3"], "h": "Make y the subject: 4y = 3x + 8, so the line's gradient is 3/4. The perpendicular gradient is −1 ÷ (3/4) = −4/3", "ok": ["−4/3", "-4/3", "m = -4/3"], "no": ["4/3", "3/4", "−3/4"]}
 {"id": "y10-1vnz77v", "unit": 4, "s": "A", "tag": "Core", "q": "Find the midpoint of (−4, 3) and (6, −5).", "a": "(1,−1)", "alts": ["(1,-1)", "1,-1"], "h": "((−4 + 6)/2, (3 + (−5))/2) = (1, −1)", "ok": ["(1,−1)", "(1, -1)"], "no": ["(5,−4)", "(1,1)"]}
 {"id": "y10-0nbn8aw", "unit": 4, "s": "A", "tag": "Core", "q": "Write y = 2x − 3 in the general form ax + by + c = 0, with a > 0.", "a": "2x−y−3=0", "alts": ["2x-y-3=0"], "h": "Move every term to one side: 0 = 2x − y − 3, so 2x − y − 3 = 0", "ok": ["2x−y−3=0", "2x - y - 3 = 0"], "no": ["−2x+y+3=0", "2x−y=3"]}
 {"id": "y10-1j72lb2", "unit": 4, "s": "B", "tag": "Core", "q": "Find the equation of the line through (1, 4) and (3, −2). Give it in the form y = mx + c.", "a": "y=−3x+7", "alts": ["y=-3x+7", "y=7-3x"], "h": "m = (−2 − 4)/(3 − 1) = −3. y − 4 = −3(x − 1), so y = −3x + 7", "ok": ["y=−3x+7", "y=7-3x"], "no": ["y=3x+1", "y=−3x+1"]}
@@ -108,12 +108,12 @@ BANK_JSONL = r'''
 '''
 
 CARDS_JSONL = r'''
-{"unit": 1, "icon": "🧾", "title": "GST", "summary": "Price with GST = 1.1 × price before GST.", "detail": "<p>GST is 10% of the price <strong>before</strong> GST. To remove GST, divide by 1.1.</p><div class=\"worked\">A $220 price includes GST:\n= 220 ÷ 1.1 = $200 before GST\nGST = 220 − 200 = $20</div><div class=\"tip\">Taking 10% of a price that already includes GST. The GST inside it is 1/11 of it.</div>"}
-{"unit": 1, "icon": "📆", "title": "Compound interest, any period", "summary": "A = P(1 + R)ⁿ, where R is the rate per period and n is the number of periods.", "detail": "<p>For monthly compounding, divide the yearly rate by 12 and multiply the number of years by 12. Quarterly: 4.</p><div class=\"worked\">$1000 at 6% p.a. compounded monthly for 2 years:\nR = 0.06 ÷ 12 = 0.005, n = 24\n= 1000 × 1.005²⁴ = $1127.16</div><div class=\"tip\">Using the yearly rate with the number of months. Change both, or neither.</div>"}
+{"unit": 1, "icon": "🧾", "title": "GST", "summary": "Price with GST = 1.1 × price before GST.", "detail": "<p>GST is 10% of the price <strong>before</strong> GST. To remove GST, divide by 1.1.</p><div class=\"worked\">A $330 price includes GST:\n= 330 ÷ 1.1 = $300 before GST\nGST = 330 − 300 = $30</div><div class=\"tip\">Taking 10% of a price that already includes GST. The GST inside it is 1/11 of it.</div>"}
+{"unit": 1, "icon": "📆", "title": "Compound interest, any period", "summary": "A = P(1 + R)ⁿ, where R is the rate per period and n is the number of periods.", "detail": "<p>For monthly compounding, divide the yearly rate by 12 and multiply the number of years by 12. Quarterly: 4.</p><div class=\"worked\">$1000 at 6% p.a. compounded monthly for 2 years:\nR = 0.06 ÷ 12 = 0.005\nn = 2 × 12 = 24\n= 1000 × 1.005²⁴ = $1127.16</div><div class=\"tip\">Using the yearly rate with the number of months. Change both, or neither.</div>"}
 {"unit": 1, "icon": "⏪", "title": "Depreciation and working backwards", "summary": "A = P(1 − R)ⁿ for a yearly loss in value. To find P, divide by the multiplier.", "detail": "<p>To undo a percentage change, divide by the multiplier that made it.</p><div class=\"worked\">After 3 years at 10% depreciation a bike is worth $729:\nP × 0.9³ = 729\nP = 729 ÷ 0.729 = $1000</div><div class=\"tip\">Adding the percentage back on. Adding 10% to $90 gives $99, not the $100 you started with.</div>"}
 {"unit": 2, "icon": "√", "title": "Simplify and add surds", "summary": "Take out the largest square factor. Add or subtract only like surds.", "detail": "<p>Like surds have the same number under the root sign, so they add like like terms.</p><div class=\"worked\">√8 + √18:\n= 2√2 + 3√2 = 5√2</div><div class=\"tip\">Adding the numbers under the roots: √2 + √3 is not √5.</div>"}
 {"unit": 2, "icon": "✖️", "title": "Multiply and expand surds", "summary": "√a × √b = √(ab). Expand brackets with surds as in algebra.", "detail": "<p>(√a)² = a. The product (a + b)(a − b) = a² − b² has no surd left.</p><div class=\"worked\">(√5 + √3)²:\n= 5 + 2√15 + 3 = 8 + 2√15\n\n(√6 + 1)(√6 − 1):\n= 6 − 1 = 5</div><div class=\"tip\">Leaving out the middle term: (√5 + √3)² is not 5 + 3.</div>"}
-{"unit": 2, "icon": "🪄", "title": "Rationalise the denominator", "summary": "Multiply top and bottom by a surd, or by the conjugate, so the denominator has no surd.", "detail": "<p>The <strong>conjugate</strong> of √a + b is √a − b. Their product has no surd.</p><div class=\"worked\">10/√5:\n= 10√5/5 = 2√5\n\n2/(√3 + 1):\n= 2(√3 − 1)/(3 − 1) = √3 − 1</div><div class=\"tip\">Multiplying only the bottom. Multiply the top by the same number.</div>"}
+{"unit": 2, "icon": "🪄", "title": "Rationalise the denominator", "summary": "Multiply top and bottom by a surd, or by the conjugate, so the denominator has no surd.", "detail": "<p>The <strong>conjugate</strong> of √a + b is √a − b. Their product has no surd.</p><div class=\"worked\">10/√5:\n= 10√5/5 = 2√5\n\n2/(√3 + 1):\n= 2(√3 − 1)/(3 − 1)\n= √3 − 1</div><div class=\"tip\">Multiplying only the bottom. Multiply the top by the same number.</div>"}
 {"unit": 3, "icon": "⚖️", "title": "Equations and inequalities", "summary": "Do the same to both sides. Reverse an inequality sign when you multiply or divide by a negative number.", "detail": "<p>Clear fractions first: multiply every term by the lowest common denominator.</p><div class=\"worked\">5 − 3x > 14:\n−3x > 9\nx < −3</div><div class=\"tip\">Keeping the same sign after dividing by −3.</div>"}
 {"unit": 3, "icon": "🧩", "title": "Factorising ax² + bx + c", "summary": "Find two numbers that multiply to a × c and add to b. Split the middle term and group.", "detail": "<p>Take out any common factor first. Then split the middle term and factorise in pairs.</p><div class=\"worked\">2x² + 7x + 3:\n2 × 3 = 6, and 6 + 1 = 7\n= 2x² + 6x + x + 3 = 2x(x + 3) + (x + 3) = (2x + 1)(x + 3)</div><div class=\"tip\">Not checking the answer. Expand it: the result must be the question.</div>"}
 {"unit": 3, "icon": "🍰", "title": "Algebraic fractions", "summary": "Factorise first, then cancel whole factors. To add or subtract, use a common denominator.", "detail": "<p>Keep a numerator with two terms in brackets when you subtract.</p><div class=\"worked\">1/x − 1/(x + 1):\n= (x + 1 − x)/(x(x + 1)) = 1/(x(x + 1))</div><div class=\"tip\">Cancelling single terms, such as the x² on the top and the bottom. Only whole factors cancel.</div>"}
@@ -163,7 +163,7 @@ def _c68():
 # (kind, val) in the order of BANK_JSONL. kinds: num, expr, fact, rhs:<var>, gen, pair:<names>, ineq, letter
 COMPUTE = [
     # ---- unit 1
-    ('num', lambda: R(15, 100) * 240),
+    ('num', lambda: R(35, 100) * 260),
     ('num', lambda: R(375, 1000) * 100),
     ('num', lambda: 80 * (1 - R(25, 100))),
     ('num', lambda: 150 * (1 + R(10, 100))),
@@ -203,7 +203,7 @@ COMPUTE = [
     ('num', lambda: solve(Eq(5 * x - 7, 3 * x + 9), x)[0]),
     ('fact', lambda: 3 * x ** 2 + 11 * x + 6),
     ('ineq', lambda: solve_univariate_inequality(3 * x + 4 < 19, x, relational=False)),
-    ('expr', lambda: expand((2 * x - 3) * (x + 4))),
+    ('expr', lambda: expand((3 * x - 2) * (x + 5))),
     ('fact', lambda: 6 * x ** 2 + x - 12),
     ('num', lambda: solve(Eq((x + 4) / 2 + (x - 1) / 5, 6), x)[0]),
     ('ineq', lambda: solve_univariate_inequality(-2 * x + 5 >= 11, x, relational=False)),
@@ -219,7 +219,7 @@ COMPUTE = [
     # ---- unit 4
     ('num', lambda: solve(Eq(2 * x + 5 * y - 10, 0), y)[0].coeff(x)),
     ('rhs:y', lambda: slope_line(3, 2, -1)),
-    ('num', lambda: -1 / R(2, 3)),
+    ('num', lambda: -1 / solve(Eq(3 * x - 4 * y + 8, 0), y)[0].coeff(x)),
     ('pair:', lambda: (R(-4 + 6, 2), R(3 - 5, 2))),
     ('gen', lambda: general_form(y - (2 * x - 3))),
     ('rhs:y', lambda: slope_line(R(-2 - 4, 3 - 1), 1, 4)),
@@ -325,7 +325,7 @@ def card_checks():
     """(name, ok): every number in a Summary card's worked example, recomputed with sympy."""
     r = R; out = []
     def chk(name, cond): out.append((name, bool(cond)))
-    chk('card GST: 220 / 1.1 = 200 and GST = 20', r(220) / r(11, 10) == 200 and 220 - 200 == 20)
+    chk('card GST: 330 / 1.1 = 300 and GST = 30', r(330) / r(11, 10) == 300 and 330 - 300 == 30)
     chk('card compound: 1000 x 1.005^24 = 1127.16', half_up(1000 * r(1005, 1000) ** 24, 2) == r(112716, 100) and r(6, 100) / 12 == r(5, 1000))
     chk('card depreciation: 729 / 0.729 = 1000', r(729) / r(9, 10) ** 3 == 1000 and r(9, 10) ** 3 == r(729, 1000))
     chk('card tip: 10% on 90 gives 99', 90 * r(11, 10) == 99)
@@ -452,7 +452,7 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
     def stale(rs, cs, vs, ct, ht):
         return rs, cs, vs, ct, Y10_RE.sub(lambda m: m.group(1) + '0123456789' + m.group(3), ht)
     def retext(rs, cs, vs, ct, ht):
-        rs = copy.deepcopy(rs); rs[0]['q'] = rs[0]['q'].replace('15%', '16%'); return rs, cs, vs, ct, ht
+        rs = copy.deepcopy(rs); rs[0]['q'] = rs[0]['q'].replace('35%', '36%'); return rs, cs, vs, ct, ht
     for name, mut, expect in [('a wrong answer', wrong, 'sympy: every answer parses back to the computed value'),
                               ('a missing hint', nohint, 'every question has q, a, alts and a hint'),
                               ('a wrong level count', levels, 'each unit has A5 B5 C4 D3'),
