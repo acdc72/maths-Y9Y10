@@ -88,7 +88,7 @@ async function run(code, quiet) {
   const undoY10 = c => c.replace("'y9','y10']", "'y9']").replace("function homeUnits(){const U=shownUnits();if(!U.some(ch=>ch.part))return U.map(ch=>[null,ch]);", "function homeUnits(){if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map(ch=>[null,ch]);")
     .replace("const us=U.filter(", "const us=CHAPTERS.filter(").replace("  U.filter(ch=>!PART_ORDER", "  CHAPTERS.filter(ch=>!PART_ORDER");
   const picker = c => [/const PICK_ORDER=[^\n]*\n/, /const readyCourses=\(\)=>[^\n]*\n/, /const PART_ORDER=[^\n]*\n/, /function homeUnits\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/].map(r => (c.match(r) || [""])[0]).join("");
-  if (main && /const PICK_ORDER=/.test(script(main))) t(picker(script(main)) === picker(undoY10(code)) && picker(code).length > 200, "the picker order and the home unit list (PICK_ORDER, readyCourses, PART_ORDER, homeUnits) are main's (merged in PR #41)");
+  if (main && /const PICK_ORDER=/.test(script(main))) t(picker(undoY10(script(main))) === picker(undoY10(code)) && picker(code).length > 200, "the picker order and the home unit list (PICK_ORDER, readyCourses, PART_ORDER, homeUnits) are main's (merged in PR #41)");
   else { const sm = main && strip(script(main)), sb = strip(code);
     t(main && sm === sb, "every line of the script but the picker order (PICK_ORDER, readyCourses) and the home unit list (homeUnits, renderHome) is main's: saving, start-up, sync and the daily goal unchanged"); }
   return R;
