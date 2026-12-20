@@ -85,8 +85,9 @@ with sync_playwright() as p:
             chip = pg.evaluate("""[...document.querySelectorAll('#coursePick [data-course]')].map(b=>({t:b.textContent,on:b.getAttribute('aria-pressed'),r:b.getBoundingClientRect().right}))""")
             s3r = pg.evaluate("!!(COURSES.find(c=>c.id==='s3')||{}).ready")   # Phase 3b-3: Years 5–6 follows (tests/s3_ui.py tests it)
             # fix/picker-order-year-groups: youngest first (Years 3–4, Years 5–6, Years 7–8, Year 9)
-            ok(s['chips'] == ['s2'] + (['s3'] if s3r else []) + ['s4', 'y9'] and [c_['t'] for c_ in chip] == ['Years 3–4'] + (['Years 5–6'] if s3r else []) + ['Years 7–8', 'Year 9']
-               and [c_['on'] for c_ in chip] == ['true'] + (['false'] if s3r else []) + ['false', 'false'] and all(c_['r'] <= w for c_ in chip),
+            y10r = pg.evaluate("!!(COURSES.find(c=>c.id==='y10')||{}).ready")   # y10-shell: Year 10 follows Year 9
+            ok(s['chips'] == ['s2'] + (['s3'] if s3r else []) + ['s4', 'y9'] + (['y10'] if y10r else []) and [c_['t'] for c_ in chip] == ['Years 3–4'] + (['Years 5–6'] if s3r else []) + ['Years 7–8', 'Year 9'] + (['Year 10'] if y10r else [])
+               and [c_['on'] for c_ in chip] == ['true'] + (['false'] if s3r else []) + ['false', 'false'] + (['false'] if y10r else []) and all(c_['r'] <= w for c_ in chip),
                f'{tag}: a saved courseCurrent of s2 opens s2; the picker shows Years 3–4 (pressed)' + (', Years 5–6' if s3r else '') + ', Years 7–8 and Year 9 in that order, all on screen')
             if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s2-picker.png'))
             ok(s['h1'] == 'Years 3–4 Review' and s['title'] == 'Years 3–4 Review' and s['cards'] == 23 and s['groups'] == ['Year 3 topics', 'Years 3–4 topics', 'Year 4 topics']

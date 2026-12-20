@@ -831,3 +831,38 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   each (from `part`), no empty heading, no year line, nothing cut off at 320 px and the picker order; `s4_ui.py`,
   `s2-bank`, `s3-bank` check the new order; `y9_pixels_ui.py` sets main's chip order on this page for the pixel
   comparison and checks that the only picker change is the order (same chips, text, width and height).
+
+## Part 6 — Year 10 course (`y10`, "Year 10 Maths")
+
+### 6.1 Plan and PR 1 "y10-shell" (branch `feature/y10-shell`, PR #48)
+
+- **Plan in one line:** Year 10 is built in 8 PRs, and this is PR 1 of 8: the course entry, 4 review units (ICE-EM Year 10
+  Ch 1–4, used for topics only), the Extension switch (no Extension unit yet); the rest of the units, the Extension units, then
+  the ability test and the mock test (PR 8) follow.
+- **Course entry (`COURSES`):** `{id:'y10', title:'Year 10 Maths', navTitle:'Year 10', short:'Year 10', ready:true,
+  file:'content/y10.js', version:<first 10 hex of the file's sha256>, unitWord:'units'}`. No ability test, no mock test, no strict
+  marking flags, the maths keypad as Year 9. `PICK_ORDER` is `s2, s3, s4, y9, y10` (Year 10 after Year 9); `COURSES[0]` stays Year 9.
+  Question IDs are `y10-` + hashId("y10|" + text) (section 2.3).
+- **Units:** the unit `id` is the ICE-EM Year 10 chapter number, so later units are 5–9 and 11–20 and the ids are not
+  consecutive. PR 1: id 1 "Consumer arithmetic", 2 "Review of surds", 3 "Algebra review", 4 "Lines and linear equations"
+  (`num` "Unit 1" to "Unit 4"; fields id, num, title, concepts, questionPool; no strand). Each has 17 questions (A5 B5 C4 D3;
+  the set is 5 A + 5 B + 3 C + 2 D, labelled "Section A–D" as in Year 9) and 3 Summary cards. The owner approved the 68
+  questions and 12 cards on 2026-12-20. The Core and Advanced tags exist only in `docs/y10-questions-review.md`.
+- **Content source:** `content/y10.js` is written only by `python tests/sympy_y10_bank.py --write` (also the y10 version in
+  `index.html` and the generated part of `docs/y10-questions-review.md`). Each answer is computed there with sympy from the
+  numbers in the question, never copied; every answer, alt and approved "ok" form is parsed back and compared, every "no"
+  form must differ in value or (a surd) in form; the computed ID must equal the approved one.
+- **Extension units and the switch:** a unit with `ext: true` is an Extension unit (title "Extension: …"). The Me page has a
+  section "Show Extension units (harder, for Extension 1)" with On and Off chips (like Diagrams), only for a course with at least
+  one Extension unit. State: the course field `extOn` (in `COURSE_FIELDS`, never in `LEGACY_FIELDS`), saved per course in
+  `users/{uid}/courses/{id}` and, signed out, in local storage (`y10extOn`); only `true` is on; absent or any other value is off;
+  `mergeData` keeps the first side's boolean. While off the Extension units are hidden from the Home list, the progress
+  total, Review mistakes (card, list, chips), the study plan and the Parent view; while on they are at the end of the Home list,
+  marked "Extension". Hiding deletes nothing. If the switch is turned off while an Extension unit's page is open, the app goes back
+  to Home. The Parent view shows "Extension units: On/Off" for a course with Extension units, and their progress only when on.
+  A course without an Extension unit saves no `extOn` and shows no section (all current courses). No Firestore rules or index change.
+- **Tests:** `y10-bank.test.js`, `y10-extension.test.js` (with the TEST-ONLY fixture unit `tests/fixtures/y10-ext-unit.js`),
+  `y10_ui.py`, `sympy_y10_bank.py`. Narrow changes for the fifth course and the new field: `course-layer.test.js`,
+  `picker-order.test.js`, `s2-bank.test.js`, `s3-bank.test.js`, `course_ui.py` (see CHANGELOG).
+- **Known limits:** no Extension unit yet; no ability test or mock test for Year 10 yet (PR 8). Three approved questions match an
+  existing Year 9 question (listed for the owner in the CHANGELOG and in `y10-bank.test.js`).

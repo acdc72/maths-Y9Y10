@@ -51,11 +51,11 @@ const wait = ms => new Promise(r => realTimeout(r, ms));
 (async () => {
 // ---------- registry (Phase 3a-3): s2 is ready, after Year 9 and s4
 ok(C && C.ready === true && C.title === "Years 3–4 Review" && C.navTitle === "Years 3–4" && C.short === "Years 3–4" && C.file === "content/s2.js" && C.unitWord === "units"
-  && C.keypad === false && C.strictUnits === true && app.COURSES.map(c => c.id).slice(0, 3).join() === "y9,s4,s2" && app.COURSES.slice(3).every(c => c.id === "s3"),
+  && C.keypad === false && C.strictUnits === true && app.COURSES.map(c => c.id).slice(0, 3).join() === "y9,s4,s2" && app.COURSES.slice(3).every(c => c.id === "s3" || c.id === "y10"),
   "registry: s2 after s4 (then only s3: hidden in Phases 3b-1 and 3b-2, ready from 3b-3), \"Years 3–4 Review\" (short \"Years 3–4\"), from content/s2.js, ready: true, keypad: false, strictUnits: true");
 const visibleBad = A => {
   const out = [], c = A.courseById("s2");
-  const no3 = ids => ids.filter(x => x !== "s3");   // s3 follows s2 in the picker (fix/picker-order-year-groups: youngest first; tests/s3-bank.test.js checks it)
+  const no3 = ids => ids.filter(x => x !== "s3" && x !== "y10");   // s3 follows s2 in the picker (fix/picker-order-year-groups: youngest first; tests/s3-bank.test.js checks it)
   if (no3(A.readyCourses().map(x => x.id)).join() !== "s2,s4,y9") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
   const chips = [...A.coursePickHtml().matchAll(/data-course="([a-z0-9]+)"/g)].map(m => m[1]);
   if (no3(chips).join() !== "s2,s4,y9" || !/>Years 3–4</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());

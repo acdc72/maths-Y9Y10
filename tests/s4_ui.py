@@ -95,7 +95,8 @@ with sync_playwright() as p:
             s2r = pg.evaluate("!!(COURSES.find(c=>c.id==='s2')||{}).ready"); s3r = pg.evaluate("!!(COURSES.find(c=>c.id==='s3')||{}).ready")
             young = ([('s2', 'Years 3–4', 'false')] if s2r else []) + ([('s3', 'Years 5–6', 'false')] if s3r else [])
             new_order = pg.evaluate("typeof PICK_ORDER!=='undefined'")   # --live before the merge: main's order (Year 9, Years 7–8, …)
-            want = chips_want = young + [('s4', 'Years 7–8', 'false'), ('y9', 'Year 9', 'true')] if new_order else [('y9', 'Year 9', 'true'), ('s4', 'Years 7–8', 'false')] + young
+            y10r = pg.evaluate("!!(COURSES.find(c=>c.id==='y10')||{}).ready")   # y10-shell: Year 10 follows Year 9
+            want = chips_want = young + [('s4', 'Years 7–8', 'false'), ('y9', 'Year 9', 'true')] + ([('y10', 'Year 10', 'false')] if y10r else []) if new_order else [('y9', 'Year 9', 'true'), ('s4', 'Years 7–8', 'false')] + young
             ok([(c['id'], c['t'], c['on']) for c in s['chips']] == want and all(c['r'] <= w for c in s['chips']) and not s['scroll'],
                f'{tag}: the picker shows ' + ', '.join(t + (' (pressed)' if on == 'true' else '') for _, t, on in want) + ', on screen, no sideways scroll')
             ok(s['h1'] == 'Year 9 Maths Review' and not s['groups'] and s['ability'] > 0 and s['greet'] == 'Hi there! Tap a chapter to review and practise.', f'{tag}: Year 9 home as before (no year heading, ability test card, "Tap a chapter …")')
@@ -224,7 +225,8 @@ with sync_playwright() as p:
             ok(not errs, f'{tag}: no page errors with removed IDs in saved progress' + (f' ({errs[:2]})' if errs else ''))
             if dev == 'phone320' and scheme == 'light':  # deliberate fault: the mistakes book without its live-question guard
                 guard = "Object.entries(mistakes).filter(([id,m])=>QBYID.has(id)&&"
-                ctx.route('**/index.html', lambda r: r.fulfill(response=r.fetch(), body=r.fetch().text().replace(guard, "Object.entries(mistakes).filter(([id,m])=>(1||QBYID.has(id))&&")))
+                guard2 = "Object.entries(mistakes).filter(([id,m])=>qShown(id)&&"   # y10-shell: the guard also hides Extension units
+                ctx.route('**/index.html', lambda r: r.fulfill(response=r.fetch(), body=r.fetch().text().replace(guard, "Object.entries(mistakes).filter(([id,m])=>(1||QBYID.has(id))&&").replace(guard2, "Object.entries(mistakes).filter(([id,m])=>(1||qShown(id))&&")))
                 pg.goto(url.rstrip('/') + '/index.html'); pg.wait_for_timeout(400)
                 if pg.evaluate('ACTIVE.id') != 's4': pg.click('#coursePick [data-course="s4"]'); pg.wait_for_function("ACTIVE.id==='s4'", timeout=8000); pg.wait_for_timeout(150)
                 bad = pg.evaluate("(()=>{try{return bookEntries().map(([id])=>id)}catch(e){return ['error']}})()")

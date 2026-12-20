@@ -195,3 +195,10 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   order (Year 9 first: the start-up course). A course whose units have `part` (s2, s3) groups its home cards
   under "<year> topics" headings, part A, A/B, B, unit-number order inside each, no empty heading and no
   per-card year line; a course without `part` (Year 9, s4) renders as before (tests/picker-order.test.js).
+- `PICK_ORDER` now ends with Year 10: `['s2','s3','s4','y9','y10']` (PR #48, docs/courses-design.md part 6).
+- Extension units (PR #48): a unit with `ext: true` in a content file is an Extension unit; its title starts with
+  "Extension: ". The switch is per course, the course field `extOn` (boolean, a course document and local storage, never in
+  Year 9's legacy copy of `users/{uid}`; only `true` reads as on, a missing or any other value is off). It is off by default and
+  its section on the Me page shows only for a course with at least one Extension unit. While it is off, Extension units are hidden
+  everywhere units are listed or counted (Home, progress totals, Review mistakes, the study plan, the Parent view). Hiding never
+  deletes: progress, scores and mistakes are kept. A course with no Extension unit must look and behave as before.

@@ -84,7 +84,8 @@ with sync_playwright() as p:
                 s = pg.evaluate(STATE)
                 chip = pg.evaluate("""[...document.querySelectorAll('#coursePick [data-course]')].map(b=>{const r=b.getBoundingClientRect();return{t:b.textContent,on:b.getAttribute('aria-pressed'),l:r.left,r:r.right,w:b.scrollWidth<=b.clientWidth+1}})""")
                 # fix/picker-order-year-groups: youngest first
-                ok(s['chips'] == ['s2', 's3', 's4', 'y9'] and [c_['t'] for c_ in chip] == ['Years 3–4', 'Years 5–6', 'Years 7–8', 'Year 9'] and [c_['on'] for c_ in chip] == ['false', 'true', 'false', 'false']
+                y10r = pg.evaluate("!!(COURSES.find(c=>c.id==='y10')||{}).ready")   # y10-shell: Year 10 follows Year 9
+                ok(s['chips'] == ['s2', 's3', 's4', 'y9'] + (['y10'] if y10r else []) and [c_['t'] for c_ in chip] == ['Years 3–4', 'Years 5–6', 'Years 7–8', 'Year 9'] + (['Year 10'] if y10r else []) and [c_['on'] for c_ in chip] == ['false', 'true', 'false', 'false'] + (['false'] if y10r else [])
                    and all(c_['l'] >= 0 and c_['r'] <= w and c_['w'] for c_ in chip) and not s['scroll'],
                    f'{tag}: a saved courseCurrent of s3 opens s3; the picker shows Years 3–4, Years 5–6 (pressed), Years 7–8 and Year 9 in that order, every chip on screen and not cut off, no sideways scroll')
                 if dev == 'phone320': pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-s3-picker.png'))
