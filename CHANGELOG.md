@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 10 course shell: 4 review units and the Extension switch (PR 1 of 8) — branch `feature/y10-shell` (PR #48)
+## 2026-12-20 — Year 10 course shell: 4 review units and the Extension switch (PR 1 of 8) — branch `feature/y10-shell` (released, PR #48)
 
 - **New course `y10`, "Year 10 Maths" (`index.html` `COURSES`, `content/y10.js`):** offered in the picker after Year 9
   (`PICK_ORDER` ends with `y10`; `COURSES[0]` stays Year 9). 4 review units (ICE-EM Year 10 Ch 1–4, used for topics only; unit
