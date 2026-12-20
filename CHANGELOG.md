@@ -3,6 +3,33 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Year 10 units 5 and 7 (Quadratic equations, The parabola) and compound inequality marking (PR 2 of 8) — branch `feature/y10-quadratics` (PR #49)
+
+- **Two units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 5 "Quadratic equations" and id 7
+  "The parabola" (unit id = ICE-EM Year 10 chapter number; there is no Unit 6 until PR 3). Each has 33 Practice questions (A10 B10 C7 D6;
+  the set is still 5 A + 5 B + 3 C + 2 D) and 4 Summary cards: 66 questions and 8 cards, owner-approved on 2026-12-20. Year 10 now has 6 units,
+  134 questions and 20 cards. PR 1's data is unchanged. Question 37 has `kind: "word"` (maximum or minimum), question 43 the Year 9 grid
+  figure (`read: true`, copied exactly). Every answer was computed with sympy from the numbers in the question (new kinds: a set of
+  solutions with ± and surds, a rounded pair, a point with fractions, an equation, named values, a word, an inequality as a set of
+  intervals); all stored answers, alts and approved forms matched, and the computed IDs equal the approved ones. The review list
+  `docs/y10-questions-review.md` has the two units.
+- **Marking (the only marking change):** a compound inequality answer (`x≤−4 or x≥5`, `−7<x<4`) is also right when the reply is the same
+  set of numbers in the same letter (`x≤−4, x≥5`, `−4≥x or x≥5`, `x<4 and x>−7`, `2>=x>=-1.5`, `x>2-√5 and x<2+√5`); end points are equal by
+  value (−3/2 = −1.5) or by normalised text, strict and non-strict ends are kept apart, "or" is not "and", the letter must match. It runs last
+  in `markTyped`, so it only turns a wrong into a right. Only Year 10 has such answers (6 questions); Year 9 marking is unchanged (`marking-diff`
+  shows no change); s2, s3, s4 and oc are marked exactly as before. See `docs/marking-ineq.md`.
+- **No change** to the figure engine, Year 9 content or IDs, `content/s2.js`, `s3.js`, `s4.js`, `oc.js`, the ability test bank,
+  `firestore.rules` or `firestore.indexes.json`; nothing deployed.
+- **Tests:** new `marking-ineq.test.js` (11/11, in run-all: 87 suites); `y10-bank.test.js` (6 units, 134 IDs, word and graph questions,
+  no near-duplicates, no exception), `sympy_y10_bank.py`, `y10_ui.py` (Unit 5 and Unit 7, a surd answer, inequality answers, question 43's
+  graph, the longest questions) extended; `y10-extension.test.js` reads the number of review units from the page instead of the fixed 4
+  (narrow change, no check removed). Docs: `docs/marking-ineq.md` (new), `docs/claude-rules.md` (Marking), `docs/courses-design.md`
+  (6.2), `README.md`, `tests/README.md`.
+- **Known limits:** Year 10 has no Unit 6 yet (PR 3), no Extension unit, no ability or mock test (PR 8). `−4 < m < 4` typed with spaces and a plain
+  hyphen is marked wrong, probably because "m" is read as metres (found in review, not fixed here; Year 10 Ch 4 and Ch 11 use m for gradient, so it goes on the later
+  list). At 320 px some expressions wrap at their spaces (for example "(x + 4)² − 7", "(x − 2)(x − 4)", "−7 < x < 4" in a hint, "6 < x < 1" in a card tip); the
+  text is approved and unchanged. The graph of question 43 (the Year 9 grid figure as given) has crowded x-axis numbers −3 and −2 at every screen size.
+
 ## 2026-12-20 — Year 10 course shell: 4 review units and the Extension switch (PR 1 of 8) — branch `feature/y10-shell` (released, PR #48)
 
 - **New course `y10`, "Year 10 Maths" (`index.html` `COURSES`, `content/y10.js`):** offered in the picker after Year 9

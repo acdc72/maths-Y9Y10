@@ -864,5 +864,26 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **Tests:** `y10-bank.test.js`, `y10-extension.test.js` (with the TEST-ONLY fixture unit `tests/fixtures/y10-ext-unit.js`),
   `y10_ui.py`, `sympy_y10_bank.py`. Narrow changes for the fifth course and the new field: `course-layer.test.js`,
   `picker-order.test.js`, `s2-bank.test.js`, `s3-bank.test.js`, `course_ui.py` (see CHANGELOG).
-- **Known limits:** no Extension unit yet; no ability test or mock test for Year 10 yet (PR 8). Three approved questions match an
-  existing Year 9 question (listed for the owner in the CHANGELOG and in `y10-bank.test.js`).
+- **Known limits:** no Extension unit yet; no ability test or mock test for Year 10 yet (PR 8). (Three approved questions that matched an
+  existing Year 9 question were replaced before the merge.)
+
+### 6.2 PR 2 "y10-quadratics" (branch `feature/y10-quadratics`, PR #49): units 5 and 7
+
+- **This is PR 2 of 8.** Two units are added to the four of PR 1: id 5 "Quadratic equations" (`num` "Unit 5") and id 7 "The parabola"
+  (`num` "Unit 7"). The unit id is still the ICE-EM Year 10 chapter number, so there is **no Unit 6 until PR 3**. Order on Home: 1, 2,
+  3, 4, 5, 7. Each new unit has 33 questions (A10 B10 C7 D6; the Practice set is still 5 A + 5 B + 3 C + 2 D) and 4 Summary cards;
+  units 1-4 are unchanged (17 questions, 3 cards). Course total: 134 questions, 20 cards. The owner approved the content on 2026-12-20.
+- **Content:** still only `tests/sympy_y10_bank.py --write` (PR 1's lines are unchanged; the new data follows them). New answer kinds
+  computed and compared there: a set of solutions (with ± and surds), a rounded pair, a point with fractions, an equation compared
+  after expanding, named values (b = −6, c = 7), a word (maximum), an inequality as a set of intervals, a count of solutions and a
+  y-intercept. Question key order is s, q, a, alts, h, then `kind` and `accept` (question 37, the one word question) and `fig`
+  (question 43, "Use the graph of y = x² − 2x − 3 to solve …": the Year 9 grid figure, `read: true`, copied exactly; the figure engine is
+  not changed).
+- **Marking:** one small rule for compound inequalities (docs/marking-ineq.md); no other marking change.
+- **Tests:** `y10-bank.test.js` (6 units, 134 questions, 20 cards), `marking-ineq.test.js` (new), `y10_ui.py` (Unit 5 and Unit 7, a surd
+  answer, inequality answers, the graph), `sympy_y10_bank.py`; narrow count changes in `y10-extension.test.js` (the review-unit
+  count is read from the page).
+- **Known limits:** Year 10 has no Unit 6 yet (PR 3), no Extension unit, no ability test or mock test (PR 8). `−4 < m < 4` with spaces
+  and a plain hyphen is marked wrong ("m" read as metres; Year 10 Ch 4 and Ch 11 use m for gradient; later list). At 320 px some
+  expressions wrap at their spaces in questions, hints and cards (the text is approved and unchanged); the graph of question 43 has
+  crowded negative x numbers (−3, −2) on the engine's grid.
