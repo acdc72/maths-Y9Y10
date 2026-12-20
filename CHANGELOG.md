@@ -3,6 +3,45 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-20 — Year 10 course shell: 4 review units and the Extension switch (PR 1 of 8) — branch `feature/y10-shell` (released, PR #48)
+
+- **New course `y10`, "Year 10 Maths" (`index.html` `COURSES`, `content/y10.js`):** offered in the picker after Year 9
+  (`PICK_ORDER` ends with `y10`; `COURSES[0]` stays Year 9). 4 review units (ICE-EM Year 10 Ch 1–4, used for topics only; unit
+  ids = chapter numbers): 1 Consumer arithmetic, 2 Review of surds, 3 Algebra review, 4 Lines and linear equations. 68 Practice
+  questions (17 per unit: A5 B5 C4 D3; the set is 5 A + 5 B + 3 C + 2 D, "Section A–D") and 12 Summary cards (3 per unit). The
+  owner approved the content on 2026-12-20. No ability test and no mock test for Year 10 yet.
+- **`content/y10.js` and `docs/y10-questions-review.md`** are written only by the new `tests/sympy_y10_bank.py --write` (also the
+  y10 version in `index.html`). Every answer was computed there with sympy from the numbers in the question; the answer, every alt
+  and every approved "ok" form parse back to it, every "no" form differs (in value, or for a surd in form). Computed IDs
+  (`y10-` + hashId("y10|" + text)) equal the approved ones. The Core and Advanced tags are only in the review doc.
+- **Extension switch (`index.html`):** a unit with `ext: true` is an Extension unit. New course field `extOn` (in `COURSE_FIELDS`;
+  `LEGACY_FIELDS` still has its eight fields): saved per course in `users/{uid}/courses/{id}` and in local storage, off by default,
+  only `true` is on. The Me page has a section "Show Extension units (harder, for Extension 1)" (On/Off chips next to Diagrams),
+  shown only for a course with an Extension unit. While off, Extension units are hidden from the Home list, the progress total,
+  Review mistakes and the Parent view; while on they are last on Home, marked "Extension". Hiding deletes nothing. Turning it off
+  while an Extension unit's page is open goes back to Home. The Parent view shows "Extension units: On/Off" and their progress only
+  when on. A course without an Extension unit saves no `extOn` and looks as before (Year 9 Me page unchanged). Year 10 has no
+  Extension unit yet. A unit without `strand` shows no strand label on its home card.
+- **No change** to marking, the figure engine, Year 9 content or IDs, `content/s2.js`, `s3.js`, `s4.js`, `oc.js`, the ability test
+  bank, `firestore.rules` or `firestore.indexes.json`; nothing deployed.
+- **Tests:** new `y10-bank.test.js` (23/23), `y10-extension.test.js` (54/54), `sympy_y10_bank.py` (37/37), `y10_ui.py` (168/168, 4
+  devices, light and dark), fixture `tests/fixtures/y10-ext-unit.js`, all in run-all (86 suites; the sympy check runs as its own
+  suite, like the other courses'). Narrow changes for the fifth course and the new field, each allowing exactly `y10` and `extOn` and
+  nothing else: `course-layer.test.js`, `picker-order.test.js`, `s2-bank.test.js`, `s3-bank.test.js`, `course_ui.py`, `s2_ui.py`, `s3_ui.py`,
+  `s4_ui.py`. Docs: `CLAUDE.md` (the `COURSE_FIELDS` rule), `docs/claude-rules.md` ("Courses and picker"), `docs/courses-design.md`
+  (part 6), `README.md`, `tests/README.md`.
+- **Owner review fixes (same PR):** the 3 questions that repeated a Year 9 or ability test question were replaced in the same place
+  (`y10-0l2wm9e` -> `y10-0g1hpnu` "Find 35% of $260."; `y10-0ix18cd` -> `y10-1povxz0` "Expand and simplify (3x − 2)(x + 5).";
+  `y10-14pe9iu` -> `y10-0zocase` perpendicular to 3x − 4y + 8 = 0), so there are no known duplicates now (the `KNOWN` list in
+  `y10-bank.test.js` is empty and gone). 3 card examples changed: GST ($330, not the $220 of question 6), and compound interest and
+  rationalise the denominator (each step on its own line, so nothing splits at 320 px). Nothing was live, so no saved progress is lost.
+- **Known limits:** no Extension unit yet; no ability test or mock test for Year 10 (PR 8).
+- Test results: main 88d157d, before the change: local 82/82 and `--live` 83/83. On the branch (head f8dec6a, before this entry): full
+  local `--quiet` 86/86, and as if merged (a temporary clone with `main` and `origin/main` at f8dec6a) 86/86. An earlier as-if-merged run
+  (head 28784b2) was 85/86: `picker-order.test.js` compared main's picker lines with the branch's; fixed in f8dec6a by undoing the
+  two y10-shell changes on both sides. Looked at at 320 px, light and dark: the picker, the Year 10 home, a practice page per unit,
+  the 12 cards expanded and the Me page with the switch on and off: no sideways scroll, no number or surd split, no empty strand label.
+
 ## 2026-12-20 — Year 9 additions: 59 Practice questions and 12 Summary cards — branch `feature/y9-additions` (released, PR #47)
 
 - **Practice (`index.html`, `EXTRA_QUESTIONS`, only through `tests/sympy_new_bank.py --write`):** 59 new questions, each at the end

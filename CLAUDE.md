@@ -63,9 +63,9 @@
   the Year 9 hash.
 - A course document `users/{uid}/courses/{courseId}` holds only the course
   fields (`COURSE_FIELDS`: progress, scores, disputes, mistakes, mastered,
-  disputesRemoved, resetAt, abilityTests, and mockTests since Phase 4a) plus
-  schema and updatedAt. Year 9's legacy copy in `users/{uid}` keeps the first
-  eight (never mockTests). The
+  disputesRemoved, resetAt, abilityTests, mockTests since Phase 4a, and extOn
+  since PR #48) plus schema and updatedAt. Year 9's legacy copy in `users/{uid}`
+  keeps the first eight (never mockTests or extOn). The
   daily goal fields (history, goalByDay, dailyGoal, goalSetAt, goalFrom)
   are account-wide: only on `users/{uid}`, never in a course document.
   No course field goes to `users/{uid}` except Year 9's legacy copy.

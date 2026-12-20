@@ -51,13 +51,13 @@ const wait = ms => new Promise(r => realTimeout(r, ms));
 (async () => {
 // ---------- registry and visible (Phase 3b-3: s3 is offered after s2)
 ok(C && C.ready === true && C.title === "Years 5–6 Review" && C.navTitle === "Years 5–6" && C.short === "Years 5–6" && C.file === "content/s3.js" && C.unitWord === "units"
-  && C.keypad === false && C.strictUnits === true && C.strictPercent === true && C.strictMeasures === true && app.COURSES.map(c => c.id).join() === "y9,s4,s2,s3",
+  && C.keypad === false && C.strictUnits === true && C.strictPercent === true && C.strictMeasures === true && app.COURSES.map(c => c.id).filter(x => x !== "y10").join() === "y9,s4,s2,s3",
   "registry: s3 after s2, \"Years 5–6 Review\" (short \"Years 5–6\"), from content/s3.js, ready: true, keypad: false, strictUnits, strictPercent and strictMeasures: true");
 const visibleBad = A => {
   const out = [], c = A.courseById("s3");
-  if (A.readyCourses().map(x => x.id).join() !== "s2,s3,s4,y9") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
+  if (A.readyCourses().map(x => x.id).filter(x => x !== "y10").join() !== "s2,s3,s4,y9") out.push("readyCourses is " + A.readyCourses().map(x => x.id).join());
   const chips = [...A.coursePickHtml().matchAll(/data-course="([a-z0-9]+)"/g)].map(m => m[1]);
-  if (chips.join() !== "s2,s3,s4,y9" || !/>Years 5–6</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
+  if (chips.filter(x => x !== "y10").join() !== "s2,s3,s4,y9" || !/>Years 5–6</.test(A.coursePickHtml())) out.push("picker chips " + chips.join());
   if (!A.parentCourses({ courses: { s3: { progress: { 1: true } } } }).includes(c)) out.push("not in the Parent view for a student with s3 data");
   if (A.parentCourses({}).map(x => x.id).join() !== "y9") out.push("in the Parent view for a student without s3 data");
   return out;

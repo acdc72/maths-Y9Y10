@@ -359,21 +359,22 @@ const COURSES=[
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
-  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'}];
+  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'4c875a65ea',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
 // Offered courses in the order the course picker and the Parent view show them: youngest first (fix/picker-order-year-groups).
 // COURSES keeps its own order (COURSES[0], Year 9, is the start-up course); a course not listed here comes last.
-const PICK_ORDER=['s2','s3','s4','y9'],pickRank=c=>{const i=PICK_ORDER.indexOf(c.id);return i<0?PICK_ORDER.length:i;};
+const PICK_ORDER=['s2','s3','s4','y9','y10'],pickRank=c=>{const i=PICK_ORDER.indexOf(c.id);return i<0?PICK_ORDER.length:i;};
 const readyCourses=()=>COURSES.filter(c=>c.ready).sort((a,b)=>pickRank(a)-pickRank(b));
 // A question's level label: Year 9 "Section A"; another course the first part of its level name ("Level 1").
 const levelLabel=l=>ACTIVE.inline?'Section '+l:String((ACTIVE.levelNames||{})[l]||l).split(' — ')[0];
 const COURSE_ID_RE=/^[a-z][a-z0-9]{1,7}$/;
 // The fields saved per course (users/{uid}/courses/{id}) and the account-wide daily goal fields (users/{uid}).
-const COURSE_FIELDS=['progress','scores','disputes','mistakes','mastered','disputesRemoved','resetAt','abilityTests','mockTests'];
-// Year 9's legacy copy in users/{uid} (the dual write) keeps the eight fields it had: mockTests (Phase 4a) is never in it.
-const LEGACY_FIELDS=COURSE_FIELDS.filter(f=>f!=='mockTests');
+const COURSE_FIELDS=['progress','scores','disputes','mistakes','mastered','disputesRemoved','resetAt','abilityTests','mockTests','extOn'];
+// Year 9's legacy copy in users/{uid} (the dual write) keeps the eight fields it had: mockTests (Phase 4a) and extOn (y10-shell) are never in it.
+const LEGACY_FIELDS=COURSE_FIELDS.filter(f=>f!=='mockTests'&&f!=='extOn');
 const DAILY_FIELDS=['history','goalByDay','dailyGoal','goalSetAt','goalFrom'];
 const pickF=(o,fs)=>{const r={};o=o||{};fs.forEach(f=>{if(o[f]!==undefined)r[f]=o[f];});return r;};
 // Make c the current course: CHAPTERS, QBYID and CHBYID are its units and questions.
@@ -382,6 +383,11 @@ function useCourse(c){ACTIVE=c;if(c.inline){CHAPTERS=Y9_CHAPTERS;QBYID=Y9_QBYID;
   CHAPTERS=c.units;QBYID=c.qbyid;CHBYID=c.chbyid;}
 // Run f with course c current, then go back (the Parent view cleans and shows each course in its own setting).
 function withCourse(c,f){const prev=ACTIVE;useCourse(c);try{return f();}finally{useCourse(prev);}}
+// Extension units (y10-shell): a unit with ext:true is shown only while the course's extOn is true (off by default; a course field).
+// Hiding never deletes: progress, mistakes and scores of an Extension unit are kept. A course without one is unchanged.
+let extOn=false;
+const hasExt=()=>CHAPTERS.some(u=>u.ext),shownUnits=(on=extOn)=>[...CHAPTERS.filter(u=>!u.ext),...(on?CHAPTERS.filter(u=>u.ext):[])],
+  qShown=(id,on=extOn)=>{const q=QBYID.get(id),u=q&&CHBYID.get(q.ch);return !!q&&(on||!(u&&u.ext));};
 // A course content file calls this. Question IDs (2.3): "<course>-" + hashId("<course>|" + (idq or q)). The unit is not in
 // the ID (moving a question never changes it), and no ID can look like a Year 9 one (those start with a digit or T<digit>).
 function registerCourseContent(x){const c=x&&courseById(x.id);if(!c||c.inline||!Array.isArray(x.units))return;
@@ -401,10 +407,10 @@ function plainText(s){return String(s).replace(/<sup>(.*?)<\/sup>/g,'^($1)').rep
 const isV2=s=>!!s&&typeof s==='object'&&s.v===SCORES_VERSION;
 function legacyOf(s){return typeof s==='number'?s:(s&&typeof s==='object'&&typeof s.legacy==='number'?s.legacy:null);}
 let disputes=[],mistakes={},mastered={},disputesRemoved={},resetAt='';
-function snapshot(){return{progress,scores:chapterScores,disputes,mistakes,mastered,disputesRemoved,resetAt,history,goalByDay,dailyGoal,goalSetAt,goalFrom,abilityTests,mockTests};}
-function normData(d){d=d||{};return{progress:d.progress||{},scores:d.scores||{},disputes:Array.isArray(d.disputes)?d.disputes:[],mistakes:d.mistakes||{},mastered:d.mastered||{},disputesRemoved:d.disputesRemoved||{},resetAt:d.resetAt||'',history:d.history||{},goalByDay:d.goalByDay||{},dailyGoal:GOAL_CHOICES.includes(d.dailyGoal)?d.dailyGoal:10,goalSetAt:d.goalSetAt||'',goalFrom:d.goalFrom||'',abilityTests:cleanAbility(d.abilityTests),mockTests:cleanMock(d.mockTests)};}
+function snapshot(){return{progress,scores:chapterScores,disputes,mistakes,mastered,disputesRemoved,resetAt,history,goalByDay,dailyGoal,goalSetAt,goalFrom,abilityTests,mockTests,extOn:extOn||hasExt()?extOn:undefined};}
+function normData(d){d=d||{};return{progress:d.progress||{},scores:d.scores||{},disputes:Array.isArray(d.disputes)?d.disputes:[],mistakes:d.mistakes||{},mastered:d.mastered||{},disputesRemoved:d.disputesRemoved||{},resetAt:d.resetAt||'',history:d.history||{},goalByDay:d.goalByDay||{},dailyGoal:GOAL_CHOICES.includes(d.dailyGoal)?d.dailyGoal:10,goalSetAt:d.goalSetAt||'',goalFrom:d.goalFrom||'',abilityTests:cleanAbility(d.abilityTests),mockTests:cleanMock(d.mockTests),extOn:d.extOn===true};}
 function applyData(d){applyCourse(d);applyDaily(d);}
-function applyCourse(d){const n=normData(d);progress=n.progress;chapterScores=n.scores;disputes=n.disputes;mistakes=n.mistakes;mastered=n.mastered;disputesRemoved=n.disputesRemoved;resetAt=n.resetAt;abilityTests=n.abilityTests;mockTests=n.mockTests;}
+function applyCourse(d){const n=normData(d);progress=n.progress;chapterScores=n.scores;disputes=n.disputes;mistakes=n.mistakes;mastered=n.mastered;disputesRemoved=n.disputesRemoved;resetAt=n.resetAt;abilityTests=n.abilityTests;mockTests=n.mockTests;extOn=n.extOn;}
 function applyDaily(d){const n=normData(d);history=n.history;goalByDay=n.goalByDay;dailyGoal=n.dailyGoal;goalSetAt=n.goalSetAt;goalFrom=n.goalFrom;}
 // Merge two copies of the saved data (local and cloud). Pure: returns a new object.
 function mergeData(a,b){
@@ -439,14 +445,14 @@ function mergeData(a,b){
   const g=(b.goalSetAt||'')>(a.goalSetAt||'')?b:a;
   // ability tests: union by test; a part done on both sides keeps the first sitting (cleanAbility, abMergeTest)
   // mock tests: union by attempt id; the same id on both sides keeps the earlier finishedAt (cleanMock)
-  return{progress,scores,disputes,mistakes,mastered,disputesRemoved,resetAt:R,history,goalByDay,dailyGoal:g.dailyGoal||a.dailyGoal||b.dailyGoal||10,goalSetAt:g.goalSetAt||'',goalFrom:g.goalFrom||'',abilityTests:mergeAbility(a.abilityTests,b.abilityTests),mockTests:mergeMock(a.mockTests,b.mockTests)};
+  return{progress,scores,disputes,mistakes,mastered,disputesRemoved,resetAt:R,history,goalByDay,dailyGoal:g.dailyGoal||a.dailyGoal||b.dailyGoal||10,goalSetAt:g.goalSetAt||'',goalFrom:g.goalFrom||'',abilityTests:mergeAbility(a.abilityTests,b.abilityTests),mockTests:mergeMock(a.mockTests,b.mockTests),...(typeof a.extOn==='boolean'?{extOn:a.extOn}:typeof b.extOn==='boolean'?{extOn:b.extOn}:{})};
 }
 // Mistakes book: a wrong answer adds it (and clears its correct days); 2 correct answers on 2 different days master it.
 function recordWrong(q){if(!q||!q.id)return;const now=new Date().toISOString(),day=sydneyDate(),m=mistakes[q.id];
   mistakes[q.id]={ch:q.ch,wrong:(m?m.wrong:0)+1,added:m?m.added:now,at:now,lastWrong:day,correctDays:[]};saveProgress();}
 function recordRight(q){const m=q&&mistakes[q.id];if(!m)return;const day=sydneyDate();if(!m.correctDays.includes(day))m.correctDays.push(day);
   if(m.correctDays.length>=2){delete mistakes[q.id];mastered[q.id]=new Date().toISOString();}saveProgress();}
-function bookEntries(chId){return Object.entries(mistakes).filter(([id,m])=>QBYID.has(id)&&(chId==null||QBYID.get(id).ch===chId)).sort((x,y)=>(x[1].added||'')<(y[1].added||'')?-1:1);}
+function bookEntries(chId){return Object.entries(mistakes).filter(([id,m])=>qShown(id)&&(chId==null||QBYID.get(id).ch===chId)).sort((x,y)=>(x[1].added||'')<(y[1].added||'')?-1:1);}
 // Disputes: one per question per day.
 let lastAnswers={};
 function disputeAnswer(idx){const q=currentQuestions[idx],given=lastAnswers[idx];const box=document.getElementById('qd_'+idx);if(!q||given==null)return;const day=sydneyDate();
@@ -494,11 +500,11 @@ try{firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.
 // history, goalByDay, dailyGoal, goalSetAt, goalFrom, abilityTests } plus parentEmails (linked parents, lower-case, at most 2) and
 // displayName (from Google at sign-in, shown to a linked parent). Who may read it: firestore.rules.
 function userDoc(uid){return fbDb.collection('users').doc(uid);}
-const LS={progress:'y9progress',scores:'y9scores',disputes:'y9disputes',mistakes:'y9mistakes',mastered:'y9mastered',disputesRemoved:'y9disputesRemoved',resetAt:'y9resetAt',history:'y9history',goalByDay:'y9goalByDay',dailyGoal:'y9dailyGoal',goalSetAt:'y9goalSetAt',goalFrom:'y9goalFrom',abilityTests:'y9abilityTests',mockTests:'y9mockTests'};
+const LS={progress:'y9progress',scores:'y9scores',disputes:'y9disputes',mistakes:'y9mistakes',mastered:'y9mastered',disputesRemoved:'y9disputesRemoved',resetAt:'y9resetAt',history:'y9history',goalByDay:'y9goalByDay',dailyGoal:'y9dailyGoal',goalSetAt:'y9goalSetAt',goalFrom:'y9goalFrom',abilityTests:'y9abilityTests',mockTests:'y9mockTests',extOn:'y9extOn'};
 const lsKey=(c,f)=>c==='y9'||DAILY_FIELDS.includes(f)?LS[f]:c+f;
 const lsMeta=(c,k)=>(c==='y9'?'y9':c)+k;  // y9localUpdatedAt / y9mergedAt (Year 9 and the daily fields); s4localUpdatedAt, ...
 function localGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function readLocal(c=ACTIVE.id){const r=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};const o={};for(const f of Object.keys(LS))o[f]=r(lsKey(c,f),f==='disputes'||f==='abilityTests'||f==='mockTests'?[]:f==='resetAt'||f==='goalSetAt'||f==='goalFrom'?'':f==='dailyGoal'?10:{});return o;}
+function readLocal(c=ACTIVE.id){const r=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};const o={};for(const f of Object.keys(LS))o[f]=r(lsKey(c,f),f==='disputes'||f==='abilityTests'||f==='mockTests'?[]:f==='extOn'?undefined:f==='resetAt'||f==='goalSetAt'||f==='goalFrom'?'':f==='dailyGoal'?10:{});return o;}
 function loadProgress(){if(fbUser)return;applyData(readLocal());}
 // Cloud writes replace every progress field whole, so removed mistakes/disputes and resets are really removed. One batch:
 // the current course's document users/{uid}/courses/{id} (its eight course fields, schema, updatedAt: never a daily field)
@@ -512,7 +518,7 @@ let synced={uid:null,ids:new Set(),daily:false},syncTry=0,syncBusy=false;
 const SYNC_WAIT='Not synced yet. Your answers are saved on this device and will be synced when you are back online.';
 const isSynced=()=>!!(fbUser&&fbDb&&synced.uid===fbUser.uid&&synced.daily&&synced.ids.has(ACTIVE.id));
 function saveProgress(){const d=snapshot();if(isSynced()){cloudSave(fbUser.uid,d).catch(e=>console.error('Could not save progress to the cloud',e));return;}
-  try{const c=ACTIVE.id,now=String(Date.now());for(const f of Object.keys(LS))localStorage.setItem(lsKey(c,f),JSON.stringify(d[f]));localStorage.setItem('y9localUpdatedAt',now);if(c!=='y9')localStorage.setItem(lsMeta(c,'localUpdatedAt'),now);}catch(e){}
+  try{const c=ACTIVE.id,now=String(Date.now());for(const f of Object.keys(LS)){if(d[f]===undefined)localStorage.removeItem(lsKey(c,f));else localStorage.setItem(lsKey(c,f),JSON.stringify(d[f]));}localStorage.setItem('y9localUpdatedAt',now);if(c!=='y9')localStorage.setItem(lsMeta(c,'localUpdatedAt'),now);}catch(e){}
   if(fbUser&&fbDb&&Date.now()-syncTry>=30000)retrySync();}
 // Retry the sync (window "online", the page becoming visible, a save at least 30 s after the last try).
 async function retrySync(){if(!fbUser||!fbDb||syncBusy||courseBusy||isSynced())return false;const uid=fbUser.uid,daily=synced.uid===uid&&synced.daily;
@@ -559,7 +565,7 @@ async function syncCloud(uid,ids,withDaily){let acct={};const cdocs={};syncTry=D
     if(c===ACTIVE.id||hasCourseData(m)||cdocs[c]){out[c]=m;courseData[c]=m;if(!courseIds.includes(c))courseIds=[...courseIds,c];}}
   let daily=daily0(snapshot());
   if(withDaily){const df=fresh('y9');if(df&&!todo.includes('y9'))todo.push('y9');daily=daily0(df?mergeData(daily0(readLocal('y9')),daily0(acct)):mergeData(daily0(acct),{}));applyDaily(daily);}
-  if(out[ACTIVE.id])applyCourse(out[ACTIVE.id]);
+  if(out[ACTIVE.id]){applyCourse(out[ACTIVE.id]);extGuardOpen();}
   // the write does not hold up the screen; the merged markers are set only after the batch succeeds
   lastCloudWrite=cloudBatch(uid,daily,out).then(()=>{for(const c of todo){const m=marks(c);m[uid]=Date.now();try{localStorage.setItem(lsMeta(c,'mergedAt'),JSON.stringify(m));}catch(e){}}return true;},e=>{console.error('Could not save progress to the cloud',e);return false;});
   return true;}
@@ -578,10 +584,10 @@ const REVIEW_NOTES={9:'Ch 10 (Review and problem-solving) has no page of its own
 // unit-number order inside each group, a group with no units left out; any other unit comes last. A course without part
 // (Year 9, s4) keeps CHAPTERS' order and no part headings (fix/picker-order-year-groups).
 const PART_ORDER=['A','A/B','B'];
-function homeUnits(){if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map(ch=>[null,ch]);const out=[];
-  for(const p of PART_ORDER){const us=CHAPTERS.filter(ch=>ch.part===p);us.forEach((ch,i)=>out.push([i?null:ch.year+' topics',ch]));}
-  CHAPTERS.filter(ch=>!PART_ORDER.includes(ch.part)).forEach(ch=>out.push([null,ch]));return out;}
-function renderHome(){loadProgress();const done=Object.values(progress).filter(Boolean).length,total=CHAPTERS.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';if(mkOnReturn())return;const ms=document.getElementById('mockSlot');if(ms)ms.innerHTML=mkHere()?mkHomeHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;homeUnits().forEach(([hd,ch])=>{if(hd){const g=document.createElement('h3');g.className='unit-group';g.textContent=hd;grid.appendChild(g);}else if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}</div><div class="card-title">${ch.title}</div><div class="card-strand">${ch.strand}</div>${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
+function homeUnits(){const U=shownUnits();if(!U.some(ch=>ch.part))return U.map(ch=>[null,ch]);const out=[];
+  for(const p of PART_ORDER){const us=U.filter(ch=>ch.part===p);us.forEach((ch,i)=>out.push([i?null:ch.year+' topics',ch]));}
+  U.filter(ch=>!PART_ORDER.includes(ch.part)).forEach(ch=>out.push([null,ch]));return out;}
+function renderHome(){loadProgress();const SU=shownUnits(),done=hasExt()?SU.filter(u=>progress[u.id]).length:Object.values(progress).filter(Boolean).length,total=SU.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';if(mkOnReturn())return;const ms=document.getElementById('mockSlot');if(ms)ms.innerHTML=mkHere()?mkHomeHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;homeUnits().forEach(([hd,ch])=>{if(hd){const g=document.createElement('h3');g.className='unit-group';g.textContent=hd;grid.appendChild(g);}else if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}${ch.ext?' · Extension':''}</div><div class="card-title">${ch.title}</div>${ch.strand?`<div class="card-strand">${ch.strand}</div>`:''}${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
 
 // ---- Course picker (2.6): shown only when two or more courses are ready. Switching loads the course's content file
 // (Loading…; on an error the current course stays open), keeps the daily goal, and shows that course's home.
@@ -644,6 +650,7 @@ function cleanStudent(raw,course){const r=isObj(raw)?raw:{},C=isObj(course)?cour
     given:cleanStr(d.given,300),stored:cleanStr(d.stored,300),alts:(Array.isArray(d.alts)?d.alts:[]).map(a=>cleanStr(a,300)).filter(Boolean).slice(0,20),at:cleanIso(d.at),day:cleanDay(d.day)}));
   o.abilityTests=cleanAbility(C.abilityTests);
   o.mockTests=cleanMock(C.mockTests);
+  if(typeof C.extOn==='boolean')o.extOn=C.extOn;
   return o;}
 // The parent's own choices (in the parent's own document): accepted and declined student uids.
 function cleanChoice(raw){const r=isObj(raw)?raw:{},ids=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&UID_RE.test(x)))].slice(0,50);
@@ -745,13 +752,13 @@ function lastActive(S){const day=iso=>{try{return iso?sydneyDate(new Date(iso)):
   for(const t of S.mockTests)ds.push(day(t.finishedAt));
   return ds.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort().pop()||'';}
 // Everything the parent view shows, from a student's saved data (pure: reads only).
-function parentStats(raw,today=sydneyDate()){const S=normData(raw);
+function parentStats(raw,today=sydneyDate()){const S=normData(raw),U=shownUnits(S.extOn);
   const days=Array.from({length:30},(_,i)=>{const day=dayShift(today,i-29);return{day,n:S.history[day]||0,goal:goalFor(day,S),met:dayMet(day,S.history,S)};});
-  const book=Object.entries(S.mistakes).filter(([id])=>QBYID.has(id)).map(([id,m])=>({id,q:QBYID.get(id),wrong:m.wrong||0,at:m.at||'',lastWrong:m.lastWrong||''}));
+  const book=Object.entries(S.mistakes).filter(([id])=>qShown(id,S.extOn)).map(([id,m])=>({id,q:QBYID.get(id),wrong:m.wrong||0,at:m.at||'',lastWrong:m.lastWrong||''}));
   const per=new Map();book.forEach(m=>per.set(m.q.ch,(per.get(m.q.ch)||0)+1));
   const top=[...book].sort((a,b)=>b.wrong-a.wrong||(a.at<b.at?1:a.at>b.at?-1:0)).slice(0,10);
-  return{done:CHAPTERS.filter(c=>S.progress[c.id]).length,total:CHAPTERS.length,today:S.history[today]||0,goal:goalFor(today,S),cur:currentStreak(today,S),best:bestStreak(S),last:lastActive(S),
-    days,book:book.length,perCh:CHAPTERS.filter(c=>per.has(c.id)).map(c=>({ch:c,n:per.get(c.id)})),top,disputes:S.disputes,scores:S.scores,progress:S.progress,ability:S.abilityTests,mock:S.mockTests};}
+  return{units:U,ext:hasExt()?S.extOn:null,done:U.filter(c=>S.progress[c.id]).length,total:U.length,today:S.history[today]||0,goal:goalFor(today,S),cur:currentStreak(today,S),best:bestStreak(S),last:lastActive(S),
+    days,book:book.length,perCh:U.filter(c=>per.has(c.id)).map(c=>({ch:c,n:per.get(c.id)})),top,disputes:S.disputes,scores:S.scores,progress:S.progress,ability:S.abilityTests,mock:S.mockTests};}
 function historyChart(days){const W=320,H=156,L=30,R=8,T=12,B=28,cw=(W-L-R)/days.length,top=Math.max(5,...days.map(d=>Math.max(d.n,d.goal))),y=v=>+(T+(H-T-B)*(1-v/top)).toFixed(1),e=esc;
   const met=days.filter(d=>d.met).length,sum=days.reduce((a,d)=>a+d.n,0);
   let h='<svg class="ph-chart" viewBox="0 0 '+e(W)+' '+e(H)+'" role="img" aria-label="'+e('Correct answers per day for the last 30 days: goal met on '+met+' of 30 days, '+sum+' correct answers in all. The same numbers are in the table below.')+'">';
@@ -771,7 +778,7 @@ function renderParentNow(){const el=document.getElementById('parentView');if(!el
   let h='<div class="me-wrap"><section class="me-box"><div class="me-head"><h3>'+e('Parent view: '+name)+'</h3><button type="button" class="me-btn" onclick="refreshStudent()">↻ Refresh</button></div>';
   if(parentStudents.length>1)h+='<div class="ph-pick" role="group" aria-label="Choose a student">'+parentStudents.map((x,i)=>'<button type="button" class="rv-chip'+(i===parentPick?' on':'')+'" aria-pressed="'+e(i===parentPick)+'" onclick="pickStudent('+e(i)+')">'+e(studentName(x,i))+'</button>').join('')+'</div>';
   const pcs=parentCourses(s);if(pcs.length>1)h+='<div class="ph-pick" id="phCourses" role="group" aria-label="Choose a course">'+pcs.map(c=>'<button type="button" class="rv-chip'+(c===ACTIVE?' on':'')+'" aria-pressed="'+e(c===ACTIVE)+'" data-course="'+e(c.id)+'" onclick="pickParentCourse(this.dataset.course)">'+e(c.short)+'</button>').join('')+'</div>';
-  h+='<p class="me-sub">Read only: nothing here changes the student’s progress. Dates are Sydney time.</p>'+(s.err?'<p class="me-sub" role="status">'+e(s.err)+'</p>':'');
+  h+='<p class="me-sub">Read only: nothing here changes the student’s progress. Dates are Sydney time.</p>'+(s.err?'<p class="me-sub" role="status">'+e(s.err)+'</p>':'')+(st.ext===null?'':'<p class="me-sub" id="phExt">'+e('Extension units: '+(st.ext?'On':'Off'))+'</p>');
   h+='<div class="ph-stats" id="phSummary">'+[[st.done+' / '+st.total,'chapters done','phDone'],[st.today+' / '+st.goal,'correct today (goal '+st.goal+')'+(st.today>=st.goal?' ✅':''),'phToday'],[st.cur+' day'+(st.cur===1?'':'s'),'current streak','phCur'],[st.best+' day'+(st.best===1?'':'s'),'best streak','phBest'],[st.last?fmtDay(st.last):'—','last active','phLast']]
     .map(([n,c,id])=>'<div class="ph-stat"><div class="ph-num" id="'+e(id)+'">'+e(n)+'</div><div class="ph-cap">'+e(c)+'</div></div>').join('')+'</div></section>';
   // daily history
@@ -780,7 +787,7 @@ function renderParentNow(){const el=document.getElementById('parentView');if(!el
     '<details class="ph-more"><summary>Show as a table</summary><table class="ph-table"><thead><tr><th scope="col">Day</th><th scope="col">Correct</th><th scope="col">Goal</th></tr></thead><tbody>'+
     [...st.days].reverse().map(d=>'<tr data-day="'+e(d.day)+'"><td>'+e(fmtDay(d.day))+'</td><td>'+e(d.n)+'</td><td>'+e(d.goal+(d.met?' ✅':''))+'</td></tr>').join('')+'</tbody></table></details></section>';
   // chapters
-  h+='<section class="me-box" id="phChapters"><h3>Chapters</h3><p class="me-sub">Best Practice score per chapter. Greyed scores are old ones from before scores were kept per test.</p>'+CHAPTERS.map(c=>{const sc=st.scores[c.id],old=legacyOf(sc);
+  h+='<section class="me-box" id="phChapters"><h3>Chapters</h3><p class="me-sub">Best Practice score per chapter. Greyed scores are old ones from before scores were kept per test.</p>'+st.units.map(c=>{const sc=st.scores[c.id],old=legacyOf(sc);
     const score=isV2(sc)?'<span class="ph-ch-score">'+e('Best '+sc.best+' / '+sc.of)+'</span>':old!=null?'<span class="ph-ch-score old">'+e('Old score '+old)+'</span>':'<span class="ph-ch-score none">—</span>';
     return '<div class="ph-ch" data-ch="'+e(c.id)+'"><span class="ph-ch-name">'+(st.progress[c.id]?'✅ ':'')+e(c.num+' · '+c.title)+'</span>'+score+'</div>';}).join('')+'</section>';
   // review mistakes
@@ -854,7 +861,7 @@ function abRatings(t){const R={};for(const p of Object.values(t.parts))for(const
   const sk=r.r==='Weak'?(r.sk||(ABQ.get(r.n)||{}).skill||''):'';R[c]={rating:r.r,sk:Object.hasOwn(YEAR8,sk)?sk:''};}return R;}
 // Study plan: every chapter, in an order that keeps the dependency map, weakest first where the map allows. A chapter
 // waits for a prerequisite only if that prerequisite is Weak, Developing or Not finished (a Strong or Secure one is known).
-function studyPlan(t){const R=abRatings(t),ids=CHAPTERS.map(c=>c.id).filter(c=>R[c]),pos=new Map(ids.map((c,i)=>[c,i])),rank=c=>AB_RANK[R[c].rating];
+function studyPlan(t){const R=abRatings(t),ids=shownUnits().map(c=>c.id).filter(c=>R[c]),pos=new Map(ids.map((c,i)=>[c,i])),rank=c=>AB_RANK[R[c].rating];
   const wait=DEPS.filter(([p,c])=>R[p]&&R[c]&&rank(p)<=AB_RANK.Developing),left=new Set(ids),plan=[];
   while(left.size){const ready=[...left].filter(c=>!wait.some(([p,k])=>k===c&&left.has(p))).sort((x,y)=>rank(x)-rank(y)||pos.get(x)-pos.get(y));
     const c=ready[0];left.delete(c);const r=R[c];
@@ -1179,6 +1186,12 @@ function mkParentHtml(list){const e=esc,L=[...(Array.isArray(list)?list:[])].rev
 // ---- Views: Me panel and Review mistakes ----
 let reviewMode=false,reviewChapter=null;
 function showView(name){if(abRun&&name!=='testView')abQuit();['homeView','lessonView','meView','parentView','testView'].forEach(v=>{const el=document.getElementById(v);if(el)el.style.display=v===name?(v==='homeView'?'':'block'):'none';});document.getElementById('navBack').style.display=name==='homeView'?'none':'inline-block';document.querySelector('.nav').classList.toggle('nav-sub',name!=='homeView');window.scrollTo(0,0);}
+// Extension switch (y10-shell): shown only for a course with an Extension unit; saved per course (extOn), off by default.
+function extSectionHtml(){if(!hasExt())return '';
+  return '<section class="me-box" id="extSection"><h3>Extension units</h3><p class="me-sub">Show Extension units (harder, for Extension 1)</p><div class="goal-chips" id="extChips"><button type="button" class="rv-chip'+(extOn?' on':'')+'" aria-pressed="'+extOn+'" onclick="setExtOn(true)">On</button><button type="button" class="rv-chip'+(extOn?'':' on')+'" aria-pressed="'+!extOn+'" onclick="setExtOn(false)">Off</button></div></section>';}
+// Turning it off only hides (nothing is deleted); an Extension unit page that is open goes back to Home.
+function extGuardOpen(){const lv=document.getElementById('lessonView');if(!extOn&&currentChapter&&currentChapter.ext&&lv&&lv.style.display==='block'){currentChapter=null;goHome();return true;}return false;}
+function setExtOn(on){on=on===true;if(!hasExt()||on===extOn)return;extOn=on;saveProgress();if(!extGuardOpen())renderMe();}
 function openMe(){if(abGuard(openMe))return;reviewMode=false;galleryMode=false;showView('meView');document.getElementById('navTitle').textContent='';renderMe();}
 function renderMe(note){if(galleryMode)return renderGallery();const el=document.getElementById('meView');if(!el)return;
   let html='<div class="me-wrap">'+(note?'<div class="me-note" role="status">'+esc(note)+'</div>':'')+(fbUser&&fbDb&&!isSynced()?'<p class="me-sub" id="syncStatus" role="status">'+SYNC_WAIT+'</p>':'');
@@ -1187,7 +1200,7 @@ function renderMe(note){if(galleryMode)return renderGallery();const el=document.
   disputes.forEach((d,i)=>{const ch=CHBYID.get(d.ch);html+='<div class="dispute-item"><div class="dispute-meta">'+esc(ch?ch.num+' · '+ch.title:'Chapter '+d.ch)+' · '+esc(sydneyStamp(d.at))+'</div><div class="dispute-q">'+esc(d.q)+'</div><div class="dispute-row"><span>Answer given:</span> <b>'+esc(d.given)+'</b></div><div class="dispute-row"><span>Stored answer:</span> <b>'+esc(d.stored)+'</b></div><button type="button" class="me-btn small" onclick="removeDispute('+i+')">Remove</button></div>';});
   html+='</section><section class="me-box"><h3>Daily goal</h3><p class="me-sub">Correct answers per day. Practice, Review mistakes and proof “I got it” all count.</p><p class="me-sub">Only first-try correct answers without a hint count toward the daily goal.</p><div class="goal-chips">'+GOAL_CHOICES.map(n=>'<button type="button" class="rv-chip'+(n===dailyGoal?' on':'')+'" aria-pressed="'+(n===dailyGoal)+'" onclick="setDailyGoal('+n+')">'+n+' a day</button>').join('')+'</div>'+(pendingGoalText()?'<p class="goal-pending" id="goalPending">'+esc(pendingGoalText())+'</p>':'');
   html+='</section>'+parentLinkHtml()+parentChoiceHtml()+'<section class="me-box"><h3>Diagrams</h3><p class="me-sub">Show the diagrams that help with a question. Diagrams a question needs are always shown. This setting is saved on this device.</p><div class="goal-chips" id="diagramChips"><button type="button" class="rv-chip'+(showDiagrams?' on':'')+'" aria-pressed="'+showDiagrams+'" onclick="setShowDiagrams(true)">Show diagrams: on</button><button type="button" class="rv-chip'+(showDiagrams?'':' on')+'" aria-pressed="'+!showDiagrams+'" onclick="setShowDiagrams(false)">Off</button></div>';
-  html+='</section><section class="me-box"><h3>Reset all scores and progress</h3><p class="me-sub">Clears chapter scores and “Mark Done” ticks. Your mistakes book, daily streak and history, and disputed answers are kept.</p>'+
+  html+='</section>'+extSectionHtml()+'<section class="me-box"><h3>Reset all scores and progress</h3><p class="me-sub">Clears chapter scores and “Mark Done” ticks. Your mistakes book, daily streak and history, and disputed answers are kept.</p>'+
     '<button type="button" class="me-btn danger" id="resetOpen" onclick="document.getElementById(\'resetPanel\').classList.add(\'show\');this.style.display=\'none\';document.getElementById(\'resetInput\').focus()">Reset all scores and progress…</button>'+
     '<div class="reset-panel" id="resetPanel"><label for="resetInput">Type <b>RESET</b> to confirm</label><input id="resetInput" class="q-input" autocomplete="off" autocapitalize="characters" oninput="document.getElementById(\'resetGo\').disabled=this.value.trim()!==\'RESET\'" onkeydown="if(event.key===\'Enter\')resetScores()"><div class="reset-actions"><button type="button" class="me-btn danger" id="resetGo" disabled onclick="resetScores()">Reset</button><button type="button" class="me-btn" onclick="renderMe()">Cancel</button></div></div></section></div>';
   el.innerHTML=html;}
@@ -1198,10 +1211,10 @@ function openReview(chId){if(mkBlock())return;reviewMode=true;reviewChapter=chId
   document.getElementById('tabSummary').classList.remove('active');document.getElementById('tabPractice').classList.add('active');buildQuestions();}
 function reviewBar(){const all=bookEntries(null),per=new Map();all.forEach(([id])=>{const c=QBYID.get(id).ch;per.set(c,(per.get(c)||0)+1);});
   let chips='<button type="button" class="rv-chip'+(reviewChapter==null?' on':'')+'" onclick="openReview(null)">All chapters · '+all.length+'</button>';
-  CHAPTERS.forEach(ch=>{const n=per.get(ch.id);if(n)chips+='<button type="button" class="rv-chip'+(reviewChapter===ch.id?' on':'')+'" onclick="openReview('+ch.id+')" title="Review this chapter only">'+esc(ch.num)+' · '+n+'</button>';});
+  shownUnits().forEach(ch=>{const n=per.get(ch.id);if(n)chips+='<button type="button" class="rv-chip'+(reviewChapter===ch.id?' on':'')+'" onclick="openReview('+ch.id+')" title="Review this chapter only">'+esc(ch.num)+' · '+n+'</button>';});
   return '<div class="score-bar"><div class="score-num" id="score-display">0</div><div class="score-lbl">/ '+currentQuestions.length+' correct</div><button class="hint-all-btn" onclick="showAllHints()">💡 All Hints</button></div><div class="rv-box"><div class="rv-label">Review this chapter only:</div><div class="rv-chips">'+chips+'</div></div>'+(currentQuestions.length?'':'<p class="me-empty">Nothing to review here — well done!</p>');}
 function reviewCardHtml(){const n=bookEntries(null).length;return '<div class="review-card'+(n?'':' empty')+'" role="button" tabindex="0" onclick="openReview(null)" onkeydown="if(event.key===\'Enter\')openReview(null)"><div class="review-icon">📒</div><div><div class="review-title">Review mistakes ('+n+')</div><div class="review-sub">'+(n?'Questions you got wrong. Get each right on 2 different days to clear it.':'No mistakes to review right now.')+'</div></div></div>';}
-function openChapter(ch){if(mkBlock())return;reviewMode=false;currentChapter=ch;scores={};lastAnswers={};currentQuestions=pickQuestions(ch.questionPool);showView('lessonView');document.querySelector('.tab-bar').style.display='';document.getElementById('navTitle').textContent=ch.title;document.getElementById('lessonNum').textContent=ch.num;document.getElementById('lessonTitle').textContent=ch.title;document.getElementById('lessonStrand').textContent=ch.strand;buildSummary(ch);buildQuestions();switchTab('summary');}
+function openChapter(ch){if(mkBlock())return;reviewMode=false;currentChapter=ch;scores={};lastAnswers={};currentQuestions=pickQuestions(ch.questionPool);showView('lessonView');document.querySelector('.tab-bar').style.display='';document.getElementById('navTitle').textContent=ch.title;document.getElementById('lessonNum').textContent=ch.num;document.getElementById('lessonTitle').textContent=ch.title;document.getElementById('lessonStrand').textContent=ch.strand||'';buildSummary(ch);buildQuestions();switchTab('summary');}
 function goHome(){if(abGuard(goHome))return;reviewMode=false;galleryMode=false;showView('homeView');document.querySelector('.tab-bar').style.display='';document.getElementById('navTitle').textContent='';renderHome();}
 function switchTab(tab){document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['summary','practice'][i]===tab));document.getElementById('tabSummary').classList.toggle('active',tab==='summary');document.getElementById('tabPractice').classList.toggle('active',tab==='practice');}
 // switchTab only shows or hides the tabs. The Summary and the question set are built once, in openChapter

@@ -46,16 +46,17 @@ const strip = c => c
 async function run(code, quiet) {
   const R = [], t = (c, m) => R.push([!!c, m]);
   const a = boot(code, {}), A = a.A;
-  t(ids(A.readyCourses()) === "s2,s3,s4,y9" && chips(A).join() === "s2:Years 3–4,s3:Years 5–6,s4:Years 7–8,y9:Year 9",
-    `picker: Years 3–4, Years 5–6, Years 7–8, Year 9 (${chips(A).join(", ")})`);
-  t(/aria-pressed="true" data-course="y9"/.test(A.coursePickHtml()) && (A.coursePickHtml().match(/aria-pressed="true"/g) || []).length === 1, "picker: Year 9 (the open course) is the one pressed, now the last chip");
+  const Y10 = A.COURSES.some(c => c.id === "y10" && c.ready);   // y10-shell: Year 10 comes after Year 9 (a page before it has no y10)
+  t(ids(A.readyCourses()) === "s2,s3,s4,y9" + (Y10 ? ",y10" : "") && chips(A).join() === "s2:Years 3–4,s3:Years 5–6,s4:Years 7–8,y9:Year 9" + (Y10 ? ",y10:Year 10" : ""),
+    `picker: Years 3–4, Years 5–6, Years 7–8, Year 9${Y10 ? ", Year 10" : ""} (${chips(A).join(", ")})`);
+  t(/aria-pressed="true" data-course="y9"/.test(A.coursePickHtml()) && (A.coursePickHtml().match(/aria-pressed="true"/g) || []).length === 1, "picker: Year 9 (the open course) is the one pressed");
   const all = { courses: { s2: { progress: { 1: true } }, s3: { progress: { 1: true } }, s4: { progress: { 1: true } } } };
   t(ids(A.parentCourses(all)) === "s2,s3,s4,y9" && ids(A.parentCourses({ courses: { s4: { progress: { 1: true } } } })) === "s4,y9" && ids(A.parentCourses({})) === "y9",
     `Parent view: the same order (${ids(A.parentCourses(all))}; a student with s4 data: s4,y9; with none: y9)`);
-  t(ids(A.COURSES) === "y9,s4,s2,s3" && A.COURSES[0].id === "y9", `COURSES keeps its order (${ids(A.COURSES)}): Year 9 first`);
+  t(ids(A.COURSES) === "y9,s4,s2,s3" + (Y10 ? ",y10" : "") && A.COURSES[0].id === "y9", `COURSES keeps its order (${ids(A.COURSES)}): Year 9 first`);
   A.COURSES.push({ id: "fx", title: "Fixture", navTitle: "Fixture", short: "Fixture", ready: true, file: "tests/fixtures/fx-course.js", version: "test", unitWord: "units" },
     { id: "fy", title: "Fixture 2", navTitle: "Fixture 2", short: "Fixture 2", ready: true, file: "tests/fixtures/fx-course.js", version: "test", unitWord: "units" });
-  t(ids(A.readyCourses()) === "s2,s3,s4,y9,fx,fy", `a course not in PICK_ORDER comes last, in COURSES' order (${ids(A.readyCourses())})`);
+  t(ids(A.readyCourses()) === "s2,s3,s4,y9" + (Y10 ? ",y10" : "") + ",fx,fy", `a course not in PICK_ORDER comes last, in COURSES' order (${ids(A.readyCourses())})`);
   A.COURSES.splice(4);
   t(a.timers.length === 0 && A.ACTIVE.id === "y9" && !("courseCurrent" in a.store), "start-up: with no saved course the app opens Year 9 and schedules no switch");
   for (const [cid, n] of [["s2", 23], ["s3", 24], ["s4", 18]]) {
@@ -82,8 +83,12 @@ async function run(code, quiet) {
   let main = null; for (const ref of ["origin/main", "main"]) { try { main = execSync(`git show ${ref}:index.html`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); break; } catch (e) {} }
   // Before PR #41 was merged: every other line is main's. Once main has the picker (later branches change other code, such
   // as Phase 4a's saving), the picker's own lines (PICK_ORDER, readyCourses, PART_ORDER, homeUnits) must be main's.
+  // y10-shell: exactly two changes are allowed in these lines, undone here before the comparison: "y10" at the end of PICK_ORDER, and
+  // homeUnits reading the shown units (shownUnits, the Extension switch) where main reads CHAPTERS.
+  const undoY10 = c => c.replace("'y9','y10']", "'y9']").replace("function homeUnits(){const U=shownUnits();if(!U.some(ch=>ch.part))return U.map(ch=>[null,ch]);", "function homeUnits(){if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map(ch=>[null,ch]);")
+    .replace("const us=U.filter(", "const us=CHAPTERS.filter(").replace("  U.filter(ch=>!PART_ORDER", "  CHAPTERS.filter(ch=>!PART_ORDER");
   const picker = c => [/const PICK_ORDER=[^\n]*\n/, /const readyCourses=\(\)=>[^\n]*\n/, /const PART_ORDER=[^\n]*\n/, /function homeUnits\(\)\{[^\n]*\n[^\n]*\n[^\n]*\n/].map(r => (c.match(r) || [""])[0]).join("");
-  if (main && /const PICK_ORDER=/.test(script(main))) t(picker(script(main)) === picker(code) && picker(code).length > 200, "the picker order and the home unit list (PICK_ORDER, readyCourses, PART_ORDER, homeUnits) are main's (merged in PR #41)");
+  if (main && /const PICK_ORDER=/.test(script(main))) t(picker(undoY10(script(main))) === picker(undoY10(code)) && picker(code).length > 200, "the picker order and the home unit list (PICK_ORDER, readyCourses, PART_ORDER, homeUnits) are main's (merged in PR #41)");
   else { const sm = main && strip(script(main)), sb = strip(code);
     t(main && sm === sb, "every line of the script but the picker order (PICK_ORDER, readyCourses) and the home unit list (homeUnits, renderHome) is main's: saving, start-up, sync and the daily goal unchanged"); }
   return R;
@@ -91,15 +96,16 @@ async function run(code, quiet) {
 (async () => {
   const R = await run(CODE);
   R.forEach(([c, m]) => ok(c, m));
-  const fault = async (name, from, to) => {
+  const fault = async (name, from, to, from2, to2) => {   // from2/to2: the text of a page before y10-shell
+    if (!CODE.includes(from) && from2 && CODE.includes(from2)) { from = from2; to = to2; }
     if (!CODE.includes(from)) { ok(false, `deliberate fault (${name}): the code to change was not found`); return; }
     let caught; try { caught = (await run(CODE.replace(from, to))).some(([c]) => !c); } catch (e) { caught = true; }
     ok(caught, `deliberate fault (${name}): caught`);
   };
-  await fault("Year 9 first in the picker", "const PICK_ORDER=['s2','s3','s4','y9']", "const PICK_ORDER=['y9','s2','s3','s4']");
+  await fault("Year 9 first in the picker", "const PICK_ORDER=['s2','s3','s4','y9','y10']", "const PICK_ORDER=['y9','s2','s3','s4','y10']", "const PICK_ORDER=['s2','s3','s4','y9']", "const PICK_ORDER=['y9','s2','s3','s4']");
   await fault("COURSES itself reordered (the start-up course moves)", "const readyCourses=()=>COURSES.filter(c=>c.ready).sort((a,b)=>pickRank(a)-pickRank(b));", "COURSES.sort((a,b)=>pickRank(a)-pickRank(b));const readyCourses=()=>COURSES.filter(c=>c.ready);");
   await fault("groups in the order B, A/B, A", "const PART_ORDER=['A','A/B','B'];", "const PART_ORDER=['B','A/B','A'];");
-  await fault("s4 given part headings", "if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map(ch=>[null,ch]);", "if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map((ch,i)=>[i?null:'Topics',ch]);");
+  await fault("s4 given part headings", "if(!U.some(ch=>ch.part))return U.map(ch=>[null,ch]);", "if(!U.some(ch=>ch.part))return U.map((ch,i)=>[i?null:'Topics',ch]);", "if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map(ch=>[null,ch]);", "if(!CHAPTERS.some(ch=>ch.part))return CHAPTERS.map((ch,i)=>[i?null:'Topics',ch]);");
   await fault("a change in the start-up code", "if(c&&c.ready&&c!==ACTIVE)setTimeout(()=>switchCourse(c.id),0);", "if(c&&c.ready&&c!==ACTIVE&&c.id!=='s4')setTimeout(()=>switchCourse(c.id),0);");
   done();
 })();
