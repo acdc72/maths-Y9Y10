@@ -20,7 +20,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
   shows no change); s2, s3, s4 and oc are marked exactly as before. See `docs/marking-ineq.md`.
 - **No change** to the figure engine, Year 9 content or IDs, `content/s2.js`, `s3.js`, `s4.js`, `oc.js`, the ability test bank,
   `firestore.rules` or `firestore.indexes.json`; nothing deployed.
-- **Question 43's graph** now uses the x range −2 to 4 (was −3 to 5; owner-approved). The question, ID, y range and curve are unchanged.
+- **Question 43's graph** now uses the x range −2 to 4 (was −3 to 5) and no curve label, so it draws at 30 px per unit and the two "−1" axis numbers no longer overprint (both owner-approved). The question, ID, y range and curve are unchanged.
 - **Tests:** new `marking-ineq.test.js` (11/11, in run-all: 87 suites); `y10-bank.test.js` (6 units, 134 IDs, word and graph questions,
   no near-duplicates, no exception), `sympy_y10_bank.py`, `y10_ui.py` (Unit 5 and Unit 7, a surd answer, inequality answers, question 43's
   graph, the longest questions) extended; `y10-extension.test.js` reads the number of review units from the page instead of the fixed 4

@@ -84,7 +84,7 @@ ok(!idProblems(U, APPROVED).length, "the 134 IDs are y10-hashId(\"y10|\" + text)
 const NEWQ = Q.slice(68);
 ok(NEWQ.length === 66 && NEWQ[36].kind === "word" && NEWQ[36].a === "maximum" && JSON.stringify(NEWQ[36].accept) === JSON.stringify(["max", "a maximum", "maximum turning point", "a maximum turning point"])
   && NEWQ.filter(q => "kind" in q || "accept" in q).length === 1, "question 37 (maximum or minimum) has kind \"word\" and its accept list; no other new question has kind or accept");
-ok(NEWQ[42].fig && JSON.stringify(NEWQ[42].fig) === JSON.stringify({ t: "grid", need: "R", read: true, curves: [{ eq: "y=x^2-2x-3", l: "y = x² − 2x − 3" }], x: [-2, 4], y: [-5, 5] }) && /^Use the graph of y = x² − 2x − 3/.test(NEWQ[42].q)
+ok(NEWQ[42].fig && JSON.stringify(NEWQ[42].fig) === JSON.stringify({ t: "grid", need: "R", read: true, curves: [{ eq: "y=x^2-2x-3" }], x: [-2, 4], y: [-5, 5] }) && /^Use the graph of y = x² − 2x − 3/.test(NEWQ[42].q)
   && NEWQ.filter(q => "fig" in q).length === 1, "question 43 has the Year 9 grid figure (read: true, the curve of its own text, x from -2 to 4, y from -5 to 5); no other new question has a figure");
 const others = new Set(); app.Y9_CHAPTERS.forEach(c => c.questionPool.forEach(q => others.add(q.id))); app.ASSESSMENT.forEach(q => others.add(q.id));
 for (const f of ["s2", "s3", "s4"]) load(fs.readFileSync(path.join(ROOT, "content", f + ".js"), "utf8")).units.forEach(u => u.questionPool.forEach(q => others.add(f + "-" + app.hashId(f + "|" + (q.idq || q.q)))));
