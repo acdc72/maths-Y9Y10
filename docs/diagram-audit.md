@@ -1213,6 +1213,14 @@ first opened (`16-14o3ouw`, and the Node suite also on the C1 card). `figure_lab
 figure; 6 problems in 6 step 3b “Use the graph” grids (`11-0hqurv7`, `11-0lyct16`, `11-1f3rd77`, `17-018i56q`,
 `17-0q1ok37`, `17-19nysdo`), each the top y-axis number touching a thin line (`path.fa`). Listed under “later” in 5.2.
 
+**Year 10 PR 3 (2026-12-22): the `pyramid` solid and the box and cube diagonal.** `kind: "pyramid"`: `w`, `d`, `h` (square or rectangular base, apex
+above the middle of the base, hidden base edges dashed, dashed height with a right-angle mark; a height over 1.2 times the larger base side is drawn
+at 1.2 times and the figure says "Not to scale"; with no `h` the height is 0.9 times and "Not to scale"). Options: `edge` (a slant-edge label on the right-hand outline edge) and `faceang`
+(the angle between a sloping face and the base, an arc at the foot of a dashed centre-to-edge-midpoint line). The box and cube get `diag` (a dashed space diagonal, optionally
+labelled; for a cube the mirror corner pair is used, because in this projection the plain diagonal runs along the edges), `base` (the dashed base diagonal) and `ang` (an arc and its
+label where the diagonals meet). The height label falls back to a dimension line on the left when a pyramid is too narrow to carry it. Every other solid is drawn byte for byte as before
+(tests/y10-figures.test.js). Known limits: composite solids, bearings and 3D towers have no figure.
+
 ### 5.13 Stage 3 coordinate grids (Phase 3b-2, owner decision 2026-12-14)
 
 The sketch rule (5.9) asks for a sketch when the answer is a coordinate. Stage 3 units 12 and 13 (coordinates in the

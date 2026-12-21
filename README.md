@@ -188,7 +188,7 @@ and escaped before it is shown. It is read only and shows:
     when the page is shown again, or on a save 30 s after the last try (`docs/courses-design.md` 2.12).
 - Only courses that have content are offered, and all five are: "Years 3–4 Review" (Stage 2, `s2`), "Years 5–6
   Review" (Stage 3, `s3`), "Years 7–8 Review" (Stage 4, `s4`: 10 Year 7 units and 8 Year 8 units, 396 questions) and
-  "Year 9 Maths Review" (`y9`) and "Year 10 Maths" (`y10`: 6 review units (Unit 1-5 and 7), 134 questions, from `content/y10.js`; more units follow).
+  "Year 9 Maths Review" (`y9`) and "Year 10 Maths" (`y10`: 9 review units (Unit 1-8 and 12) and 1 Extension unit (Unit 8 Ext), 234 questions and 34 cards, from `content/y10.js`; more units follow).
 - In Year 9, "Your study plan" gives each chapter rated Weak or Developing one "Practise in Years 7–8: Unit N Title"
   button per matching Stage 4 unit (`S4_LINK`); it switches to Years 7–8 and opens that unit.
   The home page has a picker, youngest first (Years 3–4, Years 5–6, Years 7–8, Year 9, Year 10; the Parent view uses the same
@@ -196,7 +196,7 @@ and escaped before it is shown. It is read only and shows:
   Years 5–6 group their unit cards under "Year 3 topics", "Years 3–4 topics", "Year 4 topics" (and Year 5 / 6).
 - Year 10 content (`content/y10.js`) is written only by `python tests/sympy_y10_bank.py --write`; the review list is
   `docs/y10-questions-review.md`. A unit with `ext: true` is an Extension unit, hidden unless the course's Extension switch
-  (Me page, per course, off by default) is on; Year 10 has none yet. A compound inequality answer (`x≤−4 or x≥5`, `−7<x<4`) is
+  (Me page, per course, off by default) is on; Year 10 has one (id 108, "Extension: Congruence and similarity proofs", "Unit 8 Ext", 17 multiple-choice questions). A compound inequality answer (`x≤−4 or x≥5`, `−7<x<4`) is
   also marked right as the same set of numbers in another form (docs/marking-ineq.md).
 - Stage 4 content (`content/s4.js`) is written only by `python tests/sympy_s4_bank.py --write`, which computes every
   answer with sympy; the review list is `docs/s4-questions-review.md` (its "Phase 2c changes" section lists every

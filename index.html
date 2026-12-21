@@ -360,7 +360,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'c4f145f3bc',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'4bcd432c09',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -1721,6 +1721,7 @@ function solSize(f){const v=solV,k=f.kind;let fit=f.scale!=='none',r=v(f.r),h=v(
   if(k==='triprism'){let b=v(f.b),hh=v(f.h),L=v(f.len);if(!b||!hh||!L){fit=false;b=b||2;hh=hh||1.4;L=L||3;}return{b,h:hh,len:L,fit};}
   if(k==='cyl'||k==='hemicyl'){if(!r||!h){fit=false;if(!r)r=h?h/2:1;if(!h)h=1.4*r;}if(h<0.6*r){h=0.6*r;fit=false;}return{r,h,fit};}
   if(k==='cone'){if(!h&&r&&s&&s>r)h=Math.sqrt(s*s-r*r);if(!r||!h){fit=false;r=r||1;h=h||2*r;}return{r,h,fit};}
+  if(k==='pyramid'){let w=v(f.w),d=v(f.d);if(!w||!d){fit=false;w=w||(d||1);d=d||w;}if(!h){fit=false;h=0.9*Math.max(w,d);}if(h>1.2*Math.max(w,d)){fit=false;h=1.2*Math.max(w,d);}return{w,d,h,fit};}
   if(k==='sphere')return{r:r||1,fit:fit&&!!r};return{fit:false};}
 // draws one solid with its bottom-centre (or front-bottom-left corner) at o; returns the outline box [x0,y0,x1,y1] before labels
 function solDraw(C,P,f,k,o){const z=solSize(f),K=f.kind,lab=[];
@@ -1732,7 +1733,18 @@ function solDraw(C,P,f,k,o){const z=solSize(f),K=f.kind,lab=[];
       const dl=P.dim(gadd(W[0],gp(-16,0)),gadd(Wv[0],gp(-16,0)));lab.push([dl,f.water,gp(-1,0),'water']);}
     lab.push([[W[0],W[1]],K==='cube'?f.a:f.w,gp(0,1),'w']);if(K==='box')lab.push([[W[1],W[2]],f.d,gp(1,0.3),'d']);
     if(K==='box'&&f.h){const dl=P.dim(gadd(W[0],gp(-16,0)),gadd(W[4],gp(-16,0)));if(!f.water)lab.push([dl,f.h,gp(-1,0),'h']);}
+    // diag (y10-measure-trig): the space diagonal, dashed, from the front bottom left corner to the back top right corner, a label (if any)
+    // on it at its middle with the dashes broken round it; base: the base diagonal from the same corner, dashed; ang: the angle between the two
+    // (when the front-left to back-right diagonal would run along an edge in the picture, as on a cube, the mirror diagonal is drawn: front bottom right to back top left)
+    if(f.diag){const al=gunit(gsub(W[6],W[0])),ed=gunit(gsub(W[3],W[0])),mir=Math.abs(al.x*ed.y-al.y*ed.x)<0.12,[i0,i1,ib]=mir?[1,7,3]:[0,6,2];
+      if(f.diag.l!=null&&f.diag.l!=='')lab.push(['on',f.diag,[W[i0],W[i1]],'diag',0.5]);else P.seg(W[i0],W[i1],'fd',' data-diag="1"');
+      if(f.base){P.seg(W[i0],W[ib],'fd',' data-bdiag="1"');if(f.ang)lab.push(['ang',f.ang,[W[i0],W[ib],W[i1]],'ang']);}}
     return lab;}
+  if(K==='pyramid'){const{w,d,h}=z,V=[[0,0,0],[w,0,0],[w,d,0],[0,d,0],[w/2,d/2,h]],W=solPoly(P,V,[[0,1,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]],k,o),A=W[4],Cc=solP([w/2,d/2,0],k,o),M=solP([w/2,0,0],k,o);
+    if(f.faceang){P.seg(Cc,M,'fd',' data-fline="1"');P.seg(M,A,'fs',' data-sline="1"');}
+    if(f.h){const hl=P.seg(Cc,A,'fd',' data-hline="1"');C.rightMark(Cc,gunit(gsub(W[1],W[0])),gp(0,-1),10);lab.push(['side',f.h,[Cc,A],'h',[0.5,0.42,0.58,0.34,0.66,0.27,0.73,0.18],1,W[0].x-16]);}
+    lab.push([[W[0],W[1]],f.w,gp(0,1),'w']);lab.push([[W[1],W[2]],f.d,gp(1,0.3),'d']);if(f.edge)lab.push(['side',f.edge,[W[2],A],'edge',[0.5,0.42,0.58,0.34,0.66,0.27,0.73],1]);   // the right-hand sloping edge on the outline: its label has room beside it
+    if(f.faceang)lab.push(['ang',f.faceang,[M,Cc,A],'ang']);return lab;}
   if(K==='triprism'){const{b,h,len}=z,V=[[0,0,0],[b,0,0],[0,0,h],[0,len,0],[b,len,0],[0,len,h]];
     if(f.shade)P.fill([solP(V[0],k,o),solP(V[1],k,o),solP(V[2],k,o)],' data-face="1"');
     const W=solPoly(P,V,[[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[0,2,5,3]],k,o);
@@ -1763,27 +1775,48 @@ function solDraw(C,P,f,k,o){const z=solSize(f),K=f.kind,lab=[];
 // height of a solid above its anchor, and its left and right reach, in world units times k (for laying out pairs)
 function solExt(f,k){const z=solSize(f),K=f.kind;if(K==='sphere')return{up:z.r*k,down:z.r*k,l:z.r*k,r:z.r*k};
   if(K==='cube'||K==='box'){const w=K==='cube'?z.a:z.w,d=K==='cube'?z.a:z.d,h=K==='cube'?z.a:z.h;return{up:k*(h*SOL_CE+d*SOL_CA*SOL_SE),down:k*w*SOL_SA*SOL_SE,l:0,r:k*(w*SOL_CA+d*SOL_SA)};}
+  if(K==='pyramid'){const ps=[[0,0,0],[z.w,0,0],[z.w,z.d,0],[0,z.d,0],[z.w/2,z.d/2,z.h]].map(v=>solP(v,k,gp(0,0)));return{up:-Math.min(...ps.map(p=>p.y)),down:Math.max(...ps.map(p=>p.y)),l:-Math.min(...ps.map(p=>p.x)),r:Math.max(...ps.map(p=>p.x))};}
   if(K==='triprism')return{up:k*(z.h*SOL_CE+z.len*SOL_CA*SOL_SE),down:k*z.b*SOL_SA*SOL_SE,l:0,r:k*(z.b*SOL_CA+z.len*SOL_SA)};
   const up=K==='hemicyl'?k*(z.h*SOL_CE+z.r):k*z.h*SOL_CE+(K==='cone'?0:k*z.r*SOL_SE);return{up,down:k*z.r*SOL_SE,l:k*z.r,r:k*z.r};}
 function solRender(f,k){const C=figCanvas(),P=solPen(C),items=f.kind==='pair'?f.items:[f];let x=0,fit=true;const labs=[];
   items.forEach((g,i)=>{const kg=k*(g.zoom||1),e=solExt(g,kg),o=gp(x+e.l,0);if(i){const ay=-Math.min(60,0.5*Math.max(...items.map(h=>solExt(h,k*(h.zoom||1)).up)));P.arrow(gp(x-42,ay),gp(x-10,ay));}
     labs.push(...solDraw(C,P,g,kg,o));fit=fit&&solSize(g).fit&&!g.zoom;x+=e.l+e.r+(g.h&&g.kind!=='cone'&&g.kind!=='sphere'||g.water?40:0)+54;});
   // labels after every stroke, so each one is placed clear of all of them
-  labs.forEach(([own,l,pref,role,ts])=>{if(own==='in')return P.inside(pref,l,role);if(own==='on')return P.on(pref,l,role,ts);P.label(own,l,pref,role,ts);});
+  labs.forEach(([own,l,pref,role,ts,sd,dx])=>{if(own==='in')return P.inside(pref,l,role);if(own==='on')return P.on(pref,l,role,ts);if(own==='ang')return solAng(C,pref,l,role);if(own==='side'){if(solSide(C,pref,l,role,ts,sd))return;if(dx!=null)return solDimOn(C,P,gp(dx,pref[0].y),gp(dx,pref[1].y),l,role);return P.label(pref,l,gp(sd,0),role,ts);}P.label(own,l,pref,role,ts);});
   if(f.note){const bb=C.width();P.note([gp(0,-solExt(items[0],k).up-22),gp(solExt(items[0],k).r+52,-solExt(items[0],k).up/2)],f.note);}
   return{C,fit:fit&&f.scale!=='none'};}
+// the angle at pts[0] between the lines to pts[1] and pts[2], an arc and its label (a pyramid's face angle, a cube's diagonals)
+function solAng(C,[v,p1,p2],l,key){const an=p=>Math.atan2(-(p.y-v.y),p.x-v.x)/D2R;let a0=an(p1),s=an(p2)-a0;while(s>180)s-=360;while(s<=-180)s+=360;if(s<0){a0+=s;s=-s;}
+  const r=s<38?34:s<60?27:22,str=String(l.l),o={cls:f2cls(str),fs:F2L,vtx:v,role:'ang-'+key};f2arc(C,v,a0,s,null,key,r);
+  // the label inside the angle, just past the arc, on the bisector (a little to either side); the solids' wedge is narrow, so no "nearest vertex" test
+  for(const e of[0,s/6,-s/6,s/3,-s/3])for(let d=r+9;d<=r+62;d+=3){const q=gadd(v,gmul(f2dir(a0+s/2+e),d)),bx=C.ink(q,str,o);if(C.clear(bx))return C.text(q,str,o);}
+  const bi=f2dir(a0+s/2),reach=(Math.abs(bi.x)*figTW(str,F2L)*(FIG_WIDE?F2_WIDE:1)+Math.abs(bi.y)*0.8*F2L)/2;
+  if(!C.leader(gadd(v,gmul(bi,r)),[0,25,-25,50,-50,80,-80].map(e=>f2dir(a0+s/2+e)),str,o))C.text(gadd(v,gmul(bi,r+6+reach)),str,o);}
+// a label beside a line in a narrow figure (a pyramid's height or edge): the first spot, on the side `sd` first (1 right, -1 left), that is 4 to 9
+// units from its own line and clear of every other stroke (the estimated wide ink box touches none) and 3 units from every label; false when there is none (the general rule then applies)
+function solSide(C,[a,b],l,role,ts,sd){const str=String(l.l),d=gunit(gsub(b,a)),o={cls:l.cls||(figU(l)?'fu':'fl'),own:[a,b],role,anchor:'middle',base:'central'},w=figTW(str,FIG_FS)*(FIG_WIDE?F2_WIDE:1),h=0.8*FIG_FS;let n0=gp(-d.y,d.x);if(n0.x*sd<0)n0=gmul(n0,-1);
+  for(const gap of[4,6,9])for(const t of ts)for(const n of[n0,gmul(n0,-1)]){const c=gadd(gadd(a,gmul(gsub(b,a),t)),gmul(n,gap+1.5+(Math.abs(n.x)*w+Math.abs(n.y)*h)/2));const q=C.ink(c,str,o),e=[q[0],q[1],q[2],q[3]];if(!C.segs.some(g=>segBox(g[0],g[1],e))&&!C.tbs.some(t=>t[0]<q[2]+3&&q[0]<t[2]+3&&t[1]<q[3]+3&&q[1]<t[3]+3)){C.text(c,str,o);return true;}}
+  return false;}
+// a vertical dimension line with end ticks and its label written on it (the line broken round the label): for a pyramid's height when the label has no room beside the dashed line
+function solDimOn(C,P,a,b,l,role){const ym=(a.y+b.y)/2,g=0.4*FIG_FS+4;P.seg(a,gp(a.x,ym+g),'fdim',' data-dim="1"');P.seg(gp(a.x,ym-g),b,'fdim',' data-dim="1"');[a,b].forEach(p=>C.line(gp(p.x-5,p.y),gp(p.x+5,p.y),'fdim'));
+  C.text(gp(a.x,ym),String(l.l),{cls:l.cls||(figU(l)?'fu':'fl'),own:[a,b],role,anchor:'middle',base:'central'});}
 function figSolid(f){if(f.kind==='pair'?!(f.items||[]).every(g=>SOL_NM[g.kind]):!SOL_NM[f.kind])return '';const mw=f.small?150:f.kind==='pair'?320:SOL_MAXW,items=f.kind==='pair'?f.items:[f];
   const span=items.reduce((s,g)=>{const e=solExt(g,g.zoom||1);return s+e.l+e.r;},0),up=Math.max(...items.map(g=>solExt(g,g.zoom||1).up));let k=Math.min((f.small?130:300)/up,(mw-(f.kind==='pair'?130:f.small?30:60))/span),r;
   for(let i=0;i<6;i++){r=solRender(f,k);const w=r.C.width();if(w<=mw)break;k*=Math.max(0.7,mw/w);}
   const alt=f.alt||solAlt(f,r.fit);
   return `<figure class="fig fig-svg${f.small?' fig-sm':''}"${f.need==='H'?' data-need="H"':''} data-solid="${esc(f.kind)}">${r.C.svg(alt,!r.fit)}${f.cap?`<figcaption>${esc(f.cap)}</figcaption>`:''}</figure>`;}
-const SOL_NM={cube:'Cube',box:'Rectangular prism',triprism:'Triangular prism with a right-angled triangle at the front',cyl:'Cylinder',cone:'Cone',sphere:'Sphere',hemicyl:'Hemisphere on top of a cylinder'};
+const SOL_NM={cube:'Cube',box:'Rectangular prism',triprism:'Triangular prism with a right-angled triangle at the front',cyl:'Cylinder',cone:'Cone',sphere:'Sphere',hemicyl:'Hemisphere on top of a cylinder',pyramid:'Rectangular pyramid'};
 function solAlt(f,fit){const q=l=>l.l==='?'?'? (to find)':figU(l)?l.l+' (to find)':l.l,L=l=>l&&l.l!=null&&l.l!=='';
   const one=g=>{const p=[],K=g.kind;if(K==='cube'&&L(g.a))p.push(`side ${q(g.a)}, labelled on the front bottom edge`);if(K==='box'){if(L(g.w))p.push(`length ${q(g.w)}`);if(L(g.d))p.push(`width ${q(g.d)}`);if(L(g.h))p.push(`height ${q(g.h)}`);}
     if(K==='triprism'){if(L(g.b))p.push(`triangle base ${q(g.b)}`);if(L(g.h))p.push(`triangle height ${q(g.h)}`);if(L(g.len))p.push(`length ${q(g.len)}`);if(L(g.area))p.push(`the triangular face shaded and labelled ${q(g.area)}`);}
-    if(L(g.r))p.push(`radius ${q(g.r)}`+(K==='sphere'?', drawn from the centre to the surface':''));if(L(g.h)&&K!=='box'&&K!=='triprism')p.push(K==='cone'?`perpendicular height ${q(g.h)} (dashed)`:`height ${q(g.h)}`);if(L(g.s))p.push(`slant height ${q(g.s)}`);
+    if(K==='pyramid'){const sq=L(g.w)&&L(g.d)&&g.w.l===g.d.l;if(sq){p.push(`base side ${q(g.w)}`);}else{if(L(g.w))p.push(`base length ${q(g.w)}`);if(L(g.d))p.push(`base width ${q(g.d)}`);}
+      if(L(g.h))p.push(`perpendicular height ${q(g.h)} (dashed, from the top to the centre of the base)`);if(L(g.edge))p.push(`sloping edge ${q(g.edge)}`);
+      if(L(g.faceang))p.push(`a dashed line from the centre of the base to the middle of the front base edge, a line from there up to the top, and the angle between them (the sloping face and the base) marked and labelled ${q(g.faceang)}`);}
+    if(g.diag&&(K==='box'||K==='cube')){p.push(`a dashed space diagonal from the front bottom left corner to the back top right corner`+(L(g.diag)?`, labelled ${q(g.diag)}`:''));
+      if(g.base)p.push(`a dashed diagonal of the base from the same corner`+(L(g.ang)?`, and the angle between the two diagonals marked and labelled ${q(g.ang)}`:''));}
+    if(L(g.r))p.push(`radius ${q(g.r)}`+(K==='sphere'?', drawn from the centre to the surface':''));if(L(g.h)&&K!=='box'&&K!=='triprism'&&K!=='pyramid')p.push(K==='cone'?`perpendicular height ${q(g.h)} (dashed)`:`height ${q(g.h)}`);if(L(g.s))p.push(`slant height ${q(g.s)}`);
     if(g.water)p.push(`water in the tank, depth ${q(g.water)}`);if(g.shade==='curved')p.push('the curved surface shaded');if(g.stick)p.push(`a dashed straight stick from the edge of the base to the opposite edge of the top, labelled ${g.stick.l}${figU(g.stick)?' (its length is to find)':''}`);
-    return (K==='box'&&g.water?'Rectangular tank':SOL_NM[K])+(p.length?': '+p.join(', '):'');};
+    return (K==='box'&&g.water?'Rectangular tank':K==='pyramid'&&L(g.w)&&L(g.d)&&g.w.l===g.d.l?'Square pyramid':SOL_NM[K])+(p.length?': '+p.join(', '):'');};
   const s=f.kind==='pair'?f.items.map(one).join('; an arrow points to a ')+'.':one(f)+'.';return (f.desc?f.desc+' ':'')+s+(f.note?' '+f.note+' is written beside it.':'')+(fit?'':' Not to scale.');}
 // composite 2D shapes (step 4): kind "semi" (a rectangle with a semicircle on one side, the join dashed), "hole" (a
 // shaded rectangle with a circle cut out, left white), "hex" (a regular hexagon with equal-side ticks and no inner lines)

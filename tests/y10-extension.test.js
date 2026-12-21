@@ -1,5 +1,8 @@
 // The Extension switch (PR "y10-shell"): a unit with ext: true is an Extension unit, shown only while the course's extOn is true.
-// Year 10 has no Extension unit yet, so the TEST-ONLY fixture unit tests/fixtures/y10-ext-unit.js is added to its content.
+// Since PR 3 ("y10-measure-trig") Year 10 ships one Extension unit (108, "Unit 8 Ext"): the "as shipped" checks below test it (the section shows, default
+// off, unit 108 hidden; on, it shows last, marked "Extension"; multiple choice). The switch checks themselves still use the TEST-ONLY fixture unit
+// tests/fixtures/y10-ext-unit.js: it replaces unit 108 in the content they load (a course with exactly one Extension unit, id 99), and a course without
+// any Extension unit is Year 10 with unit 108 taken out.
 // Checks (mocked DOM and Firebase): off by default; hidden while off from the Home unit list, the progress total, Review mistakes
 // (the card, the list, the chips), the practise-all pick list and the Parent view; shown at the end of the list, marked
 // "Extension", while on; progress, mistakes and scores kept across off and on; extOn saved per course (local storage y10extOn, the
@@ -24,7 +27,7 @@ const COURSE_JS = { y10: fs.readFileSync(path.join(ROOT, "content", "y10.js"), "
 const T = "2026-12-08T01:00:00.000Z";
 
 // a fresh app: mocked DOM (cards are kept), localStorage and Firebase. withExt: the fixture unit is added to the y10 content.
-function boot(code, { store = {}, cloud = {}, withExt = true } = {}) {
+function boot(code, { store = {}, cloud = {}, withExt = true, shipped = false } = {}) {
   const els = {};
   const mk = id => ({ id, style: {}, textContent: "", innerHTML: "", value: "", hidden: false, kids: [], classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, append(...k) { this.kids.push(...k); },
     set className(v) {}, appendChild(k) { this.kids.push(k); return k; }, querySelectorAll: () => [], setAttribute() {}, remove() {}, select() {} });
@@ -32,7 +35,7 @@ function boot(code, { store = {}, cloud = {}, withExt = true } = {}) {
   els.navParent = Object.assign(mk("navParent"), { hidden: true });
   const qsel = {}; let A;
   const head = { appendChild(s) { setTimeout(() => { const src = String(s.src).split("?")[0];
-    if (src === "content/y10.js") { new Function("registerCourseContent", COURSE_JS.y10)(x => { if (withExt) x.units.push(clone(FXUNIT)); A.registerCourseContent(x); }); s.onload && s.onload(); } else s.onerror && s.onerror(); }, 0); } };
+    if (src === "content/y10.js") { new Function("registerCourseContent", COURSE_JS.y10)(x => { if (!shipped) x.units = x.units.filter(u => !u.ext); if (!shipped && withExt) x.units.push(clone(FXUNIT)); A.registerCourseContent(x); }); s.onload && s.onload(); } else s.onerror && s.onerror(); }, 0); } };
   const document = { title: "Year 9 Maths Review", getElementById: el, querySelector: s => qsel[s] || (qsel[s] = mk(s)), querySelectorAll: () => [], createElement: t => mk(t), body: mk("body"), head, execCommand: () => true };
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   const writes = []; let authCb;
@@ -115,10 +118,30 @@ async function y10(opts) { const b = boot(CODE, opts); b.A.renderHome(); if (!(a
 
   // ---------- the section only for a course with an Extension unit
   b = await y10({ withExt: false }); b.A.renderMe();
-  ok(!b.A.hasExt() && b.A.extSectionHtml() === "" && !/extSection/.test(b.els.meView.innerHTML) && !/Extension/.test(b.els.meView.innerHTML), "Year 10 without an Extension unit (as shipped): no Extension section on the Me page");
-  b.A.renderHome(); ok(b.A.homeUnits().length === NR && b.els.progressLabel.textContent === `0 / ${NR} units complete`, "Year 10 as shipped: the review units only, none done");
+  ok(!b.A.hasExt() && b.A.extSectionHtml() === "" && !/extSection/.test(b.els.meView.innerHTML) && !/Extension/.test(b.els.meView.innerHTML), "a course without an Extension unit (Year 10 with unit 108 taken out): no Extension section on the Me page");
+  b.A.renderHome(); ok(b.A.homeUnits().length === NR && b.els.progressLabel.textContent === `0 / ${NR} units complete`, "a course without an Extension unit: the review units only, none done");
   b.A.setProgress({ 1: true }); b.A.saveProgress(); ok(!("y10extOn" in b.store), "a course without an Extension unit saves no extOn (its keys are as before)");
   ok(b.A.setExtOn(true) === undefined && b.A.extOn === false, "setExtOn does nothing for a course without an Extension unit");
+
+  // ---------- Year 10 as shipped (PR 3): one Extension unit, 108 "Extension: Congruence and similarity proofs", "Unit 8 Ext", all multiple choice
+  b = await y10({ shipped: true }); const SR = b.A.CHAPTERS.length - 1;
+  ok(b.A.ACTIVE.id === "y10" && b.A.hasExt() && SR === 9 && b.A.CHAPTERS.map(u => u.id).join() === "1,2,3,4,5,6,7,8,12,108" && b.A.CHAPTERS[SR].ext === true && b.A.CHAPTERS[SR].num === "Unit 8 Ext"
+    && b.A.CHAPTERS[SR].title === "Extension: Congruence and similarity proofs" && b.A.CHAPTERS.slice(0, SR).every(u => !u.ext), "Year 10 has one Extension unit (108, \"Unit 8 Ext\"), the last of 10 units; the other 9 are not Extension");
+  b.A.renderMe(); ok(b.A.extSectionHtml() !== "" && /id="extSection"/.test(b.els.meView.innerHTML) && /Show Extension units \(harder, for Extension 1\)/.test(b.els.meView.innerHTML) && /rv-chip on" aria-pressed="true" onclick="setExtOn\(false\)">Off</.test(b.els.meView.innerHTML),
+    "Year 10 as shipped: the Me page has the Extension section, default Off");
+  const XQ = [...b.A.QBYID.values()].filter(q => q.ch === 108), CQ = [...b.A.QBYID.values()].find(q => q.ch === 1);
+  ok(XQ.length === 17 && XQ.every(q => Array.isArray(q.mc) && q.mc.length === 4), "Year 10 as shipped: unit 108 has 17 questions, all multiple choice with 4 options");
+  ok(b.A.extOn === false && b.A.shownUnits().length === 9 && b.A.homeUnits().length === 9 && !b.A.homeUnits().some(([, u]) => u.ext), "Year 10 as shipped, default off: the Home unit list has the 9 review units, unit 108 hidden");
+  b.A.setProgress({ 1: true, 108: true }); b.A.setScore(108, { v: 2, best: 15, of: 15, at: T }); b.A.recordWrong(XQ[0]); b.A.recordWrong(CQ); b.A.renderHome();
+  ok(b.els.progressLabel.textContent === "1 / 9 units complete" && b.A.bookEntries(null).length === 1 && b.A.bookEntries(null)[0][0] === CQ.id && /Review mistakes \(1\)/.test(b.A.reviewCardHtml()),
+    "Year 10 as shipped, off: the progress total (1 / 9) and Review mistakes (1) leave unit 108 out; its progress and mistake are kept");
+  b.A.openReview(null); ok(!/Unit 8 Ext/.test(b.A.reviewBar()) && /All chapters · 1/.test(b.A.reviewBar()), "Year 10 as shipped, off: the Review mistakes chips have no unit 108");
+  b.A.setExtOn(true); b.A.renderHome();
+  ok(b.A.extOn === true && b.A.homeUnits().length === 10 && b.A.homeUnits()[9][1].id === 108 && b.A.homeUnits()[9][1].ext === true, "Year 10 as shipped, on: unit 108 is the last of the 10 Home units");
+  ok(/Unit 8 Ext · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")) && !/Unit 1 · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")), "Year 10 as shipped, on: its card is marked \"Extension\" (Unit 8 Ext · Extension)");
+  ok(b.els.progressLabel.textContent === "2 / 10 units complete" && b.A.bookEntries(null).length === 2 && /Review mistakes \(2\)/.test(b.A.reviewCardHtml()), "Year 10 as shipped, on: the progress total (2 / 10) and Review mistakes (2) count unit 108, with the data kept from before");
+  b.A.openChapter(b.A.CHAPTERS[9]); ok(b.A.currentChapter && b.A.currentChapter.id === 108 && b.els.lessonView.style.display === "block", "Year 10 as shipped, on: unit 108 opens");
+  b.A.setExtOn(false); ok(b.A.currentChapter === null && b.A.homeUnits().length === 9, "Year 10 as shipped: turned off while unit 108 is open: back to Home, the unit hidden");
 
   // ---------- an open Extension unit page goes back to Home when the switch is turned off
   b = await y10(); b.A.setExtOn(true); b.A.renderHome();
