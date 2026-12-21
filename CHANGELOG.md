@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 10 units 5 and 7 (Quadratic equations, The parabola) and compound inequality marking (PR 2 of 8) — branch `feature/y10-quadratics` (PR #49)
+## 2026-12-21 — Year 10 units 5 and 7 (Quadratic equations, The parabola) and compound inequality marking (PR 2 of 8) — branch `feature/y10-quadratics` (released, PR #49)
 
 - **Two units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 5 "Quadratic equations" and id 7
   "The parabola" (unit id = ICE-EM Year 10 chapter number; there is no Unit 6 until PR 3). Each has 33 Practice questions (A10 B10 C7 D6;
