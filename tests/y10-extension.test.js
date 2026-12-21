@@ -58,15 +58,16 @@ async function y10(opts) { const b = boot(CODE, opts); b.A.renderHome(); if (!(a
 (async () => {
   // ---------- the fixture unit is an Extension unit of Year 10; nothing else has one
   let b = await y10();
-  ok(b.A.ACTIVE.id === "y10" && b.A.hasExt() && b.A.CHAPTERS.length === 5 && b.A.CHAPTERS[4].ext === true && /^Extension: /.test(b.A.CHAPTERS[4].title) && b.A.CHAPTERS.slice(0, 4).every(u => !u.ext), "Year 10 with the fixture unit: 4 review units and 1 Extension unit (ext: true, title \"Extension: …\")");
+  const NR = b.A.CHAPTERS.length - 1;   // the review units Year 10 ships (4 in PR 1, 6 since PR 2); the fixture unit is the last one
+  ok(b.A.ACTIVE.id === "y10" && b.A.hasExt() && NR >= 4 && b.A.CHAPTERS.length === NR + 1 && b.A.CHAPTERS[NR].ext === true && /^Extension: /.test(b.A.CHAPTERS[NR].title) && b.A.CHAPTERS.slice(0, NR).every(u => !u.ext), "Year 10 with the fixture unit: the review units and 1 Extension unit (ext: true, title \"Extension: …\")");
   ok(b.A.COURSE_FIELDS.includes("extOn") && !b.A.LEGACY_FIELDS.includes("extOn") && b.A.LEGACY_FIELDS.length === 8 && !b.A.LEGACY_FIELDS.includes("mockTests"), "COURSE_FIELDS has extOn; Year 9's legacy copy (LEGACY_FIELDS) keeps its eight fields");
 
   // ---------- default off, and hidden from every place while off
   const Q = b.A.QBYID, ext = [...Q.values()].filter(q => q.ch === 99), core = [...Q.values()].find(q => q.ch === 1);
-  ok(b.A.extOn === false && b.A.shownUnits().length === 4 && b.A.homeUnits().length === 4 && !b.A.homeUnits().some(([, u]) => u.ext), "default off: the Home unit list has the 4 review units only");
+  ok(b.A.extOn === false && b.A.shownUnits().length === NR && b.A.homeUnits().length === NR && !b.A.homeUnits().some(([, u]) => u.ext), "default off: the Home unit list has the review units only");
   b.A.setProgress({ 1: true, 99: true }); b.A.setScore(99, { v: 2, best: 3, of: 3, at: T }); b.A.recordWrong(ext[0]); b.A.recordWrong(core);
   b.A.renderHome();
-  ok(b.els.progressLabel.textContent === "1 / 4 units complete", "off: the progress total counts the 4 review units (units done 1 / 4), not the Extension unit (" + b.els.progressLabel.textContent + ")");
+  ok(b.els.progressLabel.textContent === `1 / ${NR} units complete`, "off: the progress total counts the review units only (1 done), not the Extension unit (" + b.els.progressLabel.textContent + ")");
   ok(b.A.bookEntries(null).length === 1 && b.A.bookEntries(null)[0][0] === core.id && /Review mistakes \(1\)/.test(b.A.reviewCardHtml()), "off: Review mistakes lists 1 (the mistake in Unit 1), not the one in the Extension unit; it is kept");
   b.A.openReview(null); ok(!/Unit 99/.test(b.A.reviewBar()) && /All chapters · 1/.test(b.A.reviewBar()), "off: the Review mistakes chips have no Extension unit");
   ok(Object.keys(b.A.mistakes).length === 2 && b.A.progress[99] === true && b.A.chapterScores[99].best === 3, "off: the Extension unit's progress, score and mistake are all still saved (hiding deletes nothing)");
@@ -75,9 +76,9 @@ async function y10(opts) { const b = boot(CODE, opts); b.A.renderHome(); if (!(a
 
   // ---------- on: shown at the end, marked Extension
   b.A.setExtOn(true); b.A.renderHome();
-  ok(b.A.extOn === true && b.A.homeUnits().length === 5 && b.A.homeUnits()[4][1].ext === true && b.A.shownUnits().length === 5, "on: the Extension unit is the last of the Home unit list");
+  ok(b.A.extOn === true && b.A.homeUnits().length === NR + 1 && b.A.homeUnits()[NR][1].ext === true && b.A.shownUnits().length === NR + 1, "on: the Extension unit is the last of the Home unit list");
   ok(/Unit 99 · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")) && !/Unit 1 · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")), "on: its card is marked \"Extension\"; the review units' cards are not");
-  ok(b.els.progressLabel.textContent === "2 / 5 units complete" && b.A.bookEntries(null).length === 2 && /Review mistakes \(2\)/.test(b.A.reviewCardHtml()), "on: the progress total (2 / 5) and Review mistakes (2) include the Extension unit, with the data kept from before");
+  ok(b.els.progressLabel.textContent === `2 / ${NR + 1} units complete` && b.A.bookEntries(null).length === 2 && /Review mistakes \(2\)/.test(b.A.reviewCardHtml()), "on: the progress total (2 done, the Extension unit counted) and Review mistakes (2) include the Extension unit, with the data kept from before");
   b.A.renderMe(); ok(/rv-chip on" aria-pressed="true" onclick="setExtOn\(true\)">On</.test(b.els.meView.innerHTML), "on: the On chip is pressed");
   b.A.setExtOn(false); b.A.setExtOn(true);
   ok(b.A.progress[99] === true && b.A.chapterScores[99].best === 3 && Object.keys(b.A.mistakes).length === 2, "off and on again: progress, scores and mistakes are the same");
@@ -115,16 +116,16 @@ async function y10(opts) { const b = boot(CODE, opts); b.A.renderHome(); if (!(a
   // ---------- the section only for a course with an Extension unit
   b = await y10({ withExt: false }); b.A.renderMe();
   ok(!b.A.hasExt() && b.A.extSectionHtml() === "" && !/extSection/.test(b.els.meView.innerHTML) && !/Extension/.test(b.els.meView.innerHTML), "Year 10 without an Extension unit (as shipped): no Extension section on the Me page");
-  b.A.renderHome(); ok(b.A.homeUnits().length === 4 && b.els.progressLabel.textContent === "0 / 4 units complete", "Year 10 as shipped: 4 units, 0 / 4 units complete");
+  b.A.renderHome(); ok(b.A.homeUnits().length === NR && b.els.progressLabel.textContent === `0 / ${NR} units complete`, "Year 10 as shipped: the review units only, none done");
   b.A.setProgress({ 1: true }); b.A.saveProgress(); ok(!("y10extOn" in b.store), "a course without an Extension unit saves no extOn (its keys are as before)");
   ok(b.A.setExtOn(true) === undefined && b.A.extOn === false, "setExtOn does nothing for a course without an Extension unit");
 
   // ---------- an open Extension unit page goes back to Home when the switch is turned off
   b = await y10(); b.A.setExtOn(true); b.A.renderHome();
-  b.A.openChapter(b.A.CHAPTERS[4]);
+  b.A.openChapter(b.A.CHAPTERS[NR]);
   ok(b.A.currentChapter && b.A.currentChapter.ext && b.els.lessonView.style.display === "block", "an Extension unit's page is open");
   let err = null; try { b.A.setExtOn(false); } catch (e) { err = e; }
-  ok(!err && b.A.currentChapter === null && b.els.homeView.style.display !== "none" && b.els.lessonView.style.display === "none" && b.A.homeUnits().length === 4, "turned off while it is open: back to Home, no error, the unit hidden" + (err ? " — " + err.message : ""));
+  ok(!err && b.A.currentChapter === null && b.els.homeView.style.display !== "none" && b.els.lessonView.style.display === "none" && b.A.homeUnits().length === NR, "turned off while it is open: back to Home, no error, the unit hidden" + (err ? " — " + err.message : ""));
   b.A.openChapter(b.A.CHAPTERS[0]); b.A.setExtOn(true); b.A.setExtOn(false);
   ok(b.A.currentChapter && b.A.currentChapter.id === 1, "turned off while a review unit's page is open: that page stays");
 
@@ -138,8 +139,8 @@ async function y10(opts) { const b = boot(CODE, opts); b.A.renderHome(); if (!(a
   for (const [label, on, wantOn] of [["off", false, false], ["on", true, true], ["not saved (off)", undefined, false]]) {
     const pb = await parentOf(on), html = pb.els.parentView.innerHTML;
     ok(/id="phExt"[^>]*>Extension units: (On|Off)</.test(html) && (wantOn ? /Extension units: On</.test(html) : /Extension units: Off</.test(html)), `Parent view, switch ${label}: it shows "Extension units: ${wantOn ? "On" : "Off"}"`);
-    ok(/data-ch="1"/.test(html) && (wantOn ? /data-ch="99"/.test(html) && /Unit 99/.test(html) && /id="phDone">3 \/ 5</.test(html) : !/data-ch="99"/.test(html) && !/Unit 99/.test(html) && /id="phDone">2 \/ 4</.test(html)),
-      `Parent view, switch ${label}: Extension unit progress ${wantOn ? "is shown (3 / 5 done)" : "is not shown (2 / 4 done)"}`);
+    ok(/data-ch="1"/.test(html) && (wantOn ? /data-ch="99"/.test(html) && /Unit 99/.test(html) && new RegExp(`id="phDone">3 / ${NR + 1}<`).test(html) : !/data-ch="99"/.test(html) && !/Unit 99/.test(html) && new RegExp(`id="phDone">2 / ${NR}<`).test(html)),
+      `Parent view, switch ${label}: Extension unit progress ${wantOn ? "is shown (3 done, the Extension unit counted)" : "is not shown (2 done)"}`);
   }
   { const pb = await parentOf(true); pb.A.pickParentCourse("y9"); ok(!/phExt/.test(pb.els.parentView.innerHTML), "Parent view: Year 9 has no Extension line"); }
 

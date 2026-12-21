@@ -119,6 +119,10 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   units and takes a bare number only in the answer's own unit; a question's `clock: 24` or `clock: 12` takes only that
   clock's forms. Year 9, s4 and s2 are not affected (s3-bank.test.js compares every Year 9, s4 and s2 form with the
   base ref's page).
+- Compound inequalities (PR #49, docs/marking-ineq.md): when the stored answer or an alt is `x≤−4 or x≥5` or `−7<x<4`, a reply that is
+  the same set of numbers in the same letter is also right ("x≤−4, x≥5", "4>x>−7", "x<4 and x>−7"; end points equal by value or normalised
+  text, strict and non-strict kept apart). It runs last in `markTyped`, so it only turns a wrong into a right; single inequalities and every
+  other answer are marked as before (tests/marking-ineq.test.js).
 
 ## Assessment bank
 - Assessment bank (`ASSESSMENT` in index.html): edit only

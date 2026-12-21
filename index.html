@@ -360,7 +360,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'4c875a65ea',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'c4f145f3bc',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -2631,6 +2631,74 @@ function sameSolutions(us,as){
   const key=multi(as)||multi(us)?i=>i.lab+'='+i.key:i=>i.key;                         // labelled pairs, or a plain set
   const a=us.map(key).sort(),b=as.map(key).sort();return a.every((x,k)=>x===b[k]);
 }
+// ---- compound inequalities (PR #49, docs/marking-ineq.md). When the stored answer (or an alt) is a compound inequality in one letter
+// ("x≤−4 or x≥5", "−7<x<4"), a reply that is the same set of numbers in the same letter is right too ("x≤−4, x≥5", "−4≥x or x≥5",
+// "x<4 and x>−7", "4>x>−7"). It runs last, after every other check has said no, so it only ever turns a wrong into a right. A reply it
+// cannot read, or that has anything else in it, stays as the other checks marked it. Single inequalities are not touched.
+function ineqNum(s){   // the value of an end point (-3/2, 1.5, 2-√5, (1+√13)/2), only to put end points in order; null if not understood
+  const t=prep(s);if(!t||!/^[0-9.+\-*\/()√π]+$/.test(t))return null;
+  let i=0;const bad=()=>{throw 0;};
+  const num=()=>{const m=t.slice(i).match(/^\d+(\.\d+)?/);if(!m)bad();i+=m[0].length;return parseFloat(m[0]);};
+  const atom=()=>{const c=t[i];
+    if(c==='('){i++;const v=expr();if(t[i]!==')')bad();i++;return v;}
+    if(c==='√'){i++;const v=atom();if(v<0)bad();return Math.sqrt(v);}
+    if(c==='π'){i++;return Math.PI;}
+    return num();};
+  const factor=()=>{if(t[i]==='-'){i++;return -factor();}if(t[i]==='+'){i++;return factor();}return atom();};
+  const term=()=>{let v=factor();
+    while(i<t.length){const c=t[i];
+      if(c==='*'){i++;v*=factor();}else if(c==='/'){i++;const d=factor();if(!d)bad();v/=d;}
+      else if(c==='√'||c==='('||c==='π')v*=atom();else break;}
+    return v;};
+  const expr=()=>{let v=term();while(i<t.length&&(t[i]==='+'||t[i]==='-')){const c=t[i++],w=term();v=c==='+'?v+w:v-w;}return v;};
+  try{const v=expr();return i===t.length&&isFinite(v)?v:null;}catch(e){return null;}
+}
+// an end point: equal by value when it is a number or a fraction (-3/2 = -1.5), otherwise by the marker's normalised text (2−√5 = 2-√5)
+function ineqEnd(c){const n=ineqNum(c);if(n===null)return null;const v=singleNumber(c);return{k:v!==null?'n:'+v.toFixed(9):'s:'+normalise(c),n};}
+const IE_NEG={k:'-inf',n:-Infinity},IE_POS={k:'inf',n:Infinity};
+function ieCmp(a,b){if(a.k===b.k)return 0;if(!(a.n<b.n||a.n>b.n)||Math.abs(a.n-b.n)<1e-12)throw 0;return a.n<b.n?-1:1;}
+function ivInter(p,q){if(!p||!q)return null;let lo,loOpen,hi,hiOpen;
+  const c1=ieCmp(p.lo,q.lo);if(c1>0){lo=p.lo;loOpen=p.loOpen;}else if(c1<0){lo=q.lo;loOpen=q.loOpen;}else{lo=p.lo;loOpen=p.loOpen||q.loOpen;}
+  const c2=ieCmp(p.hi,q.hi);if(c2<0){hi=p.hi;hiOpen=p.hiOpen;}else if(c2>0){hi=q.hi;hiOpen=q.hiOpen;}else{hi=p.hi;hiOpen=p.hiOpen||q.hiOpen;}
+  const c=ieCmp(lo,hi);return c>0||(c===0&&(loOpen||hiOpen))?null:{lo,loOpen,hi,hiOpen};}
+function ivUnion(list){
+  const a=list.filter(Boolean).sort((p,q)=>ieCmp(p.lo,q.lo)||(p.loOpen===q.loOpen?0:p.loOpen?1:-1)),out=[];
+  for(const v of a){const l=out[out.length-1];
+    if(l){const c=ieCmp(v.lo,l.hi);
+      if(c<0||(c===0&&!(l.hiOpen&&v.loOpen))){const h=ieCmp(v.hi,l.hi);if(h>0){l.hi=v.hi;l.hiOpen=v.hiOpen;}else if(h===0)l.hiOpen=l.hiOpen&&v.hiOpen;continue;}}
+    out.push({lo:v.lo,loOpen:v.loOpen,hi:v.hi,hiOpen:v.hiOpen});}
+  return out;}
+const ivSame=(A,B)=>A.length===B.length&&A.every((p,i)=>{const q=B[i];return p.lo.k===q.lo.k&&p.hi.k===q.hi.k&&p.loOpen===q.loOpen&&p.hiOpen===q.hiOpen;});
+// An inequality answer as {letter, count (comparisons), set (merged intervals)}: "or" and "," join, "and" overlaps, a<x<b is two comparisons.
+function ineqParse(raw){
+  try{
+    const s=String(raw).toLowerCase().replace(/[−–]/g,'-').replace(/>=|≥/g,'≥').replace(/<=|≤/g,'≤').trim();
+    if(!/[<>≤≥]/.test(s))return null;
+    const dir=o=>o==='<'||o==='≤'?-1:1,flip={'<':'>','>':'<','≤':'≥','≥':'≤'},isL=z=>/^[a-z]$/.test(z);
+    let letter=null,count=0,total=[];
+    const cmp=(L,op,Rr)=>{let lt,end,o;
+      if(isL(L)&&!isL(Rr)){lt=L;end=Rr;o=op;}else if(isL(Rr)&&!isL(L)){lt=Rr;end=L;o=flip[op];}else return undefined;
+      if(letter===null)letter=lt;else if(letter!==lt)return undefined;
+      const e=ineqEnd(end);if(!e)return undefined;count++;
+      return o==='<'||o==='≤'?{lo:IE_NEG,loOpen:true,hi:e,hiOpen:o==='<'}:{lo:e,loOpen:o==='>',hi:IE_POS,hiOpen:true};};
+    for(const part of s.split(/\s+or\s+|\s*,\s*/)){
+      let cur;let first=true;
+      for(const atom of part.split(/\s+and\s+/)){
+        const tok=atom.replace(/\s+/g,'').split(/(≤|≥|<|>)/);
+        if(tok.length!==3&&tok.length!==5)return null;
+        if(tok.length===5&&dir(tok[1])!==dir(tok[3]))return null;
+        for(let i=0;i+2<tok.length;i+=2){const v=cmp(tok[i],tok[i+1],tok[i+2]);if(v===undefined)return null;cur=first?v:ivInter(cur,v);first=false;}
+      }
+      total.push(cur);
+    }
+    return letter===null?null:{letter,count,set:ivUnion(total)};
+  }catch(e){return null;}
+}
+function ineqMatch(val,q){
+  const forms=[q.a,...(q.alts||[])].map(ineqParse).filter(p=>p&&p.count>=2);
+  if(!forms.length)return false;
+  const r=ineqParse(val);
+  return !!r&&forms.some(f=>f.letter===r.letter&&ivSame(f.set,r.set));}
 function markTyped(val,q){
   const answers=[q.a,...(q.alts||[])],u=normalise(val),rounding=ROUND_RE.test(q.q||'');
   if(tooPrecise(val,maxPlaces(q.q)))return false;   // follow the rounding instruction: no extra decimal places
@@ -2642,7 +2710,7 @@ function markTyped(val,q){
   if(answers.some(a=>/^\s*[a-z]\s*=/i.test(a))){const us=solutionSet(val);if(us)for(const ans of answers){const as=solutionSet(ans);if(as&&sameSolutions(us,as))return true;}}
   // "find the two numbers" style questions: same numbers in any order
   if(q.unordered){const un=unorderedNums(val);if(un)for(const ans of answers){const an=unorderedNums(ans);if(an&&an.length===un.length&&an.every((v,i)=>Math.abs(v-un[i])<1e-9))return true;}}
-  return false;
+  return ineqMatch(val,q);   // last: a compound inequality as the same set of numbers (docs/marking-ineq.md)
 }
 // ---- answer types set by a field on the question (questions without one are marked as before)
 // mixed: true  "1 1/2", "1½" and "1 and 1/2" are 3/2 (a typed "21/2", with no space, is still 21/2)

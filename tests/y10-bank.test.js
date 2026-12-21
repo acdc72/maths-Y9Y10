@@ -1,12 +1,13 @@
-// Year 10 course bank (PR 1 "y10-shell": 4 review units, ICE-EM Year 10 Ch 1-4 for topics only) as the app sees it:
-// content/y10.js loaded through registerCourseContent. Checks: the registry entry (ready, no ability test, no mock test, the
-// version = the first 10 hex of the file's sha256), 4 units of 17 questions (A5 B5 C4 D3) and 3 Summary cards each, the 68 IDs
-// equal the owner-approved list (in order, unique, "y10-", none in any other course or the ability test), the stored fields
-// (q, a, alts, h, in that key order; no id, tag, ok or no in the file), the answer, every alt and every approved "ok" form
-// marked right by the real markAnswer and every "no" form not right, no near-duplicate of a Year 9 Practice or ability-test
-// question (the rule of tests/y9-additions.test.js), no card whose worked example is a Practice question of its unit, the
-// practice set (5 A + 5 B + 3 C + 2 D) and the "Section A-D" labels. Deliberate faults: a wrong answer, a wrong ID,
-// a copy of a Year 9 question, a card whose example is a question, a "no" form accepted, a tag in the file, a wrong level count.
+// Year 10 course bank (PR 1 "y10-shell": units 1-4; PR 2 "y10-quadratics": units 5 and 7; ICE-EM Year 10 chapters for topics only) as the
+// app sees it: content/y10.js loaded through registerCourseContent. Checks: the registry entry (ready, no ability test, no mock test, the
+// version = the first 10 hex of the file's sha256), 6 units (ids 1, 2, 3, 4, 5, 7; units 1-4 have 17 questions A5 B5 C4 D3 and 3 cards,
+// units 5 and 7 have 33 questions A10 B10 C7 D6 and 4 cards), the 134 IDs equal the owner-approved list (in order, unique, "y10-", none in
+// any other course or the ability test), the stored fields (s, q, a, alts, h in that key order; kind and accept on the one "word" question,
+// fig on the one graph question; no id, tag, ok or no in the file), the answer, every alt and every approved "ok" form marked right by the real
+// markAnswer and every "no" form not right, no near-duplicate of a Year 9 Practice or ability-test question or of another y10 question (no
+// exception), no card whose worked example is a Practice question of its unit, the practice set (5 A + 5 B + 3 C + 2 D) and the
+// "Section A-D" labels. Deliberate faults: a wrong answer, a wrong ID, a copy of a Year 9 question, a card whose example is a question, a "no"
+// form accepted, a tag in the file, a wrong level count (unit 3 and unit 7), a missing figure, a word question without kind.
 // The approved list (id, tag, ok, no) is BANK_JSONL in tests/sympy_y10_bank.py: read from there, one source.
 // Usage: node y10-bank.test.js [path/to/index.html]   (default: ../index.html)
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
@@ -43,27 +44,32 @@ ok(C.version === crypto.createHash("sha256").update(fs.readFileSync(path.join(RO
 const PRISTINE = load(FILE), G = load(FILE);   // PRISTINE: the file as written (registerCourseContent adds ch and id to the one it gets)
 app.registerCourseContent(G); app.useCourse(C);
 const U = app.CHAPTERS, Q = U.flatMap(u => u.questionPool);
-const L = ["A", "B", "C", "D"], N = [5, 5, 4, 3];
+const L = ["A", "B", "C", "D"];
 ok(G.id === "y10" && JSON.stringify(G.pick) === JSON.stringify({ A: 5, B: 5, C: 3, D: 2 }) && JSON.stringify(G.levelNames) === JSON.stringify(app.COURSES[0].levelNames), "content: id y10, pick A5 B5 C3 D2, the four level names of Year 9");
 
 // ---- structure, as functions of the units so the deliberate faults can run them on a changed copy
-const TITLES = ["Consumer arithmetic", "Review of surds", "Algebra review", "Lines and linear equations"];
+// [id, title, questions per level A B C D, cards]; the unit number is the ICE-EM Year 10 chapter number (no Unit 6 until PR 3)
+const SPEC = [[1, "Consumer arithmetic", [5, 5, 4, 3], 3], [2, "Review of surds", [5, 5, 4, 3], 3], [3, "Algebra review", [5, 5, 4, 3], 3], [4, "Lines and linear equations", [5, 5, 4, 3], 3],
+  [5, "Quadratic equations", [10, 10, 7, 6], 4], [7, "The parabola", [10, 10, 7, 6], 4]];
 const structureProblems = units => { const pr = [];
-  if (units.map(u => u.id).join() !== "1,2,3,4") pr.push("unit ids " + units.map(u => u.id));
-  units.forEach((u, i) => { if (u.num !== "Unit " + (i + 1) || u.title !== TITLES[i]) pr.push(`unit ${i + 1}: ${u.num} ${u.title}`);
-    if (Object.keys(u).join() !== "id,num,title,concepts,questionPool") pr.push(`unit ${i + 1}: fields ${Object.keys(u)}`);
-    L.forEach((l, k) => { const n = u.questionPool.filter(q => q.s === l).length; if (n !== N[k]) pr.push(`unit ${i + 1} level ${l}: ${n} questions, not ${N[k]}`); });
-    if (u.questionPool.length !== 17) pr.push(`unit ${i + 1}: ${u.questionPool.length} questions`);
-    if (u.concepts.length !== 3) pr.push(`unit ${i + 1}: ${u.concepts.length} cards`);
+  if (units.map(u => u.id).join() !== "1,2,3,4,5,7") pr.push("unit ids " + units.map(u => u.id));
+  units.forEach((u, i) => { const [id, title, N, nc] = SPEC[i] || [0, "", [], 0]; const tag = "unit " + id;
+    if (u.num !== "Unit " + id || u.title !== title) pr.push(`${tag}: ${u.num} ${u.title}`);
+    if (Object.keys(u).join() !== "id,num,title,concepts,questionPool") pr.push(`${tag}: fields ${Object.keys(u)}`);
+    L.forEach((l, k) => { const n = u.questionPool.filter(q => q.s === l).length; if (n !== N[k]) pr.push(`${tag} level ${l}: ${n} questions, not ${N[k]}`); });
+    if (u.questionPool.length !== N.reduce((a, b) => a + b, 0)) pr.push(`${tag}: ${u.questionPool.length} questions`);
+    if (u.concepts.length !== nc) pr.push(`${tag}: ${u.concepts.length} cards, not ${nc}`);
     u.concepts.forEach(k => { if (Object.keys(k).join() !== "icon,title,summary,detail" || !Object.values(k).every(v => typeof v === "string" && v.trim())) pr.push(`${u.num}: card fields ${k.title}`);
       if (!/^<p>[\s\S]+<\/p><div class="worked">[\s\S]+<\/div><div class="tip">[\s\S]+<\/div>$/.test(k.detail)) pr.push(`${k.title}: detail is not a note, a worked example and a tip`); });
-    u.questionPool.forEach(q => { if (Object.keys(q).join() !== "s,q,a,alts,h" || !q.h.trim() || !Array.isArray(q.alts)) pr.push(`${u.num}: question fields ${String(q.q).slice(0, 30)}`); }); });
+    u.questionPool.forEach(q => { const first = units.slice(0, i).reduce((n, x) => n + x.questionPool.length, 0) - 68, k = first + u.questionPool.indexOf(q);   // k: place among the 66 new questions
+      const keys = "s,q,a,alts,h" + (k === 36 ? ",kind,accept" : "") + (k === 42 ? ",fig" : "");   // question 37 is the word question, question 43 has the graph
+      if (Object.keys(q).join() !== (k < 0 ? "s,q,a,alts,h" : keys) || !q.h.trim() || !Array.isArray(q.alts)) pr.push(`${u.num}: question fields ${String(q.q).slice(0, 30)}`); }); });
   return pr; };
 const rawUnits = PRISTINE.units;
-ok(!structureProblems(rawUnits).length, "4 units (Unit 1-4: Consumer arithmetic, Review of surds, Algebra review, Lines and linear equations), 17 questions each (A5 B5 C4 D3), 12 cards (3 per unit: icon, title, summary, note + worked example + tip), question keys s, q, a, alts, h" + list(structureProblems(rawUnits)));
-ok(Q.length === 68 && CARDS.length === 12 && APPROVED.length === 68, "68 questions and 12 cards in all");
+ok(!structureProblems(rawUnits).length, "6 units (Unit 1-5 and 7: Consumer arithmetic, Review of surds, Algebra review, Lines and linear equations, Quadratic equations, The parabola; no Unit 6), units 1-4 with 17 questions (A5 B5 C4 D3) and 3 cards, units 5 and 7 with 33 questions (A10 B10 C7 D6) and 4 cards, cards with icon, title, summary, note + worked example + tip, question keys s, q, a, alts, h (+ kind, accept on question 37, + fig on question 43)" + list(structureProblems(rawUnits)));
+ok(Q.length === 134 && CARDS.length === 20 && APPROVED.length === 134 && rawUnits.map(u => u.concepts.length).join() === "3,3,3,3,4,4", "134 questions and 20 cards in all (cards 3, 3, 3, 3, 4, 4)");
 const sameCards = rawUnits.flatMap(u => u.concepts).every((k, i) => ["icon", "title", "summary", "detail"].every(f => k[f] === CARDS[i][f])) && rawUnits.every(u => u.concepts.every(k => CARDS[rawUnits.flatMap(x => x.concepts).indexOf(k)].unit === u.id));
-ok(sameCards, "the 12 cards are the approved ones, in order, in their units");
+ok(sameCards, "the 20 cards are the approved ones, in order, in their units");
 ok(!/"(tag|ok|no)"\s*:/.test(FILE) && rawUnits.every(u => u.questionPool.every(q => !("id" in q) && !("ch" in q))) && !/"(Core|Advanced)"/.test(FILE) && Q.every(q => !/\b(Core|Advanced)\b/.test(q.q)), "content/y10.js has no tag, ok or no field and no question id and no Core or Advanced tag; no question text has a tag");
 
 // ---- IDs
@@ -73,7 +79,13 @@ const idProblems = (units, approved) => { const qs = units.flatMap(u => u.questi
   if (new Set(qs.map(q => q.id)).size !== qs.length) pr.push("an ID is used twice");
   if (qs.length !== approved.length) pr.push(`${qs.length} questions, ${approved.length} approved`);
   return pr; };
-ok(!idProblems(U, APPROVED).length, "the 68 IDs are y10-hashId(\"y10|\" + text), unique, equal to the approved list in order, and q, a, alts and h are the approved text" + list(idProblems(U, APPROVED)));
+ok(!idProblems(U, APPROVED).length, "the 134 IDs are y10-hashId(\"y10|\" + text), unique, equal to the approved list in order, and q, a, alts and h are the approved text" + list(idProblems(U, APPROVED)));
+// the two special questions (numbers are the owner\'s, among the 66 new questions): 37 is a word question (kind "word", accept), 43 shows the Year 9 grid graph
+const NEWQ = Q.slice(68);
+ok(NEWQ.length === 66 && NEWQ[36].kind === "word" && NEWQ[36].a === "maximum" && JSON.stringify(NEWQ[36].accept) === JSON.stringify(["max", "a maximum", "maximum turning point", "a maximum turning point"])
+  && NEWQ.filter(q => "kind" in q || "accept" in q).length === 1, "question 37 (maximum or minimum) has kind \"word\" and its accept list; no other new question has kind or accept");
+ok(NEWQ[42].fig && JSON.stringify(NEWQ[42].fig) === JSON.stringify({ t: "grid", need: "R", read: true, curves: [{ eq: "y=x^2-2x-3" }], x: [-2, 4], y: [-5, 5] }) && /^Use the graph of y = x² − 2x − 3/.test(NEWQ[42].q)
+  && NEWQ.filter(q => "fig" in q).length === 1, "question 43 has the Year 9 grid figure (read: true, the curve of its own text, x from -2 to 4, y from -5 to 5); no other new question has a figure");
 const others = new Set(); app.Y9_CHAPTERS.forEach(c => c.questionPool.forEach(q => others.add(q.id))); app.ASSESSMENT.forEach(q => others.add(q.id));
 for (const f of ["s2", "s3", "s4"]) load(fs.readFileSync(path.join(ROOT, "content", f + ".js"), "utf8")).units.forEach(u => u.questionPool.forEach(q => others.add(f + "-" + app.hashId(f + "|" + (q.idq || q.q)))));
 ok(Q.every(q => q.id.startsWith("y10-") && !others.has(q.id)) && others.size > 1000, `no y10 ID is a Year 9, ability test, s2, s3 or s4 ID (${others.size} IDs compared)`);
@@ -89,7 +101,7 @@ ok(!mp.length, `marking: the answer, every alt and every approved "ok" form is r
 
 // ---- practice set
 const ps = app.pickQuestions(U[0].questionPool);
-ok(ps.length === 15 && L.every((l, k) => ps.filter(q => q.s === l).length === [5, 5, 3, 2][k]) && app.levelLabel("A") === "Section A" && app.levelLabel("D") === "Section D", "practice set: 5 A + 5 B + 3 C + 2 D = 15, labelled Section A-D");
+ok(U.every(u => { const p = app.pickQuestions(u.questionPool); return p.length === 15 && L.every((l, k) => p.filter(q => q.s === l).length === [5, 5, 3, 2][k]); }) && ps.length === 15 && app.levelLabel("A") === "Section A" && app.levelLabel("D") === "Section D", "practice set of each of the 6 units: 5 A + 5 B + 3 C + 2 D = 15, labelled Section A-D");
 
 // ---- no near-duplicate of a Year 9 Practice or ability-test question (the rule of tests/y9-additions.test.js)
 const unesc = s => String(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -133,5 +145,9 @@ const clone = o => JSON.parse(JSON.stringify(o));
 { const u = clone(U), q = u[0].questionPool[0]; u[0].concepts[0].detail = u[0].concepts[0].detail.replace(/<div class="worked">/, `<div class="worked">${q.q.replace(/[.?]$/, "")}:\n`); ok(cardProblems(u).length > 0, "deliberate fault: a card whose worked example is a Practice question is caught"); }
 { const bad = APPROVED.map(d => ({ ...d })); bad[0].no = ["91"]; ok(markProblems(U, bad).length > 0, "deliberate fault: a \"no\" form that is accepted is caught"); }
 { const u = clone(rawUnits); u[2].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count is caught"); }
+{ const u = clone(rawUnits); u[5].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 7 (A10 B10 C7 D6) is caught"); }
+{ const u = clone(rawUnits); delete u[5].questionPool[9].fig; ok(structureProblems(u).length > 0, "deliberate fault: the graph question without its figure is caught"); }
+{ const u = clone(rawUnits); delete u[5].questionPool[3].kind; ok(structureProblems(u).length > 0, "deliberate fault: the word question without kind is caught"); }
+{ const u = clone(rawUnits); u.splice(4, 0, { ...clone(u[4]), id: 6, num: "Unit 6", title: "Fixture" }); ok(structureProblems(u).length > 0, "deliberate fault: a Unit 6 (not in this PR) is caught"); }
 { const t = FILE.replace('"s":"A"', '"tag":"Core","s":"A"'); ok(/"(tag|ok|no)"\s*:/.test(t), "deliberate fault: a tag in the content file is caught by the field check"); }
 done();
