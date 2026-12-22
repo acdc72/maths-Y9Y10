@@ -59,13 +59,15 @@ const problems = (n, r, c) => { const pr = [], w = r.win, e = 0.03;
 const near = (r, x, y) => { const q = r.pts.reduce((m, p) => Math.hypot(p[0] - x, p[1] - y) < Math.hypot(m[0] - x, m[1] - y) ? p : m, [1e9, 1e9]); return Math.hypot(q[0] - x, q[1] - y) < 0.03 + 0.5 / r.u; };
 
 // ---- the 4 graph questions
-const G = [[17, "exp", { fn: "exp", a: 3 }, [[1, 3], [2, 9], [0, 1]]], [26, "exp", { fn: "exp", a: 2, k: 3 }, [[0, 3], [1, 6], [2, 12]]], [51, "log", { fn: "log", a: 2, h: 0 }, [[1, 0], [2, 1], [4, 2]]], [59, "log", { fn: "log", a: 2, h: 3 }, [[4, 0], [5, 1], [7, 2]]]];
+const G = [[17, "exp", { fn: "exp", a: 3 }, [[1, 3], [2, 9], [0, 1]]], [26, "exp", { fn: "exp", a: 2, k: 3 }, [[0, 3], [1, 6]]], [51, "log", { fn: "log", a: 2, h: 0 }, [[1, 0], [2, 1], [4, 2]]], [59, "log", { fn: "log", a: 2, h: 3 }, [[4, 0], [5, 1], [7, 2]]]];
 G.forEach(([n, kind, c, through]) => { const q = byNo(n), r = read(q.fig);
   ok(q && JSON.stringify(q.fig.curves) === JSON.stringify([c]) && q.fig.t === "grid" && q.fig.read === true && /Use the graph/.test(q.q) && r.curve && r.curve.startsWith(kind + " "), `question ${n}: the figure data is ${JSON.stringify(c)}, a read grid, the question says "Use the graph", the drawn curve is ${r.curve}`);
   const pr = problems(n, r, c); ok(!pr.length, `question ${n}: one unlabelled curve of ${r.pts.length} points, every point on the curve, inside the window, rising, clipped on the window's edge, alt text names the curve` + (pr.length ? " — " + pr.join("; ") : ""));
   ok(through.every(([x, y]) => near(r, x, y)), `question ${n}: the curve passes through ${through.map(p => "(" + p + ")").join(", ")}`);
   ok(r.svg.length > 500 && !/NaN|Infinity|undefined/.test(r.html), `question ${n}: the SVG has no NaN, Infinity or undefined`); });
 ok(G.map(g => read(byNo(g[0]).fig).alt).every(a => !/[=(]\s*\d/.test(a.replace(/Coordinate grid.*?same scale on both axes/, ""))), "the alt texts give no value of the answer (only the grid window is numbered)");
+
+ok(G.every(g => { const f = read(byNo(g[0]).fig); return f.u === 30 && /data-grid="-?[0-9.]+ -?[0-9.]+ -?[0-9.]+ -?[0-9.]+ 30 /.test(f.html); }), "the 4 graphs (17, 26, 51, 59) each have 30 px per unit in data-grid");
 
 // ---- bad input draws no curve and no error
 const base = byNo(17).fig, tryFig = c => { try { return read({ ...base, curves: [c] }); } catch (e) { return { err: e }; } };
@@ -91,7 +93,7 @@ const mutate = (from, to) => { if (CODE.split(from).length !== 2) return null; r
 const caught = (from, to, n) => { const m = mutate(from, to); if (!m) return false; const c = G.find(g => g[0] === n)[2]; let pr; try { pr = problems(n, read(byNo(n).fig, m), c); } catch (e) { return true; } return pr.length > 0; };
 ok(caught("pts.push([x,Kk*Math.pow(A,x)])", "pts.push([x,Kk*Math.pow(A,x+1)])", 17), "deliberate fault: an exponential curve shifted by one unit is caught");
 ok(caught("pts.push([Hh+Math.pow(A,y),y])", "pts.push([Math.pow(A,y),y])", 59), "deliberate fault: a log curve that ignores h is caught");
-ok(caught("const lo=Math.max(x0,y0>0?Math.log(y0/Kk)/lg:-Infinity),hi=Math.min(x1,y1>0?Math.log(y1/Kk)/lg:Infinity)", "const lo=x0,hi=x1", 17), "deliberate fault: an exponential curve not clipped at the top of the window is caught");
+ok(caught("const lo=Math.max(x0,y0>0?Math.log(y0/Kk)/lg:-Infinity),hi=Math.min(x1,y1>0?Math.log(y1/Kk)/lg:Infinity)", "const lo=x0,hi=x1", 26), "deliberate fault: an exponential curve not clipped at the top of the window (question 26; the curve of 17 ends exactly at the top corner) is caught");
 ok(caught("pts.push([x,Kk*Math.pow(A,x)])", "pts.push([x,Math.pow(A,x)])", 26), "deliberate fault: the factor k left out of y = k·a^x is caught");
 ok(caught("class=\"fs\" data-curve=\"${K.fn}", "class=\"fs\" data-crv=\"c0\" data-curve=\"${K.fn}", 51), "deliberate fault: a label tag on a curve that must be unlabelled is caught");
 done();

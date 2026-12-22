@@ -1267,7 +1267,7 @@ questions have a figure of a type the engine already had; no new figure type and
 - **Known limits.** The ability test (`ASSESSMENT`) does not cover the new topics yet. Inequalities on a number line and
   drawn histograms need new figure features and are not in this set.
 
-### 5.15 Exponential and log curves on the grid figure (Year 10 PR 4 "y10-exp-log", owner decision 2026-12-23)
+### 5.15 Exponential and log curves on the grid figure (Year 10 PR 4 "y10-exp-log", owner decision 2026-12-22)
 
 - **What.** The grid figure (`t: "grid"`) draws two more curve kinds: `{fn: "exp", a, k}` is y = k·a^x (a > 1, k > 0, k optional = 1) and `{fn: "log", a, h}` is y = log_a(x − h)
   (a > 1, h optional = 0). Both rise from left to right. They are drawn as a fine polyline (at least 80 points), clipped to the window at the exact value
@@ -1276,5 +1276,6 @@ questions have a figure of a type the engine already had; no new figure type and
 - **Rules.** Used only on a numbered "Use the graph" grid (`read: true`, `need: "R"`), never labelled, and the figure never draws a value the question asks for: the asymptote of the log curve is not drawn
   (question 59 asks for h). Bad input (a ≤ 1, k ≤ 0, no curve in the window) draws no curve and no error. The alt text names the kind of curve ("an exponential curve that rises from left to right, always above the x-axis…",
   "a logarithmic curve…") and gives no value.
-- **The 4 figures** (Unit 9 questions 17 and 26, Unit 14 questions 51 and 59): y = 3^x (x −2 to 3, y −1 to 10), y = 3 × 2^x (y −1 to 13), y = log₂ x (x −1 to 9, y −3 to 4), y = log₂ (x − 3) (y −3 to 3).
+- **The 4 figures** (Unit 9 questions 17 and 26, Unit 14 questions 51 and 59): y = 3^x (x −2 to 2, y 0 to 9), y = 3 × 2^x (x −3 to 2, y 0 to 8), y = log₂ x (x 0 to 7, y −3 to 3), y = log₂ (x − 3) (x 0 to 7, y −3 to 3).
+  The windows start at 0 or −2/−3, not −1, so the "−1" labels of the two axes do not print over each other near the origin; all 4 draw at 30 px per unit (tests/y10-curves.test.js).
   Checked at 320 px, iPhone, iPad and laptop, light and dark (tests/y10_ui.py).

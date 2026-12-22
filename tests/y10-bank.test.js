@@ -3,7 +3,7 @@
 // (ready, no ability test, no mock test, the version = the first 10 hex of the file's sha256), 10 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 12, 108; num "Unit " + id
 // except "Unit 8 Ext"; only 108 has ext: true; units 1-4, 8 and 108 have 17 questions A5 B5 C4 D3 and 3 cards, units 5, 6, 7 and 12 have 33 questions
 // A10 B10 C7 D6 and 4 cards: 234 questions and 34 cards), the 234 IDs equal the owner-approved list (in unit order, unique, "y10-", none in any other course or
-// the ability test), the stored fields (s, q, a, alts, h, then mc, kind and accept, fig in that key order; no id, tag, ok or no in the file), the answer, every alt
+// the ability test), the stored fields (s, q, a, alts, h, then mc, kind and accept, unordered, fig in that key order; no id, tag, ok or no in the file), the answer, every alt
 // and every approved "ok" form marked right by the real markAnswer and every "no" form not right; the 17 multiple-choice questions of unit 108 by the real
 // choice check (the keyed letter right, the other three wrong; 4 different options; key counts A4 B4 C5 D4); the 2 word questions have kind "word"; the 10
 // figures of PR 3 (7 pyramids, the box and the cube with diag, the rectangle) have their kinds; no near-duplicate of a Year 9 Practice, ability-test or s4
@@ -69,7 +69,7 @@ const structureProblems = units => { const pr = [];
     u.concepts.forEach(k => { if (Object.keys(k).join() !== "icon,title,summary,detail" || !Object.values(k).every(v => typeof v === "string" && v.trim())) pr.push(`${u.num}: card fields ${k.title}`);
       if (!/^<p>[\s\S]+<\/p><div class="worked">[\s\S]+<\/div><div class="tip">[\s\S]+<\/div>$/.test(k.detail)) pr.push(`${k.title}: detail is not a note, a worked example and a tip`); });
     u.questionPool.forEach(q => { const first = units.slice(0, i).reduce((n, x) => n + x.questionPool.length, 0), A = APPROVED[first + u.questionPool.indexOf(q)];
-      const keys = "s,q,a,alts,h" + (A && A.mc ? ",mc" : "") + (A && A.kind ? ",kind,accept" : "") + (A && A.fig ? ",fig" : "");   // key order: s, q, a, alts, h, mc, kind, accept, fig
+      const keys = "s,q,a,alts,h" + (A && A.mc ? ",mc" : "") + (A && A.kind ? ",kind,accept" : "") + (A && A.unordered ? ",unordered" : "") + (A && A.fig ? ",fig" : "");   // key order: s, q, a, alts, h, mc, kind, accept, unordered, fig
       if (Object.keys(q).join() !== keys || !q.h.trim() || !Array.isArray(q.alts) || !!(A && A.mc) !== Array.isArray(q.mc)) pr.push(`${u.num}: question fields ${String(q.q).slice(0, 30)}`); }); });
   return pr; };
 const rawUnits = PRISTINE.units;

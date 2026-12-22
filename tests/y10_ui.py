@@ -152,9 +152,18 @@ with sync_playwright() as p:
                 pg.evaluate(SHP4, [I9, ['Write 0.000 308 in scientific notation.'] * 3]); pg.wait_for_timeout(150)
                 c1 = answer(pg, 0, '3.08 × 10⁻⁴'); c2 = answer(pg, 1, '3.08x10^-4'); c3 = answer(pg, 2, '3.08 × 10⁴')
                 ok('correct' in c1 and 'correct' in c2 and 'wrong' in c3, f'{tag}: Unit 9, scientific notation: "3.08 × 10⁻⁴" and "3.08x10^-4" are right, "3.08 × 10⁴" is wrong ({c1} / {c2} / {c3})')
-                pg.evaluate(SHP4, [I9, ['3ˣ = 200. Between which two'] * 2]); pg.wait_for_timeout(150)
-                c1 = answer(pg, 0, '4 and 5'); c2 = answer(pg, 1, '3 and 4')
-                ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 9, consecutive whole numbers: "4 and 5" is right, "3 and 4" is wrong ({c1} / {c2})')
+                pg.evaluate(SHP4, [I9, ['3ˣ = 200. Between which two'] * 3]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, '4 and 5'); c2 = answer(pg, 1, '3 and 4'); c3 = answer(pg, 2, '5 and 4')
+                ok('correct' in c1 and 'wrong' in c2 and 'correct' in c3, f'{tag}: Unit 9, consecutive whole numbers: "4 and 5" and "5 and 4" are right, "3 and 4" is wrong ({c1} / {c2} / {c3})')
+                # the indices are real superscripts: x<sup>3/4</sup> × x<sup>1/6</sup> shows 2 <sup> elements, and no question or card of Units 9 and 14 shows "^("
+                nsup = pg.evaluate("()=>{const q=CHAPTERS[%d].questionPool.find(x=>x.q.startsWith('x<sup>3/4</sup>'));currentQuestions=[q];buildQuestions();return document.querySelectorAll('#qc_0 sup').length}" % I9)
+                ok(nsup == 2, f'{tag}: the question "x<sup>3/4</sup> × x<sup>1/6</sup> = xᵏ" shows 2 <sup> elements ({nsup})')
+                caret = []
+                for ci in (I9, I14):
+                    pg.evaluate("([ci])=>{openChapter(CHAPTERS[ci]);switchTab('practice');currentQuestions=CHAPTERS[ci].questionPool.slice();buildQuestions();}", [ci]); pg.wait_for_timeout(200)
+                    caret.append(pg.evaluate("[document.getElementById('tabPractice').textContent,document.getElementById('tabSummary').textContent,document.getElementById('tabSummary').querySelectorAll('sup,sub').length,document.querySelectorAll('#tabPractice sup,#tabPractice sub').length]"))
+                ok(all(len(c[0]) > 2000 and len(c[1]) > 100 and '^(' not in c[0] and '^(' not in c[1] for c in caret) and caret[0][2] >= 1 and caret[1][2] >= 1 and caret[0][3] >= 10,
+                   f'{tag}: Units 9 and 14: no question or card text on screen contains "^(" (sup/sub on the cards: {caret[0][2]} / {caret[1][2]}, in the questions of Unit 9: {caret[0][3]})')
                 pg.evaluate(SHP4, [I14, ['Which statement means the same as 4³ = 64?', 'The graph of y = log₂ x is the reflection']]); pg.wait_for_timeout(200)
                 k0 = pg.evaluate('currentQuestions[0].a'); k1 = pg.evaluate('currentQuestions[1].a'); w1 = [x for x in 'ABCD' if x != k1][0]
                 opts = pg.evaluate("[...document.querySelectorAll('#qc_0 [id^=mc_0_]')].map(b=>({t:b.innerText.trim(),r:b.getBoundingClientRect().right,w:b.scrollWidth>b.clientWidth+1}))")

@@ -910,7 +910,7 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 ### 6.4 PR 4 "y10-exp-log" (branch `feature/y10-exp-log`): units 9 and 14
 
 - **This is PR 4 of 8.** Two units are added: id 9 "Indices, exponentials and logarithms 1" (ICE-EM Ch 9) and id 14 "Indices, exponentials and logarithms 2" (Ch 14), each 33 questions (A10 B10 C7 D6) and 4 cards:
-  66 questions and 8 cards, owner-approved on 2026-12-23. Course total: 12 units (11 review units and the Extension unit 108), 300 questions, 42 cards. Home order (switch off): 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14.
+  66 questions and 8 cards, owner-approved on 2026-12-22. Course total: 12 units (11 review units and the Extension unit 108), 300 questions, 42 cards. Home order (switch off): 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14.
   No Extension unit in this PR. The new rows follow the older ones in `BANK_JSONL`; `content/y10.js` has the units in chapter order.
 - **Owner decisions.** (1) Exponential and log curves are added to the grid figure (docs/diagram-audit.md 5.15) for questions 17, 26, 51 and 59. (2) No question asks the student to type a logarithm:
   answers are numbers or expressions, and questions 40 and 42 of the draft (unit 14) are multiple choice (keys C and D). Marking and the keypad are unchanged.
