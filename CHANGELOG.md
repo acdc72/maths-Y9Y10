@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-23 — Year 10 units 9 and 14 (Indices, exponentials and logarithms) and exponential and log curves (PR 4 of 8) — branch `feature/y10-exp-log` (Unreleased)
+## 2026-12-23 — Year 10 units 9 and 14 (Indices, exponentials and logarithms) and exponential and log curves (PR 4 of 8) — branch `feature/y10-exp-log` (released, PR #51)
 
 - **Two units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 9 "Indices, exponentials and logarithms 1" and id 14 "Indices, exponentials and logarithms 2",
   each 33 questions (A10 B10 C7 D6) and 4 cards: 66 questions and 8 cards, owner-approved on 2026-12-23. Year 10 now has 12 units (11 review units and the Extension unit 108), 300 questions and 42 cards;
