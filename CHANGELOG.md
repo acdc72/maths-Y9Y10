@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 10 units 6, 8, 12 and the first Extension unit (PR 3 of 8) — branch `feature/y10-measure-trig`
+## 2026-12-22 — Year 10 units 6, 8, 12 and the first Extension unit (PR 3 of 8) — branch `feature/y10-measure-trig` (released, PR #50)
 
 - **Four units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 6 "Surface area and volume" (33 questions, 4 cards), id 8 "Review of
   congruence and similarity" (17, 3), id 12 "Further trigonometry" (33, 4) and id 108 "Extension: Congruence and similarity proofs" (`num` "Unit 8 Ext", `ext: true`, 17 multiple-choice questions, 3 cards):
