@@ -3,6 +3,22 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-22 — Year 10 units 6, 8, 12 and the first Extension unit (PR 3 of 8) — branch `feature/y10-measure-trig` (released, PR #50)
+
+- **Four units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 6 "Surface area and volume" (33 questions, 4 cards), id 8 "Review of
+  congruence and similarity" (17, 3), id 12 "Further trigonometry" (33, 4) and id 108 "Extension: Congruence and similarity proofs" (`num` "Unit 8 Ext", `ext: true`, 17 multiple-choice questions, 3 cards):
+  100 questions and 14 cards, owner-approved on 2026-12-22. Year 10 now has 10 units, 234 questions and 34 cards; units 1-5 and 7 are unchanged. Every answer was computed with sympy (new kinds: exact π values, decimals and degrees,
+  ratios, surd expressions, the ambiguous case, a yes or no word, a multiple-choice key); all stored answers, alts and approved forms matched and the computed IDs equal the approved ones.
+- **The Extension switch now shows for Year 10 (no code change):** Off by default; unit 108 is hidden from Home, the progress total, Review mistakes, the study plan and the Parent view, and is last and marked "Extension" when on. Multiple choice uses the existing choice card (A to D).
+- **Figure engine (solid figure only):** the `pyramid` solid kind (`w`, `d`, `h`, options `edge`, `faceang`) and the `diag`, `base` and `ang` options on box and cube. 10 figures (questions 1, 11, 17, 20, 23, 30, 99 pyramids, 87 box, 97 cube, 43 rectangle: the existing quad engine already draws its angle mark). Every existing solid figure is byte for byte as main draws it.
+- **Differences from the plan:** a cube's diagonal uses the mirror corner pair (the plain one runs along the edges in this projection); question 30's edge label is on the right-hand outline edge; a pyramid's height is clamped to 1.2 times its base ("Not to scale");
+  a height label that does not fit is written on a left dimension line.
+- **Review fixes (PR #50):** question 80's angle at B is labelled "?" (was "B", next to the vertex name); question 21 (the tank) has no figure (31 figures among the 100 new questions; its text and ID are unchanged); the alt text of a cube's diagonal names the corners actually drawn (front bottom right to back top left, from one shared mirror test `solMir`; the box keeps its text); the multiple-choice tip says "A–D" for 4 options (5-option cards are byte for byte as main), and a letter with no option (E on a 4-option card) now does nothing.
+- **No change** to marking, Year 9 content or IDs, `content/s2.js`, `s3.js`, `s4.js`, `oc.js`, the ability test bank, `firestore.rules` or `firestore.indexes.json`; nothing deployed.
+- **Tests:** new `y10-figures.test.js` (in run-all: 88 suites); `y10-bank.test.js` (10 units, 234 IDs, multiple choice, 17 deliberate faults), `y10-extension.test.js` (Year 10 as shipped; the fixture checks are kept), `y10_ui.py` (Units 6, 8, 12, the figures, the Extension unit and its multiple choice) and `sympy_y10_bank.py` extended; narrow changes only, no check removed.
+  Docs: `docs/courses-design.md` (6.3), `docs/diagram-audit.md` (5.12), `docs/claude-rules.md` (Figures), `docs/y10-questions-review.md`, `README.md`, `tests/README.md`.
+- **Known limits:** composite solids, bearings and 3D towers have no figure; the Extension unit has no figures; no ability test or mock test for Year 10 (PR 8); the tip "press A–E" on multiple choice says 5 letters with 4 options.
+
 ## 2026-12-21 — Year 10 units 5 and 7 (Quadratic equations, The parabola) and compound inequality marking (PR 2 of 8) — branch `feature/y10-quadratics` (released, PR #49)
 
 - **Two units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 5 "Quadratic equations" and id 7

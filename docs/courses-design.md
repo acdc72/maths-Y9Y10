@@ -883,7 +883,26 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **Tests:** `y10-bank.test.js` (6 units, 134 questions, 20 cards), `marking-ineq.test.js` (new), `y10_ui.py` (Unit 5 and Unit 7, a surd
   answer, inequality answers, the graph), `sympy_y10_bank.py`; narrow count changes in `y10-extension.test.js` (the review-unit
   count is read from the page).
-- **Known limits:** Year 10 has no Unit 6 yet (PR 3), no Extension unit, no ability test or mock test (PR 8). `−4 < m < 4` with spaces
+- **Known limits:** (PR 3 has since added Unit 6 and the first Extension unit; see 6.3.) No ability test or mock test (PR 8). `−4 < m < 4` with spaces
   and a plain hyphen is marked wrong ("m" read as metres; Year 10 Ch 4 and Ch 11 use m for gradient; later list). At 320 px some
   expressions wrap at their spaces in questions, hints and cards (the text is approved and unchanged); the graph of question 43 has
   crowded negative x numbers (−3, −2) on the engine's grid.
+
+### 6.3 PR 3 "y10-measure-trig" (branch `feature/y10-measure-trig`): units 6, 8, 12 and the Extension unit 108
+
+- **This is PR 3 of 8.** Four units are added: id 6 "Surface area and volume" (33 questions, 4 cards), id 8 "Review of congruence and similarity" (17, 3),
+  id 12 "Further trigonometry" (33, 4) and the first real Extension unit, id 108 "Extension: Congruence and similarity proofs" (`num` "Unit 8 Ext", `ext: true`,
+  17 multiple-choice questions A/B/C/D, key counts A4 B4 C5 D4, 3 cards). Course total: 10 units, 234 questions, 34 cards. Home order (switch off): 1, 2, 3, 4, 5, 6, 7, 8, 12 (nine
+  units); switch on: unit 108 is last. The owner approved the content and the figure plan on 2026-12-22. Questions are written in `BANK_JSONL` in the order the owner gave
+  them (the 100 new rows follow the 134 older ones); `content/y10.js` has the units in the order above.
+- **Content:** still only `tests/sympy_y10_bank.py --write`. New computed kinds: an exact value in π, a value to N decimal places or degrees, a ratio, a surd expression, a pair of degrees (the ambiguous case),
+  a yes or no word, and a multiple-choice key (the keyed option is the computed answer, the hint ends "So the answer is X: <option>."). Every figure label is copied from the question text, with no exception (review fix: question 21, the water tank, has no figure, because its radius is a step of the working).
+- **Extension switch:** no code change. Year 10 now has a unit with `ext: true`, so the Me page shows the section (Off by default); unit 108 is hidden from Home, the progress total, Review mistakes,
+  the study plan, the practise-all list and the Parent view while off, and is last and marked "Extension" while on (tests/y10-extension.test.js, tests/y10_ui.py). Multiple choice uses the existing
+  `mcCard` and `checkChoice` (letters A to D here; no answer box). The tip text "press A–E" is unchanged, a minor wording nit with 4 options.
+- **Figures (the only engine change):** the `pyramid` solid and the `diag`, `base` and `ang` options on box and cube (docs/diagram-audit.md 5.12). 10 figures: 7 pyramids (questions 1, 11, 17, 20, 23, 30, 99), a box with its diagonal (87), a cube
+  with diagonal, base diagonal and angle (97), and the rectangle of question 43, which the existing quad engine already draws with its angle mark (`angs` kept, engine unchanged). Every existing solid is byte for byte as before.
+- **Differences from the owner's figure plan:** the cube's diagonal uses the mirror corner pair; question 30's `edge` label is on the right-hand outline edge (the front-right edge is interior, with no room); a pyramid's height is clamped to 1.2 times its base
+  ("Not to scale", question 1); a height label that does not fit beside a narrow pyramid is written on a left dimension line.
+- **Tests:** `y10-bank.test.js` (10 units, 234 IDs, multiple choice by the real choice check), `y10-extension.test.js` (Year 10 as shipped), `y10_ui.py`, `y10-figures.test.js` (new), `sympy_y10_bank.py` (81 checks, 14 deliberate faults).
+- **Known limits:** composite solids, bearings and 3D towers have no figure; the Extension unit has no figures; no ability test or mock test for Year 10 (PR 8).
