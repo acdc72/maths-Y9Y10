@@ -28,7 +28,7 @@ const document = { getElementById: el, querySelector: () => ({ style: {}, classL
   createElement: t => ({ tag: t, style: {}, className: "", textContent: "", innerHTML: "", append() {}, classList: { add() {} }, appendChild() {}, setAttribute() {}, remove() {} }),
   head: { appendChild() {} }, body: { appendChild() {}, classList: { toggle() {}, contains: () => false, add() {}, remove() {} } } };
 const app = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", code +
-  ";return {COURSES,courseById,registerCourseContent,useCourse,levelLabel,pickQuestions,markAnswer,hashId,Y9_CHAPTERS,ASSESSMENT,get CHAPTERS(){return CHAPTERS},get QBYID(){return QBYID},checkChoice,get SC(){return scores},set SC(v){scores=v},set TR(v){tried=v},set HN(v){hinted=v},set CQ(v){currentQuestions=v}};")(
+  ";return {COURSES,courseById,registerCourseContent,useCourse,levelLabel,pickQuestions,markAnswer,hashId,Y9_CHAPTERS,ASSESSMENT,get CHAPTERS(){return CHAPTERS},get QBYID(){return QBYID},checkChoice,mcCard,mcKey,get SC(){return scores},set SC(v){scores=v},set TR(v){tried=v},set HN(v){hinted=v},set CQ(v){currentQuestions=v}};")(
   document, { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, undefined, { scrollTo() {} }, {}, { log() {}, warn() {}, error() {} }, { hostname: "localhost", search: "" });
 
 // the owner-approved list: id, unit, level, tag, ok and no forms (tests/sympy_y10_bank.py BANK_JSONL)
@@ -98,8 +98,8 @@ ok(GRIDQ.length === 1 && JSON.stringify(GRIDQ[0].fig) === JSON.stringify({ t: "g
 const byNo = n => Q.find(q => q.id === NEW100[n - 1].id), figKind = n => { const f = byNo(n).fig; return f && (f.t + ":" + (f.kind || "")); };
 const PYR = [1, 11, 17, 20, 23, 30, 99];
 ok(PYR.every(n => figKind(n) === "solid:pyramid" && byNo(n).fig.need === "H") && figKind(87) === "solid:box" && byNo(87).fig.diag && figKind(97) === "solid:cube" && byNo(97).fig.diag === true && byNo(97).fig.base === true && byNo(97).fig.ang && figKind(43) === "quad:rect"
-  && byNo(30).fig.edge && byNo(99).fig.faceang && PYR.every(n => n === 30 || n === 99 || (!byNo(n).fig.edge && !byNo(n).fig.faceang)) && NEW100.filter(d => d.fig).length === 32 && Q.filter(q => q.fig && q.fig.kind === "pyramid").length === 7,
-  "the 10 figures of PR 3: pyramids on questions 1, 11, 17, 20, 23, 30 (edge) and 99 (faceang), the box with diag (87), the cube with diag, base and ang (97), the rectangle (43); 32 figures among the 100 new questions");
+  && byNo(30).fig.edge && byNo(99).fig.faceang && PYR.every(n => n === 30 || n === 99 || (!byNo(n).fig.edge && !byNo(n).fig.faceang)) && NEW100.filter(d => d.fig).length === 31 && Q.filter(q => q.fig && q.fig.kind === "pyramid").length === 7,
+  "the 10 figures of PR 3: pyramids on questions 1, 11, 17, 20, 23, 30 (edge) and 99 (faceang), the box with diag (87), the cube with diag, base and ang (97), the rectangle (43); 31 figures among the 100 new questions");
 
 const others = new Set(); app.Y9_CHAPTERS.forEach(c => c.questionPool.forEach(q => others.add(q.id))); app.ASSESSMENT.forEach(q => others.add(q.id));
 for (const f of ["s2", "s3", "s4"]) load(fs.readFileSync(path.join(ROOT, "content", f + ".js"), "utf8")).units.forEach(u => u.questionPool.forEach(q => others.add(f + "-" + app.hashId(f + "|" + (q.idq || q.q)))));
@@ -162,6 +162,27 @@ const cardProblems = units => { const pr = [];
       const ln = nums(prob).sort((a, b) => a - b).join(","); if (nums(prob).length >= 4) u.questionPool.forEach(q => { if (nums(q.q).sort((a, b) => a - b).join(",") === ln) pr.push(`${k.title}: the numbers of "${line}" are those of a question`); }); }); }));
   return [...new Set(pr)]; };
 ok(!cardProblems(U).length, "no card's worked example is a Practice question of its unit (the expression of a worked line is not in a question, and no question has its numbers)" + list(cardProblems(U)));
+
+// ---- review fixes (PR #50): question 80's angle at B is labelled "?" (not "B"); question 21 (the tank) has no figure
+{ const q80 = Q.find(q => q.id === NEW100[79].id), q21 = Q.find(q => q.id === NEW100[20].id);
+  ok(q80.fig.angs.ABC.l === "?" && q80.fig.angs.BAC.l === "70°" && /^In △ABC, a = 12 cm, A = 70° and b = 9 cm\. Find B/.test(q80.q), "question 80: the angle at B is labelled \"?\", the angle at A \"70°\"; the question text is unchanged");
+  ok(!("fig" in q21) && /diameter 2\.4 m/.test(q21.q) && q21.id === "y10-0l4783g", "question 21 (the water tank): no figure, same text and ID"); }
+// ---- review fixes: the multiple-choice tip names the last letter shown; a 5-option card is byte for byte as main draws it; a letter with no option does nothing
+{ const q4 = Q.find(q => q.mc), q5 = { ...q4, id: "y10-fx5", mc: [...q4.mc, "none of these"] };
+  const c4 = app.mcCard(q4, 0), c5 = app.mcCard(q5, 0);
+  ok(/\(or press A–D\)/.test(c4) && !/A–E/.test(c4) && /\(or press A–E\)/.test(c5), "multiple choice tip: a 4-option card says A–D, a 5-option card says A–E");
+  let MAIN = null; try { MAIN = require("child_process").execSync("git show main:index.html", { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { MAIN = null; }
+  if (!MAIN) ok(true, "no main branch to compare with here: the 5-option card comparison is skipped");
+  else { const mc = [...MAIN.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1].replace(/loadProgress\(\);renderHome\(\);\s*$/, "");
+    const old = new Function("document", "localStorage", "firebase", "window", "navigator", "console", "location", mc + ";return {mcCard};")(document, { getItem: k => store[k] ?? null, setItem() {} }, undefined, { scrollTo() {} }, {}, { log() {}, warn() {}, error() {} }, { hostname: "localhost", search: "" });
+    const five = [...app.QBYID.values()].length ? [{ ...q5 }, { ...q5, q: "Which is true? <b>x</b> &amp; y", s: "C" }] : [];
+    ok(five.every((q, i) => app.mcCard(q, i) === old.mcCard(q, i)), "a 5-option multiple-choice card (s2, s3, oc style) is byte for byte as main draws it"); }
+  app.CQ = [q4]; app.SC = {}; app.TR = {}; app.HN = {}; app.mcKey({ key: "e", preventDefault() {} }, 0);
+  ok(app.SC[0] === undefined, "pressing E on a 4-option card does nothing (no answer is marked)");
+  const g = "ABCD"[(["ABCD".indexOf(q4.a)] * 1 + 1) % 4]; app.mcKey({ key: g.toLowerCase(), preventDefault() {} }, 0);
+  ok(app.SC[0] === false, "pressing a letter that exists (a wrong one) on a 4-option card still marks it");
+  app.CQ = [q5]; app.SC = {}; app.TR = {}; app.HN = {}; app.mcKey({ key: "e", preventDefault() {} }, 0);
+  ok(app.SC[0] !== undefined, "pressing E on a 5-option card still answers"); }
 
 // ---- deliberate faults: each must make its check fail
 const clone = o => JSON.parse(JSON.stringify(o));

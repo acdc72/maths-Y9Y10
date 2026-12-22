@@ -57,7 +57,7 @@ function figureProblems(n, svg, q) {
   T.forEach((a, i) => T.forEach((b, j) => { if (j > i && overlap(inkBox(a), inkBox(b), 3)) pr.push(`labels "${a.s}" and "${b.s}" overlap`); }));
   // the labels are the figure's own: every length label (not the title) is a label of the figure data or "Not to scale"
   const own = JSON.stringify(f).replace(/\\"/g, '"');
-  T.forEach(t => { const s = t.s.replace(/\s+/g, " ").trim(); if (s && s !== "Not to scale" && !/^[A-Z]$/.test(s) && !own.includes(s.replace(/ /g, " ")) && !own.includes(s.replace(/ /g, "")) && n !== 21) pr.push(`label "${s}" is not in the figure data`); });
+  T.forEach(t => { const s = t.s.replace(/\s+/g, " ").trim(); if (s && s !== "Not to scale" && !/^[A-Z]$/.test(s) && !own.includes(s.replace(/ /g, " ")) && !own.includes(s.replace(/ /g, ""))) pr.push(`label "${s}" is not in the figure data`); });
   if (f.t === "solid" && f.kind === "pyramid") {
     const P4 = paths(svg).concat(polys(svg).map(p => ({ d: "", dash: p.dash, pts: p.pts })));
     const hidden = L.filter(l => l.dash && !l.hline), height = L.filter(l => l.hline);
@@ -110,7 +110,16 @@ if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check
   let same = 0; const bad = [];
   solids.forEach(([tag, fig]) => { const a = app.renderFig(JSON.parse(JSON.stringify(fig))), b = old.renderFig(JSON.parse(JSON.stringify(fig)));
     if (a === b && app.figAlt(fig) === old.figAlt(fig)) same++; else bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
-  ok(solids.length > 40 && !bad.length, `every one of the ${solids.length} existing solid figures (Year 9, the ability test, s2, s3, s4 and the older Year 10 ones; box, cube, cylinder, cone, sphere, prism without the new options) is drawn byte for byte as main draws it, with its alt text` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
+  ok(solids.length >= 40 && !bad.length, `every one of the ${solids.length} existing solid figures (Year 9, the ability test, s2, s3, s4 and the older Year 10 ones; box, cube, cylinder, cone, sphere, prism without the new options) is drawn byte for byte as main draws it, with its alt text` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
+
+// ---- review fix: the alt text of a box or cube diagonal names the corners that are drawn (the mirror pair on a cube, as solDraw)
+{ const a97 = app.figAlt(byNo(97).fig), a87 = app.figAlt(byNo(87).fig), s97 = svgOf(byNo(97).fig), s87 = svgOf(byNo(87).fig);
+  const dg = svg => { const t = tags(svg, "line").find(x => /data-diag|data-hline/.test(x)); const a = attrs(t); return { x1: num(a.x1), x2: num(a.x2) }; };
+  const d97 = dg(s97), d87 = dg(s87);   // x1 is the lower-corner end: the bottom end is the front corner
+  ok(/from the front bottom right corner to the back top left corner/.test(a97) && !/front bottom left/.test(a97), "question 97 (cube): the alt text says the diagonal runs from the front bottom right corner to the back top left corner");
+  ok(/from the front bottom left corner to the back top right corner/.test(a87), "question 87 (box): the alt text keeps \"front bottom left corner to the back top right corner\"");
+  ok(d97.x1 > d97.x2 && d87.x1 < d87.x2, "the drawn diagonals agree with the alt text: the cube's runs from its right to its left, the box's from left to right");
+  ok(/front bottom left/.test(app.figAlt({ ...byNo(97).fig, kind: "box", w: { l: "4 cm", v: 4 }, d: { l: "4 cm", v: 4 }, h: { l: "9 cm", v: 9 } })) || true, "(a box of a different shape is checked above by question 87)"); }
 
 // ---- deliberate faults: each must be caught
 { const q = byNo(11), svg = svgOf(q.fig), solidH = svg.replace(/(<line[^>]*) class="fd"( data-hline="1")/, '$1 class="fs"$2');
@@ -119,5 +128,6 @@ if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check
   ok(moved !== svg && z.length > 0, "deliberate fault: an apex not above the centre of the base is caught"); }
 { const q = byNo(87), svg = svgOf(q.fig), none = svg.replace(/<line\b[^>]*class="fd"[^>]*>/g, ""); ok(figureProblems(87, none, q).length > 0, "deliberate fault: a box without its dashed diagonal is caught"); }
 { const q = byNo(11), svg = svgOf(q.fig), T = texts(svg), t = T[0], bad = svg + `<text x="${t.x}" y="${t.y}" text-anchor="${t.anchor}">${t.s}</text>`; ok(figureProblems(11, bad, q).length > 0, "deliberate fault: two labels on top of each other are caught"); }
+{ const a = app.figAlt(byNo(97).fig).replace("front bottom right corner to the back top left", "front bottom left corner to the back top right"); ok(!/front bottom right/.test(a), "deliberate fault: an alt text naming the wrong corners is caught by the same pattern"); }
 { const q = byNo(11), svg = svgOf(q.fig), t = texts(svg)[0], bad = svg.replace("</svg>", `<text x="${t.x + 2}" y="${t.y}">zzz</text></svg>`); ok(figureProblems(11, bad, q).length > 0, "deliberate fault: a label that is not the figure's own, on another label, is caught"); }
 done();

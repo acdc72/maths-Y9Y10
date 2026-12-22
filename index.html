@@ -360,7 +360,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'4bcd432c09',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'cf5a9bf909',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -1724,6 +1724,8 @@ function solSize(f){const v=solV,k=f.kind;let fit=f.scale!=='none',r=v(f.r),h=v(
   if(k==='pyramid'){let w=v(f.w),d=v(f.d);if(!w||!d){fit=false;w=w||(d||1);d=d||w;}if(!h){fit=false;h=0.9*Math.max(w,d);}if(h>1.2*Math.max(w,d)){fit=false;h=1.2*Math.max(w,d);}return{w,d,h,fit};}
   if(k==='sphere')return{r:r||1,fit:fit&&!!r};return{fit:false};}
 // draws one solid with its bottom-centre (or front-bottom-left corner) at o; returns the outline box [x0,y0,x1,y1] before labels
+// the space diagonal of a box or cube runs front bottom left to back top right, unless in this picture it would lie along an edge (a cube): then the mirror pair is drawn
+function solMir(f){const z=solSize(f),c=f.kind==='cube',w=c?z.a:z.w,d=c?z.a:z.d,h=c?z.a:z.h,o={x:0,y:0},A=solP([0,0,0],1,o),al=gunit(gsub(solP([w,d,h],1,o),A)),ed=gunit(gsub(solP([0,d,0],1,o),A));return Math.abs(al.x*ed.y-al.y*ed.x)<0.12;}
 function solDraw(C,P,f,k,o){const z=solSize(f),K=f.kind,lab=[];
   if(K==='cube'||K==='box'){const w=K==='cube'?z.a:z.w,d=K==='cube'?z.a:z.d,h=K==='cube'?z.a:z.h,V=[[0,0,0],[w,0,0],[w,d,0],[0,d,0],[0,0,h],[w,0,h],[w,d,h],[0,d,h]];
     if(f.water){const hw=h*0.42,Wv=[[0,0,0],[w,0,0],[w,d,0],[0,d,0],[0,0,hw],[w,0,hw],[w,d,hw],[0,d,hw]].map(v=>solP(v,k,o));
@@ -1736,7 +1738,7 @@ function solDraw(C,P,f,k,o){const z=solSize(f),K=f.kind,lab=[];
     // diag (y10-measure-trig): the space diagonal, dashed, from the front bottom left corner to the back top right corner, a label (if any)
     // on it at its middle with the dashes broken round it; base: the base diagonal from the same corner, dashed; ang: the angle between the two
     // (when the front-left to back-right diagonal would run along an edge in the picture, as on a cube, the mirror diagonal is drawn: front bottom right to back top left)
-    if(f.diag){const al=gunit(gsub(W[6],W[0])),ed=gunit(gsub(W[3],W[0])),mir=Math.abs(al.x*ed.y-al.y*ed.x)<0.12,[i0,i1,ib]=mir?[1,7,3]:[0,6,2];
+    if(f.diag){const mir=solMir(f),[i0,i1,ib]=mir?[1,7,3]:[0,6,2];
       if(f.diag.l!=null&&f.diag.l!=='')lab.push(['on',f.diag,[W[i0],W[i1]],'diag',0.5]);else P.seg(W[i0],W[i1],'fd',' data-diag="1"');
       if(f.base){P.seg(W[i0],W[ib],'fd',' data-bdiag="1"');if(f.ang)lab.push(['ang',f.ang,[W[i0],W[ib],W[i1]],'ang']);}}
     return lab;}
@@ -1812,7 +1814,7 @@ function solAlt(f,fit){const q=l=>l.l==='?'?'? (to find)':figU(l)?l.l+' (to find
     if(K==='pyramid'){const sq=L(g.w)&&L(g.d)&&g.w.l===g.d.l;if(sq){p.push(`base side ${q(g.w)}`);}else{if(L(g.w))p.push(`base length ${q(g.w)}`);if(L(g.d))p.push(`base width ${q(g.d)}`);}
       if(L(g.h))p.push(`perpendicular height ${q(g.h)} (dashed, from the top to the centre of the base)`);if(L(g.edge))p.push(`sloping edge ${q(g.edge)}`);
       if(L(g.faceang))p.push(`a dashed line from the centre of the base to the middle of the front base edge, a line from there up to the top, and the angle between them (the sloping face and the base) marked and labelled ${q(g.faceang)}`);}
-    if(g.diag&&(K==='box'||K==='cube')){p.push(`a dashed space diagonal from the front bottom left corner to the back top right corner`+(L(g.diag)?`, labelled ${q(g.diag)}`:''));
+    if(g.diag&&(K==='box'||K==='cube')){p.push(`a dashed space diagonal from the ${solMir(g)?'front bottom right corner to the back top left':'front bottom left corner to the back top right'} corner`+(L(g.diag)?`, labelled ${q(g.diag)}`:''));
       if(g.base)p.push(`a dashed diagonal of the base from the same corner`+(L(g.ang)?`, and the angle between the two diagonals marked and labelled ${q(g.ang)}`:''));}
     if(L(g.r))p.push(`radius ${q(g.r)}`+(K==='sphere'?', drawn from the centre to the surface':''));if(L(g.h)&&K!=='box'&&K!=='triprism'&&K!=='pyramid')p.push(K==='cone'?`perpendicular height ${q(g.h)} (dashed)`:`height ${q(g.h)}`);if(L(g.s))p.push(`slant height ${q(g.s)}`);
     if(g.water)p.push(`water in the tank, depth ${q(g.water)}`);if(g.shade==='curved')p.push('the curved surface shaded');if(g.stick)p.push(`a dashed straight stick from the edge of the base to the opposite edge of the top, labelled ${g.stick.l}${figU(g.stick)?' (its length is to find)':''}`);
@@ -2859,8 +2861,8 @@ function checkAnswer(idx){if(scores[idx]===true)return;const q=currentQuestions[
 // Multiple choice (mc: five options, a: "A"–"E"): five tap buttons. The first tap is the answer: the same goal and
 // mistakes-book rules as a typed answer (first try, no hint); no "I think my answer is right". Keys A–E pick a choice.
 const MC_L=['A','B','C','D','E'];
-function mcCard(q,idx){return `<div class="q-card" id="qc_${idx}"><div class="q-num">Q${idx+1}${reviewMode?' · '+CHBYID.get(q.ch).num:''} · ${levelLabel(q.s)}${q.rv?' · Ch '+q.rv+' review':''}</div><div class="q-text" id="qt_${idx}">${q.q}</div>${renderFig(q.fig)}<div class="mc-list" role="group" aria-labelledby="qt_${idx}" onkeydown="mcKey(event,${idx})">${q.mc.map((o,k)=>`<button type="button" class="mc-btn" id="mc_${idx}_${MC_L[k]}" data-l="${MC_L[k]}" aria-label="${MC_L[k]}: ${esc(plainText(o))}" onclick="checkChoice(${idx},'${MC_L[k]}')"><span class="mc-l">${MC_L[k]}</span><span class="mc-t">${o}</span></button>`).join('')}</div><div class="sym-tip">Tap your answer (or press A–E). Your first tap is your answer.</div><button class="hint-btn" id="hb_${idx}" onclick="showHint(${idx})">💡 Show hint</button><div class="q-hint" id="qh_${idx}">${q.h}</div><div class="q-feedback" id="qf_${idx}" role="status"></div></div>`;}
-function checkChoice(idx,L){const q=currentQuestions[idx];if(!q||!q.mc||tried[idx]||!MC_L.includes(L))return;const ok=L===q.a;tried[idx]=true;scores[idx]=ok;
+function mcCard(q,idx){return `<div class="q-card" id="qc_${idx}"><div class="q-num">Q${idx+1}${reviewMode?' · '+CHBYID.get(q.ch).num:''} · ${levelLabel(q.s)}${q.rv?' · Ch '+q.rv+' review':''}</div><div class="q-text" id="qt_${idx}">${q.q}</div>${renderFig(q.fig)}<div class="mc-list" role="group" aria-labelledby="qt_${idx}" onkeydown="mcKey(event,${idx})">${q.mc.map((o,k)=>`<button type="button" class="mc-btn" id="mc_${idx}_${MC_L[k]}" data-l="${MC_L[k]}" aria-label="${MC_L[k]}: ${esc(plainText(o))}" onclick="checkChoice(${idx},'${MC_L[k]}')"><span class="mc-l">${MC_L[k]}</span><span class="mc-t">${o}</span></button>`).join('')}</div><div class="sym-tip">Tap your answer (or press A–${MC_L[q.mc.length-1]}). Your first tap is your answer.</div><button class="hint-btn" id="hb_${idx}" onclick="showHint(${idx})">💡 Show hint</button><div class="q-hint" id="qh_${idx}">${q.h}</div><div class="q-feedback" id="qf_${idx}" role="status"></div></div>`;}
+function checkChoice(idx,L){const q=currentQuestions[idx];if(!q||!q.mc||tried[idx]||!MC_L.includes(L)||MC_L.indexOf(L)>=q.mc.length)return;const ok=L===q.a;tried[idx]=true;scores[idx]=ok;
   MC_L.forEach(k=>{const b=document.getElementById('mc_'+idx+'_'+k);if(!b)return;b.disabled=true;if(k===L){b.classList.add(ok?'ok':'bad');b.setAttribute('aria-pressed','true');}});
   const fb=document.getElementById('qf_'+idx),card=document.getElementById('qc_'+idx);
   if(ok){fb.className='q-feedback show ok';fb.textContent=hinted[idx]?'✅ Correct! (Answers after a hint don\'t count toward today\'s goal.)':'✅ Correct!';card.classList.add('correct');card.classList.remove('wrong');recordRight(q);if(!hinted[idx])countCorrect(idx);}

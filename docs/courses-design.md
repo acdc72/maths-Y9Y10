@@ -896,8 +896,7 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   units); switch on: unit 108 is last. The owner approved the content and the figure plan on 2026-12-22. Questions are written in `BANK_JSONL` in the order the owner gave
   them (the 100 new rows follow the 134 older ones); `content/y10.js` has the units in the order above.
 - **Content:** still only `tests/sympy_y10_bank.py --write`. New computed kinds: an exact value in π, a value to N decimal places or degrees, a ratio, a surd expression, a pair of degrees (the ambiguous case),
-  a yes or no word, and a multiple-choice key (the keyed option is the computed answer, the hint ends "So the answer is X: <option>."). One documented exception to "a figure label is copied from the text":
-  question 21's radius label "1.2 m" is half the diameter 2.4 m in the text (owner-approved data).
+  a yes or no word, and a multiple-choice key (the keyed option is the computed answer, the hint ends "So the answer is X: <option>."). Every figure label is copied from the question text, with no exception (review fix: question 21, the water tank, has no figure, because its radius is a step of the working).
 - **Extension switch:** no code change. Year 10 now has a unit with `ext: true`, so the Me page shows the section (Off by default); unit 108 is hidden from Home, the progress total, Review mistakes,
   the study plan, the practise-all list and the Parent view while off, and is last and marked "Extension" while on (tests/y10-extension.test.js, tests/y10_ui.py). Multiple choice uses the existing
   `mcCard` and `checkChoice` (letters A to D here; no answer box). The tip text "press A–E" is unchanged, a minor wording nit with 4 options.
