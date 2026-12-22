@@ -3,6 +3,23 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-23 — Year 10 units 9 and 14 (Indices, exponentials and logarithms) and exponential and log curves (PR 4 of 8) — branch `feature/y10-exp-log` (Unreleased)
+
+- **Two units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 9 "Indices, exponentials and logarithms 1" and id 14 "Indices, exponentials and logarithms 2",
+  each 33 questions (A10 B10 C7 D6) and 4 cards: 66 questions and 8 cards, owner-approved on 2026-12-23. Year 10 now has 12 units (11 review units and the Extension unit 108), 300 questions and 42 cards;
+  the older units are unchanged. Home order with the Extension switch off: 1-9, 12, 14. No new Extension unit. Every answer was computed with sympy from the numbers of the question (new kinds: scientific notation,
+  two consecutive whole numbers, an x-intercept, numbers to N decimal places from logarithms, an expression in p and q, `y = …` without logs, a multiple-choice key); all 66 equal the draft's and the computed IDs equal the approved ones.
+- **Owner decisions:** (1) exponential and log curves are added to the grid figure; (2) no question asks the student to type a logarithm (numbers, expressions, or multiple choice: questions 40 and 42 of the draft, keys C and D, in unit 14).
+- **Figure engine (the only code change):** `curves: [{fn: "exp", a, k}]` (y = k·a^x) and `{fn: "log", a, h}` (y = log_a(x − h)) on the grid figure, a fine polyline clipped exactly at the window, never labelled, with alt text that names the
+  kind of curve and gives no value; bad input (a ≤ 1, k ≤ 0, no curve in the window) draws no curve and no error. 4 figures: questions 17, 26 (unit 9), 51 and 59 (unit 14). Every other grid figure (Year 9, ability test, s2, s3, s4, Year 10) is drawn byte for byte as on main (docs/diagram-audit.md 5.15).
+- **Marking: no code change.** 10 of the draft's "other right forms" are not accepted by the app as typed (`3.08x10^-4`, `3.08x10^(-4)`, `2.4x10^4`, `5x10^8`, `(0, 5)`, `(1, 0)`, `32 000 bacteria`, `17 911 people`, `4, 5`, `4<x<5`); they are stored as `alts`.
+  Every wrong form of the draft is still wrong. Question 25's alt `4<x<5` is a double inequality, so `marking-ineq.test.js` counts 7 Year 10 questions with a compound answer (was 6; the rule itself is unchanged).
+- **No change** to Year 9 content or IDs, `content/s2.js`, `s3.js`, `s4.js`, `oc.js`, the ability test bank, `firestore.rules` or `firestore.indexes.json`; nothing deployed.
+- **Tests:** new `y10-curves.test.js` (32 checks; in run-all: 89 suites); `y10-bank.test.js` (12 units, 300 IDs, 19 multiple-choice questions, 44 checks), `y10-extension.test.js` (65), `y10_ui.py` (544: the 4 graphs, typed answers and the unit 14 multiple choice at 320 px, iPhone, iPad and laptop, light and dark),
+  `marking-ineq.test.js` (11), `sympy_y10_bank.py` (95 checks and faults, 22 deliberate faults). Local run: 89 of 89 suites passed.
+  Docs: `docs/courses-design.md` (6.4), `docs/diagram-audit.md` (5.15), `docs/claude-rules.md` (Figures), `docs/marking-ineq.md`, `docs/y10-questions-review.md`, `README.md`, `tests/README.md`.
+- **Known limits:** no ability test or mock test for Year 10 (PR 8); no hand-sketched graphs, proofs of the log laws or simultaneous exponential equations; the log curve's asymptote is not drawn (question 59 asks for h).
+
 ## 2026-12-22 — Year 10 units 6, 8, 12 and the first Extension unit (PR 3 of 8) — branch `feature/y10-measure-trig` (released, PR #50)
 
 - **Four units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 6 "Surface area and volume" (33 questions, 4 cards), id 8 "Review of

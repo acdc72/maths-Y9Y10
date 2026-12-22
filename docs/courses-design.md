@@ -906,3 +906,17 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   ("Not to scale", question 1); a height label that does not fit beside a narrow pyramid is written on a left dimension line.
 - **Tests:** `y10-bank.test.js` (10 units, 234 IDs, multiple choice by the real choice check), `y10-extension.test.js` (Year 10 as shipped), `y10_ui.py`, `y10-figures.test.js` (new), `sympy_y10_bank.py` (81 checks, 14 deliberate faults).
 - **Known limits:** composite solids, bearings and 3D towers have no figure; the Extension unit has no figures; no ability test or mock test for Year 10 (PR 8).
+
+### 6.4 PR 4 "y10-exp-log" (branch `feature/y10-exp-log`): units 9 and 14
+
+- **This is PR 4 of 8.** Two units are added: id 9 "Indices, exponentials and logarithms 1" (ICE-EM Ch 9) and id 14 "Indices, exponentials and logarithms 2" (Ch 14), each 33 questions (A10 B10 C7 D6) and 4 cards:
+  66 questions and 8 cards, owner-approved on 2026-12-23. Course total: 12 units (11 review units and the Extension unit 108), 300 questions, 42 cards. Home order (switch off): 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14.
+  No Extension unit in this PR. The new rows follow the older ones in `BANK_JSONL`; `content/y10.js` has the units in chapter order.
+- **Owner decisions.** (1) Exponential and log curves are added to the grid figure (docs/diagram-audit.md 5.15) for questions 17, 26, 51 and 59. (2) No question asks the student to type a logarithm:
+  answers are numbers or expressions, and questions 40 and 42 of the draft (unit 14) are multiple choice (keys C and D). Marking and the keypad are unchanged.
+- **Content:** only `tests/sympy_y10_bank.py --write`. New computed kinds: scientific notation (mantissa from 1 up to 10), two consecutive whole numbers, an x-intercept, a number rounded to N decimal places
+  from logarithms, an expression in p and q, and `y = …` without logs. Every answer is computed with sympy from the numbers of the question; all 66 equal the draft's.
+- **Marking: no code change.** The draft listed some other right forms that the app does not accept as typed (`3.08x10^-4`, `2.4x10^4`, `5x10^8`, `(0, 5)`, `(1, 0)`, `32 000 bacteria`, `17 911 people`, `4, 5`, `4<x<5`);
+  they are stored as `alts` (the existing mechanism). Every wrong form of the draft is still wrong. `4<x<5` is a double inequality, so `tests/marking-ineq.test.js` now counts 7 Year 10 questions with a compound answer (was 6).
+- **Tests:** `y10-bank.test.js` (12 units, 300 IDs, 19 multiple-choice questions), `y10-extension.test.js`, `y10_ui.py`, `sympy_y10_bank.py` (the new kinds and 4 more deliberate faults), `y10-curves.test.js` (new).
+- **Known limits:** no ability test or mock test for Year 10 (PR 8); no hand-sketched graphs, proofs of the log laws or simultaneous exponential equations.
