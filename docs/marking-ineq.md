@@ -30,7 +30,7 @@ Stay wrong: 50 `x<−4 or x>5`, `−4≤x≤5`, `x≤−4 and x≥5`; 51 `x>−7
 ## Scope
 
 The rule is in the shared `markAnswer`, so it applies to every course, but only to a question whose answer is a compound
-inequality. Only Year 10 has any (6 questions); `tests/marking-ineq.test.js` checks that no other course has one, and that every
+inequality. Only Year 10 has any (7 questions: 6 from PR 2 and question 25 of PR 4, whose alt `4<x<5` is a double inequality); `tests/marking-ineq.test.js` checks that no other course has one, and that every
 typed question of every course (33 000 forms) is marked as on the base ref except for those.
 
 ## Known limit (found in review, not fixed here)

@@ -16,8 +16,8 @@ a changed question text (its ID no longer matches).
 """
 import copy, hashlib, json, math, os, re, sys
 from collections import Counter
-from sympy import (Rational, Integer, Symbol, symbols, sqrt, expand, simplify, solve, Eq, cancel, together, floor, Poly,
-                   factor, N as Nf, nsimplify, S, FiniteSet, Union, Intersection, Lt, Le, Gt, Ge,
+from sympy import (Rational, Integer, Symbol, symbols, sqrt, log, expand, simplify, solve, Eq, cancel, together, floor, Poly,
+                   factor, expand_log, N as Nf, nsimplify, S, FiniteSet, Union, Intersection, Lt, Le, Gt, Ge,
                    pi, sin, cos, tan, asin, acos, atan, ceiling)
 from sympy.solvers.inequalities import solve_univariate_inequality
 from sympy import Interval, oo
@@ -35,17 +35,19 @@ MINUS = '\u2212'
 SUPS = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')
 UNITS_TITLES = {1: 'Consumer arithmetic', 2: 'Review of surds', 3: 'Algebra review', 4: 'Lines and linear equations',
                 5: 'Quadratic equations', 6: 'Surface area and volume', 7: 'The parabola', 8: 'Review of congruence and similarity',
-                12: 'Further trigonometry', 108: 'Extension: Congruence and similarity proofs'}   # unit id = ICE-EM Year 10 chapter number (108: owner decision)
-UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 12, 108]   # the order of units in content/y10.js
-BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data)
+                9: 'Indices, exponentials and logarithms 1', 12: 'Further trigonometry', 14: 'Indices, exponentials and logarithms 2',
+                108: 'Extension: Congruence and similarity proofs'}   # unit id = ICE-EM Year 10 chapter number (108: owner decision)
+UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108]   # the order of units in content/y10.js
+BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data)
 OLD_UNITS = (1, 2, 3, 4, 5, 7)
 EXT_UNITS = (108,)
 UNIT_NUMS = {u: 'Unit %d' % u for u in UNIT_ORDER}; UNIT_NUMS[108] = 'Unit 8 Ext'
-CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 12: 4, 108: 3}
+CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 12: 4, 14: 4, 108: 3}
 LEVEL_COUNTS = {'A': 5, 'B': 5, 'C': 4, 'D': 3}   # units 1-4, 8 and 108
-LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7 and 12
-def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 12) else LEVEL_COUNTS
+LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 12 and 14
+def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 12, 14) else LEVEL_COUNTS
 MC_KEYS = {'A': 4, 'B': 4, 'C': 5, 'D': 4}   # the key counts of the 17 multiple-choice questions of unit 108
+PR4_UNITS = (9, 14)   # PR 4 (y10-exp-log): 66 questions (33 + 33), 8 cards; unit 14 has 2 multiple-choice questions (keys C and D), and 4 graph figures are in these units
 LEVEL_NAMES = {'A': 'Section A — Direct Practice', 'B': 'Section B — Multi-step', 'C': 'Section C — Word Problems',
                'D': 'Section D — Challenge (HSC)'}  # = COURSES[0].levelNames (checked against index.html below)
 
@@ -284,6 +286,72 @@ BANK_JSONL = r'''
 {"id":"y10-0262cpw","unit":12,"s":"D","tag":"Advanced","q":"The sides of a triangle are in the ratio 4 : 5 : 6. Find the smallest angle of the triangle, correct to 1 decimal place.","a":"41.4°","alts":["41.4"],"h":"Take sides 4, 5 and 6. The smallest angle is opposite 4: cos θ = (5² + 6² − 4²)/(2 × 5 × 6) = 45/60 = 0.75, so θ ≈ 41.4°.","ok":[],"no":["82.8","55.8","41.5"]}
 {"id":"y10-1gullmj","unit":12,"s":"D","tag":"Advanced","q":"A square pyramid has base side 10 m and height 12 m. Find the angle between a sloping face and the base, correct to 1 decimal place.","a":"67.4°","alts":["67.4"],"h":"From the centre of the base to the middle of one base edge is 5 m. tan θ = 12 ÷ 5, so θ ≈ 67.4°.","fig":{"t":"solid","kind":"pyramid","need":"H","w":{"l":"10 m","v":10},"d":{"l":"10 m","v":10},"h":{"l":"12 m","v":12},"faceang":{"l":"?"}},"ok":[],"no":["59.5","22.6","67.3"]}
 {"id":"y10-1nxg839","unit":12,"s":"D","tag":"Advanced","q":"A triangle has sides 8 cm and 12 cm, and an area of 24√3 cm². The angle between these two sides is acute. Find the third side, as an exact value.","a":"4√7","alts":["4√7 cm","√112"],"h":"24√3 = ½ × 8 × 12 × sin θ = 48 sin θ, so sin θ = √3/2 and θ = 60°. c² = 64 + 144 − 2 × 8 × 12 × ½ = 112, so c = √112 = 4√7 cm.","ok":[],"no":["4√19","4√13","10"]}
+{"id":"y10-1oxtw3f","unit":9,"s":"A","tag":"Core","q":"Evaluate 2³ × 2⁻⁵ as a fraction.","a":"1/4","alts":[],"h":"Add the indices: 3 + (−5) = −2. 2⁻² = 1/2² = 1/4.","ok":["0.25"],"no":["1/16","4"]}
+{"id":"y10-0t23gxc","unit":9,"s":"A","tag":"Core","q":"Write 128 as a power of 2: 128 = 2ⁿ. Find n.","a":"7","alts":[],"h":"2 × 2 × 2 × 2 × 2 × 2 × 2 = 128, so n = 7.","ok":["n=7"],"no":["6","14"]}
+{"id":"y10-171qvep","unit":9,"s":"A","tag":"Core","q":"Write 0.000 308 in scientific notation.","a":"3.08 × 10⁻⁴","alts":["3.08x10^-4","3.08x10^(-4)"],"h":"Move the decimal point 4 places to the right to get 3.08, so the index is −4.","ok":[],"no":["3.08 × 10⁴","3.08 × 10⁻³"]}
+{"id":"y10-1n9ouww","unit":9,"s":"A","tag":"Advanced","q":"Evaluate 125<sup>1/3</sup>.","a":"5","alts":[],"h":"The index 1/3 means the cube root. 5³ = 125, so the answer is 5.","ok":[],"no":["15","25"]}
+{"id":"y10-01on3e4","unit":9,"s":"A","tag":"Advanced","q":"Evaluate 32<sup>2/5</sup>.","a":"4","alts":[],"h":"The fifth root of 32 is 2. Then 2² = 4.","ok":[],"no":["8","16"]}
+{"id":"y10-08nch4e","unit":9,"s":"A","tag":"Advanced","q":"The fifth root of 7 can be written as 7ⁿ. Find n.","a":"1/5","alts":[],"h":"A root is a fractional index: the fifth root is the index 1/5.","ok":["n=1/5","0.2"],"no":["5","−1/5"]}
+{"id":"y10-1g9560w","unit":9,"s":"A","tag":"Advanced","q":"Solve 5ˣ = 625.","a":"4","alts":[],"h":"625 = 5 × 5 × 5 × 5 = 5⁴, so x = 4.","ok":["x=4"],"no":["5","125"]}
+{"id":"y10-0qe7sh1","unit":9,"s":"A","tag":"Advanced","q":"Solve 2ˣ = 1/16.","a":"−4","alts":[],"h":"16 = 2⁴, so 1/16 = 2⁻⁴ and x = −4.","ok":["x=−4","-4"],"no":["4","−16"]}
+{"id":"y10-0ajp5hm","unit":9,"s":"A","tag":"Advanced","q":"Evaluate log₄ 64.","a":"3","alts":[],"h":"log₄ 64 asks: 4 to what power is 64? 4³ = 64, so the answer is 3.","ok":[],"no":["16","4"]}
+{"id":"y10-08qabyy","unit":9,"s":"A","tag":"Advanced","q":"Find the y-intercept of the graph of y = 5 × 3ˣ.","a":"5","alts":["(0, 5)"],"h":"At the y-axis x = 0. 3⁰ = 1, so y = 5 × 1 = 5.","ok":["y=5"],"no":["15","0"]}
+{"id":"y10-05q1y06","unit":9,"s":"B","tag":"Core","q":"Simplify (2a³b)² × 3a⁻⁴b, writing the answer with positive indices.","a":"12a²b³","alts":[],"h":"(2a³b)² = 4a⁶b². Multiply: 4 × 3 = 12, a⁶⁻⁴ = a², b²⁺¹ = b³.","ok":["12a^2b^3"],"no":["12a⁶b³","7a²b³"]}
+{"id":"y10-0j0kr2f","unit":9,"s":"B","tag":"Core","q":"Find (6 × 10⁵) × (4 × 10⁻²). Give your answer in scientific notation.","a":"2.4 × 10⁴","alts":["2.4x10^4"],"h":"6 × 4 = 24 and 10⁵ × 10⁻² = 10³. 24 × 10³ = 2.4 × 10⁴.","ok":[],"no":["24 × 10³","2.4 × 10³"]}
+{"id":"y10-1rq4uuz","unit":9,"s":"B","tag":"Advanced","q":"Evaluate 81<sup>−3/4</sup> as a fraction.","a":"1/27","alts":[],"h":"The fourth root of 81 is 3, and 3³ = 27. The negative index means the reciprocal: 1/27.","ok":[],"no":["27","−1/27"]}
+{"id":"y10-08zm6ce","unit":9,"s":"B","tag":"Advanced","q":"x<sup>3/4</sup> × x<sup>1/6</sup> = xᵏ. Find k.","a":"11/12","alts":[],"h":"Add the indices: 3/4 + 1/6 = 9/12 + 2/12 = 11/12.","ok":["k=11/12"],"no":["1/8","5/6"]}
+{"id":"y10-1u2ms6l","unit":9,"s":"B","tag":"Advanced","q":"Solve 8ˣ = 128.","a":"7/3","alts":[],"h":"Use base 2: 2³ˣ = 2⁷, so 3x = 7 and x = 7/3.","ok":["x=7/3"],"no":["3/7","16"]}
+{"id":"y10-0hsz2mz","unit":9,"s":"B","tag":"Advanced","q":"Solve 3<sup>2x − 1</sup> = 243.","a":"3","alts":[],"h":"243 = 3⁵, so 2x − 1 = 5. Then 2x = 6 and x = 3.","ok":["x=3"],"no":["2","4"]}
+{"id":"y10-0l3mf89","unit":9,"s":"B","tag":"Advanced","q":"The graph shows y = aˣ. Use the graph to find a.","a":"3","alts":[],"h":"At x = 1, y = a¹ = a. The graph passes through (1, 3), so a = 3. Check: 3² = 9, and (2, 9) is on the graph.","fig":{"t":"grid","need":"R","read":true,"curves":[{"fn":"exp","a":3}],"x":[-2,2],"y":[0,9]},"ok":["a=3"],"no":["9","2"]}
+{"id":"y10-0w9qbb4","unit":9,"s":"B","tag":"Advanced","q":"A culture starts with 500 bacteria. The number doubles every hour. How many bacteria are there after 6 hours?","a":"32000","alts":["32 000 bacteria"],"h":"N = 500 × 2ᵗ. When t = 6, N = 500 × 64 = 32 000.","ok":["32 000"],"no":["6000","16000"]}
+{"id":"y10-0wbiulm","unit":9,"s":"B","tag":"Advanced","q":"Evaluate log₂ (1/32).","a":"−5","alts":[],"h":"32 = 2⁵, so 1/32 = 2⁻⁵. The logarithm is the index, −5.","ok":["-5"],"no":["5","−32"]}
+{"id":"y10-1ayyms2","unit":9,"s":"B","tag":"Advanced","q":"Solve log₂ x = 7.","a":"128","alts":[],"h":"Write it as a power: x = 2⁷ = 128.","ok":["x=128"],"no":["14","49"]}
+{"id":"y10-022q9fw","unit":9,"s":"C","tag":"Core","q":"One grain of coarse sand has a mass of about 4 × 10⁻⁶ kg. About how many grains are in 2 tonnes of this sand? (1 tonne = 1000 kg.) Give your answer in scientific notation.","a":"5 × 10⁸","alts":["5x10^8"],"h":"2 tonnes = 2 × 10³ kg. (2 × 10³) ÷ (4 × 10⁻⁶) = 0.5 × 10⁹ = 5 × 10⁸.","ok":[],"no":["5 × 10⁻⁸","2 × 10⁹"]}
+{"id":"y10-07bdzwb","unit":9,"s":"C","tag":"Advanced","q":"A town has 15 000 people. The population grows by 3% each year. Find the population after 6 years, to the nearest whole number.","a":"17911","alts":["17 911 people"],"h":"Multiply by 1.03 each year: 15 000 × 1.03⁶ ≈ 17 910.8, so 17 911.","ok":["17 911"],"no":["17910","17700"]}
+{"id":"y10-1yzobua","unit":9,"s":"C","tag":"Advanced","q":"A radioactive sample has a mass of 160 g. Its mass halves every 3 days. Find the mass left after 12 days.","a":"10","alts":[],"h":"12 ÷ 3 = 4 halvings. 160 × (1/2)⁴ = 160 ÷ 16 = 10 g.","ok":["10 g"],"no":["20","40"]}
+{"id":"y10-1bz0x4w","unit":9,"s":"C","tag":"Advanced","q":"A hot drink cools so that its temperature after t minutes is T °C, where T = 90 × 0.95ᵗ. Find its temperature after 10 minutes, to the nearest degree.","a":"54","alts":[],"h":"T = 90 × 0.95¹⁰ ≈ 90 × 0.5987 ≈ 53.9, so 54 °C.","ok":["54°C","54°"],"no":["53","90"]}
+{"id":"y10-0t6abxa","unit":9,"s":"C","tag":"Advanced","q":"3ˣ = 200. Between which two consecutive whole numbers does x lie?","a":"4 and 5","alts":["4, 5","4<x<5"],"h":"3⁴ = 81 and 3⁵ = 243. 200 is between them, so x is between 4 and 5.","unordered":true,"ok":["5 and 4"],"no":["3 and 4","5 and 6"]}
+{"id":"y10-1ycxosw","unit":9,"s":"C","tag":"Advanced","q":"The graph shows y = k × 2ˣ. Use the graph to find k.","a":"3","alts":[],"h":"At x = 0, y = k × 2⁰ = k. The graph cuts the y-axis at 3, so k = 3.","fig":{"t":"grid","need":"R","read":true,"curves":[{"fn":"exp","a":2,"k":3}],"x":[-3,2],"y":[0,8]},"ok":["k=3"],"no":["6","2"]}
+{"id":"y10-0z1ppab","unit":9,"s":"C","tag":"Advanced","q":"The number of fish in a lake t years after 2020 is N = 2400 × 0.88ᵗ. By what percentage does the number of fish fall each year?","a":"12","alts":[],"h":"Each year the number is multiplied by 0.88, which is 88%. 100% − 88% = 12%.","ok":["12%"],"no":["88","0.12"]}
+{"id":"y10-153xto2","unit":9,"s":"D","tag":"Advanced","q":"Solve 9<sup>x + 1</sup> = 27<sup>x − 1</sup>.","a":"5","alts":[],"h":"Use base 3: 2(x + 1) = 3(x − 1). Then 2x + 2 = 3x − 3, so x = 5.","ok":["x=5"],"no":["−5","1"]}
+{"id":"y10-1p1dvi2","unit":9,"s":"D","tag":"Advanced","q":"If 2ˣ = 5, find the value of 2<sup>2x + 3</sup>.","a":"200","alts":[],"h":"2<sup>2x + 3</sup> = (2ˣ)² × 2³ = 25 × 8 = 200.","ok":[],"no":["40","25"]}
+{"id":"y10-01oszzx","unit":9,"s":"D","tag":"Advanced","q":"Solve 4ˣ − 10 × 2ˣ + 16 = 0.","a":"x=1 or x=3","alts":[],"h":"Let u = 2ˣ, so 4ˣ = u². u² − 10u + 16 = 0 gives (u − 2)(u − 8) = 0. 2ˣ = 2 gives x = 1. 2ˣ = 8 gives x = 3.","ok":["1 or 3","x=3 or x=1"],"no":["x=1","x=2 or x=8"]}
+{"id":"y10-0d79qwx","unit":9,"s":"D","tag":"Advanced","q":"Evaluate log₉ 27 as an exact value.","a":"3/2","alts":[],"h":"Let 9ˣ = 27. In base 3: 3²ˣ = 3³, so 2x = 3 and x = 3/2.","ok":["1.5"],"no":["2/3","3"]}
+{"id":"y10-0hp2xt5","unit":9,"s":"D","tag":"Advanced","q":"The graph of y = a × bˣ passes through (1, 6) and (3, 54), and b is positive. Find a and b.","a":"a=2, b=3","alts":[],"h":"Divide the two equations: ab³ ÷ ab = b² = 54 ÷ 6 = 9, so b = 3. Then a × 3 = 6, so a = 2.","ok":["b=3, a=2"],"no":["a=3, b=2","a=2, b=−3"]}
+{"id":"y10-1i0ptf5","unit":9,"s":"D","tag":"Advanced","q":"Simplify (3<sup>n + 2</sup> − 3ⁿ) ÷ (4 × 3ⁿ).","a":"2","alts":[],"h":"3<sup>n + 2</sup> = 9 × 3ⁿ. The top is 9 × 3ⁿ − 3ⁿ = 8 × 3ⁿ. 8 × 3ⁿ ÷ (4 × 3ⁿ) = 2.","ok":[],"no":["8","9/4"]}
+{"id":"y10-1jg31lu","unit":14,"s":"A","tag":"Advanced","q":"log₂ 3 + log₂ 7 = log₂ k. Find k.","a":"21","alts":[],"h":"Adding logs with the same base multiplies the numbers: k = 3 × 7 = 21.","ok":["k=21"],"no":["10","4"]}
+{"id":"y10-04aw6l8","unit":14,"s":"A","tag":"Advanced","q":"log₅ 42 − log₅ 6 = log₅ k. Find k.","a":"7","alts":[],"h":"Subtracting logs with the same base divides the numbers: k = 42 ÷ 6 = 7.","ok":["k=7"],"no":["36","252"]}
+{"id":"y10-00eavly","unit":14,"s":"A","tag":"Advanced","q":"3 log₁₀ 2 = log₁₀ k. Find k.","a":"8","alts":[],"h":"A number in front of a log becomes an index: k = 2³ = 8.","ok":["k=8"],"no":["6","5"]}
+{"id":"y10-1vvfn4q","unit":14,"s":"A","tag":"Advanced","q":"Evaluate log₇ 1.","a":"0","alts":[],"h":"7⁰ = 1, so log₇ 1 = 0. The log of 1 is 0 in every base.","ok":[],"no":["1","7"]}
+{"id":"y10-1uklp4u","unit":14,"s":"A","tag":"Advanced","q":"Evaluate log₆ (6⁵).","a":"5","alts":[],"h":"The log is the index: log₆ (6⁵) = 5.","ok":[],"no":["6","7776"]}
+{"id":"y10-1c0xjtd","unit":14,"s":"A","tag":"Advanced","q":"Use a calculator to find log₁₀ 70, correct to 4 decimal places.","a":"1.8451","alts":[],"h":"Type log 70. The log button uses base 10. log₁₀ 70 ≈ 1.8451.","ok":[],"no":["1.845","1.9"]}
+{"id":"y10-1hs19un","unit":14,"s":"A","tag":"Advanced","q":"Which statement means the same as 4³ = 64?","a":"C","alts":[],"h":"The base stays the base (4), and the log equals the index (3). So the answer is C: log₄ 64 = 3.","mc":["log₃ 64 = 4","log₆₄ 4 = 3","log₄ 64 = 3","log₄ 3 = 64"],"ok":[],"no":[]}
+{"id":"y10-1b28m2s","unit":14,"s":"A","tag":"Advanced","q":"At what value of x does the graph of y = log₃ x cross the x-axis?","a":"1","alts":["(1, 0)"],"h":"On the x-axis y = 0. log₃ x = 0 gives x = 3⁰ = 1.","ok":["x=1"],"no":["0","3"]}
+{"id":"y10-1m8ker6","unit":14,"s":"A","tag":"Advanced","q":"The graph of y = log₂ x is the reflection of the graph of y = 2ˣ in which line?","a":"D","alts":[],"h":"Each point (a, b) on y = 2ˣ gives the point (b, a) on y = log₂ x. Swapping x and y is a reflection in y = x. So the answer is D: y = x.","mc":["the x-axis","the y-axis","y = −x","y = x"],"ok":[],"no":[]}
+{"id":"y10-06wn5ec","unit":14,"s":"A","tag":"Advanced","q":"Evaluate log₁₀ 4 + log₁₀ 25.","a":"2","alts":[],"h":"log₁₀ 4 + log₁₀ 25 = log₁₀ (4 × 25) = log₁₀ 100 = 2.","ok":[],"no":["100","29"]}
+{"id":"y10-0xzavn7","unit":14,"s":"B","tag":"Advanced","q":"Evaluate log₃ 54 − log₃ 2.","a":"3","alts":[],"h":"log₃ 54 − log₃ 2 = log₃ (54 ÷ 2) = log₃ 27 = 3.","ok":[],"no":["52","27"]}
+{"id":"y10-12w44h6","unit":14,"s":"B","tag":"Advanced","q":"Evaluate 2 log₁₀ 5 + log₁₀ 40.","a":"3","alts":[],"h":"2 log₁₀ 5 = log₁₀ 25. Then log₁₀ 25 + log₁₀ 40 = log₁₀ 1000 = 3.","ok":[],"no":["1000","2"]}
+{"id":"y10-1kj919x","unit":14,"s":"B","tag":"Advanced","q":"Evaluate log₈ 32 as an exact value. (Change to base 2.)","a":"5/3","alts":[],"h":"log₈ 32 = log₂ 32 ÷ log₂ 8 = 5 ÷ 3 = 5/3.","ok":[],"no":["3/5","4"]}
+{"id":"y10-0zwf4vk","unit":14,"s":"B","tag":"Advanced","q":"Use the change of base formula to find log₅ 20, correct to 4 decimal places.","a":"1.8614","alts":[],"h":"log₅ 20 = log₁₀ 20 ÷ log₁₀ 5 ≈ 1.30103 ÷ 0.69897 ≈ 1.8614.","ok":[],"no":["1.8613","2.3219"]}
+{"id":"y10-05rjt17","unit":14,"s":"B","tag":"Advanced","q":"Solve 3ˣ = 20, correct to 2 decimal places.","a":"2.73","alts":[],"h":"x = log₃ 20 = log₁₀ 20 ÷ log₁₀ 3 ≈ 2.7268, so x ≈ 2.73.","ok":["x=2.73"],"no":["2.72","6.67"]}
+{"id":"y10-04vulz4","unit":14,"s":"B","tag":"Advanced","q":"Solve log₂ (x + 3) = 4.","a":"13","alts":[],"h":"Write it as a power: x + 3 = 2⁴ = 16, so x = 13.","ok":["x=13"],"no":["16","5"]}
+{"id":"y10-1nmys1x","unit":14,"s":"B","tag":"Advanced","q":"Solve logₓ 49 = 2.","a":"7","alts":[],"h":"Write it as a power: x² = 49. The base of a log is positive, so x = 7.","ok":["x=7"],"no":["−7","24.5"]}
+{"id":"y10-1v5irbr","unit":14,"s":"B","tag":"Advanced","q":"The graph shows y = logₐ x. Use the graph to find a.","a":"2","alts":[],"h":"logₐ a = 1, so a is the value of x where y = 1. The graph passes through (2, 1), so a = 2. Check: log₂ 4 = 2, and (4, 2) is on the graph.","fig":{"t":"grid","need":"R","read":true,"curves":[{"fn":"log","a":2,"h":0}],"x":[0,7],"y":[-3,3]},"ok":["a=2"],"no":["4","1"]}
+{"id":"y10-187xo62","unit":14,"s":"B","tag":"Advanced","q":"log₁₀ 2 = p and log₁₀ 3 = q. Write log₁₀ 18 in terms of p and q.","a":"p+2q","alts":[],"h":"18 = 2 × 3², so log₁₀ 18 = log₁₀ 2 + 2 log₁₀ 3 = p + 2q.","ok":["2q+p"],"no":["2p+q","p+q"]}
+{"id":"y10-0dgafgp","unit":14,"s":"B","tag":"Advanced","q":"Evaluate log₂ 48 − 2 log₂ 6 + log₂ 24.","a":"5","alts":[],"h":"2 log₂ 6 = log₂ 36. 48 ÷ 36 × 24 = 32, and log₂ 32 = 5.","ok":[],"no":["32","10"]}
+{"id":"y10-03wosog","unit":14,"s":"C","tag":"Advanced","q":"The number of bacteria in a dish after t hours is N = 200 × 2ᵗ. After how many hours are there 5000 bacteria? Answer correct to 2 decimal places.","a":"4.64","alts":[],"h":"2ᵗ = 5000 ÷ 200 = 25. t = log₁₀ 25 ÷ log₁₀ 2 ≈ 4.64 hours.","ok":["4.64 hours","t=4.64"],"no":["4.6","25"]}
+{"id":"y10-1sb7d25","unit":14,"s":"C","tag":"Advanced","q":"$20 000 is invested at 6% p.a., compounded yearly. After how many whole years is it first worth more than $30 000?","a":"7","alts":[],"h":"1.06ⁿ > 1.5, so n > log₁₀ 1.5 ÷ log₁₀ 1.06 ≈ 6.96. The first whole number is 7 years.","ok":["7 years"],"no":["6","8"]}
+{"id":"y10-0eiimbi","unit":14,"s":"C","tag":"Advanced","q":"A machine costs $40 000. Each year it loses 15% of its value. After how many whole years is it first worth less than $10 000?","a":"9","alts":[],"h":"0.85ⁿ < 0.25. n > log₁₀ 0.25 ÷ log₁₀ 0.85 ≈ 8.53, so 9 years.","ok":["9 years"],"no":["8","10"]}
+{"id":"y10-1yrsaly","unit":14,"s":"C","tag":"Advanced","q":"The mass of a radioactive sample after t years is M = 50 × 10<sup>−0.02t</sup> grams. Find its half-life (the time for the mass to halve), correct to 1 decimal place.","a":"15.1","alts":[],"h":"10<sup>−0.02t</sup> = 1/2, so −0.02t = log₁₀ 0.5 ≈ −0.3010. t ≈ 0.3010 ÷ 0.02 ≈ 15.1 years.","ok":["15.1 years","t=15.1"],"no":["15","30.1"]}
+{"id":"y10-03dsyme","unit":14,"s":"C","tag":"Advanced","q":"In a simple model, the magnitude of an earthquake is M = log₁₀ R, where R compares its size with a very small earthquake. Find M when R = 5000, correct to 1 decimal place.","a":"3.7","alts":[],"h":"M = log₁₀ 5000 ≈ 3.699, so M ≈ 3.7.","ok":["M=3.7"],"no":["3.699","4"]}
+{"id":"y10-06rva3d","unit":14,"s":"C","tag":"Advanced","q":"The graph shows y = log₂ (x − h). Use the graph to find h.","a":"3","alts":[],"h":"y = 0 when x − h = 1. The graph crosses the x-axis at x = 4, so h = 3. The graph of y = log₂ x moves 3 units to the right.","fig":{"t":"grid","need":"R","read":true,"curves":[{"fn":"log","a":2,"h":3}],"x":[0,7],"y":[-3,3]},"ok":["h=3"],"no":["4","−3"]}
+{"id":"y10-1slxkpd","unit":14,"s":"C","tag":"Advanced","q":"Write the equation of the vertical asymptote of the graph of y = log₅ (x + 2).","a":"x=−2","alts":[],"h":"The graph of y = log₅ x has the asymptote x = 0. Adding 2 to x moves it 2 units to the left, so the asymptote is x = −2.","ok":["x=-2"],"no":["x=2","y=−2"]}
+{"id":"y10-1e1k5wi","unit":14,"s":"D","tag":"Advanced","q":"Solve log₂ x + log₂ (x − 2) = 3.","a":"4","alts":[],"h":"log₂ (x(x − 2)) = 3, so x² − 2x = 8. (x − 4)(x + 2) = 0. x must be more than 2, so x = 4 only.","ok":["x=4"],"no":["−2","4 or −2"]}
+{"id":"y10-09jy0vk","unit":14,"s":"D","tag":"Advanced","q":"Solve log₃ (x + 6) − log₃ (x − 2) = 2.","a":"3","alts":[],"h":"(x + 6)/(x − 2) = 3² = 9. x + 6 = 9x − 18, so 8x = 24 and x = 3.","ok":["x=3"],"no":["9","−3"]}
+{"id":"y10-0a4fzu6","unit":14,"s":"D","tag":"Advanced","q":"Solve (log₂ x)² − 5 log₂ x + 6 = 0.","a":"x=4 or x=8","alts":[],"h":"Let u = log₂ x. u² − 5u + 6 = 0 gives u = 2 or u = 3. So x = 2² = 4 or x = 2³ = 8.","ok":["4 or 8","x=8 or x=4"],"no":["x=2 or x=3","x=4"]}
+{"id":"y10-0hvti51","unit":14,"s":"D","tag":"Advanced","q":"Evaluate log₂ 3 × log₃ 5 × log₅ 16.","a":"4","alts":[],"h":"Change every log to base 2: log₂ 3 × (log₂ 5 ÷ log₂ 3) × (log₂ 16 ÷ log₂ 5) = log₂ 16 = 4.","ok":[],"no":["30","16"]}
+{"id":"y10-0xmhpmp","unit":14,"s":"D","tag":"Advanced","q":"log₁₀ y = 2 + 3 log₁₀ x. Write y in terms of x, without logs.","a":"y=100x³","alts":[],"h":"2 = log₁₀ 100 and 3 log₁₀ x = log₁₀ x³. So log₁₀ y = log₁₀ (100x³) and y = 100x³.","ok":["100x³","y=100x^3"],"no":["y=1000x","y=100+3x"]}
+{"id":"y10-1dmz0as","unit":14,"s":"D","tag":"Advanced","q":"Solve 5ˣ = 2 × 3ˣ, correct to 2 decimal places.","a":"1.36","alts":[],"h":"Divide by 3ˣ: (5/3)ˣ = 2. x = log₁₀ 2 ÷ log₁₀ (5/3) ≈ 1.3569, so x ≈ 1.36.","ok":["x=1.36"],"no":["1.37","0.69"]}
 '''
 
 CARDS_JSONL = r'''
@@ -321,6 +389,14 @@ CARDS_JSONL = r'''
 {"unit":12,"icon":"📏","title":"The sine rule","summary":"a/sin A = b/sin B = c/sin C. Use it with two angles and a side, or two sides and a non-included angle.","detail":"<p>Each side is matched with the angle opposite it. When you find an angle, check whether 180° minus it also fits (the ambiguous case).</p><div class=\"worked\">A = 50°, B = 60°, a = 10:\nb = 10 sin 60° ÷ sin 50°\nb ≈ 11.3</div><div class=\"tip\">Pairing a side with an angle next to it. The angle must be opposite the side.</div>"}
 {"unit":12,"icon":"📐","title":"The cosine rule","summary":"c² = a² + b² − 2ab cos C. Use it with two sides and the included angle, or three sides.","detail":"<p>For an angle, rearrange: cos C = (a² + b² − c²)/(2ab). A negative cosine means an obtuse angle.</p><div class=\"worked\">a = 4, b = 6, C = 60°:\nc² = 16 + 36 − 24\nc² = 28\nc = 2√7</div><div class=\"tip\">Working out (a² + b² − 2ab) first and then multiplying by cos C. Multiply 2ab cos C first, then subtract.</div>"}
 {"unit":12,"icon":"🔺","title":"Area and 3D problems","summary":"Area = ½ab sin C, where C is the angle between sides a and b.","detail":"<p>In 3D, find a right-angled triangle inside the solid and draw it flat. For bearings, measure clockwise from north.</p><div class=\"worked\">a = 10, b = 7, C = 30°:\nArea = ½ × 10 × 7 × ½\nArea = 17.5</div><div class=\"tip\">Using an angle that is not between the two sides. Find the included angle first.</div>"}
+{"unit":9,"icon":"🔢","title":"Fractional and negative indices","summary":"a<sup>1/n</sup> is the nth root of a. a<sup>−n</sup> is 1/aⁿ.","detail":"<p>For a<sup>m/n</sup>, take the nth root first, then the power m. The index laws work for fractional indices too: add to multiply, subtract to divide.</p><div class=\"worked\">16<sup>−3/2</sup>:\n16<sup>1/2</sup> = 4\n4³ = 64\n16<sup>−3/2</sup> = 1/64</div><div class=\"tip\">Making the answer negative. A negative index means the reciprocal.</div>"}
+{"unit":9,"icon":"📈","title":"Exponential graphs and growth","summary":"y = k × aˣ cuts the y-axis at k. If a is more than 1 it grows; if a is between 0 and 1 it decays.","detail":"<p>The x-axis is an asymptote: the graph gets close to it but never touches it. For growth of r% each period, multiply by 1 + r/100. For a fall of r%, multiply by 1 − r/100.</p><div class=\"worked\">800 falls by 5% each year:\nN = 800 × 0.95ᵗ\nt = 2: N = 800 × 0.9025\nN = 722</div><div class=\"tip\">Multiplying k and a first. In k × aˣ, work out the power before you multiply by k.</div>"}
+{"unit":9,"icon":"⚖️","title":"Exponential equations","summary":"Write both sides as powers of the same base. Then the indices are equal.","detail":"<p>Look for a common base such as 2, 3, 5 or 10. If there is a term like 4ˣ and a term like 2ˣ, let u = 2ˣ, because 4ˣ = (2ˣ)².</p><div class=\"worked\">4ˣ = 8:\n2²ˣ = 2³\n2x = 3\nx = 3/2</div><div class=\"tip\">Dividing by the base. If 4ˣ = 8, x is not 8 ÷ 4.</div>"}
+{"unit":9,"icon":"🔑","title":"What a logarithm is","summary":"logₐ y = x means aˣ = y. The log is the index.","detail":"<p>Read log₂ 8 as “2 to what power is 8?”. To solve a log equation, write it as a power first.</p><div class=\"worked\">log₅ x = 2:\nx = 5²\nx = 25</div><div class=\"tip\">Mixing up the base and the answer. The small number is the base of the power.</div>"}
+{"unit":14,"icon":"🧮","title":"Log laws","summary":"logₐ x + logₐ y = logₐ (xy). logₐ x − logₐ y = logₐ (x/y). logₐ (xⁿ) = n logₐ x.","detail":"<p>Also logₐ 1 = 0 and logₐ a = 1. The laws work only when the bases are the same.</p><div class=\"worked\">log₂ 20 − log₂ 5:\n= log₂ (20 ÷ 5)\n= log₂ 4\n= 2</div><div class=\"tip\">Writing log (x + y) as log x + log y. Adding logs multiplies the numbers: log x + log y = log (xy).</div>"}
+{"unit":14,"icon":"🔁","title":"Change of base","summary":"log<sub>b</sub> c = log₁₀ c ÷ log₁₀ b.","detail":"<p>Use it when the calculator has only log₁₀, or change to a base that makes both logs whole numbers. It also solves aˣ = c: x = log₁₀ c ÷ log₁₀ a.</p><div class=\"worked\">2ˣ = 10:\nx = log₁₀ 10 ÷ log₁₀ 2\nx ≈ 1 ÷ 0.3010\nx ≈ 3.32</div><div class=\"tip\">Dividing the wrong way round. The log of the base goes on the bottom.</div>"}
+{"unit":14,"icon":"📉","title":"Log graphs","summary":"y = logₐ x (a above 1) crosses the x-axis at (1, 0) and passes through (a, 1).","detail":"<p>It is the reflection of y = aˣ in the line y = x. The y-axis (x = 0) is an asymptote, and x must be positive. y = logₐ (x − h) is the same graph moved h units to the right.</p><div class=\"worked\">y = log₂ (x − 5):\nasymptote x = 5\ncrosses the x-axis at x = 6</div><div class=\"tip\">Moving the graph the wrong way. (x − 5) moves it right; (x + 5) moves it left.</div>"}
+{"unit":14,"icon":"⏱️","title":"Log equations and time problems","summary":"Combine the logs into one, write it as a power, solve, then check that every log is of a positive number.","detail":"<p>For “how long” questions, get the power alone, take log₁₀ of both sides, and divide. For whole years, round up to the first year that works.</p><div class=\"worked\">100 × 3ᵗ = 700:\n3ᵗ = 7\nt = log₁₀ 7 ÷ log₁₀ 3\nt ≈ 1.77</div><div class=\"tip\">Keeping a value that makes a log negative or zero inside. Reject it.</div>"}
 '''
 
 
@@ -696,7 +772,122 @@ COMPUTE = [
     ('deg:1', lambda: acos(R(5 ** 2 + 6 ** 2 - 4 ** 2, 2 * 5 * 6)) * 180 / pi),
     ('deg:1', lambda: atan(R(12, 5)) * 180 / pi),
     ('sexpr', _c100),
+    # ---- PR 4: unit 9 (questions 1-33 of the draft)
+    ('num', lambda: R(2) ** 3 * R(2) ** -5),
+    ('num', lambda: solve(Eq(2 ** n, 128), n)[0]),
+    ('sci', lambda: R('0.000308')),
+    ('num', lambda: R(125) ** R(1, 3)),
+    ('num', lambda: R(32) ** R(2, 5)),
+    ('num', lambda: nsimplify(simplify(log(R(7) ** R(1, 5)) / log(7)))),
+    ('num', lambda: solve(Eq(5 ** x, 625), x)[0]),
+    ('num', lambda: solve(Eq(2 ** x, R(1, 16)), x)[0]),
+    ('num', lambda: simplify(log(64) / log(4))),
+    ('yint', lambda: (5 * 3 ** x).subs(x, 0)),
+    ('expr', lambda: expand((2 * a ** 3 * b) ** 2 * 3 * a ** -4 * b)),
+    ('sci', lambda: R(6) * 10 ** 5 * R(4) * R(10) ** -2),
+    ('num', lambda: R(81) ** R(-3, 4)),
+    ('num', lambda: R(3, 4) + R(1, 6)),
+    ('num', lambda: simplify(log(128) / log(8))),
+    ('num', lambda: solve(Eq(3 ** (2 * x - 1), 243), x)[0]),
+    ('num', lambda: [s_ for s_ in solve(Eq(a ** 2, 9), a) if s_ > 1][0]),   # the graph passes through (2, 9) with a > 1
+    ('num', lambda: 500 * R(2) ** 6),
+    ('num', lambda: simplify(log(R(1, 32)) / log(2))),
+    ('num', lambda: solve(Eq(log(x) / log(2), 7), x)[0]),
+    ('sci', lambda: R(2) * 1000 / (R(4) * R(10) ** -6)),
+    ('num', lambda: half_up(15000 * R(103, 100) ** 6, 0)),
+    ('num', lambda: 160 * R(1, 2) ** (12 // 3)),
+    ('num', lambda: half_up(90 * R(95, 100) ** 10, 0)),
+    ('between', lambda: (int(floor(log(200) / log(3))), int(floor(log(200) / log(3))) + 1)),
+    ('num', lambda: solve(Eq(k * 2 ** 2, 12), k)[0]),   # the graph passes through (2, 12)
+    ('num', lambda: (1 - R(88, 100)) * 100),
+    ('num', lambda: _c28()),
+    ('num', lambda: R(5) ** 2 * 2 ** 3),
+    ('set', lambda: [simplify(log(r_) / log(2)) for r_ in solve(Eq(u ** 2 - 10 * u + 16, 0), u)]),   # u = 2^x
+    ('num', lambda: simplify(log(27) / log(9))),
+    ('pair:ab', lambda: _c32p()),
+    ('num', lambda: simplify((3 ** (n + 2) - 3 ** n) / (4 * 3 ** n))),
+    # ---- PR 4: unit 14 (questions 34-66)
+    ('num', lambda: solve(Eq(log(3) / log(2) + log(7) / log(2), log(k) / log(2)), k)[0]),
+    ('num', lambda: solve(Eq(log(42) / log(5) - log(6) / log(5), log(k) / log(5)), k)[0]),
+    ('num', lambda: solve(Eq(3 * log(2) / log(10), log(k) / log(10)), k)[0]),
+    ('num', lambda: simplify(log(1) / log(7))),
+    ('num', lambda: simplify(log(6 ** 5) / log(6))),
+    ('dp:4', lambda: log(70) / log(10)),
+    ('mc', lambda: _c40()),
+    ('xint', lambda: solve(Eq(log(x) / log(3), 0), x)[0]),
+    ('mc', lambda: _c42()),
+    ('num', lambda: simplify(log(4) / log(10) + log(25) / log(10))),
+    ('num', lambda: simplify(log(54) / log(3) - log(2) / log(3))),
+    ('num', lambda: simplify(2 * log(5) / log(10) + log(40) / log(10))),
+    ('num', lambda: simplify(log(32) / log(8))),
+    ('dp:4', lambda: log(20) / log(5)),
+    ('dp:2', lambda: log(20) / log(3)),
+    ('num', lambda: solve(Eq(x + 3, 2 ** 4), x)[0]),
+    ('num', lambda: [s_ for s_ in solve(Eq(x ** 2, 49), x) if s_ > 0][0]),
+    ('num', lambda: [s_ for s_ in solve(Eq(log(4) / log(a), 2), a) if s_ > 1][0]),   # the graph passes through (4, 2)
+    ('sexpr', lambda: _c52()),
+    ('num', lambda: simplify(log(48) / log(2) - 2 * log(6) / log(2) + log(24) / log(2))),
+    ('dp:2', lambda: log(25) / log(2)),
+    ('num', lambda: _first_n(lambda i: 20000 * R(106, 100) ** i > 30000)),
+    ('num', lambda: _first_n(lambda i: 40000 * R(85, 100) ** i < 10000)),
+    ('dp:1', lambda: log(R(1, 2)) / (-R(2, 100) * log(10))),
+    ('dp:1', lambda: log(5000) / log(10)),
+    ('num', lambda: solve(Eq(log(4 - k) / log(2), 0), k)[0]),   # the graph crosses the x-axis at x = 4
+    ('var:x', lambda: -2),
+    ('num', lambda: _c61()),
+    ('num', lambda: _c62()),
+    ('set', lambda: [2 ** r_ for r_ in solve(Eq(u ** 2 - 5 * u + 6, 0), u)]),   # u = log2 x
+    ('num', lambda: simplify(log(3) / log(2) * (log(5) / log(3)) * (log(16) / log(5)))),
+    ('rhs:y', lambda: 10 ** 2 * x ** 3),
+    ('dp:2', lambda: log(2) / log(R(5, 3))),
 ]
+
+def _c32p():
+    # y = a * b^x through (1, 6) and (3, 54), b > 0: a*b = 6 and a*b^3 = 54
+    s_ = [r_ for r_ in solve([Eq(a * b, 6), Eq(a * b ** 3, 54)], [a, b], dict=True) if r_[b] > 0]
+    assert len(s_) == 1; return (s_[0][a], s_[0][b])
+
+def _c52():
+    # log10 2 = p and log10 3 = q: log10 18 = log10 2 + 2 log10 3 = p + 2q (checked as numbers)
+    q_ = Symbol('q'); e_ = p + 2 * q_
+    assert abs(Nf((log(2) / log(10)) + 2 * (log(3) / log(10)) - log(18) / log(10), 30)) < 1e-25
+    return e_
+
+def sci_back(s):
+    """(mantissa, exponent) of a number in scientific notation typed as 3.08 × 10⁻⁴, 3.08x10^-4 or 3.08x10^(-4)."""
+    t = clean(s).replace(' ', '').replace('\u00d7', 'x').replace('*', 'x')
+    t = re.sub(r'[\u207b\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+', lambda m: '^' + m.group(0).translate(SUPS2), t)
+    t = t.replace('x10-', 'x10^-')
+    m = re.fullmatch(r'(\d+(?:\.\d+)?)x10\^\(?(-?\d+)\)?', t)
+    return (R(m.group(1)), int(m.group(2))) if m else None
+SUPS2 = str.maketrans('\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079', '-0123456789')
+
+SUBD = str.maketrans('0123456789', '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089')
+def _c40():
+    # which of "log_b N = r" means the same as 4^3 = 64: the one with b^r = N
+    opts = [(3, 64, 4), (64, 4, 3), (4, 64, 3), (4, 3, 64)]
+    good = [(b_, n_, r_) for b_, n_, r_ in opts if R(b_) ** r_ == n_ and 4 ** 3 == 64]
+    assert len(good) == 1; b_, n_, r_ = good[0]
+    return 'log%s %d = %d' % (str(b_).translate(SUBD), n_, r_)
+
+def _c42():
+    # points (a, b) of y = 2^x become (b, a) on y = log2 x; which reflection sends (a, b) to (b, a)?
+    pts = [(1, 2), (2, 4), (3, 8)]
+    lines = {'the x-axis': lambda p_: (p_[0], -p_[1]), 'the y-axis': lambda p_: (-p_[0], p_[1]), 'y = -x': lambda p_: (-p_[1], -p_[0]), 'y = x': lambda p_: (p_[1], p_[0])}
+    assert all(R(2) ** a_ == b_ and simplify(log(b_) / log(2) - a_) == 0 for a_, b_ in pts)
+    good = [nm for nm, f in lines.items() if all(f(p_) == (p_[1], p_[0]) for p_ in pts)]
+    assert good == ['y = x']; return good[0]
+
+def _c28():
+    s_ = solve(Eq(9 ** (x + 1), 27 ** (x - 1)), x); assert len(s_) == 1; return s_[0]
+
+def _c61():
+    s_ = [r_ for r_ in solve(Eq(x * (x - 2), 8), x) if r_ > 2]; assert len(s_) == 1
+    assert simplify(log(s_[0]) / log(2) + log(s_[0] - 2) / log(2) - 3) == 0; return s_[0]
+
+def _c62():
+    s_ = solve(Eq(x + 6, 9 * (x - 2)), x); assert len(s_) == 1 and s_[0] > 2
+    assert simplify(log(s_[0] + 6) / log(3) - log(s_[0] - 2) / log(3) - 2) == 0; return s_[0]
 
 
 # ============================================================================ parsing an answer back
@@ -708,7 +899,7 @@ def clean(s):
 def num_back(s):
     t = clean(s).replace(' ', '').replace('$', '')
     t = re.sub(r'^[A-Za-zΔθ]{1,2}=', '', t)
-    t = re.sub(r'(km/h|m/s)$', '', t)
+    t = re.sub(r'(km/h|m/s)$', '', t).replace('\u00b0', '')
     t = re.sub(r'[a-zA-Z²³]+$', '', t).rstrip('%')
     return R(t)
 
@@ -772,6 +963,20 @@ def same_value(kind, val, s):
     try:
         if kind == 'num':
             return num_back(s) == R(val)
+        if kind == 'sci':   # scientific notation: mantissa from 1 up to 10, any of 3.08 x 10^-4 typed forms
+            r_ = sci_back(s); return r_ is not None and 1 <= r_[0] < 10 and r_[0] * R(10) ** r_[1] == R(val)
+        if kind == 'between':   # two consecutive whole numbers: '4 and 5', '4, 5' or '4<x<5'
+            t = clean(s).replace(' ', ''); m = re.fullmatch(r'(\d+)(?:and|,)(\d+)|(\d+)<[a-z]<(\d+)', t)
+            if not m: return False
+            got = tuple(int(z) for z in m.groups() if z is not None)
+            return got == tuple(val) or (m.group(1) is not None and got == tuple(reversed(val)))   # '5 and 4' and '5, 4' are right too; '5<x<4' is not
+        if kind == 'xint':   # the x-intercept of a graph: 1, x=1 or (1, 0)
+            t = clean(s).replace(' ', ''); m = re.fullmatch(r'\((.+),0\)', t)
+            if m: return num_back(m.group(1)) == R(val)
+            if re.match(r'^[a-zA-Z]=', t):
+                if not t.startswith('x='): return False
+                t = t[2:]
+            return num_back(t) == R(val)
         if kind == 'pi':
             return simplify(pi_back(s) - val) == 0
         if kind.startswith('dp:') or kind.startswith('deg:'):
@@ -914,6 +1119,15 @@ def card_checks():
     chk('card sine rule: A = 50, B = 60, a = 10: b = 11.3', rnd(10 * sin(pi / 3) / sin(5 * pi / 18), 1) == R(113, 10))
     chk('card cosine rule: a = 4, b = 6, C = 60: c^2 = 28 and c = 2 sqrt7', 16 + 36 - 2 * 4 * 6 * cos(pi / 3) == 28 and simplify(sqrt(28) - 2 * sqrt(7)) == 0)
     chk('card area: a = 10, b = 7, C = 30: area = 17.5', R(1, 2) * 10 * 7 * sin(pi / 6) == R(35, 2))
+    # PR 4 cards (units 9 and 14)
+    chk('card indices: 16^(-3/2): 16^(1/2) = 4, 4^3 = 64, so 1/64', R(16) ** R(1, 2) == 4 and 4 ** 3 == 64 and R(16) ** R(-3, 2) == R(1, 64))
+    chk('card exponential growth: 800 falls 5% a year: t = 2 gives 800 x 0.9025 = 722', R(95, 100) ** 2 == R(9025, 10000) and R(800) * R(95, 100) ** 2 == 722 and 1 - R(5, 100) == R(95, 100))
+    chk('card exponential equations: 4^x = 8 gives x = 3/2 (and 8 / 4 = 2 is not it)', simplify(expand_log(solve(Eq(4 ** x, 8), x)[0], force=True)) == R(3, 2) and R(8, 4) != R(3, 2))
+    chk('card logarithm: log5 x = 2 gives x = 25', solve(Eq(log(x) / log(5), 2), x) == [25] and 5 ** 2 == 25)
+    chk('card log laws: log2 20 - log2 5 = log2 4 = 2', simplify(log(20) / log(2) - log(5) / log(2) - 2) == 0 and R(20, 5) == 4)
+    chk('card change of base: 2^x = 10: x = 1 / 0.3010 = 3.32', rnd(log(2) / log(10), 4) == R(3010, 10 ** 4) and rnd(log(10) / log(2), 2) == R(332, 100))
+    chk('card log graphs: y = log2 (x - 5) has asymptote x = 5 and crosses the x-axis at x = 6', solve(Eq(log(x - 5) / log(2), 0), x) == [6])
+    chk('card log time: 100 x 3^t = 700 gives t = log 7 / log 3 = 1.77', solve(Eq(100 * 3 ** t, 700), t)[0].equals(log(7) / log(3)) and rnd(log(7) / log(3), 2) == R(177, 100))
     return out
 
 
@@ -931,11 +1145,11 @@ def compute_vals(rows):
 
 def item(e):
     d = {'s': e['s'], 'q': e['q'], 'a': e['a'], 'alts': e['alts'], 'h': e['h']}
-    for k_ in ('mc', 'kind', 'accept', 'fig'):   # key order as in content/s2.js and s4.js: ..., h, mc, kind, accept, fig
+    for k_ in ('mc', 'kind', 'accept', 'unordered', 'fig'):   # key order as in content/s2.js and s4.js: ..., h, mc, kind, accept, unordered, fig
         if k_ in e: d[k_] = e[k_]
     return d
 
-HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig). Loaded by index.html only when the\n'
+HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log). Loaded by index.html only when the\n'
           '// course is chosen (COURSES entry \'y10\', with this file\'s content hash as its version). GENERATED by\n'
           '// tests/sympy_y10_bank.py --write: do not edit by hand. Every answer and alt is computed with sympy there.\n')
 
@@ -959,9 +1173,9 @@ Y10_RE = re.compile(r"(\{id:'y10',[^\n]*?version:')([0-9a-f]{10})(')")
 MARKER = '<!-- generated by tests/sympy_y10_bank.py --write: everything below this line -->'
 def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 
-DOC_HEAD = """# Year 10 questions review (Chapters 1-8 and 12, PRs 1-3 "y10-shell", "y10-quadratics", "y10-measure-trig")
+DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 12 and 14, PRs 1-4 "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log")
 
-Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-8 and 12 are used for topics only (no textbook text is
+Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 12 and 14 are used for topics only (no textbook text is
 copied). The owner approved the content on 2026-12-20. The tags Core and Advanced are for documents only: they are never
 shown on screen. Every answer is computed by `tests/sympy_y10_bank.py` with sympy (the only source of
 `content/y10.js`); IDs are `y10-` + hashId("y10|" + question text). This part is written by hand; the part below the marker is
@@ -992,15 +1206,15 @@ def read(p):
 def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     res = []
     def chk(name, ok, detail=''): res.append((name, bool(ok), detail))
-    chk('234 questions in 10 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 12, 108), 34 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 3)', len(rows) == 234 and len(cards) == 34 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 12, 108]
-        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
+    chk('300 questions in 12 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108), 42 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 3)', len(rows) == 300 and len(cards) == 42 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108]
+        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
     bad = [u for u in UNIT_ORDER if {s: sum(1 for e in rows if e['unit'] == u and e['s'] == s) for s in 'ABCD'} != level_counts(u)]
-    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7 and 12)', not bad, 'units %s' % bad)
+    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 12 and 14)', not bad, 'units %s' % bad)
     chk('one computation per question', len(vals) == len(rows), '%d vs %d' % (len(vals), len(rows)))
     chk('IDs: computed y10-hashId equals the approved id (the text was copied exactly)', all(qid(e) == e['id'] for e in rows), [e['id'] for e in rows if qid(e) != e['id']])
     chk('IDs are unique', len({qid(e) for e in rows}) == len(rows))
     chk('every question has q, a, alts and a hint', all(e.get('q') and e.get('a') and isinstance(e.get('alts'), list) and e.get('h') for e in rows), [e['id'] for e in rows if not e.get('h')])
-    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
+    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
     chk('only unit 108 is an Extension unit, and its num is Unit 8 Ext', EXT_UNITS == (108,) and [u for u in UNIT_ORDER if UNIT_NUMS[u] != 'Unit %d' % u] == [108] and UNIT_NUMS[108] == 'Unit 8 Ext')
     chk('no question text has the tag', all('Core' not in e['q'] and 'Advanced' not in e['q'] for e in rows))
     pairs = list(zip(rows, vals)); typed = [(e, kv) for e, kv in pairs if kv[0] != 'mc']
@@ -1018,12 +1232,13 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('yes/no question (unit 8): kind "word", accept ["y"], the answer is the computed word', len(yq) == 1 and all(e.get('kind') == 'word' and e['accept'] == ['y'] and e['a'] == v_ == 'yes' for e, v_ in yq))
     chk('only the two word questions have kind or accept', all(('kind' in e) == (k_ in ('word', 'yesno')) and ('accept' in e) == (k_ in ('word', 'yesno')) for e, (k_, v_) in pairs))
     mq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'mc']
-    chk('multiple choice: exactly the 17 questions of unit 108 have mc, and no other question does', len(mq) == 17 and all(e['unit'] == 108 for e, _ in mq) and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
+    chk('multiple choice: exactly the 17 questions of unit 108 and the 2 of unit 14 have mc, and no other question does', len(mq) == 19 and all(e['unit'] in (108, 14) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
     chk('multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer',
         all(isinstance(e['mc'], list) and len(e['mc']) == 4 and len(set(e['mc'])) == 4 and e['a'] in 'ABCD' and len(e['a']) == 1 and e['alts'] == [] and e['ok'] == [] and e['no'] == [] and e['mc']['ABCD'.index(e['a'])] == v_ for e, v_ in mq),
         [e['id'] for e, v_ in mq if e['mc']['ABCD'.index(e['a'])] != v_])
     chk('multiple choice: every hint ends "So the answer is X: <the keyed option>."', all(e['h'].endswith('So the answer is %s: %s.' % (e['a'], e['mc']['ABCD'.index(e['a'])])) for e, _ in mq), [e['id'] for e, _ in mq if not e['h'].endswith('So the answer is %s: %s.' % (e['a'], e['mc']['ABCD'.index(e['a'])]))])
-    chk('multiple choice: key counts A4 B4 C5 D4', dict(Counter(e['a'] for e, _ in mq)) == MC_KEYS, dict(Counter(e['a'] for e, _ in mq)))
+    chk('multiple choice: key counts A4 B4 C5 D4', dict(Counter(e['a'] for e, _ in mq if e['unit'] == 108)) == MC_KEYS, dict(Counter(e['a'] for e, _ in mq if e['unit'] == 108)))
+    chk('multiple choice: the 2 questions of unit 14 (40 and 42 of the draft) have keys C and D', sorted(e['a'] for e, _ in mq if e['unit'] == 14) == ['C', 'D'])
     fq = [e for e in rows if 'fig' in e and e['unit'] in OLD_UNITS]
     def fig_ok(e):
         f = e['fig']; fx = expr_back(f['curves'][0]['eq'].split('=')[1])
@@ -1032,7 +1247,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return (f['t'] == 'grid' and f.get('read') is True and f['need'] == 'R' and len(f['curves']) == 1 and simplify(fx - qe) == 0
                 and f['x'][0] < min(r_) and f['x'][1] > max(r_) and f['y'][0] < vy < f['y'][1] and 'l' not in f['curves'][0])
     chk('figure: exactly one PR 1-2 question has a fig, the Year 9 grid of the curve in its own text (roots and vertex inside the range)', len(fq) == 1 and fig_ok(fq[0]), [e['id'] for e in fq])
-    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS]
+    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS]
     def labels(o):
         if isinstance(o, dict):
             if 'l' in o and isinstance(o['l'], str): yield o
@@ -1045,9 +1260,22 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return l_ == '?' or bool(re.fullmatch(r'[A-Za-z\u03b8]', l_)) or l_ in e['q']   # the unknown: "?", its letter, or "x cm" as in the text
     bad = [(e['id'], lb['l']) for e in nf for lb in labels(e['fig']) if not label_ok(e, lb)]
     chk('PR 3 figures: 31 figures with the allowed types, every label copied from the question text (the unknown is "?" or its letter)', len(nf) == 31 and all(e['fig']['t'] in ('solid', 'tri', 'nested', 'quad') for e in nf) and all(e['fig']['need'] == 'H' for e in nf) and not bad, bad)
-    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS]
+    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS]
     chk('PR 3 solids: 7 pyramids, 1 box with diag, 1 cube with diag and base, and the older kinds', Counter(sol) == Counter({'pyramid': 7, 'cyl': 3, 'cone': 4, 'sphere': 1, 'box': 1, 'cube': 1}) and
         sum(1 for e in nf if e['fig'].get('diag')) == 2 and sum(1 for e in nf if e['fig'].get('base')) == 1, Counter(sol))
+    # PR 4 figures: the 4 graph questions (17, 26, 51 and 59 of the draft), the curve drawn is the one the answer is read from
+    gq = [(e, v_) for e, (k_, v_) in pairs if e['unit'] in PR4_UNITS and 'fig' in e]
+    def curve_ok(e, v_):
+        f = e['fig']; c_ = f['curves'][0]; q_ = e['q']; r_ = R(v_)
+        if f['t'] != 'grid' or f.get('read') is not True or f['need'] != 'R' or len(f['curves']) != 1 or 'l' in c_ or 'Use the graph' not in q_: return False
+        if c_['fn'] == 'exp':   # y = k a^x: k at x = 0 and a at x = 1 (k = 1) are the answers read from the graph
+            ans_a = 'y = aˣ' in q_; ans_k = 'y = k × 2ˣ' in q_
+            return (ans_a and c_['a'] == r_ and 'k' not in c_) or (ans_k and c_['a'] == 2 and c_['k'] == r_)
+        if c_['fn'] == 'log':   # y = log_a x (a read from the point (a, 1)) or y = log2 (x - h) (h read from the x-intercept h + 1)
+            return ('logₐ x' in q_ and c_['a'] == r_ and c_['h'] == 0) or ('log₂ (x − h)' in q_ and c_['a'] == 2 and c_['h'] == r_)
+        return False
+    chk('PR 4 figures: exactly 4 graph questions have a grid figure (an exponential or a log curve, read: true, one unlabelled curve, "Use the graph" in the text, the curve is the one of the answer)',
+        len(gq) == 4 and all(curve_ok(e, v_) for e, v_ in gq), [e['id'] for e, v_ in gq if not curve_ok(e, v_)])
     for name, ok in card_checks(): chk(name, ok)
     cq = [(c['unit'], c['title']) for c in cards]
     chk('card titles are unique in a unit', len(set(cq)) == len(cq))
@@ -1089,14 +1317,22 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
         rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['unit'] == 108); rs[i]['mc'][1] = 'SAS'; return rs, cs, vs, ct, ht
     def figlabel(rs, cs, vs, ct, ht):
         rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['id'] == 'y10-11drkdb'); rs[i]['fig']['w']['l'] = '7 cm'; return rs, cs, vs, ct, ht
+    def wrongsci(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['id'] == qid({'q': 'Write 0.000 308 in scientific notation.'})); rs[i]['a'] = '3.08 \u00d7 10\u207b\u00b3'; return rs, cs, vs, ct, ht
+    def wrongbetween(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('3ˣ = 200.')); rs[i]['a'] = '3 and 4'; return rs, cs, vs, ct, ht
+    def wrongcurve(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('The graph shows y = aˣ')); rs[i]['fig']['curves'][0]['a'] = 2; return rs, cs, vs, ct, ht
+    def wrongmc14(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('Which statement means the same as 4³ = 64')); rs[i]['a'] = 'A'; return rs, cs, vs, ct, ht
     def stale(rs, cs, vs, ct, ht):
         return rs, cs, vs, ct, Y10_RE.sub(lambda m: m.group(1) + '0123456789' + m.group(3), ht)
     def retext(rs, cs, vs, ct, ht):
         rs = copy.deepcopy(rs); rs[0]['q'] = rs[0]['q'].replace('35%', '36%'); return rs, cs, vs, ct, ht
     for name, mut, expect in [('a wrong answer', wrong, 'sympy: every answer parses back to the computed value'),
                               ('a missing hint', nohint, 'every question has q, a, alts and a hint'),
-                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7 and 12)'),
-                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7 and 12)'),
+                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 12 and 14)'),
+                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 12 and 14)'),
                               ('a wrong multiple of pi (unit 6)', wrongpi, 'sympy: every answer parses back to the computed value'),
                               ('an answer with the wrong number of decimal places (unit 12)', wrongdp, 'sympy: every answer parses back to the computed value'),
                               ('a wrong angle (unit 12)', wrongangle, 'sympy: every answer parses back to the computed value'),
@@ -1105,6 +1341,10 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
                               ('a figure label not in the question text (unit 6)', figlabel, 'PR 3 figures: 31 figures with the allowed types, every label copied from the question text (the unknown is "?" or its letter)'),
                               ('a wrong solution set (unit 5)', wrongset, 'sympy: every answer parses back to the computed value'),
                               ('a wrong inequality (unit 7)', wrongineq, 'sympy: every answer parses back to the computed value'),
+                              ('a wrong power of 10 in scientific notation (unit 9)', wrongsci, 'sympy: every answer parses back to the computed value'),
+                              ('a wrong pair of consecutive numbers (unit 9)', wrongbetween, 'sympy: every answer parses back to the computed value'),
+                              ('an exponential curve that is not the one of the answer (unit 9)', wrongcurve, 'PR 4 figures: exactly 4 graph questions have a grid figure (an exponential or a log curve, read: true, one unlabelled curve, "Use the graph" in the text, the curve is the one of the answer)'),
+                              ('a wrong multiple-choice key in unit 14', wrongmc14, 'multiple choice: the 2 questions of unit 14 (40 and 42 of the draft) have keys C and D'),
                               ('a stale version', stale, 'index.html: the y10 version in COURSES = sha256(content/y10.js)[:10]'),
                               ('a changed question text', retext, 'IDs: computed y10-hashId equals the approved id (the text was copied exactly)')]:
         rs, cs, vs, ct, ht = mut(rows, cards, vals, content_text, html_text)

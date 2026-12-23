@@ -188,7 +188,7 @@ and escaped before it is shown. It is read only and shows:
     when the page is shown again, or on a save 30 s after the last try (`docs/courses-design.md` 2.12).
 - Only courses that have content are offered, and all five are: "Years 3–4 Review" (Stage 2, `s2`), "Years 5–6
   Review" (Stage 3, `s3`), "Years 7–8 Review" (Stage 4, `s4`: 10 Year 7 units and 8 Year 8 units, 396 questions) and
-  "Year 9 Maths Review" (`y9`) and "Year 10 Maths" (`y10`: 9 review units (Unit 1-8 and 12) and 1 Extension unit (Unit 8 Ext), 234 questions and 34 cards, from `content/y10.js`; more units follow).
+  "Year 9 Maths Review" (`y9`) and "Year 10 Maths" (`y10`: 11 review units (Unit 1-9, 12 and 14) and 1 Extension unit (Unit 8 Ext), 300 questions and 42 cards, from `content/y10.js`; more units follow).
 - In Year 9, "Your study plan" gives each chapter rated Weak or Developing one "Practise in Years 7–8: Unit N Title"
   button per matching Stage 4 unit (`S4_LINK`); it switches to Years 7–8 and opens that unit.
   The home page has a picker, youngest first (Years 3–4, Years 5–6, Years 7–8, Year 9, Year 10; the Parent view uses the same

@@ -30,7 +30,7 @@ const app = load(CODE);
 const loadContent = name => { let g = null; new Function("registerCourseContent", fs.readFileSync(path.join(ROOT, "content", name + ".js"), "utf8"))(x => { g = x; }); return g; };
 const Y10 = loadContent("y10"); app.registerCourseContent(Y10);
 const py = fs.readFileSync(path.join(__dirname, "sympy_y10_bank.py"), "utf8");
-const NEW100 = py.match(/BANK_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l)).slice(134);
+const NEW100 = py.match(/BANK_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l)).slice(134, 234);
 const ALLQ = Y10.units.flatMap(u => u.questionPool), byNo = n => ALLQ.find(q => q.q === NEW100[n - 1].q);
 
 // ---- geometry read back from the SVG

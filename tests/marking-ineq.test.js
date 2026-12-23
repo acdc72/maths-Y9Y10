@@ -86,7 +86,7 @@ else {
 // ---- 3. only y10 has a compound-inequality answer
 const outside = Object.entries(courseQs).filter(([c]) => c !== "y10").flatMap(([c, qs]) => typed(qs).filter(compound).map(q => c + ": " + q.q.slice(0, 40)));
 const inside = Y10.filter(compound).length;
-ok(!outside.length && inside === 6, `only y10 has compound-inequality answers: ${inside} y10 questions, ${outside.length} in Year 9, the ability test, s2, s3, s4 and oc` + (outside.length ? " — " + outside.slice(0, 4).join("; ") : ""));
+ok(!outside.length && inside === 7, `only y10 has compound-inequality answers: ${inside} y10 questions, ${outside.length} in Year 9, the ability test, s2, s3, s4 and oc` + (outside.length ? " — " + outside.slice(0, 4).join("; ") : ""));
 
 // ---- 4. deliberate faults, each run on a changed copy of the page
 const fault = (from, to, what) => { if (CODE.split(from).length !== 2) { ok(false, `deliberate fault setup: ${what} (the text to change is not found once)`); return; }

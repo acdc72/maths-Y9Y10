@@ -86,6 +86,7 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
 - Venn set names (PR #47): a set-name label that contains a descender letter (g, j, p, q, y) sits 4 units higher than one that
   does not, so the circle's top never runs through it ("Sport"); every Venn figure whose names have no descender is drawn as before
   (tests/y9-additions.test.js).
+- Exponential and log curves (Year 10 PR 4, docs/diagram-audit.md 5.15): `curves: [{fn: "exp", a, k}]` (y = k·a^x, a > 1, k > 0, k optional = 1) and `{fn: "log", a, h}` (y = log_a(x − h), a > 1, h optional = 0) on the grid figure; never labelled (the equation or its constant is the answer); only on a "Use the graph" read grid; bad input draws no curve; the parabola and line code is untouched (tests/y10-curves.test.js).
 - Solids (Year 10 PR 3, docs/diagram-audit.md 5.12): `kind: "pyramid"` (w, d, h; apex above the base centre; height clamped to 1.2 times the base, then "Not to scale"; options `edge`, `faceang`) and the box and cube options `diag`, `base`, `ang`; no other solid is redrawn (tests/y10-figures.test.js).
 - Table figures (chore/table-fit-fonts): every table figure fits its figure box on a 320 px card with 4 px to spare,
   light and dark, in the page's font and in DejaVu Sans (tests/table_fit_ui.py). A table too wide for that gets
