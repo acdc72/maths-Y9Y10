@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-24 — Year 10 unit 18 (Statistics) and box plots and scatter plots (PR 6 of 8) — branch `feature/y10-statistics` (Unreleased)
+## 2026-12-24 — Year 10 unit 18 (Statistics) and box plots and scatter plots (PR 6 of 8) — branch `feature/y10-statistics` — released 2026-12-24 (PR #53)
 
 - **One unit added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 18 "Statistics", 33 questions (A10 B10 C7 D6) and 4 cards, owner-approved on 2026-12-23. Year 10 now has 16 units
   (15 review units and the Extension unit 108), 432 questions and 58 cards; the older units are byte for byte unchanged. Home order with the Extension switch off: 1-9, 11, 12, 14-16, 18. Every answer was computed with sympy from the
