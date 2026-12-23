@@ -3,6 +3,20 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-24 — Year 10 unit 18 (Statistics) and box plots and scatter plots (PR 6 of 8) — branch `feature/y10-statistics` — released 2026-12-24 (PR #53)
+
+- **One unit added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 18 "Statistics", 33 questions (A10 B10 C7 D6) and 4 cards, owner-approved on 2026-12-23. Year 10 now has 16 units
+  (15 review units and the Extension unit 108), 432 questions and 58 cards; the older units are byte for byte unchanged. Home order with the Extension switch off: 1-9, 11, 12, 14-16, 18. Every answer was computed with sympy from the
+  data in the question or its figure (quartiles by the ICE-EM method, population standard deviation, the 1.5 × IQR rule, correlation for the multiple-choice question, a regression-free line through two points); all 33 equal the draft's. Y10 content version `0f36b97913`.
+- **Figure engine (`index.html`: figLine, the new figBox, f2ok and FIG2B only):** `t: "box"` (1 to 3 box plots on one number axis, optional outlier dots and names) and `t: "scatter"` (the line figure's axes and grid with unjoined points
+  and an optional straight line of best fit). 6 questions use them (4, 5, 13, 26 and 9, 23). Every other figure (558) is drawn byte for byte as before, with the same alt text. One fix to the supplied code: the box plot's grid lines now stop 4 units
+  below the top of the plot so no mark is outside the viewBox. docs/figures-2b.md i and j.
+- **Owner decisions:** (1) box plots and scatter plots are added to the data figures; (2) the 1.5 × IQR outlier rule is kept (questions 14, 15 and 31, tag Advanced); (3) the standard deviation is the population one, to 1 decimal place.
+- **Known limits:** the student does not draw plots or lines of best fit; some calculators and spreadsheets use another quartile method and can give a different answer.
+- **Tests:** new `tests/y10-statfigs.test.js` (37 checks, 6 deliberate faults); `y10-bank.test.js` (counts: 16 units, 432 questions, 58 cards, 6 word and 27 multiple-choice questions, 405 typed; new PR 6 figure and word checks and a unit 18 fault),
+  `y10-extension.test.js` (15 units off, 16 on), `y10_ui.py`, `sympy_y10_bank.py` (the new kinds, 4 PR 6 card checks, 9 more deliberate faults) and `run-all.py` updated. Test results: see the PR.
+- **Docs:** README.md, tests/README.md, docs/claude-rules.md (Figures), docs/figures-2b.md, docs/courses-design.md 6.6, docs/y10-questions-review.md.
+
 ## 2026-12-23 — Year 10 units 11, 15 and 16 (circles and hyperbolas, probability, proportion) and hyperbolas and shaded regions on the grid figure (PR 5 of 8) — branch `feature/y10-curves-chance` (released, PR #52)
 
 - **Three units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 11 "Circles, hyperbolas and simultaneous equations", id 15 "Probability" and id 16 "Direct and inverse proportion",

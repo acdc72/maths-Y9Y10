@@ -934,3 +934,15 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   4 questions with `kind: "word"` in the course (the older "maximum" and "yes" ones and 8 and 47), 11 figures (5 grids, a two-way table, 2 trees, 2 Venn diagrams, a line graph).
 - **Tests:** `y10-bank.test.js` (15 units, 399 IDs, 24 multiple-choice questions), `y10-extension.test.js` (14 units with the switch off, 15 on), `y10-curves.test.js`, `y10-regions.test.js` (new), `y10_ui.py`, `sympy_y10_bank.py` (the new kinds and 6 more deliberate faults).
 - **Known limits:** no ability test or mock test for Year 10 (PR 8); no sketching of graphs; a circle equation in another form (for example with all terms on one side) is marked wrong unless it is stored as an alt.
+
+### 6.6 PR 6 "y10-statistics" (branch `feature/y10-statistics`): unit 18
+
+- **This is PR 6 of 8.** One unit is added: id 18 "Statistics" (ICE-EM Ch 18), 33 questions (A10 B10 C7 D6) and 4 cards, owner-approved on 2026-12-23. Course total: 16 units (15 review units and the Extension unit 108), 432 questions, 58 cards.
+  Home order (switch off): 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 18. No new Extension unit. `pick` stays A5 B5 C3 D2. The new rows follow the PR 5 rows in `BANK_JSONL`; `content/y10.js` has the units in chapter order (18 before 108).
+- **Owner decisions.** (1) Box plots and scatter plots are added to the data figures (docs/figures-2b.md i and j). (2) The 1.5 × IQR outlier rule is kept (questions 14, 15 and 31, tag Advanced). (3) The standard deviation is the population one
+  (divide by n, the calculator's σ), to 1 decimal place; the sample value (divide by n − 1) is a "no" form.
+- **Content:** only `tests/sympy_y10_bank.py --write`. Quartiles use the ICE-EM method (the median is left out of both halves when the number of values is odd), computed by our own function, not a library one. 3 multiple-choice questions
+  (7 D, 9 B, 16 C), 2 questions with `kind: "word"` (22 Maths, 25 extrapolation), 11 figures (4 box plots, 2 scatter plots, a stem-and-leaf plot, 2 frequency tables, a dot plot, a line graph). Marking is unchanged (the forms
+  `Q1=`, `Q3=`, `IQR=`, `σ=`, `x=`, `y=`, units and "x=11, y=25" in either order are read by the existing marker).
+- **Tests:** `y10-bank.test.js` (16 units, 432 IDs, 27 multiple-choice questions), `y10-extension.test.js` (15 units with the switch off, 16 on), `y10-statfigs.test.js` (new), `y10_ui.py`, `sympy_y10_bank.py` (the new checks and 9 more deliberate faults).
+- **Known limits:** the student does not draw box plots or lines of best fit; some calculators and spreadsheets use another quartile method and can give a different answer from the ICE-EM one.
