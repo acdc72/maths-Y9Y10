@@ -230,6 +230,30 @@ fig: { t: "venn", need: "R", sets: ["A", "B", "C"],
 - **Accuracy.** The region values add to `total` exactly. With one "?", the rest add to `total` or less, so the "?"
   can be found. More than one "?" is an error.
 
+### i. `box`: box plot (Year 10 PR 6)
+
+```js
+fig: { t: "box", need: "R", from: 20, to: 100, step: 5, every: 2, title: "Mark",
+       plots: [ { l: "Class A", v: [40, 50, 60, 70, 85] },
+                { l: "Class B", v: [30, 45, 65, 80, 95], out: [] } ] }
+```
+
+- **Fields.** `from`, `to`, `step` (a light grid line at every step), `every` (a number at every `every`-th step), `title` under the axis. 1 to 3 `plots`: `v` = [minimum, Q1, median, Q3, maximum] in order, `l` an optional name above the plot,
+  `out` optional outliers (dots). Every value is on a grid line. Bad input (not 5 values, step 0, `to` not above `from`) draws nothing.
+- **Drawing.** One number axis; a box from Q1 to Q3 with a line at the median, whiskers to the minimum and maximum with end caps, dots for outliers. The grid lines stop at the top of the figure (inside the viewBox).
+- **Alt text.** The positions a sighted student reads (where each whisker ends, the box from and to, the line inside it, a separate dot); never the words "median", "quartile" or "range".
+
+### j. `scatter`: scatter plot (Year 10 PR 6)
+
+```js
+fig: { t: "scatter", need: "R", x: { from: 0, to: 10, step: 1, title: "Hours of study (x)" }, y: { from: 0, to: 100, step: 10, title: "Test mark (y)" },
+       pts: [[1, 50], [2, 40]], fit: [[0, 40], [10, 90]] }
+```
+
+- **Fields.** `x` and `y` as in the line figure; `pts` the points; `fit` optional, two points of a straight line of best fit. Every point and both ends of the line are on grid crossings. No `pts` or a step of 0 draws nothing.
+- **Drawing.** The line figure's axes, grid and dots, with no segments between the points; the line of best fit is one straight line. The alt text lists the points and, if there is a `fit`, its two ends; never an equation.
+- **Tests.** tests/y10-statfigs.test.js reads both types back from the drawn SVG; every other figure is byte for byte as on main.
+
 ## 3. Decisions the brief did not settle
 
 1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated

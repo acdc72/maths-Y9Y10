@@ -53,7 +53,9 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   script (`fig=`, and `idq=` for a rewording) and into index.html with
   `python tests/sympy_new_bank.py --write`; never hand-edit `EXTRA_QUESTIONS`.
 - Data and graph figures (docs/figures-2b.md): `dotplot`, `column`, `picture`, `sector`, `line`,
-  `tree`, `twoway`, `venn`. Every value sits on a tick, a grid line, a half symbol or a grid
+  `tree`, `twoway`, `venn`, and (Year 10 PR 6, docs/figures-2b.md i and j) `box` and `scatter`. A box plot has its five values and every outlier on grid lines, the
+  whiskers inside the 1.5 × IQR limits and an outlier drawn as a dot; a scatter plot has every point and both ends of an optional line of best fit on grid crossings and never joins the points;
+  their alt text gives positions only, never "median", "quartile", "range" or an equation (tests/y10-statfigs.test.js). Every value sits on a tick, a grid line, a half symbol or a grid
   crossing (column and picture axes from 0); sectors match their values; tables, trees and Venn
   diagrams add up (a "?" must be solvable); the answer is never printed in the figure (tick
   numbers aside). tests/figures-2b.test.js checks every such figure in every course.

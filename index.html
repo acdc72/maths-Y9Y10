@@ -360,7 +360,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'c8a619b7ac',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'0f36b97913',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -1957,23 +1957,36 @@ function figSector(f,R0){const R=R0||75,C=figCanvas(),cats=f.cats||[],vals=(f.va
   if(C.width()>300&&R>55)return figSector(f,R-5);
   return f2wrap(f,C,`Sector graph (pie chart) with ${cats.length} sectors, clockwise from the top, each sized by its value: ${cats.map((c,i)=>`${c} ${f2n(vals[i])}${f.pct?' ('+pc(vals[i])+')':''}`).join(', ')}.`,'sector');}
 
-// e. line graph (and distance-time graph): a grid line and a number at every step; points on grid crossings, joined by
+// e. line graph (and distance-time graph, and the scatter plot of Year 10 PR 6: `t: 'scatter'`, `pts`, optional `fit`, points not joined): a grid line and a number at every step; points on grid crossings, joined by
 // straight segments; a second series dashed with hollow dots, and then a key
-function figLine(f){const C=figCanvas(),xa=f.x,ya=f.y,nx=Math.round((xa.to-xa.from)/xa.step),ny=Math.round((ya.to-ya.from)/ya.step),sx=Math.max(20,Math.min(36,Math.floor(240/nx))),sy=Math.max(16,Math.min(24,Math.floor(180/ny)));
-  const X=v=>(v-xa.from)/xa.step*sx,Y=v=>-(v-ya.from)/ya.step*sy,gl=[],ser=f.series||[],xv=k=>+(xa.from+k*xa.step).toFixed(6),yv=k=>+(ya.from+k*ya.step).toFixed(6);
+function figLine(f){const sc=f.t==='scatter',C=figCanvas(),xa=f.x,ya=f.y,nx=Math.round((xa.to-xa.from)/xa.step),ny=Math.round((ya.to-ya.from)/ya.step),sx=Math.max(20,Math.min(36,Math.floor(240/nx))),sy=Math.max(16,Math.min(24,Math.floor(180/ny)));
+  const X=v=>(v-xa.from)/xa.step*sx,Y=v=>-(v-ya.from)/ya.step*sy,gl=[],ser=sc?[{pts:f.pts}]:f.series||[],xv=k=>+(xa.from+k*xa.step).toFixed(6),yv=k=>+(ya.from+k*ya.step).toFixed(6);
   const tw=Math.max(...Array.from({length:ny+1},(_,k)=>figTW(f2n(yv(k)),F2T)));
   C.line(gp(0,0),gp(nx*sx,0),'fax',` data-gy="${yv(0)}"`);C.line(gp(0,0),gp(0,-ny*sy),'fax',` data-gx="${xv(0)}"`);
   for(let k=0;k<=nx;k++){C.text(gp(k*sx,7),f2n(xv(k)),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});if(k)gl.push([gp(k*sx,0),gp(k*sx,-ny*sy),` data-gx="${xv(k)}"`]);}
   for(let k=0;k<=ny;k++){C.text(gp(-7,-k*sy),f2n(yv(k)),{cls:'ftk',anchor:'end',base:'central',fs:F2T});if(k)gl.push([gp(0,-k*sy),gp(nx*sx,-k*sy),` data-gy="${yv(k)}"`]);}
-  ser.forEach((s,si)=>{const ps=s.pts.map(p=>gp(X(p[0]),Y(p[1])));for(let i=1;i<ps.length;i++)C.line(ps[i-1],ps[i],si?'fd':'fs',` data-ser="${si}"`);});
+  if(sc&&f.fit)C.line(gp(X(f.fit[0][0]),Y(f.fit[0][1])),gp(X(f.fit[1][0]),Y(f.fit[1][1])),'fs',' data-fit="1"');
+  if(!sc)ser.forEach((s,si)=>{const ps=s.pts.map(p=>gp(X(p[0]),Y(p[1])));for(let i=1;i<ps.length;i++)C.line(ps[i-1],ps[i],si?'fd':'fs',` data-ser="${si}"`);});
   ser.forEach((s,si)=>s.pts.forEach(p=>C.circle(gp(X(p[0]),Y(p[1])),si?4:3.5,si?'fmid':'fpt',` data-ser="${si}" data-x="${p[0]}" data-y="${p[1]}"`)));
   let yb=7+F2T+4;if(xa.title){C.text(gp(nx*sx/2,yb),xa.title,{cls:'fl',anchor:'middle',base:'hanging',fs:F2L});yb+=F2L+8;}
   if(ya.title)C.text(gp(-tw-7,-ny*sy-14),ya.title,{cls:'fl',anchor:'start',base:'auto',fs:F2L});
   if(ser.length>1){let x=0;const ky=yb+8;ser.forEach((s,si)=>{C.line(gp(x,ky),gp(x+26,ky),si?'fd':'fs');C.text(gp(x+32,ky),s.l||('Series '+(si+1)),{cls:'fl',anchor:'start',base:'central',fs:F2L});x+=32+figTW(s.l||'Series 1',F2L)+22;});}
   f2grid(C,gl);
   const pl=s=>s.pts.map(p=>`(${f2n(p[0])}, ${f2n(p[1])})`).join(', ');
-  return f2wrap(f,C,`Line graph. Horizontal axis${xa.title?' '+xa.title:''} from ${f2n(xa.from)} to ${f2n(xa.to)} in steps of ${f2n(xa.step)}; vertical axis${ya.title?' '+ya.title:''} from ${f2n(ya.from)} to ${f2n(ya.to)} in steps of ${f2n(ya.step)}; grid lines at every step. `+
-    (ser.length>1?ser.map((s,si)=>`${s.l||'Series '+(si+1)} (${si?'dashed':'solid'} line): ${pl(s)}`).join('. '):`Points joined by straight lines: ${ser[0]?pl(ser[0]):''}`)+'.','line');}
+  return f2wrap(f,C,`${sc?'Scatter plot':'Line graph'}. Horizontal axis${xa.title?' '+xa.title:''} from ${f2n(xa.from)} to ${f2n(xa.to)} in steps of ${f2n(xa.step)}; vertical axis${ya.title?' '+ya.title:''} from ${f2n(ya.from)} to ${f2n(ya.to)} in steps of ${f2n(ya.step)}; grid lines at every step. `+
+    (ser.length>1?ser.map((s,si)=>`${s.l||'Series '+(si+1)} (${si?'dashed':'solid'} line): ${pl(s)}`).join('. '):`${sc?'Points':'Points joined by straight lines'}: ${ser[0]?pl(ser[0]):''}`)+(sc&&f.fit?`. A straight line of best fit goes from ${pl({pts:[f.fit[0]]})} to ${pl({pts:[f.fit[1]]})}`:'')+'.',sc?'scatter':'line');}
+
+// box plot: 1 to 3 plots above one number axis; a light grid line at every step, a number at every "every"-th step; v = [min, Q1, median, Q3, max], out = outliers (dots)
+function figBox(f){const C=figCanvas(),st=f.step,ev=f.every||1,n=Math.round((f.to-f.from)/st),sp=Math.min(26,260/n),X=v=>(v-f.from)/st*sp,W=n*sp,P=f.plots,named=P.some(p=>p.l),RH=named?58:44,B=12,H=P.length*RH,gl=[];
+  C.line(gp(0,0),gp(W,0),'fax');
+  for(let k=0;k<=n;k++){const v=+(f.from+k*st).toFixed(6),big=k%ev===0;C.line(gp(k*sp,0),gp(k*sp,big?6:4),'fax',` data-tv="${v}"`);if(big)C.text(gp(k*sp,10),f2n(v),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});gl.push([gp(k*sp,0),gp(k*sp,-H+4),` data-gx="${v}"`]);}
+  P.forEach((p,i)=>{const y=-H+i*RH+(named?40:RH/2),[a,q1,m,q3,b]=p.v.map(X),d=` data-box="${i}"`;if(p.l)C.text(gp(0,y-B-13),p.l,{cls:'fl',anchor:'start',base:'central',fs:F2L,role:'box'+i});
+    C.poly([gp(q1,y-B),gp(q3,y-B),gp(q3,y+B),gp(q1,y+B)],'fs',d+` data-q1="${p.v[1]}" data-q3="${p.v[3]}"`);C.line(gp(m,y-B),gp(m,y+B),'fs',d+` data-med="${p.v[2]}"`);
+    C.line(gp(a,y),gp(q1,y),'fs',d);C.line(gp(q3,y),gp(b,y),'fs',d);C.line(gp(a,y-6),gp(a,y+6),'fs',d+` data-min="${p.v[0]}"`);C.line(gp(b,y-6),gp(b,y+6),'fs',d+` data-max="${p.v[4]}"`);
+    (p.out||[]).forEach(o=>C.circle(gp(X(o),y),4,'fpt',` data-out="${o}"`));});
+  if(f.title)C.text(gp(W/2,10+F2T+9),f.title,{cls:'fl',anchor:'middle',base:'hanging',fs:F2L});
+  f2grid(C,gl);
+  return f2wrap(f,C,`Box plot${P.length>1?'s':''}${f.title?' of '+f.title:''}, on a number line from ${f2n(f.from)} to ${f2n(f.to)} with a grid line every ${f2n(st)}. ${P.map(p=>`${p.l?p.l+': ':''}${p.l?'l':'L'}eft whisker ends at ${f2n(p.v[0])}, box from ${f2n(p.v[1])} to ${f2n(p.v[3])} with a line inside it at ${f2n(p.v[2])}, right whisker ends at ${f2n(p.v[4])}${(p.out||[]).length?', and a separate dot at '+f2list(p.out.map(f2n)):''}`).join('. ')}.`,'box');}
 
 // f. tree diagram: left to right; each branch from one outcome to the next, its label beside it (above the top branch,
 // below the bottom one, above a middle one); the whole outcome at each end
@@ -2536,10 +2549,10 @@ function f2symOk(f){const n=f2polyPts(f).length,P=t=>{const m=/^([vm])(\d+)$/.ex
 
 // the fields each type needs (without them, nothing is drawn)
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals)&&(f.vals2==null&&f.names==null||A(f.vals2)&&f.vals2.length===f.vals.length&&Array.isArray(f.names)&&f.names.length===2&&f.names.every(x=>x!=null&&String(x)!=='')),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
-  line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
+  box:()=>N(f.from)&&N(f.to)&&f.step>0&&f.to>f.from&&A(f.plots)&&f.plots.every(p=>A(p.v)&&p.v.length===5&&p.v.every(N)),scatter:()=>f.x&&f.y&&f.x.step>0&&f.y.step>0&&A(f.pts),line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
   numberline:()=>isFinite(f2num(f.from))&&isFinite(f2num(f.to))&&f2num(f.step)>0&&f2num(f.to)>f2num(f.from),clock:()=>N(f.h),fraction:()=>A(f.models)||!!f.model,circle:()=>true,
   polygon:()=>(f.regular>=3||(A(f.pts)&&f.pts.length>=3))&&(f.sym==null||f2symOk(f)),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f),ruler:()=>f2ruOk(f),jug:()=>f2jgOk(f),dial:()=>f2dlOk(f),timeline:()=>f2tlOk(f)}[f.t]();};
-const FIG2B={dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
+const FIG2B={box:figBox,scatter:figLine,dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
   numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares,ruler:figRuler,jug:figJug,dial:figDial,timeline:figTimeline};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
 // FIG_WIDE: labels may be drawn in a wide fallback font (a phone's or tablet's system font), so the canvas places and

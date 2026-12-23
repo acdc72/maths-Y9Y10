@@ -37,20 +37,21 @@ SUPS = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')
 UNITS_TITLES = {1: 'Consumer arithmetic', 2: 'Review of surds', 3: 'Algebra review', 4: 'Lines and linear equations',
                 5: 'Quadratic equations', 6: 'Surface area and volume', 7: 'The parabola', 8: 'Review of congruence and similarity',
                 9: 'Indices, exponentials and logarithms 1', 11: 'Circles, hyperbolas and simultaneous equations', 12: 'Further trigonometry',
-                14: 'Indices, exponentials and logarithms 2', 15: 'Probability', 16: 'Direct and inverse proportion',
+                14: 'Indices, exponentials and logarithms 2', 15: 'Probability', 16: 'Direct and inverse proportion', 18: 'Statistics',
                 108: 'Extension: Congruence and similarity proofs'}   # unit id = ICE-EM Year 10 chapter number (108: owner decision)
-UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108]   # the order of units in content/y10.js
-BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14, 11, 15, 16]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data, then PR 5 data)
+UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 18, 108]   # the order of units in content/y10.js
+BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14, 11, 15, 16, 18]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data, then PR 5 data, then PR 6 data)
 OLD_UNITS = (1, 2, 3, 4, 5, 7)
 EXT_UNITS = (108,)
 UNIT_NUMS = {u: 'Unit %d' % u for u in UNIT_ORDER}; UNIT_NUMS[108] = 'Unit 8 Ext'
-CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 11: 4, 12: 4, 14: 4, 15: 4, 16: 4, 108: 3}
+CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 11: 4, 12: 4, 14: 4, 15: 4, 16: 4, 18: 4, 108: 3}
 LEVEL_COUNTS = {'A': 5, 'B': 5, 'C': 4, 'D': 3}   # units 1-4, 8 and 108
-LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 11, 12, 14, 15 and 16
-def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 11, 12, 14, 15, 16) else LEVEL_COUNTS
+LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18
+def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 11, 12, 14, 15, 16, 18) else LEVEL_COUNTS
 MC_KEYS = {'A': 4, 'B': 4, 'C': 5, 'D': 4}   # the key counts of the 17 multiple-choice questions of unit 108
 PR4_UNITS = (9, 14)   # PR 4 (y10-exp-log): 66 questions (33 + 33), 8 cards; unit 14 has 2 multiple-choice questions (keys C and D), and 4 graph figures are in these units
 PR5_UNITS = (11, 15, 16)   # PR 5 (y10-curves-chance): 99 questions (33 + 33 + 33), 12 cards; 5 multiple-choice questions (10 C, 20 A, 27 B in unit 11, 43 D in unit 15, 71 B in unit 16), 11 figures, 2 word questions (8 and 47)
+PR6_UNITS = (18,)   # PR 6 (y10-statistics): 33 questions, 4 cards; 3 multiple-choice questions (7 D, 9 B, 16 C), 11 figures (4 box plots, 2 scatter plots), 2 word questions (22 and 25)
 LEVEL_NAMES = {'A': 'Section A — Direct Practice', 'B': 'Section B — Multi-step', 'C': 'Section C — Word Problems',
                'D': 'Section D — Challenge (HSC)'}  # = COURSES[0].levelNames (checked against index.html below)
 
@@ -454,6 +455,39 @@ BANK_JSONL = r'''
 {"id":"y10-1nq1x26","unit":16,"s":"D","tag":"Advanced","q":"y is directly proportional to the square of x, and x is inversely proportional to z. y = 8 when z = 3. Find y when z = 2.","a":"18","alts":["y=18"],"h":"x ∝ 1/z, so x² ∝ 1/z² and y = k/z². k = 8 × 9 = 72. When z = 2, y = 72/4 = 18.","ok":[],"no":["12","32/9","16/3"]}
 {"id":"y10-1iz7baq","unit":16,"s":"D","tag":"Advanced","q":"The height of a cylinder with a fixed volume is inversely proportional to the square of its radius. The radius increases by 25%. Find the percentage decrease in the height.","a":"36","alts":["36%"],"h":"The radius is multiplied by 1.25, so the height is multiplied by 1 ÷ 1.25² = 0.64. This is a decrease of 36%.","ok":[],"no":["64","25","50"]}
 {"id":"y10-0qenymk","unit":16,"s":"D","tag":"Advanced","q":"The value of a diamond is directly proportional to the square of its mass. A diamond worth $6400 is cut into two pieces with masses in the ratio 3 : 5. Find the total loss in value.","a":"3000","alts":["$3000","$3 000"],"h":"The pieces have 3/8 and 5/8 of the mass, so they are worth 9/64 and 25/64 of $6400. That is $900 + $2500 = $3400. The loss is 6400 − 3400 = $3000.","ok":["$3,000"],"no":["3400","0","1600"]}
+{"id":"y10-0h4neyv","unit":18,"s":"A","tag":"Core","q":"Find the lower quartile of 3, 5, 8, 9, 12, 14, 20.","a":"5","alts":["Q1=5"],"h":"The median is 9. Leave it out. The lower half is 3, 5, 8, and its middle value is 5.","ok":[],"no":["4","8","9","6.5"]}
+{"id":"y10-0zopb2c","unit":18,"s":"A","tag":"Core","q":"Find the upper quartile of 4, 7, 9, 10, 13, 15, 19, 24.","a":"17","alts":["Q3=17"],"h":"There are 8 values, so the upper half is 13, 15, 19, 24. Its median is (15 + 19) ÷ 2 = 17.","ok":[],"no":["15","19","11.5","8"]}
+{"id":"y10-1vigkgk","unit":18,"s":"A","tag":"Core","q":"The lower quartile of a data set is 17.5 and the upper quartile is 31. Find the interquartile range.","a":"13.5","alts":["IQR=13.5","27/2"],"h":"IQR = upper quartile − lower quartile = 31 − 17.5 = 13.5.","ok":[],"no":["48.5","24.25","−13.5","14.5"]}
+{"id":"y10-11g7v3r","unit":18,"s":"A","tag":"Core","q":"The box plot shows the ages of the members of a club. Find the median age.","a":"35","alts":["35 years"],"h":"The line inside the box shows the median. It is at 35.","fig":{"t":"box","need":"R","from":0,"to":80,"step":5,"every":2,"title":"Age (years)","plots":[{"v":[10,20,35,50,75]}]},"ok":[],"no":["40","20","50","42.5"]}
+{"id":"y10-0jcxx6b","unit":18,"s":"A","tag":"Core","q":"The box plot shows the marks of a class in a test. The dot is an outlier. Find the range of the marks.","a":"65","alts":["65 marks"],"h":"The range uses every mark, so the outlier counts. The lowest mark is 25 and the highest is 90. Range = 90 − 25 = 65.","fig":{"t":"box","need":"R","from":20,"to":100,"step":5,"every":2,"title":"Mark","plots":[{"v":[45,60,70,80,90],"out":[25]}]},"ok":[],"no":["45","20","90","35"]}
+{"id":"y10-0w1ltjt","unit":18,"s":"A","tag":"Core","q":"About what percentage of the values in a large data set are inside the box of its box plot?","a":"50","alts":["50%"],"h":"The box goes from the lower quartile to the upper quartile. It holds the middle half of the data, which is 50%.","ok":[],"no":["25","75","100"]}
+{"id":"y10-1buuk61","unit":18,"s":"A","tag":"Core","q":"All four data sets have a mean of 6. Which data set has the largest standard deviation?","a":"D","alts":[],"h":"The standard deviation is large when the values are far from the mean. The values 1, 2, 10 and 11 are the furthest from 6. So the answer is D: 1, 2, 10, 11.","mc":["6, 6, 6, 6","5, 6, 6, 7","4, 5, 7, 8","1, 2, 10, 11"],"ok":[],"no":[]}
+{"id":"y10-0wumau6","unit":18,"s":"A","tag":"Core","q":"Find the standard deviation of 5, 7, 7, 9, 12. Use σ on your calculator and give your answer correct to 1 decimal place.","a":"2.4","alts":["σ=2.4"],"h":"The mean is 8. The squares of the differences from the mean are 9, 1, 1, 1 and 16. Their mean is 28 ÷ 5 = 5.6. σ = √5.6 = 2.4 to 1 decimal place.","ok":[],"no":["2.6","2.37","5.6","2"]}
+{"id":"y10-139fzna","unit":18,"s":"A","tag":"Core","q":"The scatter plot shows the temperature and the number of hot drinks sold on 10 days. Which words describe the relationship between them?","a":"B","alts":[],"h":"The points go down from left to right, so the relationship is negative: on warmer days, fewer hot drinks are sold. The points are close to a straight line, so it is strong. So the answer is B: strong and negative.","mc":["strong and positive","strong and negative","weak and positive","no relationship"],"fig":{"t":"scatter","need":"R","x":{"from":10,"to":30,"step":2,"title":"Temperature (°C)"},"y":{"from":0,"to":80,"step":10,"title":"Hot drinks sold"},"pts":[[10,70],[12,70],[14,60],[16,60],[18,50],[20,40],[22,40],[24,30],[26,20],[28,20]]},"ok":[],"no":[]}
+{"id":"y10-0jhc1pe","unit":18,"s":"A","tag":"Core","q":"The line of best fit for a scatter plot is y = 3x + 12. Use it to predict y when x = 8.","a":"36","alts":["y=36"],"h":"Replace x with 8: y = 3 × 8 + 12 = 24 + 12 = 36.","ok":[],"no":["23","60","50"]}
+{"id":"y10-0ixdgtl","unit":18,"s":"B","tag":"Core","q":"The stem-and-leaf plot shows 13 values. Find the interquartile range.","a":"15.5","alts":["IQR=15.5"],"h":"The median is the 7th value, 35. Leave it out. The lower half has 6 values, so Q1 = (26 + 29) ÷ 2 = 27.5. The upper half gives Q3 = (42 + 44) ÷ 2 = 43. IQR = 43 − 27.5 = 15.5.","fig":{"t":"stemleaf","need":"R","rows":[["2","1 4 6 9"],["3","0 3 5 5 8"],["4","2 4 7"],["5","1"]],"key":"2 | 1 = 21"},"ok":[],"no":["30","13","35","16"]}
+{"id":"y10-0uwhxql","unit":18,"s":"B","tag":"Core","q":"The table shows the number of goals a team scored in each of 20 games. Find the interquartile range.","a":"2","alts":["2 goals","IQR=2"],"h":"There are 20 values in order. Q1 is halfway between the 5th and 6th values: both are 1. Q3 is halfway between the 15th and 16th values: both are 3. IQR = 3 − 1 = 2.","fig":{"t":"freqtable","need":"R","head":["Goals","Number of games"],"rows":[[0,3],[1,5],[2,6],[3,4],[4,2]]},"ok":[],"no":["4","3","1","2.5"]}
+{"id":"y10-1ewq146","unit":18,"s":"B","tag":"Core","q":"The box plots show the test marks of two classes. How much greater is the interquartile range of Class B than the interquartile range of Class A?","a":"15","alts":["15 marks"],"h":"The length of the box is the IQR. Class A: 70 − 50 = 20. Class B: 80 − 45 = 35. The difference is 35 − 20 = 15.","fig":{"t":"box","need":"R","from":20,"to":100,"step":5,"every":2,"title":"Mark","plots":[{"l":"Class A","v":[40,50,60,70,85]},{"l":"Class B","v":[30,45,65,80,95]}]},"ok":[],"no":["5","20","35","10"]}
+{"id":"y10-0rehrq4","unit":18,"s":"B","tag":"Advanced","q":"An outlier is a value more than 1.5 × IQR above the upper quartile or below the lower quartile. The lower quartile is 20 and the upper quartile is 32. A value is an outlier if it is greater than what number?","a":"50","alts":[],"h":"IQR = 32 − 20 = 12, and 1.5 × 12 = 18. The upper limit is 32 + 18 = 50.","ok":[],"no":["44","18","38","2"]}
+{"id":"y10-1d0lraz","unit":18,"s":"B","tag":"Advanced","q":"Use the 1.5 × IQR rule. How many outliers are in the data set 2, 14, 15, 17, 18, 20, 21, 30?","a":"2","alts":[],"h":"Q1 = (14 + 15) ÷ 2 = 14.5 and Q3 = (20 + 21) ÷ 2 = 20.5, so IQR = 6 and 1.5 × 6 = 9. The limits are 14.5 − 9 = 5.5 and 20.5 + 9 = 29.5. The outliers are 2 and 30.","ok":[],"no":["1","0","3"]}
+{"id":"y10-0ap4oom","unit":18,"s":"B","tag":"Core","q":"The dot plot shows the marks of a group of students in a quiz. Which words describe the shape of the data?","a":"C","alts":[],"h":"Most marks are high, and the long tail is on the left. A tail on the left means that the data is negatively skewed. So the answer is C: negatively skewed.","mc":["symmetric","positively skewed","negatively skewed","evenly spread"],"fig":{"t":"dotplot","need":"R","from":1,"to":8,"step":1,"counts":{"2":1,"4":1,"5":2,"6":3,"7":6,"8":5},"title":"Quiz mark"},"ok":[],"no":[]}
+{"id":"y10-13fwc0h","unit":18,"s":"B","tag":"Core","q":"The table shows the ratings that 10 people gave a film. Find the standard deviation of the ratings. Use σ on your calculator and give your answer correct to 1 decimal place.","a":"1.6","alts":["σ=1.6"],"h":"The mean is 30 ÷ 10 = 3. The sum of frequency × (rating − 3)² is 12 + 1 + 0 + 1 + 12 = 26. σ = √(26 ÷ 10) = √2.6 = 1.6 to 1 decimal place.","fig":{"t":"freqtable","need":"R","head":["Rating","Number of people"],"rows":[[1,3],[2,1],[3,2],[4,1],[5,3]]},"ok":[],"no":["1.7","2.6","3","1.61","1.4"]}
+{"id":"y10-0kx6483","unit":18,"s":"B","tag":"Core","q":"A data set has a mean of 20 and a standard deviation of 4. The number 6 is added to every value. Find the new standard deviation.","a":"4","alts":["σ=4"],"h":"Every value moves up by 6, and so does the mean. The distances from the mean do not change, so the standard deviation is still 4.","ok":[],"no":["10","26","24"]}
+{"id":"y10-035kfkm","unit":18,"s":"B","tag":"Core","q":"The mean of a data set is 64 and the standard deviation is 7.5. What is the largest value that is within two standard deviations of the mean?","a":"79","alts":[],"h":"Go up two standard deviations from the mean: 64 + 2 × 7.5 = 64 + 15 = 79.","ok":[],"no":["71.5","49","66","86.5"]}
+{"id":"y10-068oo3l","unit":18,"s":"B","tag":"Core","q":"A test has a mean of 62 and a standard deviation of 8. A student scored 74. How many standard deviations above the mean is this score?","a":"1.5","alts":["3/2"],"h":"The score is 74 − 62 = 12 above the mean. 12 ÷ 8 = 1.5.","ok":[],"no":["12","9.25","0.67","4"]}
+{"id":"y10-0m113gb","unit":18,"s":"C","tag":"Core","q":"The graph shows the sales of a shop for 8 quarters. Quarters 1 to 4 are in Year 1, and quarters 5 to 8 are in Year 2. Find the percentage increase from the first quarter of Year 1 to the first quarter of Year 2.","a":"25","alts":["25%"],"h":"Compare quarter 1 with quarter 5. Sales go from $40 000 to $50 000. The increase is 10 ÷ 40 = 0.25, which is 25%.","fig":{"t":"line","need":"R","x":{"from":0,"to":8,"step":1,"title":"Quarter"},"y":{"from":0,"to":100,"step":10,"title":"Sales ($ thousands)"},"series":[{"pts":[[1,40],[2,60],[3,70],[4,50],[5,50],[6,70],[7,90],[8,60]]}]},"ok":[],"no":["10","20","50","125"]}
+{"id":"y10-1atwchk","unit":18,"s":"C","tag":"Core","q":"A student scored 71 in Maths and 80 in English. In Maths, the class mean was 62 and the standard deviation was 6. In English, the class mean was 72 and the standard deviation was 8. In which subject did the student do better, compared with the class?","a":"Maths","alts":[],"h":"Maths: (71 − 62) ÷ 6 = 1.5 standard deviations above the mean. English: (80 − 72) ÷ 8 = 1 standard deviation above the mean. The Maths result is better.","kind":"word","accept":["Mathematics","in Maths","Math"],"ok":["maths"],"no":["English"]}
+{"id":"y10-1gmbqfm","unit":18,"s":"C","tag":"Core","q":"The scatter plot shows the hours of study (x) and the test mark (y) of 9 students, with a line of best fit. Use two points on the line to write its equation.","a":"y=5x+40","alts":["5x+40"],"h":"The line passes through (0, 40) and (4, 60). The gradient is (60 − 40) ÷ (4 − 0) = 5. The y-intercept is 40. So y = 5x + 40.","fig":{"t":"scatter","need":"R","x":{"from":0,"to":10,"step":1,"title":"Hours of study (x)"},"y":{"from":0,"to":100,"step":10,"title":"Test mark (y)"},"pts":[[1,50],[2,40],[3,60],[4,60],[5,60],[6,80],[7,70],[8,80],[9,90]],"fit":[[0,40],[10,90]]},"ok":["y = 5x + 40","y=40+5x"],"no":["y=10x+40","y=40x+5","y=5x","y=5x+50"]}
+{"id":"y10-100qgrx","unit":18,"s":"C","tag":"Core","q":"A line of best fit passes through the points (4, 31) and (10, 49). Use the line to predict y when x = 8.","a":"43","alts":["y=43"],"h":"The gradient is (49 − 31) ÷ (10 − 4) = 3. y − 31 = 3(x − 4), so y = 3x + 19. When x = 8, y = 24 + 19 = 43.","ok":[],"no":["40","24","55","46"]}
+{"id":"y10-1mpbkw2","unit":18,"s":"C","tag":"Core","q":"A scatter plot shows the ages and heights of children from 5 to 12 years old. The line of best fit is used to predict the height of a person who is 16 years old. Is this interpolation or extrapolation?","a":"extrapolation","alts":[],"h":"16 is outside the ages in the data (5 to 12). A prediction outside the data is extrapolation. It is less reliable, because the trend may change.","kind":"word","accept":["extrapolating"],"ok":["Extrapolation"],"no":["interpolation"]}
+{"id":"y10-085b7ue","unit":18,"s":"C","tag":"Core","q":"The box plot shows the masses of 80 apples. About how many of the apples have a mass of more than 130 g?","a":"60","alts":["60 apples"],"h":"130 g is the lower quartile. About 75% of the apples are above it. 75% of 80 = 60.","fig":{"t":"box","need":"R","from":100,"to":200,"step":10,"every":2,"title":"Mass (g)","plots":[{"v":[110,130,150,160,190]}]},"ok":[],"no":["20","40","75","50"]}
+{"id":"y10-1cebu5k","unit":18,"s":"C","tag":"Core","q":"A data set is 3, 6, 7, 7, 8, 8, 9, 9, 10, 13. How many of these values are within one standard deviation of the mean?","a":"8","alts":["8 values"],"h":"The mean is 80 ÷ 10 = 8, and σ is about 2.5. One standard deviation from the mean goes from 5.5 to 10.5. All the values except 3 and 13 are in this interval, so there are 8.","ok":[],"no":["6","7","10","2.5"]}
+{"id":"y10-1u9org2","unit":18,"s":"D","tag":"Advanced","q":"The values 3, 8, x, 14, 18, 21, y, 30 are in order. The lower quartile is 9.5 and the interquartile range is 13.5. Find x and y.","a":"x=11, y=25","alts":["x=11 and y=25","y=25, x=11"],"h":"The lower half is 3, 8, x, 14, so (8 + x) ÷ 2 = 9.5 and x = 11. The upper quartile is 9.5 + 13.5 = 23. The upper half is 18, 21, y, 30, so (21 + y) ÷ 2 = 23 and y = 25.","ok":["x = 11, y = 25"],"no":["x=25, y=11","x=11, y=23","x=9.5, y=23"]}
+{"id":"y10-1cbh07a","unit":18,"s":"D","tag":"Advanced","q":"The values 4, 4, x, x have a standard deviation of 3, and x is greater than 4. Find x.","a":"10","alts":["x=10"],"h":"The mean is halfway between 4 and x. Every value is (x − 4) ÷ 2 from the mean, so σ = (x − 4) ÷ 2. This is 3, so x − 4 = 6 and x = 10.","ok":[],"no":["7","13","16"]}
+{"id":"y10-1o2uam2","unit":18,"s":"D","tag":"Advanced","q":"A teacher changes every mark in a test: each mark is multiplied by a, and then b is added. The mean changes from 56 to 65, and the standard deviation changes from 10 to 12. A student had 71 marks before the change. Find the new mark.","a":"83","alts":["83 marks"],"h":"71 is (71 − 56) ÷ 10 = 1.5 standard deviations above the old mean. The new mark is also 1.5 standard deviations above the new mean: 65 + 1.5 × 12 = 83.","ok":[],"no":["80","85.2","82","86"]}
+{"id":"y10-0pgvj7y","unit":18,"s":"D","tag":"Advanced","q":"The values 11, 14, 15, 17, 18, 20, 23, x are in order, and x is a whole number. Use the 1.5 × IQR rule. Find the smallest value of x that is an outlier.","a":"33","alts":["x=33"],"h":"Q1 = (14 + 15) ÷ 2 = 14.5 and Q3 = (20 + 23) ÷ 2 = 21.5. They do not depend on x. IQR = 7, and 21.5 + 1.5 × 7 = 32. An outlier must be greater than 32, so the smallest value is 33.","ok":[],"no":["32","24","34","31"]}
+{"id":"y10-1i1m5zp","unit":18,"s":"D","tag":"Advanced","q":"A data set has 8 values. The mean is 20 and the standard deviation is 3. The value 20 is added to the data set. Find the new standard deviation, correct to 1 decimal place.","a":"2.8","alts":["σ=2.8"],"h":"The sum of the squares of the differences is 8 × 3² = 72. The new value is equal to the mean, so the mean stays 20 and the sum stays 72. Now there are 9 values: σ = √(72 ÷ 9) = √8 = 2.8 to 1 decimal place.","ok":[],"no":["3","2.7","2.83","8"]}
+{"id":"y10-1x0mtgk","unit":18,"s":"D","tag":"Advanced","q":"A scatter plot shows hours of screen time each day (x) and test marks (y). The line of best fit passes through (2, 64) and (8, 46). A student with 5 hours of screen time scored 60. How many marks above the predicted mark is this?","a":"5","alts":["5 marks"],"h":"The gradient is (46 − 64) ÷ (8 − 2) = −3, so y = −3x + 70. When x = 5, the predicted mark is −15 + 70 = 55. The student is 60 − 55 = 5 marks above it.","ok":[],"no":["55","−5","25","3"]}
 '''
 
 CARDS_JSONL = r'''
@@ -511,6 +545,10 @@ CARDS_JSONL = r'''
 {"unit":16,"icon":"⚖️","title":"Inverse proportion","summary":"y ∝ 1/x means y = k/x, so xy is always k.","detail":"<p>When one goes up, the other goes down. If x is doubled, y is halved. y ∝ 1/x² means y = k/x², so x²y is always k.</p><div class=\"worked\">y ∝ 1/x, y = 14 when x = 3:\nk = 3 × 14 = 42\ny = 42/x</div><div class=\"tip\">Thinking that y goes down by the same amount each time. The product stays the same, not the difference.</div>"}
 {"unit":16,"icon":"🧩","title":"Several variables","summary":"If a ∝ b and a ∝ 1/c, then a = kb/c.","detail":"<p>Put every directly proportional part on the top and every inversely proportional part on the bottom. Use only one constant k.</p><div class=\"worked\">a = kb/c, a = 10 when b = 6, c = 3:\n10 = k × 6/3\nk = 5, so a = 5b/c</div><div class=\"tip\">Using a different k for each variable. One formula has one k.</div>"}
 {"unit":16,"icon":"📊","title":"Percentage change in proportion","summary":"Change the percentage to a multiplier, then use the power in the formula.","detail":"<p>An increase of 10% is × 1.1. A decrease of 10% is × 0.9. If y ∝ x², y is multiplied by the square. If y ∝ 1/x, divide by the multiplier.</p><div class=\"worked\">y ∝ x², x increases by 30%:\n1.3² = 1.69\ny increases by 69%</div><div class=\"tip\">Squaring the percentage. 30% does not become 900% or 60%.</div>"}
+{"unit":18,"icon":"📏","title":"Quartiles and the interquartile range","summary":"IQR = Q3 − Q1. It measures the spread of the middle 50% of the data.","detail":"<p>Put the values in order and find the median. If the number of values is odd, leave the median out. Q1 (the lower quartile) is the median of the lower half. Q3 (the upper quartile) is the median of the upper half.</p><div class=\"worked\">2, 4, 5, 9, 10, 11, 15, 18, 20:\nmiddle value: 10\nQ1 = (4 + 5) ÷ 2 = 4.5\nQ3 = (15 + 18) ÷ 2 = 16.5\nIQR = 16.5 − 4.5 = 12</div><div class=\"tip\">Forgetting to put the values in order first.</div>"}
+{"unit":18,"icon":"📦","title":"Box plots and outliers","summary":"A box plot shows the minimum, Q1, the median, Q3 and the maximum.","detail":"<p>Each of the 4 parts holds about 25% of the data. A value is an outlier if it is more than 1.5 × IQR below Q1 or above Q3. An outlier is drawn as a dot. A long tail on the right means positively skewed. A long tail on the left means negatively skewed.</p><div class=\"worked\">Q1 = 12, Q3 = 22:\nIQR = 10\n1.5 × 10 = 15\nupper limit = 22 + 15 = 37\nlower limit = 12 − 15 = −3</div><div class=\"tip\">Measuring 1.5 × IQR from the median. Measure it from Q1 and Q3, the ends of the box.</div>"}
+{"unit":18,"icon":"🎯","title":"Standard deviation","summary":"The standard deviation (σ) shows how far the values are from the mean.","detail":"<p>A small σ means that the values are close to the mean. On your calculator, use σ (divide by n), not s (divide by n − 1). To compare two results, find how many standard deviations each one is from its mean: (value − mean) ÷ σ.</p><div class=\"worked\">1, 3, 8:\nmean = 4\nsquares: 9, 1, 16\nσ = √(26 ÷ 3)\nσ = 2.9 (1 decimal place)</div><div class=\"tip\">Reading s instead of σ on the calculator. The answer is then too big.</div>"}
+{"unit":18,"icon":"📈","title":"Scatter plots and lines of best fit","summary":"A scatter plot shows if two quantities are related. A line of best fit shows the trend.","detail":"<p>If the points go up from left to right, the relationship is positive. If they go down, it is negative. It is strong if the points are close to a line. Use two points on the line to find its equation, then use the equation to predict. Interpolation is a prediction inside the range of the data. Extrapolation is outside the range, so it is less reliable.</p><div class=\"worked\">y = 4x + 7, data from x = 2 to x = 10:\nx = 6: y = 31 (interpolation)\nx = 15: y = 67 (extrapolation)</div><div class=\"tip\">Using two data points that are not on the line. Choose two points on the line itself.</div>"}
 '''
 
 
@@ -1056,9 +1094,148 @@ COMPUTE = [
     ('num', lambda: solve(Eq(k / 3 ** 2, 8), k)[0] / 2 ** 2),
     ('num', lambda: (1 - 1 / R('1.25') ** 2) * 100),
     ('num', lambda: R(6400) - R(6400) * (R(3, 8) ** 2 + R(5, 8) ** 2)),
+    # ---- unit 18 (PR 6 y10-statistics), every value computed from the data in the question (or in its figure)
+    ('num', lambda: st_quart([3, 5, 8, 9, 12, 14, 20])[0]),
+    ('num', lambda: st_quart([4, 7, 9, 10, 13, 15, 19, 24])[1]),
+    ('num', lambda: R('31') - R('17.5')),
+    ('num', lambda: st_med(st_fig('The box plot shows the ages')['plots'][0]['v'])),
+    ('num', lambda: _c18_5()),
+    ('num', lambda: R(2, 4) * 100),   # the box holds the 2 middle quarters of the 4 equal parts
+    ('mc', lambda: _c18_7()),
+    ('dp:1', lambda: st_sigma([5, 7, 7, 9, 12])),
+    ('mc', lambda: _c18_9()),
+    ('num', lambda: 3 * 8 + 12),
+    ('num', lambda: _c18_11()),
+    ('num', lambda: _c18_12()),
+    ('num', lambda: _c18_13()),
+    ('num', lambda: (lambda q_: q_[1] + R(3, 2) * (q_[1] - q_[0]))((R(20), R(32)))),
+    ('num', lambda: _c18_15()),
+    ('mc', lambda: _c18_16()),
+    ('dp:1', lambda: _c18_17()),
+    ('num', lambda: _c18_18()),
+    ('num', lambda: R(64) + 2 * R('7.5')),
+    ('num', lambda: R(74 - 62, 8)),
+    ('num', lambda: _c18_21()),
+    ('stw', lambda: 'Maths' if R(71 - 62, 6) > R(80 - 72, 8) else 'English'),
+    ('formula:y', lambda: _c18_23()),
+    ('num', lambda: R(31) + R(49 - 31, 10 - 4) * (8 - 4)),
+    ('stw', lambda: 'interpolation' if 5 <= 16 <= 12 else 'extrapolation'),
+    ('num', lambda: _c18_26()),
+    ('num', lambda: _c18_27()),
+    ('kv:xy', lambda: _c18_28()),
+    ('num', lambda: _c18_29()),
+    ('num', lambda: R(65) + R(71 - 56, 10) * 12),
+    ('num', lambda: _c18_31()),
+    ('dp:1', lambda: sqrt(R(8 * 3 ** 2, 8 + 1))),   # 8 values with a sum of squares 8 x 3^2; the new value is the mean, so the sum stays and n = 9
+    ('num', lambda: R(60) - (R(64) + R(46 - 64, 8 - 2) * (5 - 2))),
 ]
 
 # ---- PR 5 (y10-curves-chance): helpers of the independent computation
+# ---- PR 6 (y10-statistics): helpers of the independent computation (quartiles by the ICE-EM method, population standard deviation)
+def st_med(v):
+    v = sorted(R(str(z)) for z in v); n_ = len(v)
+    return v[n_ // 2] if n_ % 2 else (v[n_ // 2 - 1] + v[n_ // 2]) / 2
+
+def st_quart(v):
+    """(Q1, Q3): the values in order; for an odd number of values the median is left out of both halves; the medians of the halves."""
+    v = sorted(R(str(z)) for z in v); n_ = len(v)
+    return st_med(v[:n_ // 2]), st_med(v[(n_ + 1) // 2:])
+
+def st_sigma(v):
+    """The population standard deviation (divide by n), exact."""
+    v = [R(str(z)) for z in v]; n_ = len(v); m_ = sum(v) / n_
+    return sqrt(sum((z - m_) ** 2 for z in v) / n_)
+
+def st_fig(prefix):
+    """The figure of the unit 18 question that starts with `prefix`, read from BANK_JSONL (the data is read from the figure, not from the hint)."""
+    for l_ in BANK_JSONL.strip().split('\n'):
+        e_ = json.loads(l_)
+        if e_['unit'] == 18 and e_['q'].startswith(prefix): return e_['fig']
+    raise KeyError(prefix)
+
+def st_expand(rows_):
+    """A frequency table (value, frequency) as the list of values."""
+    return [z for v_, f_ in rows_ for z in [v_] * f_]
+
+def st_pearson(pts):
+    n_ = len(pts); mx_ = R(sum(p_[0] for p_ in pts), n_); my_ = R(sum(p_[1] for p_ in pts), n_)
+    sxy = sum((p_[0] - mx_) * (p_[1] - my_) for p_ in pts); sxx = sum((p_[0] - mx_) ** 2 for p_ in pts); syy = sum((p_[1] - my_) ** 2 for p_ in pts)
+    return sxy / sqrt(sxx * syy)
+
+def _c18_5():
+    p_ = st_fig('The box plot shows the marks')['plots'][0]; allv = list(p_['v']) + list(p_.get('out', [])); return R(max(allv) - min(allv))
+
+def _c18_7():
+    opts = [l_['mc'] for l_ in (json.loads(z) for z in BANK_JSONL.strip().split('\n')) if l_['unit'] == 18 and l_['q'].startswith('All four data sets')][0]
+    sets = [[int(z) for z in o_.split(',')] for o_ in opts]
+    assert all(R(sum(s_), len(s_)) == 6 for s_ in sets)   # every data set has a mean of 6
+    return opts[max(range(4), key=lambda i: st_sigma(sets[i]))]
+
+def _c18_9():
+    r_ = st_pearson([tuple(p_) for p_ in st_fig('The scatter plot shows the temperature')['pts']]); a_ = abs(Nf(r_, 30))
+    return ('strong' if a_ >= R(4, 5) else 'weak' if a_ >= R(3, 10) else 'none') + (' and ' + ('positive' if r_ > 0 else 'negative'))
+
+def _c18_11():
+    f_ = st_fig('The stem-and-leaf plot'); vals_ = [int(s_) * 10 + int(l_) for s_, ls_ in f_['rows'] for l_ in ls_.split()]
+    assert len(vals_) == 13
+    q_ = st_quart(vals_); return q_[1] - q_[0]
+
+def _c18_12():
+    q_ = st_quart(st_expand(st_fig('The table shows the number of goals')['rows'])); return q_[1] - q_[0]
+
+def _c18_13():
+    P_ = {p_['l']: p_['v'] for p_ in st_fig('The box plots show')['plots']}
+    return (P_['Class B'][3] - P_['Class B'][1]) - (P_['Class A'][3] - P_['Class A'][1])
+
+def _c18_15():
+    d_ = [2, 14, 15, 17, 18, 20, 21, 30]; q1, q3 = st_quart(d_); i_ = q3 - q1
+    return sum(1 for z in d_ if z < q1 - R(3, 2) * i_ or z > q3 + R(3, 2) * i_)
+
+def _c18_16():
+    c_ = {int(k_): v_ for k_, v_ in st_fig('The dot plot shows')['counts'].items()}; d_ = st_expand(sorted(c_.items()))
+    m_ = R(sum(d_), len(d_)); md_ = st_med(d_)
+    return 'negatively skewed' if m_ < md_ else 'positively skewed' if m_ > md_ else 'symmetric'   # the mean is pulled towards the long tail
+
+def _c18_17():
+    return st_sigma(st_expand(st_fig('The table shows the ratings')['rows']))
+
+def _c18_18():
+    base = [16, 24]; assert R(sum(base), 2) == 20 and st_sigma(base) == 4   # a data set with mean 20 and standard deviation 4
+    return st_sigma([z + 6 for z in base])
+
+def _c18_21():
+    P_ = {p_[0]: p_[1] for p_ in st_fig('The graph shows the sales')['series'][0]['pts']}; return R(P_[5] - P_[1], P_[1]) * 100
+
+def _c18_23():
+    f_ = st_fig('The scatter plot shows the hours of study')['fit']; m_ = R(f_[1][1] - f_[0][1], f_[1][0] - f_[0][0]); return m_ * x + (f_[0][1] - m_ * f_[0][0])
+
+def _c18_26():
+    v_ = st_fig('The box plot shows the masses')['plots'][0]['v']; return R(4 - v_.index(130), 4) * 80   # 130 g is a quartile value of the plot; the share above it, of 80 apples
+
+def _c18_27():
+    d_ = [3, 6, 7, 7, 8, 8, 9, 9, 10, 13]; m_ = R(sum(d_), len(d_)); s_ = st_sigma(d_)
+    return sum(1 for z in d_ if abs(z - m_) <= s_)
+
+def _c18_28():
+    x_, y_ = symbols('x_ y_'); q1_ = R('9.5'); iqr_ = R('13.5')
+    ax = solve(Eq((8 + x_) / 2, q1_), x_)[0]; ay = solve(Eq((21 + y_) / 2, q1_ + iqr_), y_)[0]
+    assert sorted([3, 8, ax, 14, 18, 21, ay, 30]) == [3, 8, ax, 14, 18, 21, ay, 30]   # the values are in order
+    return (ax, ay)
+
+def _c18_29():
+    x_ = Symbol('x_', positive=True); d_ = [4, 4, x_, x_]; m_ = sum(d_) / 4
+    return [s_ for s_ in solve(Eq(sum((z - m_) ** 2 for z in d_) / 4, 9), x_) if s_ > 4][0]
+
+def _c18_31():
+    d_ = [11, 14, 15, 17, 18, 20, 23]; x_ = 23   # x is the greatest value, so it is not in either half: Q1 and Q3 do not depend on it
+    q1, q3 = st_quart(d_ + [x_]); assert (q1, q3) == st_quart(d_ + [x_ + 40])
+    while not x_ > q3 + R(3, 2) * (q3 - q1): x_ += 1
+    return R(x_)
+
+def stw_forms(w):
+    """The words accepted for a word answer (unit 18): the word, and its other forms."""
+    return {'maths': {'maths', 'mathematics', 'in maths', 'math'}, 'extrapolation': {'extrapolation', 'extrapolating'}, 'interpolation': {'interpolation', 'interpolating'}, 'english': {'english', 'in english'}}[w.lower()]
+
 def circ(e):
     """(h, k, r^2) of the circle e = 0 (x^2 + y^2 + Dx + Ey + F = 0): the centre (-D/2, -E/2) and r^2 = h^2 + k^2 - F."""
     e = expand(e); assert e.coeff(x, 2) == 1 and e.coeff(y, 2) == 1
@@ -1226,7 +1403,7 @@ def clean(s):
 def num_back(s):
     t = clean(s).replace(' ', '').replace('$', '')
     t = re.sub(r'(?<=\d),(?=\d{3}(\D|$))', '', t)   # 3,000 (PR 5)
-    t = re.sub(r'^[A-Za-zΔθ]{1,2}=', '', t)
+    t = re.sub(r'^(?:IQR|Q[13]|[A-Za-zΔθσ]{1,2})=', '', t)   # Q1=, Q3=, IQR=, σ= (PR 6)
     t = re.sub(r'(km/h|m/s²|m/s)$', '', t).replace('\u00b0', '')
     t = re.sub(r'\^[23]$', '', t)   # 16 m^2 (PR 5)
     t = re.sub(r'[a-zA-Z²³]+$', '', t).rstrip('%')
@@ -1279,7 +1456,7 @@ def pi_back(s):
 
 def dp_text(s, deg):
     """(value, decimal places written) of a rounded number or angle: units and 'x =' stripped; None if it is not a plain number."""
-    t = clean(s).replace(' ', '').replace('$', ''); t = re.sub(r'^[A-Za-zθ]{1,2}=', '', t)
+    t = clean(s).replace(' ', '').replace('$', ''); t = re.sub(r'^[A-Za-zθσ]{1,2}=', '', t)
     t = t.rstrip('°') if deg else re.sub(r'[a-zA-Z²³]+$', '', t)
     m = re.fullmatch(r'(-?\d+)(?:\.(\d+))?', t)
     return (R(t), len(m.group(2) or '')) if m else None
@@ -1373,6 +1550,8 @@ def same_value(kind, val, s):
             return simplify(expr_back(t) - val) == 0
         if kind == 'word':
             return s.strip().lower() in word_forms(val)
+        if kind == 'stw':   # a word answer of unit 18 (Maths, extrapolation): the word or one of its forms
+            return s.strip().lower() in stw_forms(val)
         if kind == 'ineq':
             t = clean(s).replace('≤', '<=').replace('≥', '>=').replace(' ', '')
             return parse_expr(t, local_dict=dict(SYMS)).as_set() == val
@@ -1504,6 +1683,12 @@ def card_checks():
     chk('card pr5 inverse proportion: y = k/x with y = 14 when x = 3 gives k = 42, y = 42/x', solve(Eq(k / 3, 14), k) == [42])
     chk('card pr5 several variables: 10 = k x 6/3 gives k = 5, a = 5b/c', solve(Eq(k * 6 / 3, 10), k) == [5])
     chk('card pr5 percentage: x increases by 30%, y = kx^2: 1.3^2 = 1.69, an increase of 69%', R('1.3') ** 2 == R('1.69') and (R('1.69') - 1) * 100 == 69)
+    # ---- PR 6 cards (unit 18)
+    q_ = st_quart([2, 4, 5, 9, 10, 11, 15, 18, 20])
+    chk('card pr6 quartiles: 2, 4, 5, 9, 10, 11, 15, 18, 20 has middle value 10, Q1 = 4.5, Q3 = 16.5 and IQR = 12', st_med([2, 4, 5, 9, 10, 11, 15, 18, 20]) == 10 and q_ == (R('4.5'), R('16.5')) and q_[1] - q_[0] == 12)
+    chk('card pr6 outliers: Q1 = 12 and Q3 = 22 give IQR = 10, 1.5 x 10 = 15, an upper limit of 37 and a lower limit of -3', (lambda i_: (i_, R(3, 2) * i_, 22 + R(3, 2) * i_, 12 - R(3, 2) * i_))(R(22 - 12)) == (10, 15, 37, -3))
+    chk('card pr6 standard deviation: 1, 3, 8 has mean 4, squares 9, 1, 16 and sigma = sqrt(26/3) = 2.9 to 1 decimal place', R(1 + 3 + 8, 3) == 4 and [(z - 4) ** 2 for z in (1, 3, 8)] == [9, 1, 16] and st_sigma([1, 3, 8]) == sqrt(R(26, 3)) and rnd(st_sigma([1, 3, 8]), 1) == R('2.9'))
+    chk('card pr6 line of best fit: y = 4x + 7 gives y = 31 at x = 6 (inside 2 to 10) and y = 67 at x = 15 (outside 2 to 10)', 4 * 6 + 7 == 31 and 2 <= 6 <= 10 and 4 * 15 + 7 == 67 and not 2 <= 15 <= 10)
     return out
 
 
@@ -1565,6 +1750,67 @@ def pr5_figure_checks(rows, pairs):
     return out
 
 
+# ============================================================================ PR 6 figure checks
+PR6_BOX = 'PR 6 figures 4, 5, 13 and 26: every box plot has its five values in order on grid lines, whiskers inside the 1.5 x IQR limits, and each is the plot of its question and answer'
+PR6_SCAT = 'PR 6 figures 9 and 23: every scatter point and both ends of the line of best fit are on grid crossings; the points are the 10 days and 9 students of the question; the line of figure 23 is the answer'
+def pr6_figure_checks(rows, pairs):
+    """The 11 figures of unit 18 (4 box plots, 2 scatter plots, a stem-and-leaf plot, 2 frequency tables, a dot plot, a line graph), each checked against its own question and answer."""
+    out = []
+    fq = [(e, kv) for e, kv in pairs if e['unit'] in PR6_UNITS and 'fig' in e]
+    types = Counter(e['fig']['t'] for e, _ in fq)
+    out.append(('PR 6 figures: exactly 11 questions of unit 18 have a figure (4 box plots, 2 scatter plots, a stem-and-leaf plot, 2 frequency tables, a dot plot, a line graph), and every one has need "R"',
+                len(fq) == 11 and types == Counter({'box': 4, 'scatter': 2, 'stemleaf': 1, 'freqtable': 2, 'dotplot': 1, 'line': 1}) and all(e['fig']['need'] == 'R' for e, _ in fq)))
+    q_ = lambda s_: next(((e, kv) for e, kv in fq if e['q'].startswith(s_)), None)
+    def on_grid(v_, lo_, st_): return R(str(v_)) - R(str(lo_)) >= 0 and (R(str(v_)) - R(str(lo_))) % R(str(st_)) == 0
+    def box_ok(f):
+        if not (f['to'] > f['from'] and f['step'] > 0 and (R(str(f['to'])) - R(str(f['from']))) % R(str(f['step'])) == 0 and isinstance(f['every'], int) and f['every'] >= 1 and f['title']): return False
+        for p_ in f['plots']:
+            v_ = p_['v']; o_ = p_.get('out', [])
+            if len(v_) != 5 or v_ != sorted(v_) or len(set(v_)) != 5: return False
+            i_ = R(str(v_[3])) - R(str(v_[1])); lo_, hi_ = R(str(v_[1])) - R(3, 2) * i_, R(str(v_[3])) + R(3, 2) * i_
+            if not (v_[0] >= lo_ and v_[4] <= hi_ and all(z < lo_ or z > hi_ for z in o_)): return False   # the whiskers reach inside the limits, a dot is outside them
+            if not all(on_grid(z, f['from'], f['step']) and f['from'] <= z <= f['to'] for z in list(v_) + list(o_)): return False
+        return True
+    def box_sel(s_, test):
+        r_ = q_(s_)
+        try: return bool(r_) and r_[0]['fig']['t'] == 'box' and box_ok(r_[0]['fig']) and test(r_[0]['fig'], r_[1][1], r_[0])
+        except Exception: return False
+    ok4 = box_sel('The box plot shows the ages', lambda f, v_, e: len(f['plots']) == 1 and f['plots'][0]['v'][2] == v_ and not f['plots'][0].get('out') and 'ages' in e['q'] and 'age' in f['title'].lower())
+    ok5 = box_sel('The box plot shows the marks', lambda f, v_, e: len(f['plots']) == 1 and f['plots'][0]['out'] == [25] and max(f['plots'][0]['v']) - min(f['plots'][0]['v'] + f['plots'][0]['out']) == v_ and f['plots'][0]['v'][4] - f['plots'][0]['v'][0] != v_ and 'outlier' in e['q'])
+    ok13 = box_sel('The box plots show', lambda f, v_, e: [p_.get('l') for p_ in f['plots']] == ['Class A', 'Class B'] and 'Class A' in e['q'] and 'Class B' in e['q'] and not any(p_.get('out') for p_ in f['plots']) and (f['plots'][1]['v'][3] - f['plots'][1]['v'][1]) - (f['plots'][0]['v'][3] - f['plots'][0]['v'][1]) == v_)
+    ok26 = box_sel('The box plot shows the masses', lambda f, v_, e: len(f['plots']) == 1 and f['plots'][0]['v'][1] == 130 and '130 g' in e['q'] and '80 apples' in e['q'] and R(3, 4) * 80 == v_)
+    out.append((PR6_BOX, ok4 and ok5 and ok13 and ok26))
+    def scat_ok(f, n_):
+        xa, ya = f['x'], f['y']
+        if not (xa['step'] > 0 and ya['step'] > 0 and len(f['pts']) == n_ and len(set(map(tuple, f['pts']))) == n_): return False
+        cross = lambda p_: on_grid(p_[0], xa['from'], xa['step']) and on_grid(p_[1], ya['from'], ya['step']) and xa['from'] <= p_[0] <= xa['to'] and ya['from'] <= p_[1] <= ya['to']
+        return all(cross(p_) for p_ in f['pts']) and all(cross(p_) for p_ in f.get('fit', []))
+    r9 = q_('The scatter plot shows the temperature'); r23 = q_('The scatter plot shows the hours of study')
+    def ok9_():
+        f = r9[0]['fig']; return f['t'] == 'scatter' and 'fit' not in f and scat_ok(f, 10) and '10 days' in r9[0]['q'] and 'temperature' in f['x']['title'].lower()
+    def ok23_():
+        f = r23[0]['fig']; fit = f['fit']; v_ = r23[1][1]
+        return (f['t'] == 'scatter' and scat_ok(f, 9) and '9 students' in r23[0]['q'] and len(fit) == 2 and fit[0][0] != fit[1][0] and all(simplify(v_.subs(x, p_[0]) - p_[1]) == 0 for p_ in fit) and v_.subs(x, 4) == 60 and v_.subs(x, 0) == 40
+                and all(abs(v_.subs(x, p_[0]) - p_[1]) <= 10 for p_ in f['pts']))   # the line is the answer, and it fits the data (every point within 10 marks)
+    out.append((PR6_SCAT, bool(r9) and bool(r23) and ok9_() and ok23_()))
+    r_ = q_('The stem-and-leaf plot'); f_ = r_[0]['fig'] if r_ else {}
+    out.append(('PR 6 figure 11: the stem-and-leaf plot has the 13 values of the question, stems and leaves in order, a key "2 | 1 = 21", and it is the data of the answer 15.5',
+                bool(r_) and f_['key'] == '2 | 1 = 21' and [s_ for s_, _ in f_['rows']] == ['2', '3', '4', '5'] and all(l_.split() == sorted(l_.split()) and all(z.isdigit() and len(z) == 1 for z in l_.split()) for _, l_ in f_['rows'])
+                and sum(len(l_.split()) for _, l_ in f_['rows']) == 13 and '13 values' in r_[0]['q'] and (lambda v_: st_quart(v_)[1] - st_quart(v_)[0])([int(s_) * 10 + int(z) for s_, l_ in f_['rows'] for z in l_.split()]) == r_[1][1]))
+    r_ = q_('The table shows the number of goals'); r2_ = q_('The table shows the ratings')
+    out.append(('PR 6 figures 12 and 17: the frequency tables add up to the 20 games and 10 people of the questions, with the values in order',
+                bool(r_) and bool(r2_) and sum(f_ for _, f_ in r_[0]['fig']['rows']) == 20 and '20 games' in r_[0]['q'] and sum(f_ for _, f_ in r2_[0]['fig']['rows']) == 10 and '10 people' in r2_[0]['q']
+                and all([v_ for v_, _ in z[0]['fig']['rows']] == sorted(v_ for v_, _ in z[0]['fig']['rows']) and len(z[0]['fig']['head']) == 2 for z in (r_, r2_))))
+    r_ = q_('The dot plot shows')
+    out.append(('PR 6 figure 16: the dot plot has whole-number marks on its ticks (inside the axis) and the shape of the answer (mean below median, the tail on the left)',
+                bool(r_) and (lambda f: f['t'] == 'dotplot' and f['step'] == 1 and all(on_grid(int(k_), f['from'], f['step']) and f['from'] <= int(k_) <= f['to'] and v_ >= 1 for k_, v_ in f['counts'].items()) and 'marks' in r_[0]['q'] and 'mark' in f['title'].lower())(r_[0]['fig'])
+                and r_[1][1] == 'negatively skewed'))
+    r_ = q_('The graph shows the sales')
+    out.append(('PR 6 figure 21: the line graph has the 8 quarters of the question (x = 1 to 8), every value on a grid line, and the first-quarter values 40 and 50 the answer 25 is read from',
+                bool(r_) and (lambda f, p_: f['t'] == 'line' and len(f['series']) == 1 and [z[0] for z in p_] == list(range(1, 9)) and all(on_grid(z[1], f['y']['from'], f['y']['step']) and f['y']['from'] <= z[1] <= f['y']['to'] for z in p_)
+                              and f['x']['from'] == 0 and f['x']['to'] == 8 and '8 quarters' in r_[0]['q'] and (p_[4][1] - p_[0][1]) * R(100, p_[0][1]) == r_[1][1])(r_[0]['fig'], r_[0]['fig']['series'][0]['pts'])))
+    return out
+
 # ============================================================================ build
 def load_bank():
     rows = [json.loads(l) for l in BANK_JSONL.strip().split('\n')]
@@ -1583,7 +1829,7 @@ def item(e):
         if k_ in e: d[k_] = e[k_]
     return d
 
-HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log, PR 5 y10-curves-chance). Loaded by index.html only when the\n'
+HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log, PR 5 y10-curves-chance, PR 6 y10-statistics). Loaded by index.html only when the\n'
           '// course is chosen (COURSES entry \'y10\', with this file\'s content hash as its version). GENERATED by\n'
           '// tests/sympy_y10_bank.py --write: do not edit by hand. Every answer and alt is computed with sympy there.\n')
 
@@ -1607,9 +1853,9 @@ Y10_RE = re.compile(r"(\{id:'y10',[^\n]*?version:')([0-9a-f]{10})(')")
 MARKER = '<!-- generated by tests/sympy_y10_bank.py --write: everything below this line -->'
 def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 
-DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 11, 12 and 14-16, PRs 1-5 "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log", "y10-curves-chance")
+DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 11, 12, 14-16 and 18, PRs 1-6 "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log", "y10-curves-chance", "y10-statistics")
 
-Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 11, 12 and 14-16 are used for topics only (no textbook text is
+Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 11, 12, 14-16 and 18 are used for topics only (no textbook text is
 copied). The owner approved the content on 2026-12-20. The tags Core and Advanced are for documents only: they are never
 shown on screen. Every answer is computed by `tests/sympy_y10_bank.py` with sympy (the only source of
 `content/y10.js`); IDs are `y10-` + hashId("y10|" + question text). This part is written by hand; the part below the marker is
@@ -1640,15 +1886,15 @@ def read(p):
 def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     res = []
     def chk(name, ok, detail=''): res.append((name, bool(ok), detail))
-    chk('399 questions in 15 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108), 54 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 3)', len(rows) == 399 and len(cards) == 54 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108]
-        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
+    chk('432 questions in 16 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 18, 108), 58 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 3)', len(rows) == 432 and len(cards) == 58 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 18, 108]
+        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
     bad = [u for u in UNIT_ORDER if {s: sum(1 for e in rows if e['unit'] == u and e['s'] == s) for s in 'ABCD'} != level_counts(u)]
-    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15 and 16)', not bad, 'units %s' % bad)
+    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18)', not bad, 'units %s' % bad)
     chk('one computation per question', len(vals) == len(rows), '%d vs %d' % (len(vals), len(rows)))
     chk('IDs: computed y10-hashId equals the approved id (the text was copied exactly)', all(qid(e) == e['id'] for e in rows), [e['id'] for e in rows if qid(e) != e['id']])
     chk('IDs are unique', len({qid(e) for e in rows}) == len(rows))
     chk('every question has q, a, alts and a hint', all(e.get('q') and e.get('a') and isinstance(e.get('alts'), list) and e.get('h') for e in rows), [e['id'] for e in rows if not e.get('h')])
-    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14, then 11, 15 and 16)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
+    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14, then 11, 15 and 16, then 18)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
     chk('only unit 108 is an Extension unit, and its num is Unit 8 Ext', EXT_UNITS == (108,) and [u for u in UNIT_ORDER if UNIT_NUMS[u] != 'Unit %d' % u] == [108] and UNIT_NUMS[108] == 'Unit 8 Ext')
     chk('no question text has the tag', all('Core' not in e['q'] and 'Advanced' not in e['q'] for e in rows))
     pairs = list(zip(rows, vals)); typed = [(e, kv) for e, kv in pairs if kv[0] != 'mc']
@@ -1666,10 +1912,12 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('yes/no questions (unit 8 and question 47 of unit 15): kind "word", accept ["y"], the answer is the computed word', len(yq) == 2 and sorted(e['unit'] for e, _ in yq) == [8, 15] and all(e.get('kind') == 'word' and e['accept'] == ['y'] and e['a'] == v_ == 'yes' for e, v_ in yq))
     pq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'pos']
     chk('inside/on/outside question (question 8 of unit 11): kind "word", accept = the computed forms of the word (inside the circle, in) without the answer itself, the answer is the computed word', len(pq) == 1 and pq[0][0]['unit'] == 11 and all(e.get('kind') == 'word' and set(e['accept']) | {e['a']} == pos_forms(v_) and e['a'] == v_ == 'inside' for e, v_ in pq))
-    chk('only the four word questions (maximum, unit 8, question 8 and question 47) have kind or accept', all(('kind' in e) == (k_ in ('word', 'yesno', 'pos')) and ('accept' in e) == (k_ in ('word', 'yesno', 'pos')) for e, (k_, v_) in pairs) and sum(1 for e in rows if 'kind' in e) == 4)
+    chk('only the six word questions (maximum, unit 8, question 8 and question 47, and questions 22 and 25 of unit 18) have kind or accept', all(('kind' in e) == (k_ in ('word', 'yesno', 'pos', 'stw')) and ('accept' in e) == (k_ in ('word', 'yesno', 'pos', 'stw')) for e, (k_, v_) in pairs) and sum(1 for e in rows if 'kind' in e) == 6)
+    sq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'stw']
+    chk('word questions of unit 18 (22 Maths, 25 extrapolation): kind "word", the answer is the computed word, and accept + the answer = the computed forms of the word', len(sq) == 2 and all(e['unit'] == 18 and e.get('kind') == 'word' and e['a'].lower() == v_.lower() and {z.lower() for z in e['accept']} | {e['a'].lower()} == stw_forms(v_) for e, v_ in sq) and [e['a'] for e, _ in sq] == ['Maths', 'extrapolation'])
     mq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'mc']
-    chk('multiple choice: exactly the 17 questions of unit 108, the 2 of unit 14 and the 5 of PR 5 (units 11, 15 and 16) have mc, and no other question does', len(mq) == 24 and all(e['unit'] in (108, 14, 11, 15, 16) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17
-        and sum(1 for e, _ in mq if e['unit'] in PR5_UNITS) == 5 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
+    chk('multiple choice: exactly the 17 questions of unit 108, the 2 of unit 14, the 5 of PR 5 (units 11, 15 and 16) and the 3 of PR 6 (unit 18) have mc, and no other question does', len(mq) == 27 and all(e['unit'] in (108, 14, 11, 15, 16, 18) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17
+        and sum(1 for e, _ in mq if e['unit'] in PR5_UNITS) == 5 and sum(1 for e, _ in mq if e['unit'] in PR6_UNITS) == 3 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
     chk('multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer',
         all(isinstance(e['mc'], list) and len(e['mc']) == 4 and len(set(e['mc'])) == 4 and e['a'] in 'ABCD' and len(e['a']) == 1 and e['alts'] == [] and e['ok'] == [] and e['no'] == [] and e['mc']['ABCD'.index(e['a'])] == v_ for e, v_ in mq),
         [e['id'] for e, v_ in mq if e['mc']['ABCD'.index(e['a'])] != v_])
@@ -1678,6 +1926,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('multiple choice: the 2 questions of unit 14 (40 and 42 of the draft) have keys C and D', sorted(e['a'] for e, _ in mq if e['unit'] == 14) == ['C', 'D'])
     chk('multiple choice (PR 5): questions 10, 20 and 27 of unit 11 have keys C, A and B, question 43 of unit 15 has key D and question 71 of unit 16 has key B (each computed by testing the points, the region or the product xy)',
         [e['a'] for e, _ in mq if e['unit'] == 11] == ['C', 'A', 'B'] and [e['a'] for e, _ in mq if e['unit'] == 15] == ['D'] and [e['a'] for e, _ in mq if e['unit'] == 16] == ['B'])
+    chk('multiple choice (PR 6): questions 7, 9 and 16 of unit 18 have keys D, B and C (each computed: the largest sigma, the sign and size of the correlation, the mean below the median)', [e['a'] for e, _ in mq if e['unit'] == 18] == ['D', 'B', 'C'] and [e['q'][:12] for e, _ in mq if e['unit'] == 18] == ['All four dat', 'The scatter ', 'The dot plot'])
     fq = [e for e in rows if 'fig' in e and e['unit'] in OLD_UNITS]
     def fig_ok(e):
         f = e['fig']; fx = expr_back(f['curves'][0]['eq'].split('=')[1])
@@ -1686,7 +1935,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return (f['t'] == 'grid' and f.get('read') is True and f['need'] == 'R' and len(f['curves']) == 1 and simplify(fx - qe) == 0
                 and f['x'][0] < min(r_) and f['x'][1] > max(r_) and f['y'][0] < vy < f['y'][1] and 'l' not in f['curves'][0])
     chk('figure: exactly one PR 1-2 question has a fig, the Year 9 grid of the curve in its own text (roots and vertex inside the range)', len(fq) == 1 and fig_ok(fq[0]), [e['id'] for e in fq])
-    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS]
+    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS]
     def labels(o):
         if isinstance(o, dict):
             if 'l' in o and isinstance(o['l'], str): yield o
@@ -1699,7 +1948,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return l_ == '?' or bool(re.fullmatch(r'[A-Za-z\u03b8]', l_)) or l_ in e['q']   # the unknown: "?", its letter, or "x cm" as in the text
     bad = [(e['id'], lb['l']) for e in nf for lb in labels(e['fig']) if not label_ok(e, lb)]
     chk('PR 3 figures: 31 figures with the allowed types, every label copied from the question text (the unknown is "?" or its letter)', len(nf) == 31 and all(e['fig']['t'] in ('solid', 'tri', 'nested', 'quad') for e in nf) and all(e['fig']['need'] == 'H' for e in nf) and not bad, bad)
-    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS]
+    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS]
     chk('PR 3 solids: 7 pyramids, 1 box with diag, 1 cube with diag and base, and the older kinds', Counter(sol) == Counter({'pyramid': 7, 'cyl': 3, 'cone': 4, 'sphere': 1, 'box': 1, 'cube': 1}) and
         sum(1 for e in nf if e['fig'].get('diag')) == 2 and sum(1 for e in nf if e['fig'].get('base')) == 1, Counter(sol))
     # PR 4 figures: the 4 graph questions (17, 26, 51 and 59 of the draft), the curve drawn is the one the answer is read from
@@ -1716,11 +1965,13 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('PR 4 figures: exactly 4 graph questions have a grid figure (an exponential or a log curve, read: true, one unlabelled curve, "Use the graph" in the text, the curve is the one of the answer)',
         len(gq) == 4 and all(curve_ok(e, v_) for e, v_ in gq), [e['id'] for e, v_ in gq if not curve_ok(e, v_)])
     for nm_, ok_ in pr5_figure_checks(rows, pairs): chk(nm_, ok_)
+    for nm_, ok_ in pr6_figure_checks(rows, pairs): chk(nm_, ok_)
     for name, ok in card_checks(): chk(name, ok)
     cq = [(c['unit'], c['title']) for c in cards]
     chk('card titles are unique in a unit', len(set(cq)) == len(cq))
     chk('card checks: the worked examples of units 5 and 7 recomputed', all(ok for nm, ok in card_checks() if nm.startswith('card quad')))
     chk('card checks: the worked examples of the 12 PR 5 cards (units 11, 15 and 16) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr5')) == 12)
+    chk('card checks: the worked examples of the 4 PR 6 cards (unit 18) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr6')) == 4)
     chk('card checks: the worked examples of the 11 PR 3 cards that have numbers recomputed (the other 3 have none)', sum(1 for nm, ok in card_checks() if ok and nm.split(':')[0] in ('card cylinder', 'card cone', 'card sphere', 'card enlargement', 'card polygon', 'card similar', 'card midpoints', 'card exact values', 'card sine rule', 'card cosine rule', 'card area')) == 11)
     chk('level names equal Year 9 (index.html COURSES[0])', all(("%s:'%s'" % (k_, v_)) in html_text for k_, v_ in LEVEL_NAMES.items()))
     units = build_units(rows, cards)
@@ -1778,14 +2029,18 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
         rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('The line in the graph is y = x + 1.')); rs[i]['fig']['shade'][0]['side'] = 'above'; return rs, cs, vs, ct, ht
     def wronghyp(rs, cs, vs, ct, ht):
         rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('The graph shows y = a/x. Use')); rs[i]['fig']['curves'][0]['a'] = 2; return rs, cs, vs, ct, ht
+    def f18(prefix, edit):
+        def mut(rs, cs, vs, ct, ht):
+            rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['unit'] == 18 and e['q'].startswith(prefix)); edit(rs[i]); return rs, cs, vs, ct, ht
+        return mut
     def stale(rs, cs, vs, ct, ht):
         return rs, cs, vs, ct, Y10_RE.sub(lambda m: m.group(1) + '0123456789' + m.group(3), ht)
     def retext(rs, cs, vs, ct, ht):
         rs = copy.deepcopy(rs); rs[0]['q'] = rs[0]['q'].replace('35%', '36%'); return rs, cs, vs, ct, ht
     for name, mut, expect in [('a wrong answer', wrong, 'sympy: every answer parses back to the computed value'),
                               ('a missing hint', nohint, 'every question has q, a, alts and a hint'),
-                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15 and 16)'),
-                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15 and 16)'),
+                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18)'),
+                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18)'),
                               ('a wrong multiple of pi (unit 6)', wrongpi, 'sympy: every answer parses back to the computed value'),
                               ('an answer with the wrong number of decimal places (unit 12)', wrongdp, 'sympy: every answer parses back to the computed value'),
                               ('a wrong angle (unit 12)', wrongangle, 'sympy: every answer parses back to the computed value'),
@@ -1804,6 +2059,15 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
                               ('a wrong multiple-choice key in unit 11', wrongmc11, 'multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer'),
                               ('a shaded region on the wrong side of the line (unit 11)', wrongregion, 'PR 5 figure 20: shaded below the dashed line y = x + 1 (the line of the question), the line dashed'),
                               ('a hyperbola that is not the one of the answer (unit 11)', wronghyp, 'PR 5 figure 9: one unlabelled hyperbola y = a/x with a = the answer, "Use the graph" in the text, through (1, 3) and (3, 1)'),
+                              ('a sample standard deviation instead of sigma (unit 18)', f18('Find the standard deviation of 5, 7, 7, 9, 12', lambda e: e.update(a='2.6')), 'sympy: every answer parses back to the computed value'),
+                              ('a lower quartile that includes the median (unit 18)', f18('Find the lower quartile of 3, 5, 8, 9', lambda e: e.update(a='6.5')), 'sympy: every answer parses back to the computed value'),
+                              ('a wrong outlier limit (unit 18)', f18('An outlier is a value more than 1.5', lambda e: e.update(a='44')), 'sympy: every answer parses back to the computed value'),
+                              ('a wrong multiple-choice key in unit 18', f18('All four data sets', lambda e: e.update(a='C')), 'multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer'),
+                              ('a wrong word answer (unit 18)', f18('A student scored 71 in Maths', lambda e: e.update(a='English')), 'sympy: every answer parses back to the computed value'),
+                              ('a box plot with its median moved (unit 18)', f18('The box plot shows the ages', lambda e: e['fig']['plots'][0]['v'].__setitem__(2, 40)), PR6_BOX),
+                              ('a box plot whose whisker is outside the outlier limit (unit 18)', f18('The box plot shows the marks', lambda e: e['fig']['plots'][0]['v'].__setitem__(0, 25)), PR6_BOX),
+                              ('a line of best fit that is not the answer (unit 18)', f18('The scatter plot shows the hours of study', lambda e: e['fig'].update(fit=[[0, 40], [10, 80]])), PR6_SCAT),
+                              ('a scatter point off its grid crossing (unit 18)', f18('The scatter plot shows the temperature', lambda e: e['fig']['pts'].__setitem__(0, [11, 70])), PR6_SCAT),
                               ('a stale version', stale, 'index.html: the y10 version in COURSES = sha256(content/y10.js)[:10]'),
                               ('a changed question text', retext, 'IDs: computed y10-hashId equals the approved id (the text was copied exactly)')]:
         rs, cs, vs, ct, ht = mut(rows, cards, vals, content_text, html_text)

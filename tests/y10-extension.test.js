@@ -125,23 +125,23 @@ async function y10(opts) { const b = boot(CODE, opts); b.A.renderHome(); if (!(a
 
   // ---------- Year 10 as shipped (PR 3): one Extension unit, 108 "Extension: Congruence and similarity proofs", "Unit 8 Ext", all multiple choice
   b = await y10({ shipped: true }); const SR = b.A.CHAPTERS.length - 1;
-  ok(b.A.ACTIVE.id === "y10" && b.A.hasExt() && SR === 14 && b.A.CHAPTERS.map(u => u.id).join() === "1,2,3,4,5,6,7,8,9,11,12,14,15,16,108" && b.A.CHAPTERS[SR].ext === true && b.A.CHAPTERS[SR].num === "Unit 8 Ext"
-    && b.A.CHAPTERS[SR].title === "Extension: Congruence and similarity proofs" && b.A.CHAPTERS.slice(0, SR).every(u => !u.ext), "Year 10 has one Extension unit (108, \"Unit 8 Ext\"), the last of 15 units; the other 14 are not Extension");
+  ok(b.A.ACTIVE.id === "y10" && b.A.hasExt() && SR === 15 && b.A.CHAPTERS.map(u => u.id).join() === "1,2,3,4,5,6,7,8,9,11,12,14,15,16,18,108" && b.A.CHAPTERS[SR].ext === true && b.A.CHAPTERS[SR].num === "Unit 8 Ext"
+    && b.A.CHAPTERS[SR].title === "Extension: Congruence and similarity proofs" && b.A.CHAPTERS.slice(0, SR).every(u => !u.ext), "Year 10 has one Extension unit (108, \"Unit 8 Ext\"), the last of 16 units; the other 15 are not Extension");
   b.A.renderMe(); ok(b.A.extSectionHtml() !== "" && /id="extSection"/.test(b.els.meView.innerHTML) && /Show Extension units \(harder, for Extension 1\)/.test(b.els.meView.innerHTML) && /rv-chip on" aria-pressed="true" onclick="setExtOn\(false\)">Off</.test(b.els.meView.innerHTML),
     "Year 10 as shipped: the Me page has the Extension section, default Off");
   const XQ = [...b.A.QBYID.values()].filter(q => q.ch === 108), CQ = [...b.A.QBYID.values()].find(q => q.ch === 1);
   ok(XQ.length === 17 && XQ.every(q => Array.isArray(q.mc) && q.mc.length === 4), "Year 10 as shipped: unit 108 has 17 questions, all multiple choice with 4 options");
-  ok(b.A.extOn === false && b.A.shownUnits().length === 14 && b.A.homeUnits().length === 14 && !b.A.homeUnits().some(([, u]) => u.ext), "Year 10 as shipped, default off: the Home unit list has the 14 review units, unit 108 hidden");
+  ok(b.A.extOn === false && b.A.shownUnits().length === 15 && b.A.homeUnits().length === 15 && !b.A.homeUnits().some(([, u]) => u.ext), "Year 10 as shipped, default off: the Home unit list has the 15 review units, unit 108 hidden");
   b.A.setProgress({ 1: true, 108: true }); b.A.setScore(108, { v: 2, best: 15, of: 15, at: T }); b.A.recordWrong(XQ[0]); b.A.recordWrong(CQ); b.A.renderHome();
-  ok(b.els.progressLabel.textContent === "1 / 14 units complete" && b.A.bookEntries(null).length === 1 && b.A.bookEntries(null)[0][0] === CQ.id && /Review mistakes \(1\)/.test(b.A.reviewCardHtml()),
-    "Year 10 as shipped, off: the progress total (1 / 14) and Review mistakes (1) leave unit 108 out; its progress and mistake are kept");
+  ok(b.els.progressLabel.textContent === "1 / 15 units complete" && b.A.bookEntries(null).length === 1 && b.A.bookEntries(null)[0][0] === CQ.id && /Review mistakes \(1\)/.test(b.A.reviewCardHtml()),
+    "Year 10 as shipped, off: the progress total (1 / 15) and Review mistakes (1) leave unit 108 out; its progress and mistake are kept");
   b.A.openReview(null); ok(!/Unit 8 Ext/.test(b.A.reviewBar()) && /All chapters · 1/.test(b.A.reviewBar()), "Year 10 as shipped, off: the Review mistakes chips have no unit 108");
   b.A.setExtOn(true); b.A.renderHome();
-  ok(b.A.extOn === true && b.A.homeUnits().length === 15 && b.A.homeUnits()[14][1].id === 108 && b.A.homeUnits()[14][1].ext === true, "Year 10 as shipped, on: unit 108 is the last of the 15 Home units");
+  ok(b.A.extOn === true && b.A.homeUnits().length === 16 && b.A.homeUnits()[15][1].id === 108 && b.A.homeUnits()[15][1].ext === true, "Year 10 as shipped, on: unit 108 is the last of the 16 Home units");
   ok(/Unit 8 Ext · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")) && !/Unit 1 · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")), "Year 10 as shipped, on: its card is marked \"Extension\" (Unit 8 Ext · Extension)");
-  ok(b.els.progressLabel.textContent === "2 / 15 units complete" && b.A.bookEntries(null).length === 2 && /Review mistakes \(2\)/.test(b.A.reviewCardHtml()), "Year 10 as shipped, on: the progress total (2 / 15) and Review mistakes (2) count unit 108, with the data kept from before");
-  b.A.openChapter(b.A.CHAPTERS[14]); ok(b.A.currentChapter && b.A.currentChapter.id === 108 && b.els.lessonView.style.display === "block", "Year 10 as shipped, on: unit 108 opens");
-  b.A.setExtOn(false); ok(b.A.currentChapter === null && b.A.homeUnits().length === 14, "Year 10 as shipped: turned off while unit 108 is open: back to Home, the unit hidden");
+  ok(b.els.progressLabel.textContent === "2 / 16 units complete" && b.A.bookEntries(null).length === 2 && /Review mistakes \(2\)/.test(b.A.reviewCardHtml()), "Year 10 as shipped, on: the progress total (2 / 16) and Review mistakes (2) count unit 108, with the data kept from before");
+  b.A.openChapter(b.A.CHAPTERS[15]); ok(b.A.currentChapter && b.A.currentChapter.id === 108 && b.els.lessonView.style.display === "block", "Year 10 as shipped, on: unit 108 opens");
+  b.A.setExtOn(false); ok(b.A.currentChapter === null && b.A.homeUnits().length === 15, "Year 10 as shipped: turned off while unit 108 is open: back to Home, the unit hidden");
 
   // ---------- an open Extension unit page goes back to Home when the switch is turned off
   b = await y10(); b.A.setExtOn(true); b.A.renderHome();
