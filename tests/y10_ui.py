@@ -60,16 +60,18 @@ with sync_playwright() as p:
                f'{tag}: the picker shows Year 10 after Year 9 ({",".join(ids)}), on screen, no sideways scroll')
             if shot: pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-picker.png'))
             pg.click('#coursePick [data-course="y10"]'); pg.wait_for_function("ACTIVE.id==='y10'", timeout=8000); pg.wait_for_timeout(250); s = pg.evaluate(STATE)
-            NU = len(s['cards']); six = NU >= 6; nine = NU >= 9; eleven = NU == 11   # a page from before PR 2 has 4 units, before PR 3 six, before PR 4 nine (the PR 1-3 checks run on those); PR 4 has 11 (unit 108 hidden)
-            I12 = 9 if eleven else 8   # the index of Unit 12 (Further trigonometry)
-            ok(s['h1'] == 'Year 10 Maths' and s['title'] == 'Year 10 Maths' and s['logo'] == '📐 Year 10' and NU in (4, 6, 9, 11) and s['label'] == f'0 / {NU} units complete' and s['ability'] == 0 and s['mock'] == 0
+            NU = len(s['cards']); six = NU >= 6; nine = NU >= 9; eleven = NU in (11, 14); fourteen = NU == 14   # a page from before PR 2 has 4 units, before PR 3 six, before PR 4 nine (the PR 1-3 checks run on those); PR 4 has 11 and PR 5 has 14 (unit 108 hidden)
+            I12 = 10 if fourteen else 9 if eleven else 8   # the index of Unit 12 (Further trigonometry)
+            I14 = 11 if fourteen else 10   # the index of Unit 14 (PR 4 pages)
+            ok(s['h1'] == 'Year 10 Maths' and s['title'] == 'Year 10 Maths' and s['logo'] == '📐 Year 10' and NU in (4, 6, 9, 11, 14) and s['label'] == f'0 / {NU} units complete' and s['ability'] == 0 and s['mock'] == 0
                and [c['on'] for c in s['chips']] == ['false', 'false', 'false', 'false', 'true'] and not s['scroll'],
                f'{tag}: Year 10 home: title, {NU} units, "0 / {NU} units complete", no ability test or mock test card, no sideways scroll')
             ok(all('undefined' not in c and 'extension' not in c.lower() for c in s['cards']) and s['cards'][0].lower().startswith('unit 1 consumer arithmetic') and s['cards'][3].lower().startswith('unit 4 lines and linear equations')
                and (not six or nine or (s['cards'][4].lower().startswith('unit 5 quadratic equations') and s['cards'][5].lower().startswith('unit 7 the parabola') and not any(c.lower().startswith('unit 6') for c in s['cards'])))
-               and (not nine or ([c.lower().split(' ')[1] for c in s['cards']] == (['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '14'] if eleven else ['1', '2', '3', '4', '5', '6', '7', '8', '12']) and s['cards'][5].lower().startswith('unit 6 surface area and volume') and s['cards'][7].lower().startswith('unit 8 review of congruence and similarity')
+               and (not nine or ([c.lower().split(' ')[1] for c in s['cards']] == (['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16'] if fourteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '14'] if eleven else ['1', '2', '3', '4', '5', '6', '7', '8', '12']) and s['cards'][5].lower().startswith('unit 6 surface area and volume') and s['cards'][7].lower().startswith('unit 8 review of congruence and similarity')
                                  and s['cards'][I12].lower().startswith('unit 12 further trigonometry')
-                                 and (not eleven or (s['cards'][8].lower().startswith('unit 9 indices, exponentials and logarithms 1') and s['cards'][10].lower().startswith('unit 14 indices, exponentials and logarithms 2'))))),
+                                 and (not eleven or (s['cards'][8].lower().startswith('unit 9 indices, exponentials and logarithms 1') and s['cards'][I14].lower().startswith('unit 14 indices, exponentials and logarithms 2')
+                                                    and (not fourteen or (s['cards'][9].lower().startswith('unit 11 circles, hyperbolas and simultaneous equations') and s['cards'][12].lower().startswith('unit 15 probability') and s['cards'][13].lower().startswith('unit 16 direct and inverse proportion'))))))),
                f'{tag}: the {NU} unit cards ({"; ".join(s["cards"])})')
             if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-home.png'), full_page=True)
             # Unit 1: one question right, one wrong
@@ -80,7 +82,7 @@ with sync_playwright() as p:
             ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 1: "{right}" is marked right, "zzz" is marked wrong ({c1} / {c2})')
             # every unit: practice page and cards fit, nothing split
             for u in range(NU):
-                nc = 4 if pg.evaluate('CHAPTERS[%d].id' % u) in (5, 6, 7, 9, 12, 14) else 3   # cards: 3 in units 1-4, 8 and 108, 4 in units 5, 6, 7, 9, 12 and 14
+                nc = 4 if pg.evaluate('CHAPTERS[%d].id' % u) in (5, 6, 7, 9, 11, 12, 14, 15, 16) else 3   # cards: 3 in units 1-4, 8 and 108, 4 in units 5, 6, 7, 9, 11, 12, 14, 15 and 16
                 pg.evaluate(f'openChapter(CHAPTERS[{u}]);switchTab("summary")'); pg.wait_for_timeout(120)
                 pg.evaluate('document.querySelectorAll("#tabSummary .concept-card").forEach((c,i)=>{if(!c.classList.contains("open"))toggleConcept(i)})'); pg.wait_for_timeout(120)
                 wide = pg.evaluate(WIDE); split = pg.evaluate(SPLIT); sc = pg.evaluate('document.documentElement.scrollWidth>window.innerWidth')
@@ -148,7 +150,7 @@ with sync_playwright() as p:
             if eleven:
                 # Units 9 and 14 (PR 4): typed answers right and wrong, a multiple-choice question, and the four graphs (exponential and log curves)
                 SHP4 = "([ci,starts])=>{openChapter(CHAPTERS[ci]);switchTab('practice');currentQuestions=starts.map(t=>CHAPTERS[ci].questionPool.find(x=>x.q.startsWith(t)));buildQuestions();}"
-                I9, I14 = 8, 10
+                I9 = 8
                 pg.evaluate(SHP4, [I9, ['Write 0.000 308 in scientific notation.'] * 3]); pg.wait_for_timeout(150)
                 c1 = answer(pg, 0, '3.08 × 10⁻⁴'); c2 = answer(pg, 1, '3.08x10^-4'); c3 = answer(pg, 2, '3.08 × 10⁴')
                 ok('correct' in c1 and 'correct' in c2 and 'wrong' in c3, f'{tag}: Unit 9, scientific notation: "3.08 × 10⁻⁴" and "3.08x10^-4" are right, "3.08 × 10⁴" is wrong ({c1} / {c2} / {c3})')
@@ -181,6 +183,44 @@ with sync_playwright() as p:
                     ok(bool(g) and ('exponential' in g['alt'] or 'logarithmic' in g['alt']), f'{tag}: {nm}: the alt text names the curve ({g and g["alt"][:110]})')
                     c1 = answer(pg, 0, ans); ok('correct' in c1, f'{tag}: {nm}: "{ans}" is right ({c1})')
                     if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-graph-{nm.split()[1]}.png'), full_page=True)
+            if fourteen:
+                # Units 11, 15 and 16 (PR 5): a typed answer right and one wrong in each unit, a multiple-choice question right (20) and one wrong (27), and the 11 figures inside their cards
+                SHP5 = "([ci,starts])=>{openChapter(CHAPTERS[ci]);switchTab('practice');currentQuestions=starts.map(t=>CHAPTERS[ci].questionPool.find(x=>x.q.startsWith(t)));buildQuestions();}"
+                I11, I15, I16 = 9, 12, 13
+                pg.evaluate(SHP5, [I11, ['The graph shows a circle.'] * 2]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, '(y-2)^2+(x-1)^2=9'); c2 = answer(pg, 1, '(x+1)^2+(y+2)^2=9')
+                ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 11, circle (question 12): "(y-2)^2+(x-1)^2=9" is right, "(x+1)^2+(y+2)^2=9" is wrong ({c1} / {c2})')
+                pg.evaluate(SHP5, [I11, ['Find both points where the line y = x + 3 meets'] * 2]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, '(-4,-1) and (1,4)'); c2 = answer(pg, 1, '(1,4)')
+                ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 11, two points (question 19): "(-4,-1) and (1,4)" is right, "(1,4)" alone is wrong ({c1} / {c2})')
+                pg.evaluate(SHP5, [I15, ['P(A) = 0.4, P(B) = 0.25 and P(A ∩ B) = 0.1.'] * 2 + ['P(A) = 0.35, P(B) = 0.4 and P(A ∩ B) = 0.15.'] * 2]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, 'Yes'); c2 = answer(pg, 1, 'No'); c3 = answer(pg, 2, '3/5'); c4 = answer(pg, 3, '0.75')
+                ok('correct' in c1 and 'wrong' in c2 and 'correct' in c3 and 'wrong' in c4, f'{tag}: Unit 15, "Yes" is right and "No" wrong (question 47), "3/5" is right and "0.75" wrong (question 35) ({c1} / {c2} / {c3} / {c4})')
+                pg.evaluate(SHP5, [I16, ['y is the sum of two parts.'] * 2]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, '3x+4/x'); c2 = answer(pg, 1, '4x+3/x')
+                ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 16, formula (question 96): "3x+4/x" is right, "4x+3/x" is wrong ({c1} / {c2})')
+                pg.evaluate(SHP5, [I11, ['The line in the graph is y = x + 1.', 'The lines in the graph are y = x and x + y = 4.']]); pg.wait_for_timeout(200)
+                k0 = pg.evaluate('currentQuestions[0].a'); k1 = pg.evaluate('currentQuestions[1].a'); w1 = [x for x in 'ABCD' if x != k1][0]
+                opts = pg.evaluate("[...document.querySelectorAll('#qc_0 [id^=mc_0_]')].map(b=>({r:b.getBoundingClientRect().right,w:b.scrollWidth>b.clientWidth+1}))")
+                pg.click(f'#mc_0_{k0}'); pg.click(f'#mc_1_{w1}'); pg.wait_for_timeout(80)
+                c1 = pg.evaluate("document.getElementById('qc_0').className"); c2 = pg.evaluate("document.getElementById('qc_1').className")
+                ok(k0 == 'A' and k1 == 'B' and len(opts) == 4 and all(not o['w'] for o in opts) and 'correct' in c1 and 'wrong' in c2 and not pg.evaluate(WIDE) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
+                   f'{tag}: Unit 11, multiple choice with shaded regions: question 20 key A is right, question 27 letter {w1} is wrong ({c1} / {c2}), options inside the card, no sideways scroll')
+                for (ci, start, nm, what) in [(I11, 'The graph shows y = a/x. Use', 'question 9', 'path[data-curve]'), (I11, 'The graph shows a circle.', 'question 12', 'path[data-circle]'), (I11, 'The line in the graph is y = x + 1.', 'question 20', 'path[data-region]'),
+                                              (I11, 'The lines in the graph are y = x and x + y = 4.', 'question 27', 'path[data-region]'), (I11, 'The graph shows y = a/x + k.', 'question 32', 'path[data-curve]'),
+                                              (I15, 'The two-way table shows', 'question 38', 'table, svg'), (I15, 'The tree diagram shows two spins', 'question 42', 'svg'), (I15, 'A bag has 5 red and 3 green balls. Two balls are taken without replacement. Find the missing', 'question 50', 'svg'),
+                                              (I15, 'The Venn diagram shows how many of 50', 'question 44', 'svg'), (I15, 'The Venn diagram shows the sports of 60', 'question 59', 'svg'), (I16, 'The graph shows y against x', 'question 80', 'svg')]:
+                    pg.evaluate(SHP5, [ci, [start]]); pg.wait_for_timeout(200)
+                    g = pg.evaluate("""(sel)=>{const c=document.querySelector('#tabPractice .q-card'),sv=c&&c.querySelector('figure svg, figure table, figure')||null,el=c&&c.querySelector(sel);if(!sv||!el)return null;const a=sv.getBoundingClientRect(),b=c.getBoundingClientRect();
+                      const nums=[...c.querySelectorAll('figure svg text')].map(x=>x.textContent.trim());
+                      return{inside:a.left>=b.left-1&&a.right<=b.right+1&&a.width>150&&a.height>100,w:Math.round(a.width),nums:nums.length}}""", what)
+                    ok(g and g['inside'] and not pg.evaluate(WIDE) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'), f'{tag}: Unit {pg.evaluate("currentChapter.id")} {nm} shows its figure inside the card ({g and g["w"]} px wide, {g and g["nums"]} labels), no sideways scroll')
+                    if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-pr5-fig-{nm.split()[1]}.png'), full_page=True)
+                for ci, start, nm in [(I15, 'In a group of 90 students', 'question 55'), (I15, 'Machine A makes 70%', 'question 61'), (I16, 'The time to paint houses', 'question 91'), (I16, 'The resistance of a wire is directly proportional', 'question 93'), (I16, 'The gravity on a planet', 'question 95')]:
+                    pg.evaluate(SHP5, [ci, [start]]); pg.wait_for_timeout(120); answer(pg, 0, 'zzz'); pg.evaluate('showHint(0)'); pg.wait_for_timeout(80)
+                    wide = pg.evaluate(WIDE); split = pg.evaluate(SPLIT); sc = pg.evaluate('document.documentElement.scrollWidth>window.innerWidth')
+                    ok(not wide and not split and not sc, f'{tag}: long {nm} with its hint: inside the card, no number or surd split, no sideways scroll{" " + str(split[:3]) if split else ""}')
+                    if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-pr5-long{nm.split()[1]}.png'), full_page=True)
             # a wrong fraction answer is shown in full (Unit 4, Q1 gradient: -2/5)
             pg.evaluate('openChapter(CHAPTERS[3]);switchTab("practice")'); pg.wait_for_timeout(150)
             if six: pg.evaluate("currentQuestions[0]=CHAPTERS[3].questionPool.find(q=>q.a==='−2/5');buildQuestions()"); pg.wait_for_timeout(100)

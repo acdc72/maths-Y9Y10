@@ -3,6 +3,19 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-23 — Year 10 units 11, 15 and 16 (circles and hyperbolas, probability, proportion) and hyperbolas and shaded regions on the grid figure (PR 5 of 8) — branch `feature/y10-curves-chance` (Unreleased)
+
+- **Three units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 11 "Circles, hyperbolas and simultaneous equations", id 15 "Probability" and id 16 "Direct and inverse proportion",
+  each 33 questions (A10 B10 C7 D6) and 4 cards: 99 questions and 12 cards, owner-approved on 2026-12-23. Year 10 now has 15 units (14 review units and the Extension unit 108), 399 questions and 54 cards; the older units are unchanged.
+  Home order with the Extension switch off: 1-9, 11, 12, 14-16. Every answer was computed with sympy from the numbers of the question (new kinds: a circle equation, a point, two points, an asymptote, `a = …, k = …`, a formula, inside / on / outside,
+  multiple choice by testing points, regions or xy; probabilities by exact fractions); all 99 equal the draft's. Y10 content version `c8a619b7ac`.
+- **Figure engine (`index.html`, gridDraw, gridAlt and the comment above `GRID_W` only):** the grid figure draws hyperbolas (`curves: [{fn: "hyp", a, h, k}]`, two branches, clipped, never labelled) and shaded regions (`shade: [{eq, side}]`). Four questions use them
+  (9, 32, 20, 27) and the circle of 12 uses the existing circle. Every other figure (513 before this PR) is drawn byte for byte as before. docs/diagram-audit.md 5.16.
+- **Owner decisions:** (1) hyperbolas and shaded regions are added to the grid figure; (2) no marking change: other orders of a circle equation or point pair are stored as alts.
+- **Known limits:** no sketching of graphs; a circle equation in another form (for example all terms on one side) is marked wrong unless it is stored as an alt. Question 32's figure shows the dashed asymptote y = 1, which tells the student k (as approved).
+- **Tests:** new `tests/y10-regions.test.js` (33 checks, 6 deliberate faults); `y10-bank.test.js`, `y10-extension.test.js`, `y10-curves.test.js`, `y10_ui.py`, `sympy_y10_bank.py` and `run-all.py` updated. Test results: see the PR.
+- **Docs:** README.md, tests/README.md, docs/claude-rules.md (Figures), docs/diagram-audit.md 5.16, docs/courses-design.md 6.5, docs/y10-questions-review.md.
+
 ## 2026-12-23 — Year 10 units 9 and 14 (Indices, exponentials and logarithms) and exponential and log curves (PR 4 of 8) — branch `feature/y10-exp-log` (released, PR #51)
 
 - **Two units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 9 "Indices, exponentials and logarithms 1" and id 14 "Indices, exponentials and logarithms 2",

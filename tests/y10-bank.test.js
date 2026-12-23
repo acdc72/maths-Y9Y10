@@ -33,10 +33,10 @@ const app = new Function("document", "localStorage", "firebase", "window", "navi
 
 // the owner-approved list: id, unit, level, tag, ok and no forms (tests/sympy_y10_bank.py BANK_JSONL)
 const py = fs.readFileSync(path.join(__dirname, "sympy_y10_bank.py"), "utf8");
-const UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108];   // the order of the units in content/y10.js (BANK_JSONL has the PR 3 units after unit 7)
+const UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108];   // the order of the units in content/y10.js (BANK_JSONL has the PR 3 units after unit 7)
 const byUnit = a => UNIT_ORDER.flatMap(u => a.filter(d => d.unit === u));
 const RAWROWS = py.match(/BANK_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l));
-const APPROVED = byUnit(RAWROWS), NEW100 = RAWROWS.slice(134, 234), NEW66 = RAWROWS.slice(234);   // NEW100: the 100 questions of PR 3, numbered 1-100 as the owner gave them
+const APPROVED = byUnit(RAWROWS), NEW100 = RAWROWS.slice(134, 234), NEW66 = RAWROWS.slice(234, 300), NEW99 = RAWROWS.slice(300);   // NEW100: the 100 questions of PR 3, numbered 1-100 as the owner gave them; NEW66: PR 4; NEW99: the 99 questions of PR 5 (units 11, 15 and 16), numbered 1-99
 const CARDS = byUnit(py.match(/CARDS_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l)));
 const FILE = fs.readFileSync(path.join(ROOT, "content", "y10.js"), "utf8");
 const load = text => { let g = null; new Function("registerCourseContent", text)(x => { g = x; }); return g; };
@@ -57,9 +57,10 @@ ok(G.id === "y10" && JSON.stringify(G.pick) === JSON.stringify({ A: 5, B: 5, C: 
 // [id, title, questions per level A B C D, cards]; the unit number is the ICE-EM Year 10 chapter number, except the Extension unit 108 ("Unit 8 Ext", owner decision)
 const SPEC = [[1, "Consumer arithmetic", [5, 5, 4, 3], 3], [2, "Review of surds", [5, 5, 4, 3], 3], [3, "Algebra review", [5, 5, 4, 3], 3], [4, "Lines and linear equations", [5, 5, 4, 3], 3],
   [5, "Quadratic equations", [10, 10, 7, 6], 4], [6, "Surface area and volume", [10, 10, 7, 6], 4], [7, "The parabola", [10, 10, 7, 6], 4], [8, "Review of congruence and similarity", [5, 5, 4, 3], 3],
-  [9, "Indices, exponentials and logarithms 1", [10, 10, 7, 6], 4], [12, "Further trigonometry", [10, 10, 7, 6], 4], [14, "Indices, exponentials and logarithms 2", [10, 10, 7, 6], 4], [108, "Extension: Congruence and similarity proofs", [5, 5, 4, 3], 3]];
+  [9, "Indices, exponentials and logarithms 1", [10, 10, 7, 6], 4], [11, "Circles, hyperbolas and simultaneous equations", [10, 10, 7, 6], 4], [12, "Further trigonometry", [10, 10, 7, 6], 4], [14, "Indices, exponentials and logarithms 2", [10, 10, 7, 6], 4],
+  [15, "Probability", [10, 10, 7, 6], 4], [16, "Direct and inverse proportion", [10, 10, 7, 6], 4], [108, "Extension: Congruence and similarity proofs", [5, 5, 4, 3], 3]];
 const structureProblems = units => { const pr = [];
-  if (units.map(u => u.id).join() !== "1,2,3,4,5,6,7,8,9,12,14,108") pr.push("unit ids " + units.map(u => u.id));
+  if (units.map(u => u.id).join() !== "1,2,3,4,5,6,7,8,9,11,12,14,15,16,108") pr.push("unit ids " + units.map(u => u.id));
   units.forEach((u, i) => { const [id, title, N, nc] = SPEC[i] || [0, "", [], 0]; const tag = "unit " + id;
     if (u.num !== (id === 108 ? "Unit 8 Ext" : "Unit " + id) || u.title !== title) pr.push(`${tag}: ${u.num} ${u.title}`);
     if (Object.keys(u).join() !== (id === 108 ? "id,num,title,ext,concepts,questionPool" : "id,num,title,concepts,questionPool") || (id === 108 ? u.ext !== true : "ext" in u)) pr.push(`${tag}: fields ${Object.keys(u)}`);
@@ -73,10 +74,10 @@ const structureProblems = units => { const pr = [];
       if (Object.keys(q).join() !== keys || !q.h.trim() || !Array.isArray(q.alts) || !!(A && A.mc) !== Array.isArray(q.mc)) pr.push(`${u.num}: question fields ${String(q.q).slice(0, 30)}`); }); });
   return pr; };
 const rawUnits = PRISTINE.units;
-ok(!structureProblems(rawUnits).length, "12 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108; only 108 is Extension, num \"Unit 8 Ext\"), units 1-4, 8 and 108 with 17 questions (A5 B5 C4 D3) and 3 cards, units 5, 6, 7, 9, 12 and 14 with 33 questions (A10 B10 C7 D6) and 4 cards, cards with icon, title, summary, note + worked example + tip, question keys s, q, a, alts, h (+ mc, kind, accept, fig where the approved list has them), only unit 108 with ext: true; mc in unit 108 and in two questions of unit 14" + list(structureProblems(rawUnits)));
-ok(Q.length === 300 && CARDS.length === 42 && APPROVED.length === 300 && RAWROWS.length === 300 && rawUnits.map(u => u.concepts.length).join() === "3,3,3,3,4,4,4,3,4,4,4,3", "300 questions and 42 cards in all (cards 3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 3 in unit order)");
+ok(!structureProblems(rawUnits).length, "15 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108; only 108 is Extension, num \"Unit 8 Ext\"), units 1-4, 8 and 108 with 17 questions (A5 B5 C4 D3) and 3 cards, units 5, 6, 7, 9, 11, 12, 14, 15 and 16 with 33 questions (A10 B10 C7 D6) and 4 cards, cards with icon, title, summary, note + worked example + tip, question keys s, q, a, alts, h (+ mc, kind, accept, fig where the approved list has them), only unit 108 with ext: true; mc in unit 108, in two questions of unit 14 and in five questions of PR 5 (units 11, 15 and 16)" + list(structureProblems(rawUnits)));
+ok(Q.length === 399 && CARDS.length === 54 && APPROVED.length === 399 && RAWROWS.length === 399 && rawUnits.map(u => u.concepts.length).join() === "3,3,3,3,4,4,4,3,4,4,4,4,4,4,3", "399 questions and 54 cards in all (cards 3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 3 in unit order)");
 const sameCards = rawUnits.flatMap(u => u.concepts).every((k, i) => ["icon", "title", "summary", "detail"].every(f => k[f] === CARDS[i][f])) && rawUnits.every(u => u.concepts.every(k => CARDS[rawUnits.flatMap(x => x.concepts).indexOf(k)].unit === u.id));
-ok(sameCards, "the 42 cards are the approved ones, in unit order, in their units");
+ok(sameCards, "the 54 cards are the approved ones, in unit order, in their units");
 ok(!/"(tag|ok|no)"\s*:/.test(FILE) && rawUnits.every(u => u.questionPool.every(q => !("id" in q) && !("ch" in q))) && !/"(Core|Advanced)"/.test(FILE) && Q.every(q => !/\b(Core|Advanced)\b/.test(q.q)), "content/y10.js has no tag, ok or no field and no question id and no Core or Advanced tag; no question text has a tag");
 
 // ---- IDs
@@ -86,12 +87,17 @@ const idProblems = (units, approved) => { const qs = units.flatMap(u => u.questi
   if (new Set(qs.map(q => q.id)).size !== qs.length) pr.push("an ID is used twice");
   if (qs.length !== approved.length) pr.push(`${qs.length} questions, ${approved.length} approved`);
   return pr; };
-ok(!idProblems(U, APPROVED).length, "the 300 IDs are y10-hashId(\"y10|\" + text), unique, equal to the approved list in unit order, and q, a, alts, h, mc, kind, accept and fig are the approved text" + list(idProblems(U, APPROVED)));
+ok(!idProblems(U, APPROVED).length, "the 399 IDs are y10-hashId(\"y10|\" + text), unique, equal to the approved list in unit order, and q, a, alts, h, mc, kind, accept and fig are the approved text" + list(idProblems(U, APPROVED)));
 // the word questions: the PR 2 question "maximum or minimum" (kind "word", accept) and question 42 of PR 3 (yes or no, accept ["y"]); the PR 2 graph question has the Year 9 grid figure
-const WORDQ = Q.filter(q => "kind" in q || "accept" in q), MAXQ = WORDQ.find(q => q.a === "maximum"), YESQ = WORDQ.find(q => q.a === "yes");
-ok(WORDQ.length === 2 && MAXQ && MAXQ.kind === "word" && JSON.stringify(MAXQ.accept) === JSON.stringify(["max", "a maximum", "maximum turning point", "a maximum turning point"])
-  && YESQ && YESQ.kind === "word" && JSON.stringify(YESQ.accept) === JSON.stringify(["y"]) && YESQ.id === NEW100[41].id && /^In △ABC, P lies on AB and Q lies on AC\. AP = 5, PB = 10/.test(YESQ.q), "the word questions: \"maximum or minimum\" (PR 2) and question 42 of PR 3 (yes or no) have kind \"word\" and their accept lists; no other question has kind or accept");
-const GRIDQ = Q.filter(q => q.fig && q.fig.t === "grid");
+const WORDQ = Q.filter(q => "kind" in q || "accept" in q), MAXQ = WORDQ.find(q => q.a === "maximum"), YESQ = WORDQ.find(q => q.id === NEW100[41].id);
+const INSQ = WORDQ.find(q => q.id === NEW99[7].id), YES5 = WORDQ.find(q => q.id === NEW99[46].id);   // PR 5: question 8 (inside) and question 47 (yes)
+ok(WORDQ.length === 4 && MAXQ && MAXQ.kind === "word" && JSON.stringify(MAXQ.accept) === JSON.stringify(["max", "a maximum", "maximum turning point", "a maximum turning point"])
+  && YESQ && YESQ.kind === "word" && JSON.stringify(YESQ.accept) === JSON.stringify(["y"]) && YESQ.id === NEW100[41].id && /^In △ABC, P lies on AB and Q lies on AC\. AP = 5, PB = 10/.test(YESQ.q), "the word questions: \"maximum or minimum\" (PR 2) and question 42 of PR 3 (yes or no) have kind \"word\" and their accept lists; no other question has kind or accept (PR 5: two more, below)");
+ok(INSQ && YES5 && INSQ.kind === "word" && JSON.stringify(INSQ.accept) === JSON.stringify(["inside the circle", "in"]) && INSQ.a === "inside" && /^Is the point \(3, −4\) inside, on or outside the circle x² \+ y² = 36\?/.test(INSQ.q)
+  && YES5.kind === "word" && JSON.stringify(YES5.accept) === JSON.stringify(["y"]) && YES5.a === "yes" && /^P\(A\) = 0\.4, P\(B\) = 0\.25 and P\(A ∩ B\) = 0\.1\. Are A and B independent/.test(YES5.q),
+  "PR 5 word questions: question 8 (inside, accept \"inside the circle\" and \"in\") and question 47 (yes, accept \"y\") have kind \"word\" and their accept lists");
+const qIn = (...ids) => U.filter(u => ids.includes(u.id)).flatMap(u => u.questionPool);
+const GRIDQ = qIn(1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108).filter(q => q.fig && q.fig.t === "grid");   // the units before PR 5 (units 11, 15 and 16 have 5 grid figures of their own, below)
 const PR2G = GRIDQ.filter(q => !q.fig.curves[0].fn), PR4G = GRIDQ.filter(q => q.fig.curves[0].fn);
 ok(PR2G.length === 1 && JSON.stringify(PR2G[0].fig) === JSON.stringify({ t: "grid", need: "R", read: true, curves: [{ eq: "y=x^2-2x-3" }], x: [-2, 4], y: [-5, 5] }) && /^Use the graph of y = x² − 2x − 3/.test(PR2G[0].q),
   "the PR 2 graph question has the Year 9 grid figure (read: true, the curve of its own text, x from -2 to 4, y from -5 to 5)");
@@ -100,6 +106,17 @@ const G4 = n => Q.find(q => q.id === NEW66[n - 1].id);
 ok(PR4G.length === 4 && GRIDQ.length === 5 && PR4G.every(q => q.fig.t === "grid" && q.fig.read === true && q.fig.need === "R" && q.fig.curves.length === 1 && !("l" in q.fig.curves[0]) && /Use the graph/.test(q.q)) && [17, 26, 51, 59].every(n => G4(n).fig && G4(n).fig.curves[0].fn)
   && JSON.stringify([17, 26, 51, 59].map(n => G4(n).fig.curves[0])) === JSON.stringify([{ fn: "exp", a: 3 }, { fn: "exp", a: 2, k: 3 }, { fn: "log", a: 2, h: 0 }, { fn: "log", a: 2, h: 3 }]),
   "the 4 PR 4 graph questions (17, 26, 51 and 59) have a read grid with one unlabelled exponential or log curve: y = 3ˣ, y = 3 × 2ˣ, y = log₂ x and y = log₂ (x − 3)");
+// PR 5: the 5 grid figures (hyperbolas 9 and 32, the circle 12, the shaded regions 20 and 27) and the types of the other 6 figures, exactly as approved
+const G5 = n => Q.find(q => q.id === NEW99[n - 1].id), GRID5 = qIn(11, 15, 16).filter(q => q.fig && q.fig.t === "grid");
+const FIG5 = { 9: { t: "grid", need: "R", read: true, curves: [{ fn: "hyp", a: 3, h: 0, k: 0 }], x: [-4, 4], y: [-4, 4] },
+  12: { t: "grid", need: "R", read: true, pts: [{ n: "P", at: [-2, 2], dot: false }, { n: "Q", at: [4, 2], dot: false }], circle: { diam: ["P", "Q"] }, x: [-3, 5], y: [-2, 6] },
+  20: { t: "grid", need: "R", read: true, shade: [{ eq: "y=x+1", side: "below" }], lines: [{ eq: "y=x+1", dash: true }], x: [-4, 4], y: [-4, 4] },
+  27: { t: "grid", need: "R", read: true, shade: [{ eq: "y=x", side: "above" }, { eq: "y=-x+4", side: "below" }], lines: [{ eq: "y=x" }, { eq: "y=-x+4" }], x: [-3, 5], y: [-2, 6] },
+  32: { t: "grid", need: "R", read: true, curves: [{ fn: "hyp", a: 2, h: 0, k: 1 }], lines: [{ eq: "y=1", dash: true }], x: [-4, 4], y: [-3, 5] } };
+ok(GRID5.length === 5 && Object.keys(FIG5).every(n => JSON.stringify(G5(n).fig) === JSON.stringify(FIG5[n])) && GRID5.every(q => Object.keys(FIG5).some(n => G5(n).id === q.id))
+  && [[38, "twoway"], [42, "tree"], [50, "tree"], [44, "venn"], [59, "venn"], [80, "line"]].every(([n, t]) => G5(n).fig && G5(n).fig.t === t && G5(n).fig.need === "R") && NEW99.filter(d => d.fig).length === 11
+  && [9, 32].every(n => /Use the graph/.test(G5(n).q)) && G5(9).fig.curves.every(c => !("l" in c)) && G5(32).fig.curves.every(c => !("l" in c)),
+  "PR 5 figures: the 5 grid figures (questions 9, 12, 20, 27 and 32) are exactly the approved data, the other 6 are a two-way table (38), 2 trees (42, 50), 2 Venn diagrams (44, 59) and a line graph (80); 11 figures in all");
 // the 10 figures of PR 3 (question numbers 1-100 as the owner gave them): 7 pyramids, the box and the cube with diag, the rectangle; the others are the older solids and triangle figures
 const byNo = n => Q.find(q => q.id === NEW100[n - 1].id), figKind = n => { const f = byNo(n).fig; return f && (f.t + ":" + (f.kind || "")); };
 const PYR = [1, 11, 17, 20, 23, 30, 99];
@@ -125,16 +142,16 @@ const mcProblems = units => { const pr = [], qs = units.flatMap(u => u.questionP
     if (!Array.isArray(q.mc) || q.mc.length !== 4 || new Set(q.mc).size !== 4) pr.push(`${q.id}: not 4 different options`);
     if (!/^[A-D]$/.test(q.a) || !q.h.endsWith(`So the answer is ${q.a}: ${q.mc["ABCD".indexOf(q.a)]}.`)) pr.push(`${q.id}: key ${q.a} / hint`);
     ["A", "B", "C", "D"].forEach(Lt => { const r = chooseOk(q, Lt); if (r !== (Lt === q.a)) pr.push(`${q.id}: letter ${Lt} marked ${r}`); }); });
-  if (qs.length !== 19) pr.push(qs.length + " multiple-choice questions");
-  if (JSON.stringify(["A", "B", "C", "D"].map(Lt => cnt[Lt] || 0)) !== "[4,4,6,5]") pr.push("key counts " + JSON.stringify(cnt));   // unit 108: A4 B4 C5 D4, plus keys C and D of unit 14
+  if (qs.length !== 24) pr.push(qs.length + " multiple-choice questions");
+  if (JSON.stringify(["A", "B", "C", "D"].map(Lt => cnt[Lt] || 0)) !== "[5,6,7,6]") pr.push("key counts " + JSON.stringify(cnt));   // unit 108: A4 B4 C5 D4, plus keys C and D of unit 14, plus C, A, B (unit 11), D (unit 15) and B (unit 16)
   return pr; };
 const mcp = mcProblems(U);
-ok(!mcp.length, "multiple choice: the 17 questions of unit 108 and the 2 of unit 14 have 4 different options, the hint ends \"So the answer is X: <option>.\", the real choice check marks the keyed letter right and the other three wrong, key counts A4 B4 C5 D4 in unit 108 (and C, D in unit 14)" + list(mcp));
-ok(!mp.length, `marking (the 281 typed questions): the answer, every alt and every approved "ok" form is right, every approved "no" form is not right (${APPROVED.reduce((n, d) => n + 1 + d.alts.length + d.ok.length + d.no.length, 0)} forms)` + list(mp));
+ok(!mcp.length, "multiple choice: the 17 questions of unit 108, the 2 of unit 14 and the 5 of PR 5 have 4 different options, the hint ends \"So the answer is X: <option>.\", the real choice check marks the keyed letter right and the other three wrong, key counts A4 B4 C5 D4 in unit 108 (and C, D in unit 14; C, A, B in unit 11, D in unit 15, B in unit 16)" + list(mcp));
+ok(!mp.length, `marking (the 375 typed questions): the answer, every alt and every approved "ok" form is right, every approved "no" form is not right (${APPROVED.reduce((n, d) => n + 1 + d.alts.length + d.ok.length + d.no.length, 0)} forms)` + list(mp));
 
 // ---- practice set
 const ps = app.pickQuestions(U[0].questionPool);
-ok(U.every(u => { const p = app.pickQuestions(u.questionPool); return p.length === 15 && L.every((l, k) => p.filter(q => q.s === l).length === [5, 5, 3, 2][k]); }) && ps.length === 15 && app.levelLabel("A") === "Section A" && app.levelLabel("D") === "Section D", "practice set of each of the 10 units: 5 A + 5 B + 3 C + 2 D = 15, labelled Section A-D");
+ok(U.every(u => { const p = app.pickQuestions(u.questionPool); return p.length === 15 && L.every((l, k) => p.filter(q => q.s === l).length === [5, 5, 3, 2][k]); }) && ps.length === 15 && app.levelLabel("A") === "Section A" && app.levelLabel("D") === "Section D", "practice set of each of the 15 units: 5 A + 5 B + 3 C + 2 D = 15, labelled Section A-D");
 
 // ---- no near-duplicate of a Year 9 Practice or ability-test question (the rule of tests/y9-additions.test.js)
 const unesc = s => String(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -202,13 +219,16 @@ const clone = o => JSON.parse(JSON.stringify(o));
 { const u = clone(rawUnits); u[2].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count is caught"); }
 { const u = clone(rawUnits); u[6].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 7 (A10 B10 C7 D6) is caught"); }
 { const u = clone(rawUnits); u[5].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 6 (A10 B10 C7 D6) is caught"); }
-{ const u = clone(rawUnits); u[11].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 108 (A5 B5 C4 D3) is caught"); }
-{ const u = clone(rawUnits); u[11].questionPool.find(q => q.a === "C").a = "A"; ok(mcProblems(u).length > 0, "deliberate fault: a wrong key count in unit 108 (A5 B4 C4 D4) is caught"); }
-{ const u = clone(rawUnits); const q = u[11].questionPool[0]; q.a = q.a === "B" ? "C" : "B"; ok(mcProblems(u).length > 0, "deliberate fault: a keyed letter that does not match the hint is caught"); }
-{ const u = clone(rawUnits); u[11].questionPool[1].mc[0] = u[11].questionPool[1].mc[1]; ok(mcProblems(u).length > 0, "deliberate fault: two equal options are caught"); }
+const u108 = u => u.find(x => x.id === 108);   // the Extension unit is the last of the 15 units
+{ const u = clone(rawUnits); u108(u).questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 108 (A5 B5 C4 D3) is caught"); }
+{ const u = clone(rawUnits); u.find(x => x.id === 11).questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 11 (A10 B10 C7 D6) is caught"); }
+{ const u = clone(rawUnits); const q = u.find(x => x.id === 11).questionPool.find(q => q.mc); q.a = q.a === "A" ? "B" : "A"; ok(mcProblems(u).length > 0, "deliberate fault: a keyed letter that does not match the hint in unit 11 is caught"); }
+{ const u = clone(rawUnits); u108(u).questionPool.find(q => q.a === "C").a = "A"; ok(mcProblems(u).length > 0, "deliberate fault: a wrong key count in unit 108 (A5 B4 C4 D4) is caught"); }
+{ const u = clone(rawUnits); const q = u108(u).questionPool[0]; q.a = q.a === "B" ? "C" : "B"; ok(mcProblems(u).length > 0, "deliberate fault: a keyed letter that does not match the hint is caught"); }
+{ const u = clone(rawUnits); u108(u).questionPool[1].mc[0] = u108(u).questionPool[1].mc[1]; ok(mcProblems(u).length > 0, "deliberate fault: two equal options are caught"); }
 { const u = clone(rawUnits); u[7].ext = true; ok(structureProblems(u).length > 0, "deliberate fault: the Extension flag on a review unit is caught"); }
 { const u = clone(rawUnits); delete u[6].questionPool[9].fig; ok(structureProblems(u).length > 0, "deliberate fault: the graph question without its figure is caught"); }
 { const u = clone(rawUnits); delete u[6].questionPool[3].kind; ok(structureProblems(u).length > 0, "deliberate fault: the word question without kind is caught"); }
-{ const u = clone(rawUnits); u.splice(8, 0, { ...clone(u[4]), id: 9, num: "Unit 9", title: "Fixture" }); ok(structureProblems(u).length > 0, "deliberate fault: a Unit 9 (not in this PR) is caught"); }
+{ const u = clone(rawUnits); u.splice(8, 0, { ...clone(u[4]), id: 13, num: "Unit 13", title: "Fixture" }); ok(structureProblems(u).length > 0, "deliberate fault: a Unit 13 (not in the course) is caught"); }
 { const t = FILE.replace('"s":"A"', '"tag":"Core","s":"A"'); ok(/"(tag|ok|no)"\s*:/.test(t), "deliberate fault: a tag in the content file is caught by the field check"); }
 done();

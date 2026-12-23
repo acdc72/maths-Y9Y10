@@ -1279,3 +1279,14 @@ questions have a figure of a type the engine already had; no new figure type and
 - **The 4 figures** (Unit 9 questions 17 and 26, Unit 14 questions 51 and 59): y = 3^x (x −2 to 2, y 0 to 9), y = 3 × 2^x (x −3 to 2, y 0 to 8), y = log₂ x (x 0 to 7, y −3 to 3), y = log₂ (x − 3) (x 0 to 7, y −3 to 3).
   The windows start at 0 or −2/−3, not −1, so the "−1" labels of the two axes do not print over each other near the origin; all 4 draw at 30 px per unit (tests/y10-curves.test.js).
   Checked at 320 px, iPhone, iPad and laptop, light and dark (tests/y10_ui.py).
+
+### 5.16 Hyperbolas and shaded regions on the grid figure (Year 10 PR 5 "y10-curves-chance", owner decision 2026-12-23)
+
+- **What.** The grid figure (`t: "grid"`) draws two more things. `curves: [{fn: "hyp", a, h, k}]` is the rectangular hyperbola y = a/(x − h) + k (a not 0; h and k optional = 0): two branches, each a fine
+  polyline (at least 80 points) clipped to the window at its exact ends, never labelled, `data-curve="hyp a h k"`. `shade: [{eq, side}]` is a list of half-planes, `side` "above" or "below" the line `eq` (a line `y = mx + c`);
+  the region drawn is where all of them overlap, clipped to the window (`class="fsh" data-region="1"`, under the grid lines). The boundary lines are the figure's own `lines` (`dash: true` draws a dashed line for a strict inequality).
+- **Rules.** Only on a numbered "Use the graph" read grid, 30 px per unit. The alt text names the figure ("a hyperbola with two separate branches, one at the upper right and one at the lower left"; "a dashed straight line across the grid; the region below the line is shaded";
+  "a circle" for a circle on a diameter whose ends are not drawn) and never gives a, h, k or an inequality sign. Bad input (a = 0 or no a, a shade equation that is not a line) draws no curve and no region, and no error.
+  The code for lines, parabolas, exponential and log curves, points and circles is unchanged: every other grid figure is byte for byte as on main (tests/y10-regions.test.js).
+- **The 5 figures** (Unit 11): 9 y = a/x (window x and y −4 to 4); 12 a circle on the diameter PQ (x −3 to 5, y −2 to 6); 20 below the dashed line y = x + 1 (x and y −4 to 4); 27 above y = x and below x + y = 4, both solid (x −3 to 5, y −2 to 6);
+  32 y = a/x + k with the dashed asymptote y = 1 (x −4 to 4, y −3 to 5). The other 6 figures of the PR (two-way table, 2 trees, 2 Venn diagrams, a line graph) use existing figure types.

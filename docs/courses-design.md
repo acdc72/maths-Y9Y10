@@ -920,3 +920,17 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   they are stored as `alts` (the existing mechanism). Every wrong form of the draft is still wrong. `4<x<5` is a double inequality, so `tests/marking-ineq.test.js` now counts 7 Year 10 questions with a compound answer (was 6).
 - **Tests:** `y10-bank.test.js` (12 units, 300 IDs, 19 multiple-choice questions), `y10-extension.test.js`, `y10_ui.py`, `sympy_y10_bank.py` (the new kinds and 4 more deliberate faults), `y10-curves.test.js` (new).
 - **Known limits:** no ability test or mock test for Year 10 (PR 8); no hand-sketched graphs, proofs of the log laws or simultaneous exponential equations.
+
+### 6.5 PR 5 "y10-curves-chance" (branch `feature/y10-curves-chance`): units 11, 15 and 16
+
+- **This is PR 5 of 8.** Three units are added: id 11 "Circles, hyperbolas and simultaneous equations" (ICE-EM Ch 11), id 15 "Probability" (Ch 15) and id 16 "Direct and inverse proportion" (Ch 16), each 33 questions (A10 B10 C7 D6)
+  and 4 cards: 99 questions and 12 cards, owner-approved on 2026-12-23. Course total: 15 units (14 review units and the Extension unit 108), 399 questions, 54 cards. Home order (switch off): 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16.
+  No new Extension unit. `pick` stays A5 B5 C3 D2. The new rows follow the PR 4 rows in `BANK_JSONL`; `content/y10.js` has the units in chapter order.
+- **Owner decisions.** (1) Hyperbolas and shaded regions are added to the grid figure (docs/diagram-audit.md 5.16), for questions 9, 20, 27 and 32 of Unit 11 (and the circle of question 12 uses the existing circle). (2) No marking change:
+  other orders of a circle equation or of a pair of points are stored as `alts`.
+- **Content:** only `tests/sympy_y10_bank.py --write`. New computed kinds: a circle equation (the two brackets in either order, the right side as a number or as 7², or the expanded form: the two sides differ from the computed circle only by zero),
+  a point, two points, an asymptote, `a = …, k = …`, a formula with or without its left side (`xy = 60` also), inside / on / outside, and multiple choice by testing points, the shaded region or the product xy.
+  Every answer is computed with sympy (or by counting outcomes with exact fractions) from the numbers of the question; all 99 equal the draft's. 5 multiple-choice questions (10 C, 20 A, 27 B in Unit 11; 43 D in Unit 15; 71 B in Unit 16),
+  4 questions with `kind: "word"` in the course (the older "maximum" and "yes" ones and 8 and 47), 11 figures (5 grids, a two-way table, 2 trees, 2 Venn diagrams, a line graph).
+- **Tests:** `y10-bank.test.js` (15 units, 399 IDs, 24 multiple-choice questions), `y10-extension.test.js` (14 units with the switch off, 15 on), `y10-curves.test.js`, `y10-regions.test.js` (new), `y10_ui.py`, `sympy_y10_bank.py` (the new kinds and 6 more deliberate faults).
+- **Known limits:** no ability test or mock test for Year 10 (PR 8); no sketching of graphs; a circle equation in another form (for example with all terms on one side) is marked wrong unless it is stored as an alt.
