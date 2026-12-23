@@ -28,7 +28,7 @@ const app = load(CODE);
 const loadContent = name => { let g = null; new Function("registerCourseContent", fs.readFileSync(path.join(ROOT, "content", name + ".js"), "utf8"))(x => { g = x; }); return g; };
 const Y10 = loadContent("y10");
 const py = fs.readFileSync(path.join(__dirname, "sympy_y10_bank.py"), "utf8");
-const NEW66 = py.match(/BANK_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l)).slice(234);
+const NEW66 = py.match(/BANK_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l)).slice(234, 300);   // the 66 questions of PR 4 (PR 5 adds 99 more after them)
 const ALLQ = Y10.units.flatMap(u => u.questionPool), byNo = n => ALLQ.find(q => q.q === NEW66[n - 1].q);
 
 // ---- read the drawn curve back from the SVG: the figure's window and scale (data-grid), the axes (origin), the polyline of the curve (data-curve)
@@ -83,7 +83,7 @@ if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check
   app.Y9_CHAPTERS.forEach(c => { take(c.questionPool, "y9"); c.concepts && c.concepts.forEach(k => k.fig && take([k], "y9 card")); });
   take(app.ASSESSMENT, "bank");
   for (const f of ["s2", "s3", "s4"]) loadContent(f).units.forEach(u => take(u.questionPool, f));
-  take(ALLQ, "y10");
+  take(Y10.units.filter(u => ![11, 15, 16].includes(u.id)).flatMap(u => u.questionPool), "y10");   // not the grid figures of units 11, 15 and 16 (PR 5): main cannot draw them (tests/y10-regions.test.js checks those)
   const bad = []; figs.forEach(([tag, fig]) => { const a = app.renderFig(JSON.parse(JSON.stringify(fig))), b = old.renderFig(JSON.parse(JSON.stringify(fig)));
     if (a !== b || app.figAlt(fig) !== old.figAlt(fig)) bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
   ok(figs.length >= 40 && !bad.length, `every one of the ${figs.length} existing grid figures (lines, parabolas, points, circles; Year 9, the ability test, s2, s3, s4 and the older Year 10 one) is drawn byte for byte as main draws it, with its alt text` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }

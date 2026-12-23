@@ -360,7 +360,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'0817ed6b95',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'c8a619b7ac',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -1492,6 +1492,7 @@ const GEO_T=['quad','tri','tripair','nested','angles'];
 // (segs:[["A","C","d","run"]]). Every such label is copied from the question (or card) text, and sits beside its own
 // curve or line: nearer it than any other line of the figure (axes included), with room to spare. A curve never marks
 // its turning point, axis of symmetry or intercepts: only the points the question gives are drawn.
+// Year 10 PR 5 (docs/diagram-audit.md 5.16): curves:[{fn:"hyp",a,h,k}] is y = a/(x − h) + k (two branches, clipped exactly, never labelled); shade:[{eq,side:"above"|"below"}] shades where every half-plane overlaps.
 const GRID_W=300;
 function gridEq(eq){const t=String(eq).replace(/\s/g,'').replace(/−/g,'-'),m=t.match(/^y=(-?\d*\.?\d*)x([+-]\d*\.?\d+)?$/);if(m)return{m:m[1]===''?1:m[1]==='-'?-1:+m[1],c:m[2]?+m[2]:0};const k=t.match(/^y=(-?\d*\.?\d+)$/);return k?{m:0,c:+k[1]}:null;}
 function gridPoly(eq){const s=String(eq).replace(/\s/g,'').replace(/[−–]/g,'-').replace(/²/g,'^2'),m=s.match(/^y=(.+)$/);if(!m)return null;const t=m[1];let i=0,bad=false;
@@ -1543,6 +1544,13 @@ function gridDraw(f,u){const C=figCanvas(),R=gridRange(f),[x0,x1]=R.x,[y0,y1]=R.
     if(L.l){const n=Math.max(2,Math.ceil(glen(gsub(b,a))/3)),smp=Array.from({length:n+1},(_,i)=>gadd(a,gmul(gsub(b,a),i/n)));named.push({l:L.l,id:'l'+li,smp,seg:C.segs[C.segs.length-1],nrm:[gunit(gp(-(b.y-a.y),b.x-a.x))],key:g.v?(p=>p.y):(p=>-p.x)});}});
   // curves: exact quadratic Bézier pieces (control point where the tangents at the two ends meet), clipped to the window
   (f.curves||[]).forEach((K,ci)=>{
+    // rectangular hyperbola y = a/(x − h) + k (fn "hyp", a not 0): two branches, each clipped to the window at its exact ends
+    if(K.fn==='hyp'){const A=+K.a,Hh=+K.h||0,Kk=+K.k||0;if(!A)return;const F=x=>A/(x-Hh)+Kk,I=y=>A/(y-Kk)+Hh,own=[],m=Math.max(80,Math.ceil(u*10));let d='';
+      [-1,1].forEach(s=>{const top=A*s>0?y1:y0;let near=(top-Kk)*A*s>0?I(top):null;if(near===null)return;const far=s>0?x1:x0,other=A*s>0?y0:y1;let end=far;
+        if((other-Kk)*A*s>0){const e=I(other);end=s>0?Math.min(far,e):Math.max(far,e);}if(s>0){near=Math.max(near,x0);if(!(end>near))return;}else{near=Math.min(near,x1);if(!(end<near))return;}
+        const r=(end-Hh)/(near-Hh),ps=Array.from({length:m+1},(_,i)=>{const x=Hh+(near-Hh)*Math.pow(r,i/m);return gp(X(x),Y(F(x)));});
+        ps.slice(1).forEach((q,i)=>{const sg=[ps[i],q];C.segs.push(sg);own.push(sg);xing.push(sg);});d+=(d?' ':'')+'M'+ps.map(q=>f1(q.x)+' '+f1(q.y)).join(' L');});
+      if(!d)return;own.forEach(s=>grp.set(s,own));C.items.push(`<path d="${d}" class="fs" data-curve="hyp ${A} ${Hh} ${Kk}"/>`);return;}
     // exponential y = k·a^x (fn "exp", k > 0, a > 1) and logarithmic y = log_a(x − h) (fn "log", a > 1): both rise, clipped to the window at the exact ends, drawn as a fine polyline, never labelled
     if(K.fn==='exp'||K.fn==='log'){const A=+K.a,Hh=+K.h||0,Kk=K.k==null?1:+K.k,lg=Math.log(A);let pts=[];if(!(A>1)||!(Kk>0))return;const m=Math.max(80,Math.ceil(u*10));
       if(K.fn==='exp'){const lo=Math.max(x0,y0>0?Math.log(y0/Kk)/lg:-Infinity),hi=Math.min(x1,y1>0?Math.log(y1/Kk)/lg:Infinity);if(!(hi>lo))return;for(let i=0;i<=m;i++){const x=lo+(hi-lo)*i/m;pts.push([x,Kk*Math.pow(A,x)]);}}
@@ -1637,15 +1645,20 @@ function gridDraw(f,u){const C=figCanvas(),R=gridRange(f),[x0,x1]=R.x,[y0,y1]=R.
     iv.forEach(([s0,e0])=>gl.push(vert?`<line x1="${f1(a.x)}" y1="${f1(s0)}" x2="${f1(a.x)}" y2="${f1(e0)}" class="fgl"/>`:`<line x1="${f1(s0)}" y1="${f1(a.y)}" x2="${f1(e0)}" y2="${f1(a.y)}" class="fgl"/>`));};
   if(!sk)for(let k=x0;k<=x1;k++)if(k)piece(gp(X(k),Y(y0)),gp(X(k),Y(y1)),true);
   if(!sk)for(let k=y0;k<=y1;k++)if(k)piece(gp(X(x0),Y(k)),gp(X(x1),Y(k)),false);
-  C.items.unshift(...gl);C.items.push(...tkItems);return{C,R,u,step};}
+  C.items.unshift(...gl);
+  if(f.shade&&f.shade.every(S=>gridEq(S.eq))){let pg=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];f.shade.forEach(S=>{const g=gridEq(S.eq),v=p=>(p[1]-g.m*p[0]-g.c)*(S.side==='above'?1:-1),o=[];
+      pg.forEach((p,i)=>{const q=pg[(i+1)%pg.length],a=v(p),b=v(q);if(a>=0)o.push(p);if((a>0&&b<0)||(a<0&&b>0)){const t=a/(a-b);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}});pg=o;});
+    if(pg.length>2)C.items.unshift(`<path d="M${pg.map(p=>f1(X(p[0]))+' '+f1(Y(p[1]))).join(' L')} Z" class="fsh" data-region="1"/>`);}
+  C.items.push(...tkItems);return{C,R,u,step};}
 function gridAlt(f){const R=gridRange(f),n=v=>(v<0?'−':'')+Math.abs(v),ls=(f.pts||[]).filter(q=>q.l).map(q=>q.l),list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'',out=[];
   out.push(f.style==='sketch'?'Sketch on x and y axes through O, roughly to scale, with no grid and no scale numbers':`Coordinate grid, x from ${n(R.x[0])} to ${n(R.x[1])} and y from ${n(R.y[0])} to ${n(R.y[1])}, same scale on both axes`);
   if(ls.length)out.push(`point${ls.length>1?'s':''} ${list(ls)} plotted`);
   (f.polys||[]).forEach(ns=>out.push(`triangle ${ns.join('')} drawn`));
   (f.segs||[]).forEach(sg=>out.push((sg[0].startsWith('#')?'the two points joined by an interval':`${sg[2]==='d'?'dashed ':''}interval ${sg[0]}${sg[1]} drawn`)+(sg[3]?` and labelled ${sg[3]}`:'')));
-  (f.lines||[]).forEach(L=>L.past?0:out.push(L.through?(L.ext!=null?'a straight line through the two points, drawn a little past each':'a straight line through the two points, across the grid'):L.x!=null?`a ${L.dash?'dashed ':''}vertical line`+(L.l?` labelled ${L.l}`:''):L.l?`the line labelled ${L.l}`:'a straight line across the grid'));
-  (f.curves||[]).forEach(K=>{if(K.fn==='exp'){out.push('an exponential curve that rises from left to right, always above the x-axis and very close to it on the left'+(K.l?`, labelled ${K.l}`:''));return;}if(K.fn==='log'){out.push('a logarithmic curve that rises from left to right, always to the right of a vertical line it never touches'+(K.l?`, labelled ${K.l}`:''));return;}const p=gridPoly(K.eq);if(p)out.push(`a parabola opening ${p[2]>0?'upwards':'downwards'}`+(K.l?`, labelled ${K.l}`:''));});
-  if(f.circle)out.push(`circle with diameter ${f.circle.diam.join('')}`);
+  (f.lines||[]).forEach(L=>L.past?0:out.push(L.through?(L.ext!=null?'a straight line through the two points, drawn a little past each':'a straight line through the two points, across the grid'):L.x!=null?`a ${L.dash?'dashed ':''}vertical line`+(L.l?` labelled ${L.l}`:''):L.l?`the line labelled ${L.l}`:`a ${L.dash?'dashed ':''}straight line across the grid`+(L.eq!=null&&(f.shade||[]).length>1&&gridEq(L.eq)?`, ${gridEq(L.eq).m<0?'falling':'rising'} from left to right`:'')));
+  if(f.shade&&f.shade.every(S=>gridEq(S.eq)))out.push('the region '+f.shade.map(S=>`${S.side} the ${f.shade.length>1?(gridEq(S.eq).m<0?'falling ':'rising '):''}line`).join(' and ')+' is shaded');
+  (f.curves||[]).forEach(K=>{if(K.fn==='hyp'){out.push(`a hyperbola with two separate branches, one at the ${K.a>0?'upper right and one at the lower left':'upper left and one at the lower right'}`);return;}if(K.fn==='exp'){out.push('an exponential curve that rises from left to right, always above the x-axis and very close to it on the left'+(K.l?`, labelled ${K.l}`:''));return;}if(K.fn==='log'){out.push('a logarithmic curve that rises from left to right, always to the right of a vertical line it never touches'+(K.l?`, labelled ${K.l}`:''));return;}const p=gridPoly(K.eq);if(p)out.push(`a parabola opening ${p[2]>0?'upwards':'downwards'}`+(K.l?`, labelled ${K.l}`:''));});
+  if(f.circle)out.push(f.circle.diam.every(n=>(f.pts||[]).some(q=>q.n===n&&q.dot===false&&!q.l))?'a circle':`circle with diameter ${f.circle.diam.join('')}`);
   (f.mids||[]).forEach(M=>out.push(`midpoint of ${M.of.join('')} marked with equal ticks`+(M.to?`, dashed interval from ${M.to} to it labelled ${M.l==='?'?'? (to find)':M.l}`:'')));
   if(f.ray)out.push(f.ray);
   return out.join('; ')+'.';}

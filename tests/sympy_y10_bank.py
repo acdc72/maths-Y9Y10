@@ -16,9 +16,10 @@ a changed question text (its ID no longer matches).
 """
 import copy, hashlib, json, math, os, re, sys
 from collections import Counter
+from itertools import product
 from sympy import (Rational, Integer, Symbol, symbols, sqrt, log, expand, simplify, solve, Eq, cancel, together, floor, Poly,
                    factor, expand_log, N as Nf, nsimplify, S, FiniteSet, Union, Intersection, Lt, Le, Gt, Ge,
-                   pi, sin, cos, tan, asin, acos, atan, ceiling)
+                   pi, sin, cos, tan, asin, acos, atan, ceiling, fraction, limit, discriminant)
 from sympy.solvers.inequalities import solve_univariate_inequality
 from sympy import Interval, oo
 from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
@@ -29,25 +30,27 @@ HTML = os.path.join(ROOT, 'index.html')
 CONTENT = os.path.join(ROOT, 'content', 'y10.js')
 DOC = os.path.join(ROOT, 'docs', 'y10-questions-review.md')
 R = Rational
-x, y, a, b, k, n, t, u, v, w, p, c = symbols('x y a b k n t u v w p c')
-SYMS = {s.name: s for s in [x, y, a, b, k, n, t, u, v, w, p, c]}
+x, y, a, b, k, n, t, u, v, w, p, c, z = symbols('x y a b k n t u v w p c z')
+SYMS = {s.name: s for s in [x, y, a, b, k, n, t, u, v, w, p, c, z]}
 MINUS = '\u2212'
 SUPS = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')
 UNITS_TITLES = {1: 'Consumer arithmetic', 2: 'Review of surds', 3: 'Algebra review', 4: 'Lines and linear equations',
                 5: 'Quadratic equations', 6: 'Surface area and volume', 7: 'The parabola', 8: 'Review of congruence and similarity',
-                9: 'Indices, exponentials and logarithms 1', 12: 'Further trigonometry', 14: 'Indices, exponentials and logarithms 2',
+                9: 'Indices, exponentials and logarithms 1', 11: 'Circles, hyperbolas and simultaneous equations', 12: 'Further trigonometry',
+                14: 'Indices, exponentials and logarithms 2', 15: 'Probability', 16: 'Direct and inverse proportion',
                 108: 'Extension: Congruence and similarity proofs'}   # unit id = ICE-EM Year 10 chapter number (108: owner decision)
-UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108]   # the order of units in content/y10.js
-BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data)
+UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108]   # the order of units in content/y10.js
+BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14, 11, 15, 16]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data, then PR 5 data)
 OLD_UNITS = (1, 2, 3, 4, 5, 7)
 EXT_UNITS = (108,)
 UNIT_NUMS = {u: 'Unit %d' % u for u in UNIT_ORDER}; UNIT_NUMS[108] = 'Unit 8 Ext'
-CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 12: 4, 14: 4, 108: 3}
+CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 11: 4, 12: 4, 14: 4, 15: 4, 16: 4, 108: 3}
 LEVEL_COUNTS = {'A': 5, 'B': 5, 'C': 4, 'D': 3}   # units 1-4, 8 and 108
-LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 12 and 14
-def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 12, 14) else LEVEL_COUNTS
+LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 11, 12, 14, 15 and 16
+def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 11, 12, 14, 15, 16) else LEVEL_COUNTS
 MC_KEYS = {'A': 4, 'B': 4, 'C': 5, 'D': 4}   # the key counts of the 17 multiple-choice questions of unit 108
 PR4_UNITS = (9, 14)   # PR 4 (y10-exp-log): 66 questions (33 + 33), 8 cards; unit 14 has 2 multiple-choice questions (keys C and D), and 4 graph figures are in these units
+PR5_UNITS = (11, 15, 16)   # PR 5 (y10-curves-chance): 99 questions (33 + 33 + 33), 12 cards; 5 multiple-choice questions (10 C, 20 A, 27 B in unit 11, 43 D in unit 15, 71 B in unit 16), 11 figures, 2 word questions (8 and 47)
 LEVEL_NAMES = {'A': 'Section A — Direct Practice', 'B': 'Section B — Multi-step', 'C': 'Section C — Word Problems',
                'D': 'Section D — Challenge (HSC)'}  # = COURSES[0].levelNames (checked against index.html below)
 
@@ -352,6 +355,105 @@ BANK_JSONL = r'''
 {"id":"y10-0hvti51","unit":14,"s":"D","tag":"Advanced","q":"Evaluate log₂ 3 × log₃ 5 × log₅ 16.","a":"4","alts":[],"h":"Change every log to base 2: log₂ 3 × (log₂ 5 ÷ log₂ 3) × (log₂ 16 ÷ log₂ 5) = log₂ 16 = 4.","ok":[],"no":["30","16"]}
 {"id":"y10-0xmhpmp","unit":14,"s":"D","tag":"Advanced","q":"log₁₀ y = 2 + 3 log₁₀ x. Write y in terms of x, without logs.","a":"y=100x³","alts":[],"h":"2 = log₁₀ 100 and 3 log₁₀ x = log₁₀ x³. So log₁₀ y = log₁₀ (100x³) and y = 100x³.","ok":["100x³","y=100x^3"],"no":["y=1000x","y=100+3x"]}
 {"id":"y10-1dmz0as","unit":14,"s":"D","tag":"Advanced","q":"Solve 5ˣ = 2 × 3ˣ, correct to 2 decimal places.","a":"1.36","alts":[],"h":"Divide by 3ˣ: (5/3)ˣ = 2. x = log₁₀ 2 ÷ log₁₀ (5/3) ≈ 1.3569, so x ≈ 1.36.","ok":["x=1.36"],"no":["1.37","0.69"]}
+{"id":"y10-1ouep33","unit":11,"s":"A","tag":"Advanced","q":"Find the radius of the circle x² + y² = 81.","a":"9","alts":["r=9"],"h":"The equation is x² + y² = r². r² = 81, so r = 9.","ok":[],"no":["81","40.5","18"]}
+{"id":"y10-0gre0yt","unit":11,"s":"A","tag":"Advanced","q":"Write the equation of the circle with centre (0, 0) and radius 7.","a":"x² + y² = 49","alts":["y² + x² = 49","x² + y² = 7²"],"h":"A circle with centre (0, 0) has the equation x² + y² = r². Here r² = 7² = 49.","ok":["x^2+y^2=49"],"no":["x² + y² = 7","x + y = 7","x² + y² = 14"]}
+{"id":"y10-115g960","unit":11,"s":"A","tag":"Advanced","q":"Find the centre of the circle (x − 4)² + (y + 1)² = 36.","a":"(4, −1)","alts":["(4, -1)"],"h":"Compare with (x − h)² + (y − k)² = r². h = 4. y + 1 = y − (−1), so k = −1.","ok":["(4,-1)"],"no":["(−4, 1)","(4, 1)","(−1, 4)"]}
+{"id":"y10-02euf01","unit":11,"s":"A","tag":"Advanced","q":"Find the radius of the circle (x + 2)² + (y − 5)² = 20. Give your answer as a surd in simplest form.","a":"2√5","alts":["r=2√5"],"h":"r² = 20, so r = √20 = √(4 × 5) = 2√5.","ok":[],"no":["10","20","4√5"]}
+{"id":"y10-0a9iw4n","unit":11,"s":"A","tag":"Advanced","q":"For the hyperbola y = 12/x, find y when x = −3.","a":"−4","alts":["y=−4"],"h":"y = 12 ÷ (−3) = −4.","ok":["-4","y=-4"],"no":["4","−36","−1/4"]}
+{"id":"y10-03zy8al","unit":11,"s":"A","tag":"Advanced","q":"Write the equation of the vertical asymptote of the graph of y = 1/(x − 6).","a":"x=6","alts":[],"h":"You cannot divide by 0, so x − 6 cannot be 0. The graph never meets the line x = 6.","ok":["x = 6"],"no":["x=−6","y=6","x=0"]}
+{"id":"y10-0j6nu5h","unit":11,"s":"A","tag":"Advanced","q":"Write the equation of the horizontal asymptote of the graph of y = 1/x + 4.","a":"y=4","alts":[],"h":"When x is very large, 1/x is close to 0, so y is close to 4. The asymptote is y = 4.","ok":["y = 4"],"no":["y=−4","x=4","y=0"]}
+{"id":"y10-10pylat","unit":11,"s":"A","tag":"Advanced","q":"Is the point (3, −4) inside, on or outside the circle x² + y² = 36?","a":"inside","alts":[],"h":"3² + (−4)² = 9 + 16 = 25. 25 is less than 36, so the point is inside the circle.","kind":"word","accept":["inside the circle","in"],"ok":["Inside"],"no":["on","outside"]}
+{"id":"y10-0is1t0d","unit":11,"s":"A","tag":"Advanced","q":"The graph shows y = a/x. Use the graph to find a.","a":"3","alts":["a=3"],"h":"The graph passes through (1, 3), so a = 1 × 3 = 3. Check: it also passes through (3, 1).","fig":{"t":"grid","need":"R","read":true,"curves":[{"fn":"hyp","a":3,"h":0,"k":0}],"x":[-4,4],"y":[-4,4]},"ok":[],"no":["1","−3","9"]}
+{"id":"y10-1jw59hq","unit":11,"s":"A","tag":"Advanced","q":"Which point is in the region y > 2x + 1?","a":"C","alts":[],"h":"Test each point. For (−1, 0): 2 × (−1) + 1 = −1, and 0 > −1 is true. (0, 1) and (1, 3) are on the line and (2, 4) is below it, so they are not in the region. So the answer is C: (−1, 0).","mc":["(0, 1)","(1, 3)","(−1, 0)","(2, 4)"],"ok":[],"no":[]}
+{"id":"y10-0jyzf7a","unit":11,"s":"B","tag":"Advanced","q":"Write the equation of the circle with centre (−3, 2) and radius 5.","a":"(x + 3)² + (y − 2)² = 25","alts":["(y − 2)² + (x + 3)² = 25","(x + 3)² + (y − 2)² = 5²"],"h":"(x − h)² + (y − k)² = r² with h = −3, k = 2 and r = 5. x − (−3) = x + 3, and 5² = 25.","ok":["(x+3)^2+(y-2)^2=25"],"no":["(x − 3)² + (y + 2)² = 25","(x + 3)² + (y − 2)² = 5","(x + 3)² + (y + 2)² = 25"]}
+{"id":"y10-1ijg89j","unit":11,"s":"B","tag":"Advanced","q":"The graph shows a circle. Use the graph to write its equation.","a":"(x − 1)² + (y − 2)² = 9","alts":["(y − 2)² + (x − 1)² = 9","(x − 1)² + (y − 2)² = 3²"],"h":"The circle goes from x = −2 to x = 4, and from y = −1 to y = 5. The centre is halfway, at (1, 2), and the radius is 3.","fig":{"t":"grid","need":"R","read":true,"pts":[{"n":"P","at":[-2,2],"dot":false},{"n":"Q","at":[4,2],"dot":false}],"circle":{"diam":["P","Q"]},"x":[-3,5],"y":[-2,6]},"ok":["(x-1)^2+(y-2)^2=9"],"no":["(x + 1)² + (y + 2)² = 9","(x − 1)² + (y − 2)² = 3","(x − 2)² + (y − 1)² = 9"]}
+{"id":"y10-0hzfdte","unit":11,"s":"B","tag":"Advanced","q":"Find the centre of the circle x² + y² − 6x + 4y − 12 = 0.","a":"(3, −2)","alts":["(3, -2)"],"h":"Complete the squares: (x² − 6x + 9) + (y² + 4y + 4) = 12 + 9 + 4. So (x − 3)² + (y + 2)² = 25, and the centre is (3, −2).","ok":["(3,-2)"],"no":["(−3, 2)","(6, −4)","(3, 2)"]}
+{"id":"y10-147281j","unit":11,"s":"B","tag":"Advanced","q":"Find the radius of the circle x² + y² + 8x − 2y + 8 = 0.","a":"3","alts":["r=3"],"h":"Complete the squares: (x² + 8x + 16) + (y² − 2y + 1) = −8 + 16 + 1. So (x + 4)² + (y − 1)² = 9, and r = 3.","ok":[],"no":["9","5","2√2"]}
+{"id":"y10-1l3fxb8","unit":11,"s":"B","tag":"Advanced","q":"Find the x-intercept of the graph of y = 6/x − 2.","a":"3","alts":["x=3","(3, 0)"],"h":"Put y = 0: 6/x = 2, so x = 6 ÷ 2 = 3.","ok":["(3,0)"],"no":["−3","1/3","12"]}
+{"id":"y10-0652qe4","unit":11,"s":"B","tag":"Advanced","q":"The graph of y = 1/x is moved 5 units to the right. Write the equation of the new graph.","a":"y=1/(x−5)","alts":["1/(x−5)"],"h":"To move a graph 5 units to the right, replace x with x − 5. The new vertical asymptote is x = 5.","ok":["y = 1/(x - 5)"],"no":["y=1/(x+5)","y=1/x−5","y=1/x+5"]}
+{"id":"y10-1qqdzh4","unit":11,"s":"B","tag":"Advanced","q":"Find the x-coordinates of the points where the line y = x + 6 meets the parabola y = x².","a":"x=3 or x=−2","alts":["x=−2 or x=3","3 or −2"],"h":"At these points x² = x + 6. x² − x − 6 = 0 gives (x − 3)(x + 2) = 0. So x = 3 or x = −2.","ok":["-2, 3"],"no":["x=−3 or x=2","x=3","x=9 or x=4"]}
+{"id":"y10-1w9pu2k","unit":11,"s":"B","tag":"Advanced","q":"The line y = x + 1 meets the circle x² + y² = 13 at two points. Find the point in the first quadrant.","a":"(2, 3)","alts":[],"h":"Put y = x + 1 into the circle: x² + (x + 1)² = 13, so x² + x − 6 = 0. x = 2 or x = −3. In the first quadrant x = 2 and y = 3.","ok":["(2,3)"],"no":["(−3, −2)","(3, 2)","(2, 1)"]}
+{"id":"y10-1t8gwe4","unit":11,"s":"B","tag":"Advanced","q":"Find both points where the line y = x + 3 meets the hyperbola y = 4/x.","a":"(1, 4) and (−4, −1)","alts":["(−4, −1) and (1, 4)","(1, 4), (−4, −1)","(−4, −1), (1, 4)"],"h":"At these points x + 3 = 4/x, so x² + 3x − 4 = 0. (x − 1)(x + 4) = 0 gives x = 1 or x = −4. Use y = x + 3: the points are (1, 4) and (−4, −1).","ok":["(1,4) and (-4,-1)","(-4,-1),(1,4)"],"no":["(−1, 2) and (4, 7)","(1, 4)","(4, 1) and (−1, −4)"]}
+{"id":"y10-0m2ndol","unit":11,"s":"B","tag":"Advanced","q":"The line in the graph is y = x + 1. Which inequality describes the shaded region?","a":"A","alts":[],"h":"The region is below the line, so y is less than x + 1. The line is dashed, so points on it are not in the region. Check (0, 0): 0 < 1 is true. So the answer is A: y < x + 1.","mc":["y < x + 1","y ≤ x + 1","y > x + 1","y ≥ x + 1"],"fig":{"t":"grid","need":"R","read":true,"shade":[{"eq":"y=x+1","side":"below"}],"lines":[{"eq":"y=x+1","dash":true}],"x":[-4,4],"y":[-4,4]},"ok":[],"no":[]}
+{"id":"y10-0sbwu1q","unit":11,"s":"C","tag":"Advanced","q":"On a map, 1 unit is 1 metre. A sprinkler at the point (3, −2) waters every point up to 4 metres away. Write the equation of the circle at the edge of the watered area.","a":"(x − 3)² + (y + 2)² = 16","alts":["(y + 2)² + (x − 3)² = 16","(x − 3)² + (y + 2)² = 4²"],"h":"The centre is (3, −2) and the radius is 4. y − (−2) = y + 2, and 4² = 16.","ok":["(x-3)^2+(y+2)^2=16"],"no":["(x + 3)² + (y − 2)² = 16","(x − 3)² + (y + 2)² = 4","(x − 3)² + (y − 2)² = 16"]}
+{"id":"y10-13numww","unit":11,"s":"C","tag":"Advanced","q":"On a plan, 1 unit is 1 metre. A garden bed covers the region x ≥ 0, y ≥ 0 and x + 2y ≤ 8. Find the area of the garden bed.","a":"16","alts":["16 m²"],"h":"The region is a triangle with corners (0, 0), (8, 0) and (0, 4). Area = 1/2 × 8 × 4 = 16 m².","ok":["16 m^2"],"no":["32","64","8"]}
+{"id":"y10-0rxyinm","unit":11,"s":"C","tag":"Advanced","q":"On a map, 1 unit is 1 km. A phone tower at (0, 0) covers every point up to 10 km away. A straight road follows the line y = 6. Find the length of the road that is covered.","a":"16","alts":["16 km"],"h":"Put y = 6 into x² + y² = 100: x² = 64, so x = 8 or x = −8. The length is 8 − (−8) = 16 km.","ok":["16km"],"no":["8","64","20"]}
+{"id":"y10-1pltuas","unit":11,"s":"C","tag":"Advanced","q":"On a map, 1 unit is 1 km. A radar at (−1, 2) can see every point up to 8 km away. A ship is at (5, 10). How far is the ship outside the edge of the radar circle?","a":"2","alts":["2 km"],"h":"Distance from the radar: √(6² + 8²) = √100 = 10 km. The radius is 8 km, so the ship is 10 − 8 = 2 km outside.","ok":["2km"],"no":["10","18","6"]}
+{"id":"y10-0lmtqm8","unit":11,"s":"C","tag":"Advanced","q":"The points A(−1, 2) and B(5, 10) are the ends of a diameter of a circle. Write the equation of the circle.","a":"(x − 2)² + (y − 6)² = 25","alts":["(y − 6)² + (x − 2)² = 25","(x − 2)² + (y − 6)² = 5²"],"h":"The centre is the midpoint of AB: (2, 6). AB = √(6² + 8²) = 10, so the radius is 5.","ok":["(x-2)^2+(y-6)^2=25"],"no":["(x − 2)² + (y − 6)² = 100","(x + 2)² + (y + 6)² = 25","(x − 3)² + (y − 4)² = 25"]}
+{"id":"y10-09br48x","unit":11,"s":"C","tag":"Advanced","q":"A ball is kicked from (0, 0) up a hill. The path of the ball is y = 6x − x² and the hill is the line y = 2x. Find the point where the ball lands on the hill.","a":"(4, 8)","alts":[],"h":"6x − x² = 2x gives 4x − x² = 0, so x(4 − x) = 0. x = 0 is the start, so x = 4 and y = 2 × 4 = 8.","ok":["(4,8)"],"no":["(0, 0)","(6, 0)","(8, 4)"]}
+{"id":"y10-1kspeax","unit":11,"s":"C","tag":"Advanced","q":"The lines in the graph are y = x and x + y = 4. Which pair of inequalities describes the shaded region?","a":"B","alts":[],"h":"Test a point in the region, such as (0, 2). 2 ≥ 0, so y ≥ x. 0 + 2 ≤ 4, so x + y ≤ 4. So the answer is B: y ≥ x and x + y ≤ 4.","mc":["y ≤ x and x + y ≤ 4","y ≥ x and x + y ≤ 4","y ≥ x and x + y ≥ 4","y ≤ x and x + y ≥ 4"],"fig":{"t":"grid","need":"R","read":true,"shade":[{"eq":"y=x","side":"above"},{"eq":"y=-x+4","side":"below"}],"lines":[{"eq":"y=x"},{"eq":"y=-x+4"}],"x":[-3,5],"y":[-2,6]},"ok":[],"no":[]}
+{"id":"y10-1w1mg19","unit":11,"s":"D","tag":"Advanced","q":"The line y = 3x + k touches the circle x² + y² = 10 at exactly one point. Find the two possible values of k.","a":"k=10 or k=−10","alts":["k=±10","±10"],"h":"Substitute: x² + (3x + k)² = 10, so 10x² + 6kx + k² − 10 = 0. One point means b² − 4ac = 0: 36k² − 40(k² − 10) = 0. So k² = 100 and k = ±10.","ok":["10, -10","k=-10 or k=10"],"no":["k=10","k=±√10","k=±100"]}
+{"id":"y10-0rc7on9","unit":11,"s":"D","tag":"Advanced","q":"A circle passes through the points (0, 0), (6, 0) and (0, 8). Write its equation.","a":"(x − 3)² + (y − 4)² = 25","alts":["(y − 4)² + (x − 3)² = 25","(x − 3)² + (y − 4)² = 5²","x² + y² − 6x − 8y = 0"],"h":"The centre is the same distance from (0, 0) and (6, 0), so x = 3. In the same way y = 4. Radius² = 3² + 4² = 25.","ok":["(x-3)^2+(y-4)^2=25"],"no":["(x − 6)² + (y − 8)² = 100","(x + 3)² + (y + 4)² = 25","(x − 3)² + (y − 4)² = 5"]}
+{"id":"y10-0ydmarf","unit":11,"s":"D","tag":"Advanced","q":"The line y = x − 1 cuts the circle x² + y² = 25 at A and B. Find the exact length of AB.","a":"7√2","alts":["AB=7√2"],"h":"x² + (x − 1)² = 25 gives x² − x − 12 = 0, so x = 4 or x = −3. The points are (4, 3) and (−3, −4). AB = √(7² + 7²) = 7√2.","ok":[],"no":["7","14","5√2"]}
+{"id":"y10-0l82c2a","unit":11,"s":"D","tag":"Advanced","q":"The circle x² + y² − 10x + 6y + c = 0 has radius 4. Find c.","a":"18","alts":["c=18"],"h":"Complete the squares: (x − 5)² + (y + 3)² = 25 + 9 − c. This equals 4² = 16, so c = 34 − 16 = 18.","ok":[],"no":["−18","30","50"]}
+{"id":"y10-006wc76","unit":11,"s":"D","tag":"Advanced","q":"The graph shows y = a/x + k. The dashed line is an asymptote. Use the graph to find a and k.","a":"a=2, k=1","alts":["k=1, a=2"],"h":"The horizontal asymptote is y = 1, so k = 1. The graph passes through (1, 3): 3 = a/1 + 1, so a = 2. Check (2, 2): 2/2 + 1 = 2.","fig":{"t":"grid","need":"R","read":true,"curves":[{"fn":"hyp","a":2,"h":0,"k":1}],"lines":[{"eq":"y=1","dash":true}],"x":[-4,4],"y":[-3,5]},"ok":["a=2 and k=1"],"no":["a=1, k=2","a=3, k=1","a=2, k=−1"]}
+{"id":"y10-13xd649","unit":11,"s":"D","tag":"Advanced","q":"Find the exact area of the region given by x² + y² ≤ 16 and y ≥ x.","a":"8π","alts":["8π square units"],"h":"x² + y² ≤ 16 is a disc with radius 4 and area 16π. The line y = x passes through the centre, so it cuts the disc in half: 8π.","ok":[],"no":["16π","4π","8"]}
+{"id":"y10-14upi68","unit":15,"s":"A","tag":"Core","q":"A letter is chosen at random from the word STATISTICS. Find the probability that it is not an S.","a":"7/10","alts":["0.7"],"h":"There are 10 letters and 3 of them are S. P(not S) = 1 − 3/10 = 7/10.","ok":[],"no":["3/10","7","4/5"]}
+{"id":"y10-19xegfa","unit":15,"s":"A","tag":"Core","q":"P(A) = 0.35, P(B) = 0.4 and P(A ∩ B) = 0.15. Find P(A ∪ B).","a":"0.6","alts":["3/5"],"h":"P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 0.35 + 0.4 − 0.15 = 0.6.","ok":["0.60"],"no":["0.75","0.9","0.14"]}
+{"id":"y10-0vjxltt","unit":15,"s":"A","tag":"Core","q":"Two dice are rolled and the numbers are added. Find the probability that the sum is at least 10.","a":"1/6","alts":["6/36"],"h":"Sum 10 has 3 outcomes, sum 11 has 2 and sum 12 has 1. That is 6 of 36 outcomes: 6/36 = 1/6.","ok":[],"no":["1/12","3/11","5/36"]}
+{"id":"y10-1i5uwrt","unit":15,"s":"A","tag":"Advanced","q":"A die is rolled. Given that the number is odd, find the probability that it is greater than 2.","a":"2/3","alts":[],"h":"The odd numbers are 1, 3 and 5. Two of them, 3 and 5, are greater than 2. So the probability is 2/3.","ok":[],"no":["1/3","1/2","1/6"]}
+{"id":"y10-0q02z68","unit":15,"s":"A","tag":"Advanced","q":"The two-way table shows the drinks chosen by 80 people. One person is chosen at random. Given that the person is a child, find the probability that the drink is hot.","a":"9/35","alts":[],"h":"Look only at the Child row. 9 of the 35 children chose a hot drink, so the probability is 9/35.","fig":{"t":"twoway","need":"R","corner":"","rows":["Adult","Child","Total"],"cols":["Hot","Cold","Total"],"cells":[[27,18,45],[9,26,35],[36,44,80]]},"ok":[],"no":["1/4","9/80","26/35"]}
+{"id":"y10-01cjr3i","unit":15,"s":"A","tag":"Advanced","q":"A and B are independent events with P(A) = 0.3 and P(B) = 0.6. Find P(A | B).","a":"0.3","alts":["3/10"],"h":"A and B are independent, so B does not change the probability of A. P(A | B) = P(A) = 0.3.","ok":[],"no":["0.18","0.5","0.9"]}
+{"id":"y10-1acsj7i","unit":15,"s":"A","tag":"Advanced","q":"P(A ∩ B) = 0.12 and P(B) = 0.4. Find P(A | B).","a":"0.3","alts":["3/10"],"h":"P(A | B) = P(A ∩ B) ÷ P(B) = 0.12 ÷ 0.4 = 0.3.","ok":[],"no":["0.048","0.52","0.28"]}
+{"id":"y10-1hr06gb","unit":15,"s":"A","tag":"Core","q":"A bag has 7 red and 5 blue balls. One red ball is taken out and not put back. Find the probability that the next ball is red.","a":"6/11","alts":[],"h":"There are now 6 red balls and 11 balls in total, so the probability is 6/11.","ok":[],"no":["7/12","6/12","7/11"]}
+{"id":"y10-0gfe6qi","unit":15,"s":"A","tag":"Core","q":"The tree diagram shows two spins of a wheel. Find the probability of winning both times.","a":"1/16","alts":["0.0625"],"h":"Multiply along the branches: 1/4 × 1/4 = 1/16.","fig":{"t":"tree","need":"R","br":[{"o":"Win","l":"1/4","br":[{"o":"Win","l":"1/4"},{"o":"Lose","l":"3/4"}]},{"o":"Lose","l":"3/4","br":[{"o":"Win","l":"1/4"},{"o":"Lose","l":"3/4"}]}]},"ok":[],"no":["1/2","1/8","3/16"]}
+{"id":"y10-1ogj0w9","unit":15,"s":"A","tag":"Advanced","q":"One die is rolled. Which two events are mutually exclusive?","a":"D","alts":[],"h":"Mutually exclusive events cannot happen together. Greater than 4 is {5, 6} and less than 3 is {1, 2}, with no number in both. So the answer is D: Greater than 4; less than 3.","mc":["Even; prime","Less than 3; odd","Multiple of 3; even","Greater than 4; less than 3"],"ok":[],"no":[]}
+{"id":"y10-0gcdu0z","unit":15,"s":"B","tag":"Advanced","q":"The Venn diagram shows how many of 50 people have a bike and how many have a car. One person is chosen at random. Given that the person has a car, find the probability that the person has a bike.","a":"2/5","alts":["12/30","0.4"],"h":"12 + 18 = 30 people have a car. 12 of them also have a bike. 12/30 = 2/5.","fig":{"t":"venn","need":"R","sets":["Bike","Car"],"n":{"a":11,"b":18,"ab":12,"out":9},"total":50},"ok":[],"no":["12/50","12/23","2/3"]}
+{"id":"y10-1shnw8b","unit":15,"s":"B","tag":"Advanced","q":"P(A) = 0.45, P(B) = 0.5 and P(A ∪ B) = 0.75. Find P(A | B).","a":"0.4","alts":["2/5"],"h":"P(A ∩ B) = 0.45 + 0.5 − 0.75 = 0.2. P(A | B) = 0.2 ÷ 0.5 = 0.4.","ok":[],"no":["0.2","0.45","4/9"]}
+{"id":"y10-0z97gjy","unit":15,"s":"B","tag":"Core","q":"A box has 6 milk chocolates and 4 dark chocolates. Two are eaten, one after the other. Find the probability that one of each type is eaten.","a":"8/15","alts":[],"h":"Milk then dark: 6/10 × 4/9 = 24/90. Dark then milk: 4/10 × 6/9 = 24/90. Add: 48/90 = 8/15.","ok":[],"no":["4/15","12/25","24/90"]}
+{"id":"y10-0ct43kl","unit":15,"s":"B","tag":"Advanced","q":"P(A) = 0.4, P(B) = 0.25 and P(A ∩ B) = 0.1. Are A and B independent? Answer yes or no.","a":"yes","alts":[],"h":"P(A) × P(B) = 0.4 × 0.25 = 0.1. This equals P(A ∩ B), so A and B are independent.","kind":"word","accept":["y"],"ok":["Yes"],"no":["no"]}
+{"id":"y10-0clb06l","unit":15,"s":"B","tag":"Core","q":"Two cards are drawn from a standard pack of 52 without replacement. Find the probability that both are hearts.","a":"1/17","alts":[],"h":"P(first heart) = 13/52 = 1/4. P(second heart) = 12/51 = 4/17. 1/4 × 4/17 = 1/17.","ok":[],"no":["1/16","1/2","4/17"]}
+{"id":"y10-1rx7cui","unit":15,"s":"B","tag":"Advanced","q":"A coin is tossed 3 times. Given that there is at least one head, find the probability that all three are heads.","a":"1/7","alts":[],"h":"There are 8 outcomes, and 7 of them have at least one head. Only HHH has three heads, so the probability is 1/7.","ok":[],"no":["1/8","1/3","3/7"]}
+{"id":"y10-0ptyjr0","unit":15,"s":"B","tag":"Core","q":"A bag has 5 red and 3 green balls. Two balls are taken without replacement. Find the missing probability on the tree diagram.","a":"3/7","alts":[],"h":"After a red ball is taken, there are 4 red and 3 green balls left. P(green) = 3/7.","fig":{"t":"tree","need":"R","br":[{"o":"Red","l":"5/8","br":[{"o":"Red","l":"4/7"},{"o":"Green","l":"?"}]},{"o":"Green","l":"3/8","br":[{"o":"Red","l":"5/7"},{"o":"Green","l":"2/7"}]}]},"ok":[],"no":["3/8","4/7","2/7"]}
+{"id":"y10-08qv234","unit":15,"s":"B","tag":"Core","q":"A number from 1 to 25 is chosen at random. Find the probability that it is a multiple of 4 or a multiple of 6.","a":"8/25","alts":["0.32"],"h":"There are 6 multiples of 4 and 4 multiples of 6. 12 and 24 are in both lists. 6 + 4 − 2 = 8, so the probability is 8/25.","ok":[],"no":["2/5","2/25","6/25"]}
+{"id":"y10-0haaqqd","unit":15,"s":"B","tag":"Core","q":"Two dice are rolled and the numbers are added. Find the probability that the sum is even or greater than 9.","a":"5/9","alts":["20/36"],"h":"18 outcomes have an even sum. 6 outcomes have a sum greater than 9, and 4 of these (sums 10 and 12) are even. 18 + 6 − 4 = 20, and 20/36 = 5/9.","ok":[],"no":["2/3","1/9","1/2"]}
+{"id":"y10-1e5ktll","unit":15,"s":"B","tag":"Core","q":"A box has 2 gold and 3 silver coins. A coin is taken and put back, then a second coin is taken. Find the probability of at least one gold coin.","a":"16/25","alts":["0.64"],"h":"P(no gold) = 3/5 × 3/5 = 9/25. P(at least one gold) = 1 − 9/25 = 16/25.","ok":[],"no":["9/25","4/25","7/10"]}
+{"id":"y10-0ta8bwf","unit":15,"s":"C","tag":"Advanced","q":"The probability of rain tomorrow is 0.3. The bus is late with probability 0.5 if it rains and 0.2 if it does not rain. Find the probability that the bus is late tomorrow.","a":"0.29","alts":["29/100"],"h":"Rain and late: 0.3 × 0.5 = 0.15. No rain and late: 0.7 × 0.2 = 0.14. Add: 0.15 + 0.14 = 0.29.","ok":[],"no":["0.7","0.15","0.35"]}
+{"id":"y10-0c9b59e","unit":15,"s":"C","tag":"Advanced","q":"In a group of 90 students, 48 study French, 35 study German and 18 study neither. One student is chosen at random. Given that the student studies German, find the probability that the student also studies French.","a":"11/35","alts":[],"h":"90 − 18 = 72 students study at least one. Both: 48 + 35 − 72 = 11. So 11 of the 35 German students study French: 11/35.","ok":[],"no":["11/90","11/48","24/35"]}
+{"id":"y10-1nvgy2j","unit":15,"s":"C","tag":"Advanced","q":"A netball player scores a goal with probability 0.6 on each shot. The shots are independent. Find the probability of at least one goal in 3 shots.","a":"0.936","alts":["117/125"],"h":"P(no goals) = 0.4 × 0.4 × 0.4 = 0.064. P(at least one goal) = 1 − 0.064 = 0.936.","ok":[],"no":["0.216","0.064","1.8"]}
+{"id":"y10-0wz9fmx","unit":15,"s":"C","tag":"Advanced","q":"In a survey of 200 people, 120 have a pet and 90 live in a house. Having a pet and living in a house are independent. How many of the 200 people have a pet and live in a house?","a":"54","alts":["54 people"],"h":"P(pet and house) = 120/200 × 90/200 = 0.6 × 0.45 = 0.27. 0.27 × 200 = 54 people.","ok":[],"no":["0.27","10","105"]}
+{"id":"y10-10b6l9o","unit":15,"s":"C","tag":"Advanced","q":"A team has 4 girls and 5 boys. Three different players are chosen at random. Find the probability that all three are girls.","a":"1/21","alts":[],"h":"4/9 × 3/8 × 2/7 = 24/504 = 1/21.","ok":[],"no":["64/729","4/9","1/3"]}
+{"id":"y10-0fs1be5","unit":15,"s":"C","tag":"Advanced","q":"The Venn diagram shows the sports of 60 students. One student is chosen at random. Given that the student swims, find the probability that the student does exactly two sports.","a":"10/21","alts":[],"h":"8 + 4 + 6 + 3 = 21 students swim. 4 + 6 = 10 of them do exactly one other sport. So the probability is 10/21.","fig":{"t":"venn","need":"R","sets":["Tennis","Cricket","Swim"],"n":{"a":9,"b":11,"c":8,"ab":5,"ac":4,"bc":6,"abc":3,"out":14},"total":60},"ok":[],"no":["15/21","1/6","13/21"]}
+{"id":"y10-0kjfcji","unit":15,"s":"C","tag":"Advanced","q":"100 cars were counted. 48 cars had 1 person, 30 had 2 people, 16 had 3 people and 6 had 4 people. Given that a car had more than 1 person, find the probability that it had 3 people.","a":"4/13","alts":["16/52"],"h":"100 − 48 = 52 cars had more than 1 person. 16 of these had 3 people. 16/52 = 4/13.","ok":[],"no":["4/25","16/48","11/26"]}
+{"id":"y10-1lyp2sz","unit":15,"s":"D","tag":"Advanced","q":"Machine A makes 70% of the parts in a factory and machine B makes 30%. 2% of the parts from A and 6% of the parts from B are faulty. A part chosen at random is faulty. Find the probability that it came from machine B.","a":"9/16","alts":["0.5625"],"h":"A and faulty: 0.7 × 0.02 = 0.014. B and faulty: 0.3 × 0.06 = 0.018. P(B | faulty) = 0.018 ÷ (0.014 + 0.018) = 18/32 = 9/16.","ok":[],"no":["0.018","3/4","7/16"]}
+{"id":"y10-05a1zgs","unit":15,"s":"D","tag":"Advanced","q":"A and B are independent events. P(A) = 0.4 and P(A ∪ B) = 0.7. Find P(B).","a":"0.5","alts":["1/2"],"h":"Let P(B) = b. Independent means P(A ∩ B) = 0.4b. So 0.4 + b − 0.4b = 0.7. Then 0.6b = 0.3 and b = 0.5.","ok":[],"no":["0.3","0.28","0.75"]}
+{"id":"y10-1qxgefi","unit":15,"s":"D","tag":"Advanced","q":"A bag has n red balls and 4 blue balls. Two balls are taken at random without replacement. The probability that both are red is 1/3. Find n.","a":"6","alts":["n=6"],"h":"n/(n + 4) × (n − 1)/(n + 3) = 1/3, so 3n(n − 1) = (n + 4)(n + 3). This gives n² − 5n − 6 = 0, so (n − 6)(n + 1) = 0. n is positive, so n = 6.","ok":[],"no":["2","−1","10"]}
+{"id":"y10-1r4jonu","unit":15,"s":"D","tag":"Advanced","q":"Two dice are rolled. Given that the sum is at least 9, find the probability that at least one die shows a 6.","a":"7/10","alts":["0.7"],"h":"There are 4 + 3 + 2 + 1 = 10 outcomes with a sum of 9, 10, 11 or 12. (4, 5), (5, 4) and (5, 5) have no 6. So 7 of the 10 outcomes have a 6.","ok":[],"no":["11/36","7/36","3/10"]}
+{"id":"y10-11w4qtm","unit":15,"s":"D","tag":"Advanced","q":"P(A ∩ B) = 0.1, P(A | B) = 0.25 and P(B | A) = 0.5. Find P(A ∪ B).","a":"0.5","alts":["1/2"],"h":"P(B) = 0.1 ÷ 0.25 = 0.4 and P(A) = 0.1 ÷ 0.5 = 0.2. P(A ∪ B) = 0.2 + 0.4 − 0.1 = 0.5.","ok":[],"no":["0.6","0.75","0.65"]}
+{"id":"y10-0gbx77u","unit":15,"s":"D","tag":"Advanced","q":"Nine cards are numbered 1 to 9. Three cards are taken at random without replacement and the numbers are multiplied. Find the probability that the product is even.","a":"37/42","alts":[],"h":"The product is odd only if all three numbers are odd. There are 5 odd cards: 5/9 × 4/8 × 3/7 = 5/42. So P(even) = 1 − 5/42 = 37/42.","ok":[],"no":["5/42","4/9","604/729"]}
+{"id":"y10-1k9jgtn","unit":16,"s":"A","tag":"Advanced","q":"y is directly proportional to x, and y = 36 when x = 8. Find the constant of proportionality.","a":"4.5","alts":["9/2","k=4.5"],"h":"y = kx, so 36 = 8k and k = 36 ÷ 8 = 4.5.","ok":[],"no":["288","2/9","28"]}
+{"id":"y10-0tdqk2i","unit":16,"s":"A","tag":"Advanced","q":"y is inversely proportional to x, and y = 15 when x = 4. Write the formula for y in terms of x.","a":"y=60/x","alts":["60/x","xy=60"],"h":"y = k/x, so k = xy = 4 × 15 = 60. The formula is y = 60/x.","ok":["y = 60/x"],"no":["y=60x","y=15x/4","y=x/60"]}
+{"id":"y10-1dcyco6","unit":16,"s":"A","tag":"Advanced","q":"y ∝ x³, and y = 40 when x = 2. Find the constant of proportionality.","a":"5","alts":["k=5"],"h":"y = kx³, so 40 = k × 8 and k = 5.","ok":[],"no":["20","320","10"]}
+{"id":"y10-0iww046","unit":16,"s":"A","tag":"Advanced","q":"y ∝ √x, and y = 12 when x = 16. Write the formula for y in terms of x.","a":"y=3√x","alts":["3√x"],"h":"y = k√x, so 12 = k × 4 and k = 3. The formula is y = 3√x.","ok":["y = 3√x"],"no":["y=3x","y=(3/4)x","y=48√x"]}
+{"id":"y10-0mjhggc","unit":16,"s":"A","tag":"Advanced","q":"In which equation is y inversely proportional to x?","a":"B","alts":[],"h":"Inverse proportion means y = k/x, so the product xy is always the same number. xy = 8 is the same as y = 8/x. So the answer is B: xy = 8.","mc":["y = x/8","xy = 8","y = 8 − x","y = 8x"],"ok":[],"no":[]}
+{"id":"y10-10ie9vu","unit":16,"s":"A","tag":"Advanced","q":"y ∝ x². The value of x is doubled. What number is y multiplied by?","a":"4","alts":[],"h":"y = kx². Replace x with 2x: k(2x)² = 4kx². So y is multiplied by 4.","ok":[],"no":["2","8","1/4"]}
+{"id":"y10-0iqcsl5","unit":16,"s":"A","tag":"Advanced","q":"y ∝ 1/x. The value of x is multiplied by 3. What fraction is y multiplied by?","a":"1/3","alts":[],"h":"y = k/x. Replace x with 3x: k/(3x) = 1/3 × k/x. So y is multiplied by 1/3.","ok":[],"no":["3","1/9","9"]}
+{"id":"y10-1sch23w","unit":16,"s":"A","tag":"Advanced","q":"p is directly proportional to q and to r. p = 60 when q = 4 and r = 5. Find the constant of proportionality.","a":"3","alts":["k=3"],"h":"p = kqr, so 60 = k × 4 × 5 = 20k and k = 3.","ok":[],"no":["1200","48","20/3"]}
+{"id":"y10-1dhkswq","unit":16,"s":"A","tag":"Advanced","q":"When x = 2, 4 and 8, the values of y are 12, 6 and 3. Write a formula for y in terms of x.","a":"y=24/x","alts":["24/x","xy=24"],"h":"The product xy is 24 each time, so y is inversely proportional to x. y = 24/x.","ok":["y = 24/x"],"no":["y=6x","y=24x","y=14−x"]}
+{"id":"y10-19log57","unit":16,"s":"A","tag":"Advanced","q":"a is inversely proportional to the square of b, and a = 5 when b = 2. Find the constant of proportionality.","a":"20","alts":["k=20"],"h":"a = k/b², so k = ab² = 5 × 4 = 20.","ok":[],"no":["10","5/4","100"]}
+{"id":"y10-0tdw7f6","unit":16,"s":"B","tag":"Advanced","q":"y ∝ x², and y = 45 when x = 3. Find the positive value of x when y = 80.","a":"4","alts":["x=4"],"h":"45 = k × 9, so k = 5 and y = 5x². 80 = 5x² gives x² = 16, so x = 4.","ok":[],"no":["16","16/3","20"]}
+{"id":"y10-0qa3bjm","unit":16,"s":"B","tag":"Advanced","q":"y is inversely proportional to the square of x, and y = 9 when x = 2. Find y when x = 6.","a":"1","alts":["y=1"],"h":"k = yx² = 9 × 4 = 36, so y = 36/x². When x = 6, y = 36/36 = 1.","ok":[],"no":["3","81","27"]}
+{"id":"y10-0xe43vj","unit":16,"s":"B","tag":"Advanced","q":"y ∝ √x, and y = 20 when x = 25. Find x when y = 28.","a":"49","alts":["x=49"],"h":"20 = k × 5, so k = 4 and y = 4√x. 28 = 4√x gives √x = 7, so x = 49.","ok":[],"no":["7","35","112"]}
+{"id":"y10-0fzf1nk","unit":16,"s":"B","tag":"Advanced","q":"The graph shows y against x². Use the graph to write a formula for y in terms of x.","a":"y=3x²","alts":["3x²"],"h":"The graph is a straight line through the origin, so y = kx². The gradient is k = 12 ÷ 4 = 3. The formula is y = 3x².","fig":{"t":"line","need":"R","x":{"from":0,"to":5,"step":1,"title":"x²"},"y":{"from":0,"to":15,"step":3,"title":"y"},"series":[{"pts":[[0,0],[5,15]]}]},"ok":["y=3x^2"],"no":["y=3x","y=12x²","y=x²/3"]}
+{"id":"y10-0h4d520","unit":16,"s":"B","tag":"Advanced","q":"y is directly proportional to x and inversely proportional to z. y = 10 when x = 4 and z = 6. Find y when x = 8 and z = 5.","a":"24","alts":["y=24"],"h":"y = kx/z, so 10 = k × 4/6 and k = 15. When x = 8 and z = 5, y = 15 × 8/5 = 24.","ok":[],"no":["15","50/3","20"]}
+{"id":"y10-06r315w","unit":16,"s":"B","tag":"Advanced","q":"a is directly proportional to b and to the square of c. a = 90 when b = 5 and c = 3. Write the formula for a in terms of b and c.","a":"a=2bc²","alts":["2bc²"],"h":"a = kbc², so 90 = k × 5 × 9 = 45k and k = 2. The formula is a = 2bc².","ok":["a=2bc^2","a=2c²b"],"no":["a=6bc","a=2bc","a=2b²c"]}
+{"id":"y10-1ptthbx","unit":16,"s":"B","tag":"Advanced","q":"y ∝ √x. The value of x increases by 44%. Find the percentage increase in y.","a":"20","alts":["20%"],"h":"x is multiplied by 1.44, so y is multiplied by √1.44 = 1.2. This is an increase of 20%.","ok":[],"no":["44","22","1.2"]}
+{"id":"y10-00rffg7","unit":16,"s":"B","tag":"Advanced","q":"y ∝ 1/x. The value of x decreases by 20%. Find the percentage increase in y.","a":"25","alts":["25%"],"h":"x is multiplied by 0.8, so y is multiplied by 1 ÷ 0.8 = 1.25. This is an increase of 25%.","ok":[],"no":["20","80","1.25"]}
+{"id":"y10-1te7sei","unit":16,"s":"B","tag":"Advanced","q":"m ∝ n⁴, where m and n are positive. The value of m is multiplied by 81. What number is n multiplied by?","a":"3","alts":[],"h":"If n is multiplied by t, then m is multiplied by t⁴. t⁴ = 81 = 3⁴, so t = 3.","ok":[],"no":["81","9","20.25"]}
+{"id":"y10-1cay0eu","unit":16,"s":"B","tag":"Advanced","q":"w is directly proportional to the square of x and inversely proportional to z. The value of x is tripled and the value of z is doubled. What number is w multiplied by?","a":"4.5","alts":["9/2"],"h":"w = kx²/z. The top is multiplied by 3² = 9 and the bottom by 2. So w is multiplied by 9 ÷ 2 = 4.5.","ok":[],"no":["1.5","18","9"]}
+{"id":"y10-0y1oe1o","unit":16,"s":"C","tag":"Advanced","q":"The braking distance of a car is directly proportional to the square of its speed. The braking distance is 20 m at 50 km/h. Find the braking distance at 80 km/h.","a":"51.2","alts":["51.2 m"],"h":"d = kv². The speed is multiplied by 80/50 = 1.6, so the distance is multiplied by 1.6² = 2.56. 20 × 2.56 = 51.2 m.","ok":["51.2m"],"no":["32","50","128"]}
+{"id":"y10-16ylfos","unit":16,"s":"C","tag":"Advanced","q":"The volume of a gas at a constant temperature is inversely proportional to its pressure. The volume is 600 cm³ when the pressure is 100 kPa. Find the volume when the pressure is 240 kPa.","a":"250","alts":["250 cm³"],"h":"V = k/P, so k = 600 × 100 = 60 000. V = 60 000 ÷ 240 = 250 cm³.","ok":["250 cm^3"],"no":["1440","460","25"]}
+{"id":"y10-1xjcou4","unit":16,"s":"C","tag":"Advanced","q":"The brightness of a lamp is inversely proportional to the square of the distance from the lamp. The brightness is 48 units at a distance of 3 m. At what distance is the brightness 12 units?","a":"6","alts":["6 m"],"h":"The brightness is multiplied by 12/48 = 1/4, so the square of the distance is multiplied by 4. The distance is doubled: 2 × 3 = 6 m.","ok":["6m"],"no":["12","36","1.5"]}
+{"id":"y10-1t9hv5e","unit":16,"s":"C","tag":"Advanced","q":"The time for one swing of a pendulum is directly proportional to the square root of its length. A pendulum 1 m long takes 2 seconds. Find the time for a pendulum 2.25 m long.","a":"3","alts":["3 seconds","3 s"],"h":"T = k√L and k = 2. T = 2 × √2.25 = 2 × 1.5 = 3 seconds.","ok":[],"no":["4.5","2.25","1.5"]}
+{"id":"y10-0eroysa","unit":16,"s":"C","tag":"Advanced","q":"The time to paint houses is directly proportional to the number of houses and inversely proportional to the number of painters. 4 painters paint 2 houses in 6 days. How many days do 9 painters need to paint 6 houses?","a":"8","alts":["8 days"],"h":"T = kh/n, so 6 = k × 2/4 and k = 12. T = 12 × 6/9 = 8 days.","ok":[],"no":["18","4.5","40.5"]}
+{"id":"y10-0dv9hby","unit":16,"s":"C","tag":"Advanced","q":"The price of a pizza is directly proportional to the square of its diameter. A pizza with a diameter of 20 cm costs $8. Find the price of a pizza with a diameter of 30 cm.","a":"18","alts":["$18"],"h":"The diameter is multiplied by 1.5, so the price is multiplied by 1.5² = 2.25. 8 × 2.25 = $18.","ok":["$18.00"],"no":["12","27","$12"]}
+{"id":"y10-1esyk2r","unit":16,"s":"C","tag":"Advanced","q":"The resistance of a wire is directly proportional to its length and inversely proportional to the square of its diameter. A wire 100 m long with a diameter of 2 mm has a resistance of 3 ohms. Find the resistance of a wire 150 m long with a diameter of 3 mm.","a":"2","alts":["2 ohms"],"h":"The length is multiplied by 1.5 and the diameter by 1.5. The resistance is multiplied by 1.5 ÷ 1.5² = 2/3. 3 × 2/3 = 2 ohms.","ok":[],"no":["3","4.5","6.75"]}
+{"id":"y10-0fz2x53","unit":16,"s":"D","tag":"Advanced","q":"y ∝ 1/x². The value of x decreases by 20%. Find the percentage increase in y.","a":"56.25","alts":["56.25%"],"h":"x is multiplied by 0.8, so y is multiplied by 1 ÷ 0.8² = 1 ÷ 0.64 = 1.5625. This is an increase of 56.25%.","ok":[],"no":["40","36","25"]}
+{"id":"y10-0ay9lvl","unit":16,"s":"D","tag":"Advanced","q":"The gravity on a planet is directly proportional to its mass and inversely proportional to the square of its radius. Gravity on Earth is 9.8 m/s². A planet has 8 times the mass of Earth and 2 times its radius. Find the gravity on this planet, in m/s².","a":"19.6","alts":["19.6 m/s²"],"h":"The mass makes gravity 8 times as big. The radius divides it by 2² = 4. So gravity is 9.8 × 8 ÷ 4 = 19.6 m/s².","ok":[],"no":["39.2","78.4","4.9"]}
+{"id":"y10-0p2g76o","unit":16,"s":"D","tag":"Advanced","q":"y is the sum of two parts. One part is directly proportional to x and the other part is inversely proportional to x. y = 7 when x = 1, and y = 8 when x = 2. Write the formula for y in terms of x.","a":"y=3x+4/x","alts":["3x+4/x","y=4/x+3x"],"h":"y = ax + b/x. The two facts give a + b = 7 and 2a + b/2 = 8. Double the second: 4a + b = 16. Subtract: 3a = 9, so a = 3 and b = 4.","ok":["y = 3x + 4/x"],"no":["y=4x+3/x","y=7x","y=3x+4x"]}
+{"id":"y10-1nq1x26","unit":16,"s":"D","tag":"Advanced","q":"y is directly proportional to the square of x, and x is inversely proportional to z. y = 8 when z = 3. Find y when z = 2.","a":"18","alts":["y=18"],"h":"x ∝ 1/z, so x² ∝ 1/z² and y = k/z². k = 8 × 9 = 72. When z = 2, y = 72/4 = 18.","ok":[],"no":["12","32/9","16/3"]}
+{"id":"y10-1iz7baq","unit":16,"s":"D","tag":"Advanced","q":"The height of a cylinder with a fixed volume is inversely proportional to the square of its radius. The radius increases by 25%. Find the percentage decrease in the height.","a":"36","alts":["36%"],"h":"The radius is multiplied by 1.25, so the height is multiplied by 1 ÷ 1.25² = 0.64. This is a decrease of 36%.","ok":[],"no":["64","25","50"]}
+{"id":"y10-0qenymk","unit":16,"s":"D","tag":"Advanced","q":"The value of a diamond is directly proportional to the square of its mass. A diamond worth $6400 is cut into two pieces with masses in the ratio 3 : 5. Find the total loss in value.","a":"3000","alts":["$3000","$3 000"],"h":"The pieces have 3/8 and 5/8 of the mass, so they are worth 9/64 and 25/64 of $6400. That is $900 + $2500 = $3400. The loss is 6400 − 3400 = $3000.","ok":["$3,000"],"no":["3400","0","1600"]}
 '''
 
 CARDS_JSONL = r'''
@@ -397,6 +499,18 @@ CARDS_JSONL = r'''
 {"unit":14,"icon":"🔁","title":"Change of base","summary":"log<sub>b</sub> c = log₁₀ c ÷ log₁₀ b.","detail":"<p>Use it when the calculator has only log₁₀, or change to a base that makes both logs whole numbers. It also solves aˣ = c: x = log₁₀ c ÷ log₁₀ a.</p><div class=\"worked\">2ˣ = 10:\nx = log₁₀ 10 ÷ log₁₀ 2\nx ≈ 1 ÷ 0.3010\nx ≈ 3.32</div><div class=\"tip\">Dividing the wrong way round. The log of the base goes on the bottom.</div>"}
 {"unit":14,"icon":"📉","title":"Log graphs","summary":"y = logₐ x (a above 1) crosses the x-axis at (1, 0) and passes through (a, 1).","detail":"<p>It is the reflection of y = aˣ in the line y = x. The y-axis (x = 0) is an asymptote, and x must be positive. y = logₐ (x − h) is the same graph moved h units to the right.</p><div class=\"worked\">y = log₂ (x − 5):\nasymptote x = 5\ncrosses the x-axis at x = 6</div><div class=\"tip\">Moving the graph the wrong way. (x − 5) moves it right; (x + 5) moves it left.</div>"}
 {"unit":14,"icon":"⏱️","title":"Log equations and time problems","summary":"Combine the logs into one, write it as a power, solve, then check that every log is of a positive number.","detail":"<p>For “how long” questions, get the power alone, take log₁₀ of both sides, and divide. For whole years, round up to the first year that works.</p><div class=\"worked\">100 × 3ᵗ = 700:\n3ᵗ = 7\nt = log₁₀ 7 ÷ log₁₀ 3\nt ≈ 1.77</div><div class=\"tip\">Keeping a value that makes a log negative or zero inside. Reject it.</div>"}
+{"unit":11,"icon":"⭕","title":"Equation of a circle","summary":"(x − h)² + (y − k)² = r² has centre (h, k) and radius r.","detail":"<p>With centre (0, 0) it is x² + y² = r². If the brackets are expanded, complete the square for x and for y to find the centre and radius.</p><div class=\"worked\">x² + y² − 4x + 10y + 13 = 0:\n(x − 2)² + (y + 5)² = −13 + 4 + 25\n(x − 2)² + (y + 5)² = 16\ncentre (2, −5), radius 4</div><div class=\"tip\">Using the wrong signs. (y + 5)² means k = −5. Also, the number on the right is r², not r.</div>"}
+{"unit":11,"icon":"↗️","title":"The hyperbola","summary":"y = a/x has two branches. The x-axis and the y-axis are asymptotes.","detail":"<p>An asymptote is a line that the graph gets close to but never meets. y = a/(x − h) moves the graph h units to the right. y = a/x + k moves it k units up.</p><div class=\"worked\">y = 5/(x − 2) + 3:\nvertical asymptote x = 2\nhorizontal asymptote y = 3</div><div class=\"tip\">Moving the graph the wrong way. (x − 2) moves it right; (x + 2) moves it left.</div>"}
+{"unit":11,"icon":"✖️","title":"Where a line meets a curve","summary":"Solve the two equations together. There can be 0, 1 or 2 points.","detail":"<p>Substitute the line into the curve to get a quadratic equation. Solve for x, then use the line to find y. One solution means the line is a tangent. No solution means they do not meet.</p><div class=\"worked\">y = x − 2 and y = 8/x:\nx² − 2x = 8\n(x − 4)(x + 2) = 0\npoints (4, 2) and (−2, −4)</div><div class=\"tip\">Stopping at x. A point needs both coordinates.</div>"}
+{"unit":11,"icon":"🗺️","title":"Regions of the plane","summary":"y &gt; mx + c is above the line. y &lt; mx + c is below it.","detail":"<p>Use a solid line for ≤ or ≥ and a dashed line for &lt; or &gt;. Test one point that is not on the line. x² + y² ≤ r² is the inside of a circle and the circle itself.</p><div class=\"worked\">Is (0, 0) in y ≥ 3x − 2?\n0 ≥ −2 is true\nSo shade the side with (0, 0)</div><div class=\"tip\">Using a dashed line for ≤ or ≥. The points on the line are in the region, so the line is solid.</div>"}
+{"unit":15,"icon":"🔗","title":"Union, intersection and complement","summary":"P(A ∪ B) = P(A) + P(B) − P(A ∩ B). P(not A) = 1 − P(A).","detail":"<p>A ∪ B means A or B or both. A ∩ B means both. If A and B are mutually exclusive, they cannot happen together, so P(A ∩ B) = 0.</p><div class=\"worked\">P(A) = 0.6, P(B) = 0.3, P(A ∩ B) = 0.2:\n0.6 + 0.3 − 0.2 = 0.7\nso P(A ∪ B) = 0.7</div><div class=\"tip\">Counting the overlap twice. Subtract P(A ∩ B) once.</div>"}
+{"unit":15,"icon":"🎯","title":"Conditional probability","summary":"P(A | B) is the probability of A given that B has happened.","detail":"<p>P(A | B) = P(A ∩ B) ÷ P(B). In a table or Venn diagram, look only at B: count the part of B that is also in A, then divide by the total of B.</p><div class=\"worked\">20 people like tea. 7 of them also like coffee:\nP(coffee | tea) = 7/20</div><div class=\"tip\">Dividing by the total of everybody. After “given that”, use only that group.</div>"}
+{"unit":15,"icon":"🎲","title":"Independent events","summary":"A and B are independent if P(A ∩ B) = P(A) × P(B).","detail":"<p>Independent means that one event does not change the probability of the other, so P(A | B) = P(A). This is not the same as mutually exclusive.</p><div class=\"worked\">P(A) = 0.5, P(B) = 0.8, P(A ∩ B) = 0.3:\n0.5 × 0.8 = 0.4\n0.4 is not 0.3, so not independent</div><div class=\"tip\">Multiplying P(A) and P(B) when the events are not independent. Use P(A) × P(B | A) instead.</div>"}
+{"unit":15,"icon":"🌳","title":"With and without replacement","summary":"Multiply along the branches. Add the results of different paths.","detail":"<p>With replacement, the probabilities stay the same. Without replacement, the total goes down by 1, and so does the number of the type you took. For “at least one”, use 1 − P(none).</p><div class=\"worked\">3 red and 6 blue, no replacement:\nP(both red) = 3/9 × 2/8\n= 6/72 = 1/12</div><div class=\"tip\">Forgetting the second order. “One of each” can be red then blue, or blue then red.</div>"}
+{"unit":16,"icon":"📐","title":"Direct proportion","summary":"y ∝ x means y = kx. y ∝ x² means y = kx².","detail":"<p>k is the constant of proportionality. Write the formula with k, use the given pair to find k, then use the formula. The graph of y against x (or x²) is a straight line through the origin, and its gradient is k.</p><div class=\"worked\">y ∝ x², y = 24 when x = 2:\n24 = k × 4, so k = 6\ny = 6x²</div><div class=\"tip\">Forgetting the square or the root when you find k.</div>"}
+{"unit":16,"icon":"⚖️","title":"Inverse proportion","summary":"y ∝ 1/x means y = k/x, so xy is always k.","detail":"<p>When one goes up, the other goes down. If x is doubled, y is halved. y ∝ 1/x² means y = k/x², so x²y is always k.</p><div class=\"worked\">y ∝ 1/x, y = 14 when x = 3:\nk = 3 × 14 = 42\ny = 42/x</div><div class=\"tip\">Thinking that y goes down by the same amount each time. The product stays the same, not the difference.</div>"}
+{"unit":16,"icon":"🧩","title":"Several variables","summary":"If a ∝ b and a ∝ 1/c, then a = kb/c.","detail":"<p>Put every directly proportional part on the top and every inversely proportional part on the bottom. Use only one constant k.</p><div class=\"worked\">a = kb/c, a = 10 when b = 6, c = 3:\n10 = k × 6/3\nk = 5, so a = 5b/c</div><div class=\"tip\">Using a different k for each variable. One formula has one k.</div>"}
+{"unit":16,"icon":"📊","title":"Percentage change in proportion","summary":"Change the percentage to a multiplier, then use the power in the formula.","detail":"<p>An increase of 10% is × 1.1. A decrease of 10% is × 0.9. If y ∝ x², y is multiplied by the square. If y ∝ 1/x, divide by the multiplier.</p><div class=\"worked\">y ∝ x², x increases by 30%:\n1.3² = 1.69\ny increases by 69%</div><div class=\"tip\">Squaring the percentage. 30% does not become 900% or 60%.</div>"}
 '''
 
 
@@ -840,7 +954,220 @@ COMPUTE = [
     ('num', lambda: simplify(log(3) / log(2) * (log(5) / log(3)) * (log(16) / log(5)))),
     ('rhs:y', lambda: 10 ** 2 * x ** 3),
     ('dp:2', lambda: log(2) / log(R(5, 3))),
+    # ---- PR 5: unit 11 (questions 1-33)
+    ('num', lambda: sqrt(circ(x ** 2 + y ** 2 - 81)[2])),
+    ('circle', lambda: (0, 0, R(7) ** 2)),
+    ('pt', lambda: circ((x - 4) ** 2 + (y + 1) ** 2 - 36)[:2]),
+    ('sexpr', lambda: sqrt(circ((x + 2) ** 2 + (y - 5) ** 2 - 20)[2])),
+    ('num', lambda: R(12) / (-3)),
+    ('asym', lambda: ('x', solve(fraction(cancel(1 / (x - 6)))[1], x)[0])),
+    ('asym', lambda: ('y', limit(1 / x + 4, x, oo))),
+    ('pos', lambda: _c8()),
+    ('num', lambda: solve(Eq(a / 1, 3), a)[0]),   # the graph passes through (1, 3)
+    ('mc', lambda: _c10()),
+    ('circle', lambda: (-3, 2, R(5) ** 2)),
+    ('circle', lambda: _c12()),
+    ('pt', lambda: circ(x ** 2 + y ** 2 - 6 * x + 4 * y - 12)[:2]),
+    ('num', lambda: sqrt(circ(x ** 2 + y ** 2 + 8 * x - 2 * y + 8)[2])),
+    ('xint', lambda: solve(Eq(6 / x - 2, 0), x)[0]),
+    ('rhs:y', lambda: (1 / x).subs(x, x - 5)),
+    ('set', lambda: solve(Eq(x ** 2, x + 6), x)),
+    ('pt', lambda: _c18()),
+    ('pts2', lambda: [(s_[x], s_[y]) for s_ in solve([Eq(y, x + 3), Eq(x * y, 4)], [x, y], dict=True)]),
+    ('mc', lambda: _c20()),
+    ('circle', lambda: (3, -2, R(4) ** 2)),
+    ('num', lambda: _c22()),
+    ('num', lambda: _c23()),
+    ('num', lambda: sqrt((5 + 1) ** 2 + (10 - 2) ** 2) - 8),
+    ('circle', lambda: _c25()),
+    ('pt', lambda: _c26()),
+    ('mc', lambda: _c27()),
+    ('set', lambda: solve(discriminant(expand(x ** 2 + (3 * x + k) ** 2 - 10), x), k)),
+    ('circle', lambda: _c29()),
+    ('sexpr', lambda: _c30()),
+    ('num', lambda: solve(Eq(circ(x ** 2 + y ** 2 - 10 * x + 6 * y + c)[2], 16), c)[0]),
+    ('kv:ak', lambda: _c32()),
+    ('pi', lambda: pi * 4 ** 2 / 2),   # the line y = x passes through the centre, so it cuts the disc in half
+    # ---- PR 5: unit 15 (questions 34-66)
+    ('num', lambda: R(sum(1 for ch_ in 'STATISTICS' if ch_ != 'S'), len('STATISTICS'))),
+    ('num', lambda: R('0.35') + R('0.4') - R('0.15')),
+    ('num', lambda: R(sum(1 for i_, j_ in product(range(1, 7), repeat=2) if i_ + j_ >= 10), 36)),
+    ('num', lambda: R(len([n_ for n_ in range(1, 7) if n_ % 2 and n_ > 2]), len([n_ for n_ in range(1, 7) if n_ % 2]))),
+    ('num', lambda: _c38()),
+    ('num', lambda: R('0.3') * R('0.6') / R('0.6')),   # independent: P(A and B) = P(A) P(B), then divide by P(B)
+    ('num', lambda: R('0.12') / R('0.4')),
+    ('num', lambda: R(7 - 1, 7 + 5 - 1)),
+    ('num', lambda: R(1, 4) * R(1, 4)),
+    ('mc', lambda: _c43()),
+    ('num', lambda: R(12, 12 + 18)),
+    ('num', lambda: (R('0.45') + R('0.5') - R('0.75')) / R('0.5')),
+    ('num', lambda: R(6 * 4, math.comb(10, 2))),
+    ('yesno', lambda: 'yes' if R('0.4') * R('0.25') == R('0.1') else 'no'),
+    ('num', lambda: R(13, 52) * R(12, 51)),
+    ('num', lambda: _c49()),
+    ('num', lambda: R(3, (5 - 1) + 3)),
+    ('num', lambda: R(len([n_ for n_ in range(1, 26) if n_ % 4 == 0 or n_ % 6 == 0]), 25)),
+    ('num', lambda: R(sum(1 for i_, j_ in product(range(1, 7), repeat=2) if (i_ + j_) % 2 == 0 or i_ + j_ > 9), 36)),
+    ('num', lambda: 1 - R(3, 5) ** 2),
+    ('num', lambda: R('0.3') * R('0.5') + R('0.7') * R('0.2')),
+    ('num', lambda: R(48 + 35 - (90 - 18), 35)),
+    ('num', lambda: 1 - R('0.4') ** 3),
+    ('num', lambda: R(120, 200) * R(90, 200) * 200),
+    ('num', lambda: R(4, 9) * R(3, 8) * R(2, 7)),
+    ('num', lambda: R(4 + 6, 8 + 4 + 6 + 3)),
+    ('num', lambda: R(16, 100 - 48)),
+    ('num', lambda: R('0.3') * R('0.06') / (R('0.7') * R('0.02') + R('0.3') * R('0.06'))),
+    ('num', lambda: solve(Eq(R('0.4') + b - R('0.4') * b, R('0.7')), b)[0]),
+    ('num', lambda: [s_ for s_ in solve(Eq(n / (n + 4) * (n - 1) / (n + 3), R(1, 3)), n) if s_ > 0][0]),
+    ('num', lambda: _c64()),
+    ('num', lambda: _c65()),
+    ('num', lambda: 1 - R(5, 9) * R(4, 8) * R(3, 7)),
+    # ---- PR 5: unit 16 (questions 67-99)
+    ('num', lambda: solve(Eq(k * 8, 36), k)[0]),
+    ('formula:y', lambda: solve(Eq(k / 4, 15), k)[0] / x),
+    ('num', lambda: solve(Eq(k * 2 ** 3, 40), k)[0]),
+    ('formula:y', lambda: solve(Eq(k * sqrt(16), 12), k)[0] * sqrt(x)),
+    ('mc', lambda: _c71()),
+    ('num', lambda: simplify((2 * x) ** 2 / x ** 2)),
+    ('num', lambda: simplify((1 / (3 * x)) / (1 / x))),
+    ('num', lambda: solve(Eq(k * 4 * 5, 60), k)[0]),
+    ('formula:y', lambda: _c75()),
+    ('num', lambda: solve(Eq(k / 2 ** 2, 5), k)[0]),
+    ('num', lambda: [s_ for s_ in solve(Eq(solve(Eq(k * 3 ** 2, 45), k)[0] * x ** 2, 80), x) if s_ > 0][0]),
+    ('num', lambda: solve(Eq(k / 2 ** 2, 9), k)[0] / 6 ** 2),
+    ('num', lambda: solve(Eq(solve(Eq(k * sqrt(25), 20), k)[0] * sqrt(x), 28), x)[0]),
+    ('formula:y', lambda: (R(15) - 0) / (5 - 0) * x ** 2),   # the graph of y against x^2 is a line through (0, 0) and (5, 15)
+    ('num', lambda: solve(Eq(k * 4 / 6, 10), k)[0] * 8 / 5),
+    ('formula:a', lambda: solve(Eq(k * 5 * 3 ** 2, 90), k)[0] * b * c ** 2),
+    ('num', lambda: (sqrt(R('1.44')) - 1) * 100),
+    ('num', lambda: (1 / R('0.8') - 1) * 100),
+    ('num', lambda: [s_ for s_ in solve(Eq(t ** 4, 81), t) if s_.is_real and s_ > 0][0]),
+    ('num', lambda: R(3) ** 2 / 2),
+    ('num', lambda: 20 * R(80, 50) ** 2),
+    ('num', lambda: R(600 * 100) / 240),
+    ('num', lambda: [s_ for s_ in solve(Eq(R(48 * 3 ** 2) / x ** 2, 12), x) if s_ > 0][0]),
+    ('num', lambda: 2 * sqrt(R('2.25'))),
+    ('num', lambda: solve(Eq(k * 2 / 4, 6), k)[0] * 6 / 9),
+    ('num', lambda: 8 * R(30, 20) ** 2),
+    ('num', lambda: solve(Eq(k * 100 / 2 ** 2, 3), k)[0] * 150 / 3 ** 2),
+    ('num', lambda: (1 / R('0.8') ** 2 - 1) * 100),
+    ('num', lambda: R('9.8') * 8 / 2 ** 2),
+    ('formula:y', lambda: _c96()),
+    ('num', lambda: solve(Eq(k / 3 ** 2, 8), k)[0] / 2 ** 2),
+    ('num', lambda: (1 - 1 / R('1.25') ** 2) * 100),
+    ('num', lambda: R(6400) - R(6400) * (R(3, 8) ** 2 + R(5, 8) ** 2)),
 ]
+
+# ---- PR 5 (y10-curves-chance): helpers of the independent computation
+def circ(e):
+    """(h, k, r^2) of the circle e = 0 (x^2 + y^2 + Dx + Ey + F = 0): the centre (-D/2, -E/2) and r^2 = h^2 + k^2 - F."""
+    e = expand(e); assert e.coeff(x, 2) == 1 and e.coeff(y, 2) == 1
+    h_, k_ = -e.coeff(x, 1) / 2, -e.coeff(y, 1) / 2
+    return (h_, k_, h_ ** 2 + k_ ** 2 - e.subs({x: 0, y: 0}))
+
+def _mcpt(p_): return '(%s, %s)' % tuple(str(v_).replace('-', MINUS) for v_ in p_)
+
+def _c8():
+    d_ = 3 ** 2 + (-4) ** 2; r2_ = 36   # the point (3, -4) and the circle x^2 + y^2 = 36
+    return 'inside' if d_ < r2_ else ('on' if d_ == r2_ else 'outside')
+
+def _c10():
+    opts = [(0, 1), (1, 3), (-1, 0), (2, 4)]   # which point is in y > 2x + 1
+    good = [p_ for p_ in opts if p_[1] > 2 * p_[0] + 1]; assert len(good) == 1
+    return _mcpt(good[0])
+
+def _c12():
+    P_, Q_ = (-2, 2), (4, 2)   # the figure: the ends of a diameter
+    h_, k_ = R(P_[0] + Q_[0], 2), R(P_[1] + Q_[1], 2); r_ = sqrt((Q_[0] - P_[0]) ** 2 + (Q_[1] - P_[1]) ** 2) / 2
+    return (h_, k_, r_ ** 2)
+
+def _c18():
+    s_ = [r_ for r_ in solve([Eq(y, x + 1), Eq(x ** 2 + y ** 2, 13)], [x, y], dict=True) if r_[x] > 0 and r_[y] > 0]
+    assert len(s_) == 1; return (s_[0][x], s_[0][y])
+
+def _c20():
+    # the figure: the half-plane below the dashed line y = x + 1; which of the 4 inequalities is that region (checked on every whole-number point of the window)
+    opts = [('y < x + 1', lambda X, Y: Y < X + 1), ('y \u2264 x + 1', lambda X, Y: Y <= X + 1), ('y > x + 1', lambda X, Y: Y > X + 1), ('y \u2265 x + 1', lambda X, Y: Y >= X + 1)]
+    reg = lambda X, Y: Y < X + 1   # side "below", dashed (the line itself is not in the region)
+    good = [nm for nm, f in opts if all(f(X, Y) == reg(X, Y) for X in range(-4, 5) for Y in range(-4, 5))]
+    assert len(good) == 1; return good[0]
+
+def _c22():
+    # x >= 0, y >= 0, x + 2y <= 8: a triangle with corners (0, 0), (8, 0), (0, 4)
+    X_ = solve(Eq(x + 2 * 0, 8), x)[0]; Y_ = solve(Eq(0 + 2 * y, 8), y)[0]
+    return R(1, 2) * X_ * Y_
+
+def _c23():
+    xs_ = solve(Eq(x ** 2 + 6 ** 2, 100), x); return max(xs_) - min(xs_)
+
+def _c25():
+    A_, B_ = (-1, 2), (5, 10)
+    h_, k_ = R(A_[0] + B_[0], 2), R(A_[1] + B_[1], 2); d_ = sqrt((B_[0] - A_[0]) ** 2 + (B_[1] - A_[1]) ** 2)
+    return (h_, k_, (d_ / 2) ** 2)
+
+def _c26():
+    xs_ = [s_ for s_ in solve(Eq(6 * x - x ** 2, 2 * x), x) if s_ != 0]; assert len(xs_) == 1
+    return (xs_[0], 2 * xs_[0])
+
+def _c27():
+    # the figure: above y = x and below y = -x + 4 (both lines solid); which pair of inequalities is that region
+    P_ = lambda X, Y: (Y >= X, X + Y <= 4, Y <= X, X + Y >= 4)
+    opts = [('y \u2264 x and x + y \u2264 4', lambda X, Y: P_(X, Y)[2] and P_(X, Y)[1]), ('y \u2265 x and x + y \u2264 4', lambda X, Y: P_(X, Y)[0] and P_(X, Y)[1]),
+            ('y \u2265 x and x + y \u2265 4', lambda X, Y: P_(X, Y)[0] and P_(X, Y)[3]), ('y \u2264 x and x + y \u2265 4', lambda X, Y: P_(X, Y)[2] and P_(X, Y)[3])]
+    reg = lambda X, Y: Y >= X and Y <= -X + 4
+    good = [nm for nm, f in opts if all(f(X, Y) == reg(X, Y) for X in range(-3, 6) for Y in range(-2, 7))]
+    assert len(good) == 1; return good[0]
+
+def _c29():
+    h_, k_, r2_ = symbols('h_ k_ r2_')
+    s_ = solve([Eq((0 - h_) ** 2 + (0 - k_) ** 2, r2_), Eq((6 - h_) ** 2 + (0 - k_) ** 2, r2_), Eq((0 - h_) ** 2 + (8 - k_) ** 2, r2_)], [h_, k_, r2_], dict=True)
+    assert len(s_) == 1; return (s_[0][h_], s_[0][k_], s_[0][r2_])
+
+def _c30():
+    P_ = [(s_[x], s_[y]) for s_ in solve([Eq(y, x - 1), Eq(x ** 2 + y ** 2, 25)], [x, y], dict=True)]; assert len(P_) == 2
+    return sqrt((P_[0][0] - P_[1][0]) ** 2 + (P_[0][1] - P_[1][1]) ** 2)
+
+def _c32():
+    # y = a/x + k: the dashed asymptote is y = k = 1; the graph passes through (1, 3)
+    k_ = 1
+    a_ = solve(Eq(a / 1 + k_, 3), a)[0]; assert a_ / 2 + k_ == 2   # and through (2, 2)
+    return (a_, k_)
+
+def _c38():
+    T_ = [[27, 18, 45], [9, 26, 35], [36, 44, 80]]   # the two-way table of the figure; rows Adult, Child, Total; columns Hot, Cold, Total
+    assert all(T_[i_][0] + T_[i_][1] == T_[i_][2] for i_ in range(3)) and all(T_[0][j_] + T_[1][j_] == T_[2][j_] for j_ in range(3))
+    return R(T_[1][0], T_[1][2])
+
+def _c43():
+    die_ = range(1, 7); even_ = {n_ for n_ in die_ if n_ % 2 == 0}; prime_ = {n_ for n_ in die_ if n_ > 1 and all(n_ % d_ for d_ in range(2, n_))}
+    odd_ = set(die_) - even_
+    opts = [('Even; prime', even_, prime_), ('Less than 3; odd', {n_ for n_ in die_ if n_ < 3}, odd_), ('Multiple of 3; even', {n_ for n_ in die_ if n_ % 3 == 0}, even_), ('Greater than 4; less than 3', {n_ for n_ in die_ if n_ > 4}, {n_ for n_ in die_ if n_ < 3})]
+    good = [nm for nm, A_, B_ in opts if not (A_ & B_)]; assert len(good) == 1; return good[0]
+
+def _c49():
+    outs_ = [''.join(o_) for o_ in product('HT', repeat=3)]; cond_ = [o_ for o_ in outs_ if 'H' in o_]
+    return R(sum(1 for o_ in cond_ if o_.count('H') == 3), len(cond_))
+
+def _c64():
+    outs_ = [(i_, j_) for i_, j_ in product(range(1, 7), repeat=2) if i_ + j_ >= 9]
+    return R(sum(1 for i_, j_ in outs_ if 6 in (i_, j_)), len(outs_))
+
+def _c65():
+    pb_, pa_ = R('0.1') / R('0.25'), R('0.1') / R('0.5')   # P(B) from P(A | B) and P(A) from P(B | A)
+    return pa_ + pb_ - R('0.1')
+
+def _c71():
+    opts = [('y = x/8', x / 8), ('xy = 8', 8 / x), ('y = 8 ' + MINUS + ' x', 8 - x), ('y = 8x', 8 * x)]   # inverse proportion: x times y is constant
+    good = [nm for nm, f_ in opts if simplify((x * f_).diff(x)) == 0]; assert len(good) == 1; return good[0]
+
+def _c75():
+    P_ = [(2, 12), (4, 6), (8, 3)]; assert len({a_ * b_ for a_, b_ in P_}) == 1
+    return P_[0][0] * P_[0][1] / x
+
+def _c96():
+    s_ = solve([Eq(a + b, 7), Eq(2 * a + b / 2, 8)], [a, b], dict=True); assert len(s_) == 1
+    return s_[0][a] * x + s_[0][b] / x
+
 
 def _c32p():
     # y = a * b^x through (1, 6) and (3, 54), b > 0: a*b = 6 and a*b^3 = 54
@@ -898,8 +1225,10 @@ def clean(s):
 
 def num_back(s):
     t = clean(s).replace(' ', '').replace('$', '')
+    t = re.sub(r'(?<=\d),(?=\d{3}(\D|$))', '', t)   # 3,000 (PR 5)
     t = re.sub(r'^[A-Za-zΔθ]{1,2}=', '', t)
-    t = re.sub(r'(km/h|m/s)$', '', t).replace('\u00b0', '')
+    t = re.sub(r'(km/h|m/s²|m/s)$', '', t).replace('\u00b0', '')
+    t = re.sub(r'\^[23]$', '', t)   # 16 m^2 (PR 5)
     t = re.sub(r'[a-zA-Z²³]+$', '', t).rstrip('%')
     return R(t)
 
@@ -908,6 +1237,7 @@ def expr_back(s, evaluate=True):
     t = re.sub(r'\s*(cm²|cm|units)$', '', t)
     t = re.sub(r'[⁰¹²³⁴⁵⁶⁷⁸⁹]+', lambda m: '**' + m.group(0).translate(SUPS), t)
     t = re.sub(r'√(\d+)', r'sqrt(\1)', t)
+    t = re.sub(r'√([a-z])', r'sqrt(\1)', t)   # 3√x (PR 5)
     t = re.sub(r'(\d)(?=[a-z(])', r'\1*', t)
     t = re.sub(r'(\d+)\.(\d+)', lambda m: '(%d/%d)' % (int(m.group(1) + m.group(2)), 10 ** len(m.group(2))), t)
     return parse_expr(t, local_dict=dict(SYMS), transformations=TR, evaluate=evaluate)
@@ -943,7 +1273,7 @@ def ineq_back(s):
 
 def pi_back(s):
     t = clean(s).replace(' ', '').replace('×', '*')
-    t = re.sub(r'(cm²|cm³|cm|m²|m³|m)$', '', t).replace('π', 'pi')
+    t = re.sub(r'(squareunits|cm²|cm³|cm|m²|m³|m)$', '', t).replace('π', 'pi')
     t = re.sub(r'(\d)(?=pi)', r'\1*', t)
     return parse_expr(t, transformations=TR)
 
@@ -953,6 +1283,9 @@ def dp_text(s, deg):
     t = t.rstrip('°') if deg else re.sub(r'[a-zA-Z²³]+$', '', t)
     m = re.fullmatch(r'(-?\d+)(?:\.(\d+))?', t)
     return (R(t), len(m.group(2) or '')) if m else None
+
+def pos_forms(w):
+    return {w, w + ' the circle', w[:2]}
 
 def word_forms(w):
     return {w, w[:3], 'a ' + w, w + ' turning point', 'a ' + w + ' turning point'}
@@ -1045,6 +1378,34 @@ def same_value(kind, val, s):
             return parse_expr(t, local_dict=dict(SYMS)).as_set() == val
         if kind == 'letter':
             return re.sub(r'^(at|angle)\s*', '', s.strip(), flags=re.I).upper() == val
+        if kind == 'circle':   # (h, k, r^2): the two brackets in either order, the right side as a number or as 7^2, or the expanded form: the two sides differ from the computed circle only by zero
+            h_, k_, r2_ = val; parts = split_eq(s)
+            if len(parts) != 2: return False
+            return expand((expr_back(parts[0]) - expr_back(parts[1])) - ((x - h_) ** 2 + (y - k_) ** 2 - r2_)) == 0
+        if kind == 'pt':   # a point (a, b)
+            m = re.fullmatch(r'\((.+),(.+)\)', clean(s).replace(' ', ''))
+            return bool(m) and num_back(m.group(1)) == R(val[0]) and num_back(m.group(2)) == R(val[1])
+        if kind == 'pts2':   # two points in either order, joined by "and" or a comma
+            t_ = clean(s).replace(' ', ''); pts_ = re.findall(r'\(([^(),]+),([^(),]+)\)', t_); rest_ = re.sub(r'\([^()]*\)', '', t_)
+            return len(pts_) == 2 and rest_ in ('and', ',') and {(num_back(p1), num_back(p2)) for p1, p2 in pts_} == {(R(q1), R(q2)) for q1, q2 in val}
+        if kind == 'asym':   # the equation of an asymptote: x=6 or y=4
+            m = re.fullmatch(r'([xy])=(.+)', clean(s).replace(' ', ''))
+            return bool(m) and m.group(1) == val[0] and num_back(m.group(2)) == R(val[1])
+        if kind.startswith('kv:'):   # a = 2, k = 1 (or joined by "and"), in either order, every value named
+            names_ = kind[3:]; got_ = {}
+            for z_ in re.split(r'and|,', clean(s).replace(' ', '')):
+                m = re.fullmatch(r'([a-z])=(.+)', z_)
+                if not m: return False
+                got_[m.group(1)] = R(m.group(2))
+            return got_ == dict(zip(names_, [R(v_) for v_ in val]))
+        if kind == 'pos':   # inside, on or outside a circle
+            return s.strip().lower() in pos_forms(val)
+        if kind.startswith('formula:'):   # a formula for the variable: with or without the left side, or any equation that gives it (xy = 60)
+            parts = split_eq(s)
+            if len(parts) == 1: return simplify(expr_back(parts[0]) - val) == 0
+            if len(parts) != 2: return False
+            sol_ = solve(Eq(expr_back(parts[0]), expr_back(parts[1])), SYMS[kind[8:]])
+            return len(sol_) == 1 and simplify(sol_[0] - val) == 0
     except Exception:
         return False
     return False
@@ -1128,6 +1489,79 @@ def card_checks():
     chk('card change of base: 2^x = 10: x = 1 / 0.3010 = 3.32', rnd(log(2) / log(10), 4) == R(3010, 10 ** 4) and rnd(log(10) / log(2), 2) == R(332, 100))
     chk('card log graphs: y = log2 (x - 5) has asymptote x = 5 and crosses the x-axis at x = 6', solve(Eq(log(x - 5) / log(2), 0), x) == [6])
     chk('card log time: 100 x 3^t = 700 gives t = log 7 / log 3 = 1.77', solve(Eq(100 * 3 ** t, 700), t)[0].equals(log(7) / log(3)) and rnd(log(7) / log(3), 2) == R(177, 100))
+    # ---- PR 5 cards (units 11, 15 and 16)
+    c_ = circ(x ** 2 + y ** 2 - 4 * x + 10 * y + 13)
+    chk('card pr5 circle: x^2 + y^2 - 4x + 10y + 13 = 0 is (x - 2)^2 + (y + 5)^2 = 16, centre (2, -5), radius 4', c_ == (2, -5, 16) and sqrt(c_[2]) == 4)
+    chk('card pr5 hyperbola: y = 5/(x - 2) + 3 has vertical asymptote x = 2 and horizontal asymptote y = 3', solve(fraction(cancel(5 / (x - 2) + 3 - 3))[1], x) == [2] and limit(5 / (x - 2) + 3, x, oo) == 3)
+    ps_ = [(s_[x], s_[y]) for s_ in solve([Eq(y, x - 2), Eq(y, 8 / x)], [x, y], dict=True)]
+    chk('card pr5 line and curve: y = x - 2 and y = 8/x give x^2 - 2x = 8, (x - 4)(x + 2) = 0, points (4, 2) and (-2, -4)', expand(x ** 2 - 2 * x - 8 - (x - 4) * (x + 2)) == 0 and sorted(ps_) == [(-2, -4), (4, 2)])
+    chk('card pr5 regions: (0, 0) is in y >= 3x - 2 because 0 >= -2', 0 >= 3 * 0 - 2 and 3 * 0 - 2 == -2)
+    chk('card pr5 union: 0.6 + 0.3 - 0.2 = 0.7', R('0.6') + R('0.3') - R('0.2') == R('0.7'))
+    chk('card pr5 conditional: 7 of 20 who like tea also like coffee: 7/20', R(7, 20) == R(7, 20) and R(7) / 20 == R('0.35'))
+    chk('card pr5 independent: 0.5 x 0.8 = 0.4, which is not 0.3', R('0.5') * R('0.8') == R('0.4') and R('0.4') != R('0.3'))
+    chk('card pr5 replacement: 3 red and 6 blue without replacement, P(both red) = 3/9 x 2/8 = 6/72 = 1/12', R(3, 9) * R(2, 8) == R(6, 72) == R(1, 12))
+    chk('card pr5 direct proportion: y = kx^2, 24 = 4k gives k = 6, y = 6x^2', solve(Eq(k * 2 ** 2, 24), k) == [6])
+    chk('card pr5 inverse proportion: y = k/x with y = 14 when x = 3 gives k = 42, y = 42/x', solve(Eq(k / 3, 14), k) == [42])
+    chk('card pr5 several variables: 10 = k x 6/3 gives k = 5, a = 5b/c', solve(Eq(k * 6 / 3, 10), k) == [5])
+    chk('card pr5 percentage: x increases by 30%, y = kx^2: 1.3^2 = 1.69, an increase of 69%', R('1.3') ** 2 == R('1.69') and (R('1.69') - 1) * 100 == 69)
+    return out
+
+
+# ============================================================================ PR 5 figure checks
+def pr5_figure_checks(rows, pairs):
+    """The 11 figures of units 11, 15 and 16, each checked against the numbers of its own question or answer."""
+    out = []
+    fq = [(e, kv) for e, kv in pairs if e['unit'] in PR5_UNITS and 'fig' in e]
+    types = Counter(e['fig']['t'] for e, _ in fq)
+    out.append(('PR 5 figures: exactly 11 questions of units 11, 15 and 16 have a figure (5 grids, a two-way table, 2 trees, 2 Venn diagrams, a line graph), and every one has need "R"', len(fq) == 11 and types == Counter({'grid': 5, 'twoway': 1, 'tree': 2, 'venn': 2, 'line': 1}) and all(e['fig']['need'] == 'R' for e, _ in fq)))
+    q_ = lambda s_: next(((e, kv) for e, kv in fq if e['q'].startswith(s_)), None)
+    def grid_ok(s_, test):
+        r_ = q_(s_)
+        try: return bool(r_) and r_[0]['fig']['t'] == 'grid' and r_[0]['fig'].get('read') is True and test(r_[0]['fig'], r_[1][1], r_[0])
+        except Exception: return False
+    # question 9: y = a/x, a is the answer (the curve through (1, 3) and (3, 1))
+    out.append(('PR 5 figure 9: one unlabelled hyperbola y = a/x with a = the answer, "Use the graph" in the text, through (1, 3) and (3, 1)',
+                grid_ok('The graph shows y = a/x. Use', lambda f, v_, e: f['curves'] == [{'fn': 'hyp', 'a': v_, 'h': 0, 'k': 0}] and 'Use the graph' in e['q'] and v_ / 1 == 3 and v_ / 3 == 1 and f['x'][0] < -3 and f['x'][1] > 3)))
+    # question 32: y = a/x + k with the dashed asymptote y = k
+    out.append(('PR 5 figure 32: one unlabelled hyperbola y = a/x + k, (a, k) = the answer, the dashed line y = k, through (1, 3), (2, 2) and (-2, 0)',
+                grid_ok('The graph shows y = a/x + k.', lambda f, v_, e: 'Use the graph' in e['q'] and f['curves'] == [{'fn': 'hyp', 'a': v_[0], 'h': 0, 'k': v_[1]}] and f['lines'] == [{'eq': 'y=%d' % v_[1], 'dash': True}] and v_[0] / 1 + v_[1] == 3 and v_[0] / 2 + v_[1] == 2 and v_[0] / -2 + v_[1] == 0)))
+    # question 12: the circle drawn on a diameter PQ, no dots on P and Q, the centre and radius of the answer
+    def circ12(f, v_, e):
+        P_ = {d['n']: d for d in f['pts']}; A_, B_ = P_['P']['at'], P_['Q']['at']
+        return (f['circle'] == {'diam': ['P', 'Q']} and all(d['dot'] is False for d in f['pts']) and (R(A_[0] + B_[0], 2), R(A_[1] + B_[1], 2), R((A_[0] - B_[0]) ** 2 + (A_[1] - B_[1]) ** 2, 4)) == tuple(v_)
+                and f['x'][0] < v_[0] - 3 < v_[0] + 3 < f['x'][1] and f['y'][0] < v_[1] - 3 < v_[1] + 3 < f['y'][1])
+    out.append(('PR 5 figure 12: the circle on the diameter PQ has the centre and radius of the answer, no dots, inside the window', grid_ok('The graph shows a circle.', circ12)))
+    # question 20: below the dashed line y = x + 1 (strict)
+    out.append(('PR 5 figure 20: shaded below the dashed line y = x + 1 (the line of the question), the line dashed',
+                grid_ok('The line in the graph is y = x + 1.', lambda f, v_, e: f['shade'] == [{'eq': 'y=x+1', 'side': 'below'}] and f['lines'] == [{'eq': 'y=x+1', 'dash': True}] and 'y = x + 1' in e['q'])))
+    # question 27: above y = x and below x + y = 4, both lines solid
+    out.append(('PR 5 figure 27: shaded above y = x and below x + y = 4 (the lines of the question), both lines solid',
+                grid_ok('The lines in the graph are y = x and x + y = 4.', lambda f, v_, e: f['shade'] == [{'eq': 'y=x', 'side': 'above'}, {'eq': 'y=-x+4', 'side': 'below'}] and f['lines'] == [{'eq': 'y=x'}, {'eq': 'y=-x+4'}]
+                          and 'y = x and x + y = 4' in e['q'] and simplify(expr_back('-x+4') - (4 - x)) == 0)))
+    # question 38: the two-way table adds up and the answer is read from it
+    r_ = q_('The two-way table')
+    out.append(('PR 5 figure 38: the two-way table adds up (rows and columns) and is the table of the answer 9/35',
+                bool(r_) and (lambda c_: all(c_[i][0] + c_[i][1] == c_[i][2] for i in range(3)) and all(c_[0][j] + c_[1][j] == c_[2][j] for j in range(3)) and R(c_[1][0], c_[1][2]) == r_[1][1] and c_[2][2] == 80)(r_[0]['fig']['cells'])))
+    # questions 42 and 50: the tree branches add up to 1 (a "?" is solvable)
+    def tree_ok(br):
+        L = [Rational(b['l']) if b['l'] != '?' else None for b in br]
+        if None in L: L = [1 - sum(l_ for l_ in L if l_ is not None) if l_ is None else l_ for l_ in L]
+        return sum(L) == 1 and all(not b.get('br') or tree_ok(b['br']) for b in br)
+    out.append(('PR 5 figures 42 and 50: every pair of branches adds up to 1 (the "?" of question 50 is solvable and equals the answer 3/7)',
+                all(bool(q_(s_)) and tree_ok(q_(s_)[0]['fig']['br']) for s_ in ('The tree diagram shows two spins', 'A bag has 5 red and 3 green')) and Rational(1) - Rational(q_('A bag has 5 red and 3 green')[0]['fig']['br'][0]['br'][0]['l']) == q_('A bag has 5 red and 3 green')[1][1]
+                and Rational(q_('The tree diagram shows two spins')[0]['fig']['br'][0]['l']) * Rational(q_('The tree diagram shows two spins')[0]['fig']['br'][0]['br'][0]['l']) == q_('The tree diagram shows two spins')[1][1]))
+    # questions 44 and 59: the Venn regions add up to the total
+    def venn_ok(s_, tot):
+        r2 = q_(s_)
+        return bool(r2) and sum(r2[0]['fig']['n'].values()) == r2[0]['fig']['total'] == tot
+    out.append(('PR 5 figures 44 and 59: the Venn regions add up to the total (50 and 60) and the answer is read from them (12/30 and 10/21)',
+                venn_ok('The Venn diagram shows how many of 50', 50) and venn_ok('The Venn diagram shows the sports of 60', 60)
+                and R(q_('The Venn diagram shows how many of 50')[0]['fig']['n']['ab'], q_('The Venn diagram shows how many of 50')[0]['fig']['n']['ab'] + q_('The Venn diagram shows how many of 50')[0]['fig']['n']['b']) == q_('The Venn diagram shows how many of 50')[1][1]
+                and (lambda n_: R(n_['ac'] + n_['bc'], n_['c'] + n_['ac'] + n_['bc'] + n_['abc']))(q_('The Venn diagram shows the sports of 60')[0]['fig']['n']) == q_('The Venn diagram shows the sports of 60')[1][1]))
+    # question 80: the line of y against x^2 through (0, 0) and (5, 15), gradient = k of the answer
+    r_ = q_('The graph shows y against x')
+    out.append(('PR 5 figure 80: the line graph of y against x² goes through (0, 0) and (5, 15), its gradient is the k of the answer y = kx²',
+                bool(r_) and (lambda f: f['series'] == [{'pts': [[0, 0], [5, 15]]}] and f['x']['title'] == 'x²' and f['y']['title'] == 'y' and R(15, 5) * x ** 2 == r_[1][1])(r_[0]['fig'])))
     return out
 
 
@@ -1149,7 +1583,7 @@ def item(e):
         if k_ in e: d[k_] = e[k_]
     return d
 
-HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log). Loaded by index.html only when the\n'
+HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log, PR 5 y10-curves-chance). Loaded by index.html only when the\n'
           '// course is chosen (COURSES entry \'y10\', with this file\'s content hash as its version). GENERATED by\n'
           '// tests/sympy_y10_bank.py --write: do not edit by hand. Every answer and alt is computed with sympy there.\n')
 
@@ -1173,9 +1607,9 @@ Y10_RE = re.compile(r"(\{id:'y10',[^\n]*?version:')([0-9a-f]{10})(')")
 MARKER = '<!-- generated by tests/sympy_y10_bank.py --write: everything below this line -->'
 def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 
-DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 12 and 14, PRs 1-4 "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log")
+DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 11, 12 and 14-16, PRs 1-5 "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log", "y10-curves-chance")
 
-Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 12 and 14 are used for topics only (no textbook text is
+Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 11, 12 and 14-16 are used for topics only (no textbook text is
 copied). The owner approved the content on 2026-12-20. The tags Core and Advanced are for documents only: they are never
 shown on screen. Every answer is computed by `tests/sympy_y10_bank.py` with sympy (the only source of
 `content/y10.js`); IDs are `y10-` + hashId("y10|" + question text). This part is written by hand; the part below the marker is
@@ -1206,15 +1640,15 @@ def read(p):
 def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     res = []
     def chk(name, ok, detail=''): res.append((name, bool(ok), detail))
-    chk('300 questions in 12 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108), 42 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 3)', len(rows) == 300 and len(cards) == 42 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 108]
-        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
+    chk('399 questions in 15 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108), 54 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 3)', len(rows) == 399 and len(cards) == 54 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 108]
+        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
     bad = [u for u in UNIT_ORDER if {s: sum(1 for e in rows if e['unit'] == u and e['s'] == s) for s in 'ABCD'} != level_counts(u)]
-    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 12 and 14)', not bad, 'units %s' % bad)
+    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15 and 16)', not bad, 'units %s' % bad)
     chk('one computation per question', len(vals) == len(rows), '%d vs %d' % (len(vals), len(rows)))
     chk('IDs: computed y10-hashId equals the approved id (the text was copied exactly)', all(qid(e) == e['id'] for e in rows), [e['id'] for e in rows if qid(e) != e['id']])
     chk('IDs are unique', len({qid(e) for e in rows}) == len(rows))
     chk('every question has q, a, alts and a hint', all(e.get('q') and e.get('a') and isinstance(e.get('alts'), list) and e.get('h') for e in rows), [e['id'] for e in rows if not e.get('h')])
-    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
+    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14, then 11, 15 and 16)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
     chk('only unit 108 is an Extension unit, and its num is Unit 8 Ext', EXT_UNITS == (108,) and [u for u in UNIT_ORDER if UNIT_NUMS[u] != 'Unit %d' % u] == [108] and UNIT_NUMS[108] == 'Unit 8 Ext')
     chk('no question text has the tag', all('Core' not in e['q'] and 'Advanced' not in e['q'] for e in rows))
     pairs = list(zip(rows, vals)); typed = [(e, kv) for e, kv in pairs if kv[0] != 'mc']
@@ -1229,16 +1663,21 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     wq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'word']
     chk('word question: kind "word", and accept = the computed forms of the word (max, a maximum, ...) without the answer itself', len(wq) == 1 and all(e.get('kind') == 'word' and set(e['accept']) | {e['a']} == word_forms(v_) and e['a'] == v_ for e, v_ in wq))
     yq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'yesno']
-    chk('yes/no question (unit 8): kind "word", accept ["y"], the answer is the computed word', len(yq) == 1 and all(e.get('kind') == 'word' and e['accept'] == ['y'] and e['a'] == v_ == 'yes' for e, v_ in yq))
-    chk('only the two word questions have kind or accept', all(('kind' in e) == (k_ in ('word', 'yesno')) and ('accept' in e) == (k_ in ('word', 'yesno')) for e, (k_, v_) in pairs))
+    chk('yes/no questions (unit 8 and question 47 of unit 15): kind "word", accept ["y"], the answer is the computed word', len(yq) == 2 and sorted(e['unit'] for e, _ in yq) == [8, 15] and all(e.get('kind') == 'word' and e['accept'] == ['y'] and e['a'] == v_ == 'yes' for e, v_ in yq))
+    pq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'pos']
+    chk('inside/on/outside question (question 8 of unit 11): kind "word", accept = the computed forms of the word (inside the circle, in) without the answer itself, the answer is the computed word', len(pq) == 1 and pq[0][0]['unit'] == 11 and all(e.get('kind') == 'word' and set(e['accept']) | {e['a']} == pos_forms(v_) and e['a'] == v_ == 'inside' for e, v_ in pq))
+    chk('only the four word questions (maximum, unit 8, question 8 and question 47) have kind or accept', all(('kind' in e) == (k_ in ('word', 'yesno', 'pos')) and ('accept' in e) == (k_ in ('word', 'yesno', 'pos')) for e, (k_, v_) in pairs) and sum(1 for e in rows if 'kind' in e) == 4)
     mq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'mc']
-    chk('multiple choice: exactly the 17 questions of unit 108 and the 2 of unit 14 have mc, and no other question does', len(mq) == 19 and all(e['unit'] in (108, 14) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
+    chk('multiple choice: exactly the 17 questions of unit 108, the 2 of unit 14 and the 5 of PR 5 (units 11, 15 and 16) have mc, and no other question does', len(mq) == 24 and all(e['unit'] in (108, 14, 11, 15, 16) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17
+        and sum(1 for e, _ in mq if e['unit'] in PR5_UNITS) == 5 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
     chk('multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer',
         all(isinstance(e['mc'], list) and len(e['mc']) == 4 and len(set(e['mc'])) == 4 and e['a'] in 'ABCD' and len(e['a']) == 1 and e['alts'] == [] and e['ok'] == [] and e['no'] == [] and e['mc']['ABCD'.index(e['a'])] == v_ for e, v_ in mq),
         [e['id'] for e, v_ in mq if e['mc']['ABCD'.index(e['a'])] != v_])
     chk('multiple choice: every hint ends "So the answer is X: <the keyed option>."', all(e['h'].endswith('So the answer is %s: %s.' % (e['a'], e['mc']['ABCD'.index(e['a'])])) for e, _ in mq), [e['id'] for e, _ in mq if not e['h'].endswith('So the answer is %s: %s.' % (e['a'], e['mc']['ABCD'.index(e['a'])]))])
     chk('multiple choice: key counts A4 B4 C5 D4', dict(Counter(e['a'] for e, _ in mq if e['unit'] == 108)) == MC_KEYS, dict(Counter(e['a'] for e, _ in mq if e['unit'] == 108)))
     chk('multiple choice: the 2 questions of unit 14 (40 and 42 of the draft) have keys C and D', sorted(e['a'] for e, _ in mq if e['unit'] == 14) == ['C', 'D'])
+    chk('multiple choice (PR 5): questions 10, 20 and 27 of unit 11 have keys C, A and B, question 43 of unit 15 has key D and question 71 of unit 16 has key B (each computed by testing the points, the region or the product xy)',
+        [e['a'] for e, _ in mq if e['unit'] == 11] == ['C', 'A', 'B'] and [e['a'] for e, _ in mq if e['unit'] == 15] == ['D'] and [e['a'] for e, _ in mq if e['unit'] == 16] == ['B'])
     fq = [e for e in rows if 'fig' in e and e['unit'] in OLD_UNITS]
     def fig_ok(e):
         f = e['fig']; fx = expr_back(f['curves'][0]['eq'].split('=')[1])
@@ -1247,7 +1686,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return (f['t'] == 'grid' and f.get('read') is True and f['need'] == 'R' and len(f['curves']) == 1 and simplify(fx - qe) == 0
                 and f['x'][0] < min(r_) and f['x'][1] > max(r_) and f['y'][0] < vy < f['y'][1] and 'l' not in f['curves'][0])
     chk('figure: exactly one PR 1-2 question has a fig, the Year 9 grid of the curve in its own text (roots and vertex inside the range)', len(fq) == 1 and fig_ok(fq[0]), [e['id'] for e in fq])
-    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS]
+    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS]
     def labels(o):
         if isinstance(o, dict):
             if 'l' in o and isinstance(o['l'], str): yield o
@@ -1260,7 +1699,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return l_ == '?' or bool(re.fullmatch(r'[A-Za-z\u03b8]', l_)) or l_ in e['q']   # the unknown: "?", its letter, or "x cm" as in the text
     bad = [(e['id'], lb['l']) for e in nf for lb in labels(e['fig']) if not label_ok(e, lb)]
     chk('PR 3 figures: 31 figures with the allowed types, every label copied from the question text (the unknown is "?" or its letter)', len(nf) == 31 and all(e['fig']['t'] in ('solid', 'tri', 'nested', 'quad') for e in nf) and all(e['fig']['need'] == 'H' for e in nf) and not bad, bad)
-    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS]
+    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS]
     chk('PR 3 solids: 7 pyramids, 1 box with diag, 1 cube with diag and base, and the older kinds', Counter(sol) == Counter({'pyramid': 7, 'cyl': 3, 'cone': 4, 'sphere': 1, 'box': 1, 'cube': 1}) and
         sum(1 for e in nf if e['fig'].get('diag')) == 2 and sum(1 for e in nf if e['fig'].get('base')) == 1, Counter(sol))
     # PR 4 figures: the 4 graph questions (17, 26, 51 and 59 of the draft), the curve drawn is the one the answer is read from
@@ -1276,10 +1715,12 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return False
     chk('PR 4 figures: exactly 4 graph questions have a grid figure (an exponential or a log curve, read: true, one unlabelled curve, "Use the graph" in the text, the curve is the one of the answer)',
         len(gq) == 4 and all(curve_ok(e, v_) for e, v_ in gq), [e['id'] for e, v_ in gq if not curve_ok(e, v_)])
+    for nm_, ok_ in pr5_figure_checks(rows, pairs): chk(nm_, ok_)
     for name, ok in card_checks(): chk(name, ok)
     cq = [(c['unit'], c['title']) for c in cards]
     chk('card titles are unique in a unit', len(set(cq)) == len(cq))
     chk('card checks: the worked examples of units 5 and 7 recomputed', all(ok for nm, ok in card_checks() if nm.startswith('card quad')))
+    chk('card checks: the worked examples of the 12 PR 5 cards (units 11, 15 and 16) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr5')) == 12)
     chk('card checks: the worked examples of the 11 PR 3 cards that have numbers recomputed (the other 3 have none)', sum(1 for nm, ok in card_checks() if ok and nm.split(':')[0] in ('card cylinder', 'card cone', 'card sphere', 'card enlargement', 'card polygon', 'card similar', 'card midpoints', 'card exact values', 'card sine rule', 'card cosine rule', 'card area')) == 11)
     chk('level names equal Year 9 (index.html COURSES[0])', all(("%s:'%s'" % (k_, v_)) in html_text for k_, v_ in LEVEL_NAMES.items()))
     units = build_units(rows, cards)
@@ -1325,14 +1766,26 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
         rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('The graph shows y = aˣ')); rs[i]['fig']['curves'][0]['a'] = 2; return rs, cs, vs, ct, ht
     def wrongmc14(rs, cs, vs, ct, ht):
         rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('Which statement means the same as 4³ = 64')); rs[i]['a'] = 'A'; return rs, cs, vs, ct, ht
+    def wrongcircle(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('Write the equation of the circle with centre (\u22123, 2)')); rs[i]['a'] = '(x \u2212 3)\u00b2 + (y \u2212 2)\u00b2 = 25'; return rs, cs, vs, ct, ht
+    def wrongprob(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('A letter is chosen at random from the word STATISTICS')); rs[i]['a'] = '3/10'; return rs, cs, vs, ct, ht
+    def wrongformula(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('y is inversely proportional to x, and y = 15 when x = 4')); rs[i]['a'] = 'y=60x'; return rs, cs, vs, ct, ht
+    def wrongmc11(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('Which point is in the region y > 2x + 1?')); rs[i]['a'] = 'A'; return rs, cs, vs, ct, ht
+    def wrongregion(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('The line in the graph is y = x + 1.')); rs[i]['fig']['shade'][0]['side'] = 'above'; return rs, cs, vs, ct, ht
+    def wronghyp(rs, cs, vs, ct, ht):
+        rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['q'].startswith('The graph shows y = a/x. Use')); rs[i]['fig']['curves'][0]['a'] = 2; return rs, cs, vs, ct, ht
     def stale(rs, cs, vs, ct, ht):
         return rs, cs, vs, ct, Y10_RE.sub(lambda m: m.group(1) + '0123456789' + m.group(3), ht)
     def retext(rs, cs, vs, ct, ht):
         rs = copy.deepcopy(rs); rs[0]['q'] = rs[0]['q'].replace('35%', '36%'); return rs, cs, vs, ct, ht
     for name, mut, expect in [('a wrong answer', wrong, 'sympy: every answer parses back to the computed value'),
                               ('a missing hint', nohint, 'every question has q, a, alts and a hint'),
-                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 12 and 14)'),
-                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 12 and 14)'),
+                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15 and 16)'),
+                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15 and 16)'),
                               ('a wrong multiple of pi (unit 6)', wrongpi, 'sympy: every answer parses back to the computed value'),
                               ('an answer with the wrong number of decimal places (unit 12)', wrongdp, 'sympy: every answer parses back to the computed value'),
                               ('a wrong angle (unit 12)', wrongangle, 'sympy: every answer parses back to the computed value'),
@@ -1345,6 +1798,12 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
                               ('a wrong pair of consecutive numbers (unit 9)', wrongbetween, 'sympy: every answer parses back to the computed value'),
                               ('an exponential curve that is not the one of the answer (unit 9)', wrongcurve, 'PR 4 figures: exactly 4 graph questions have a grid figure (an exponential or a log curve, read: true, one unlabelled curve, "Use the graph" in the text, the curve is the one of the answer)'),
                               ('a wrong multiple-choice key in unit 14', wrongmc14, 'multiple choice: the 2 questions of unit 14 (40 and 42 of the draft) have keys C and D'),
+                              ('a circle with a wrong sign (unit 11)', wrongcircle, 'sympy: every answer parses back to the computed value'),
+                              ('a wrong probability (unit 15)', wrongprob, 'sympy: every answer parses back to the computed value'),
+                              ('a wrong formula for an inverse proportion (unit 16)', wrongformula, 'sympy: every answer parses back to the computed value'),
+                              ('a wrong multiple-choice key in unit 11', wrongmc11, 'multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer'),
+                              ('a shaded region on the wrong side of the line (unit 11)', wrongregion, 'PR 5 figure 20: shaded below the dashed line y = x + 1 (the line of the question), the line dashed'),
+                              ('a hyperbola that is not the one of the answer (unit 11)', wronghyp, 'PR 5 figure 9: one unlabelled hyperbola y = a/x with a = the answer, "Use the graph" in the text, through (1, 3) and (3, 1)'),
                               ('a stale version', stale, 'index.html: the y10 version in COURSES = sha256(content/y10.js)[:10]'),
                               ('a changed question text', retext, 'IDs: computed y10-hashId equals the approved id (the text was copied exactly)')]:
         rs, cs, vs, ct, ht = mut(rows, cards, vals, content_text, html_text)
