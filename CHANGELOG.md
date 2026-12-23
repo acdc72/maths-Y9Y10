@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-23 — Year 10 units 11, 15 and 16 (circles and hyperbolas, probability, proportion) and hyperbolas and shaded regions on the grid figure (PR 5 of 8) — branch `feature/y10-curves-chance` (Unreleased)
+## 2026-12-23 — Year 10 units 11, 15 and 16 (circles and hyperbolas, probability, proportion) and hyperbolas and shaded regions on the grid figure (PR 5 of 8) — branch `feature/y10-curves-chance` (released, PR #52)
 
 - **Three units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 11 "Circles, hyperbolas and simultaneous equations", id 15 "Probability" and id 16 "Direct and inverse proportion",
   each 33 questions (A10 B10 C7 D6) and 4 cards: 99 questions and 12 cards, owner-approved on 2026-12-23. Year 10 now has 15 units (14 review units and the Extension unit 108), 399 questions and 54 cards; the older units are unchanged.
