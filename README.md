@@ -194,6 +194,8 @@ and escaped before it is shown. It is read only and shows:
   The home page has a picker, youngest first (Years 3–4, Years 5–6, Years 7–8, Year 9, Year 10; the Parent view uses the same
   order); the app remembers the course last used on this device, and opens Year 9 when there is none. Years 3–4 and
   Years 5–6 group their unit cards under "Year 3 topics", "Years 3–4 topics", "Year 4 topics" (and Year 5 / 6).
+- Year 10 Summary cards (phase "y10-summary-cards"): 67 of the 79 cards have a diagram (54 cards), a step-by-step example (23) or one optional YouTube link (22, a plain link at the bottom of the card, never an embed). The data is
+  `SUMMARY_JSONL` in `tests/sympy_y10_bank.py` (still written to `content/y10.js` only by `--write`). `python tests/check_videos.py` checks the video links (needs the internet; not in `run-all.py`).
 - Year 10 content (`content/y10.js`) is written only by `python tests/sympy_y10_bank.py --write`; the review list is
   `docs/y10-questions-review.md`. A unit with `ext: true` is an Extension unit, hidden unless the course's Extension switch
   (Me page, per course, off by default) is on; Year 10 has four (id 108, "Extension: Congruence and similarity proofs", "Unit 8 Ext", 17 multiple-choice questions; id 113 "Circle geometry", 117 "Polynomial division and theorems" and 120 "Inverse and composite functions", PR 7b). A compound inequality answer (`x≤−4 or x≥5`, `−7<x<4`) is

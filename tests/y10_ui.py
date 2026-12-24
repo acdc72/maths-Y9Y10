@@ -35,6 +35,15 @@ SPLIT = """()=>{const out=[];const re=/√\\s*\\d+|\\$?\\d[\\d.,]*\\d%?|\\d/g;
       const tops=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));if(tops.size>1)out.push(m[0]);}}}
   return out;}"""
 WIDE = """()=>[...document.querySelectorAll('#tabPractice .q-card, #tabSummary .concept-card')].filter(c=>c.offsetParent&&(c.scrollWidth>c.clientWidth+1||c.getBoundingClientRect().right>window.innerWidth+1)).length"""
+# y10-summary-cards: every figure, label, step box and video link of the open cards is inside its card; with "Show diagrams" off no figure and no caption is visible but the step boxes and video links are
+SC_STATE = """()=>{const bad=[],out={figs:0,steps:0,vids:0,vidMin:1e9,figVis:0,capVis:0,stepVis:0,vidVis:0};
+  document.querySelectorAll('#tabSummary .concept-card').forEach(c=>{const cb=c.getBoundingClientRect(),inside=(e,w)=>{const r=e.getBoundingClientRect();if(r.width===0&&r.height===0)return;if(r.left<cb.left-1||r.right>cb.right+1)bad.push(w+' '+Math.round(r.left)+'-'+Math.round(r.right)+' in '+Math.round(cb.left)+'-'+Math.round(cb.right));};
+    const body=c.querySelector('.concept-body');if(!body)return;
+    body.querySelectorAll('figure').forEach(f=>{out.figs++;if(f.offsetParent)out.figVis++;if(f.offsetParent){inside(f,'figure');f.querySelectorAll('svg text,svg circle,svg line,svg path,svg polygon').forEach(e=>inside(e,'figure mark'));}});
+    body.querySelectorAll('.figcap').forEach(f=>{if(f.offsetParent){out.capVis++;inside(f,'caption');}});
+    body.querySelectorAll('.stepbox').forEach(f=>{out.steps++;if(f.offsetParent){out.stepVis++;inside(f,'step box');f.querySelectorAll('li,.sm').forEach(e=>inside(e,'step line'));}});
+    body.querySelectorAll('a.vid').forEach(f=>{out.vids++;if(f.offsetParent){out.vidVis++;out.vidMin=Math.min(out.vidMin,f.getBoundingClientRect().height);inside(f,'video link');}});});
+  out.bad=bad.slice(0,4);out.scroll=document.documentElement.scrollWidth>window.innerWidth;return out;}"""
 DEVICES = [('phone320', 320, 640), ('iphone', 390, 844), ('ipad', 820, 1180), ('laptop', 1366, 768)]
 EXT = "(text)=>{let u=null;new Function('registerExtensionFixture',text)(x=>{u=x;});const c=courseById('y10');u.questionPool.forEach(q=>{q.ch=u.id;q.id='y10-'+hashId('y10|'+q.q);});c.units.push(u);delete c.qbyid;useCourse(c);renderHome();}"
 
@@ -379,6 +388,27 @@ with sync_playwright() as p:
                         wide = pg.evaluate(WIDE); split = pg.evaluate(SPLIT); sc = pg.evaluate('document.documentElement.scrollWidth>window.innerWidth')
                         ok(not wide and not split and not sc, f'{tag}: long question {nm} with its hint: inside the card, no number or surd split, no sideways scroll{" " + str(split[:3]) if split else ""}')
                         if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-pr7b-long{nm}.png'), full_page=True)
+                # y10-summary-cards: all 22 units (Extension on), every card open, with diagrams on and off (a page before this PR has no area model and skips this)
+                if NX == 4 and pg.evaluate("typeof figArea==='function'"):
+                    tot = {'figs': 0, 'steps': 0, 'vids': 0}; problems = []
+                    for mode in (True, False):
+                        pg.evaluate(f'setShowDiagrams({str(mode).lower()})')
+                        for u in range(NU + NX):
+                            pg.evaluate(f'openChapter(CHAPTERS[{u}]);switchTab("summary")'); pg.wait_for_timeout(60)
+                            pg.evaluate('document.querySelectorAll("#tabSummary .concept-card").forEach((c,i)=>{if(!c.classList.contains("open"))toggleConcept(i)})'); pg.wait_for_timeout(60)
+                            s = pg.evaluate(SC_STATE); split = pg.evaluate(SPLIT); un = pg.evaluate('CHAPTERS[%d].num' % u)
+                            if s['bad'] or s['scroll'] or split or pg.evaluate(WIDE): problems.append(f'{un} (diagrams {"on" if mode else "off"}): {s["bad"]} {"sideways scroll" if s["scroll"] else ""} {split[:2]}')
+                            if mode:
+                                for k_ in tot: tot[k_] += s[k_]
+                                if s['figVis'] != s['figs'] or s['stepVis'] != s['steps'] or s['vidVis'] != s['vids']: problems.append(f'{un}: something is hidden with diagrams on')
+                            else:
+                                if s['figVis'] or s['capVis']: problems.append(f'{un}: {s["figVis"]} figures and {s["capVis"]} captions are visible with diagrams off')
+                                if s['stepVis'] != s['steps'] or s['vidVis'] != s['vids']: problems.append(f'{un}: a step box or video link is hidden with diagrams off')
+                            if s['vids'] and s['vidMin'] < 44: problems.append(f'{un}: a video link is {s["vidMin"]} px high')
+                            if shot and mode and u in (4, 11, 18): pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-summary-{un[5:].replace(" ", "")}.png'), full_page=True)
+                    pg.evaluate('setShowDiagrams(true)')
+                    ok(tot['figs'] >= 57 and tot['steps'] == 23 and tot['vids'] == 22 and not problems,
+                       f'{tag}: Summary cards of all {NU + NX} units, every card open, diagrams on and off: no card or page wider than the screen, no split number, every figure, label, step box and video link inside its card, no figure or caption visible with diagrams off, step boxes and video links (at least 44 px high) still there; {tot["steps"]} step boxes, {tot["vids"]} video links{" " + str(problems[:3]) if problems else ""}')
                 pg.evaluate(f'openChapter(CHAPTERS[{NU + NX - 1}])'); pg.wait_for_timeout(100)
                 opened = pg.evaluate("document.getElementById('lessonView').style.display")
                 pg.evaluate('setExtOn(false)'); pg.wait_for_timeout(100)
