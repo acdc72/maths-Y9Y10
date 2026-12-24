@@ -946,3 +946,17 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
   `Q1=`, `Q3=`, `IQR=`, `σ=`, `x=`, `y=`, units and "x=11, y=25" in either order are read by the existing marker).
 - **Tests:** `y10-bank.test.js` (16 units, 432 IDs, 27 multiple-choice questions), `y10-extension.test.js` (15 units with the switch off, 16 on), `y10-statfigs.test.js` (new), `y10_ui.py`, `sympy_y10_bank.py` (the new checks and 9 more deliberate faults).
 - **Known limits:** the student does not draw box plots or lines of best fit; some calculators and spreadsheets use another quartile method and can give a different answer from the ICE-EM one.
+
+### 6.7 PR 7a "y10-functions" (branch `feature/y10-functions`): units 17, 19 and 20
+
+- **This is PR 7a of 8.** PR 7 was split (owner decision, 2026-12-24): 7a adds the three review units; 7b adds the Extension units 113, 117 and 120 and a circle geometry figure. Three units are added: id 17 "Polynomials",
+  id 19 "Trigonometric functions" and id 20 "Functions" (ICE-EM Ch 17, 19 and 20), each 33 questions (A10 B10 C7 D6) and 4 cards, owner-approved on 2026-12-24. Course total: 19 units (18 review units and the Extension unit 108), 531 questions,
+  70 cards. Home order (switch off): 1-9, 11, 12, 14-20 (unit 17 goes before unit 18). No new Extension unit. `pick` stays A5 B5 C3 D2. The new rows follow the PR 6 rows in `BANK_JSONL`; `content/y10.js` has the units in chapter order.
+- **Owner decisions.** (1) PR 7 is split into 7a and 7b. (2) Polynomial curves, sin and cos graphs and the unit circle (axes on the circle figure) are added to the figures (docs/figures-2b.md k, l and m). (3) Unit 19 uses degrees,
+  with 4 questions in radians (51, 52, 59 and 66).
+- **Content:** only `tests/sympy_y10_bank.py --write`; every answer is computed from the numbers of the question or its figure. New answer kinds: a number with a prefix (`f(−2)=`, `P(−2)=`, `h=`, `t=`, `tan θ=`), a fully factorised product (a quadratic factor is a "no" form),
+  a set of inequalities in x, y, t or A (end points kept; `x≠1` in the alts of question 30), a set of whole degrees from 0 to 360 (every solution tested, one missing is a "no" form), a set of radians, an angle in radians, −sin 20°, a point with or without brackets,
+  `y = …` with `<sup>` or `^`. 4 multiple-choice questions (7 C, 18 B, 35 D, 73 C), 1 word question (34), 7 figures (3 polynomial curves, the unit circle with axes, 2 trigonometric graphs, a parabola). Marking is unchanged.
+- **Tests:** `y10-funcfigs.test.js` (new), `y10-bank.test.js` (19 units, 531 IDs, 31 multiple-choice and 7 word questions, 500 typed), `y10-extension.test.js` (18 units with the switch off, 19 on), `y10-regions.test.js` and `y10-statfigs.test.js`
+  (the same-as-main check skips only the figures main cannot draw), `marking-ineq.test.js` (19 questions with a compound-inequality answer), `y10_ui.py`, `sympy_y10_bank.py` (the new checks and 17 more deliberate faults).
+- **Known limits:** the student does not draw graphs; trigonometric equations use x, because the marker does not read "θ=30° or θ=150°" as a set of solutions; ≠ is not on the keypad, so no question needs it (question 30 stores it only as an alt).

@@ -254,6 +254,31 @@ fig: { t: "scatter", need: "R", x: { from: 0, to: 10, step: 1, title: "Hours of 
 - **Drawing.** The line figure's axes, grid and dots, with no segments between the points; the line of best fit is one straight line. The alt text lists the points and, if there is a `fit`, its two ends; never an equation.
 - **Tests.** tests/y10-statfigs.test.js reads both types back from the drawn SVG; every other figure is byte for byte as on main.
 
+### k. `poly`: a polynomial curve on the grid figure (Year 10 PR 7a)
+
+```js
+fig: { t: "grid", need: "R", read: true, x: [-3, 3], y: [-4, 4], curves: [{ fn: "poly", a: 1, z: [-2, 0, 2] }] }
+```
+
+- **Fields.** The curve is y = a(x − z1)(x − z2)(x − z3): `z` lists the zeros, a repeated zero twice (the curve touches the x-axis there); `a` is optional (1). No `z` (or an empty one) draws no curve.
+- **Drawing.** A fine polyline (40 points a unit), clipped exactly at the window (bisection to the edge), so it ends on the window's edge; never labelled (the equation, a zero or `a` is the answer). A numbered grid only for "Use the graph"; every other polynomial is a sketch (`style: "sketch"`).
+- **Alt text.** "a smooth cubic curve that crosses the x-axis at 3 points" (a sketch or a grid that is not read), or each zero as it crosses or touches (a read grid), then whether it rises or falls to the right; never an equation.
+
+### l. `trig`: sin and cos graphs (Year 10 PR 7a)
+
+```js
+fig: { t: "trig", need: "R", y: [-3, 5, 1], curves: [{ fn: "sin", a: 3, c: 1 }] }
+```
+
+- **Fields.** x always goes from 0° to 360°: a light grid line every 30° and a number every 90°. `y: [lowest, highest, step]` (lowest at most 0, highest above 0, step above 0; every y number is on its grid line). Each curve is y = a·sin(bx) + c or a·cos(bx) + c (`a` and `b` are 1 and `c` is 0 if left out); the second curve is dashed.
+  Bad input (step 0, no curves, an unknown function) draws nothing.
+- **Alt text.** The window and a wave through the values at 0°, 90°, 180°, 270° and 360°; never an equation, an amplitude or a solution.
+
+### m. `axes`: x and y axes on the circle figure (Year 10 PR 7a)
+
+- `axes: 1` on `t: "circle"` draws an x axis and a y axis through the centre (with arrows and the letters x and y), each longer than the radius, for the unit circle. A circle figure without `axes` is drawn byte for byte as before. The alt text adds "on x and y axes that cross at its centre".
+- **Tests.** tests/y10-funcfigs.test.js reads the three forms back from the drawn SVG; every other figure is byte for byte as on main.
+
 ## 3. Decisions the brief did not settle
 
 1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated

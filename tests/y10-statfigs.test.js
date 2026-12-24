@@ -144,15 +144,16 @@ const bb = QB[4].fig, ss = QS[9].fig;
 // ---- every figure outside Unit 18 is drawn as main draws it
 let MAIN = null; try { MAIN = execSync("git show main:index.html", { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { MAIN = null; }
 if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check is skipped"); else {
-  const old = load(script(MAIN)), figs = [];
-  const take = (items, tag) => items.forEach(q => { if (q.fig) figs.push([tag, q.fig]); (q.figs || []).forEach(f => f && figs.push([tag + " card", f])); });
+  const old = load(script(MAIN)), figs = []; let skipped = 0;
+  const mainCant = f => f.t === "trig" || (f.t === "circle" && f.axes) || (f.curves || []).some(c => c.fn === "poly");   // PR 7a (y10-functions): the only 6 figures that main cannot draw yet (3 polynomial curves, 2 trigonometric graphs, a circle with axes)
+  const take = (items, tag) => items.forEach(q => { if (q.fig) { if (mainCant(q.fig)) skipped++; else figs.push([tag, q.fig]); } (q.figs || []).forEach(f => f && figs.push([tag + " card", f])); });
   app.Y9_CHAPTERS.forEach(c => { take(c.questionPool, "y9"); take(c.concepts || [], "y9 card"); });
   take(app.ASSESSMENT, "bank");
   for (const f of ["s2", "s3", "s4", "oc"]) loadContent(f).units.forEach(u => { take(u.questionPool || [], f); take(u.concepts || [], f + " card"); });
   Y10.units.filter(u => u.id !== 18).forEach(u => { take(u.questionPool, "y10"); take(u.concepts || [], "y10 card"); });
   const bad = []; figs.forEach(([tag, fig]) => { const a = app.renderFig(JSON.parse(JSON.stringify(fig))), b = old.renderFig(JSON.parse(JSON.stringify(fig)));
     if (a !== b || app.figAlt(fig) !== old.figAlt(fig)) bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
-  ok(figs.length >= 500 && !bad.length, `every one of the ${figs.length} figures outside Unit 18 (Year 9, the ability test, s2, s3, s4, oc and Year 10; questions and cards; every figure kind) is drawn byte for byte as main draws it, with its alt text` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
+  ok(figs.length >= 500 && !bad.length && skipped === 6, `every one of the ${figs.length} figures outside Unit 18 (Year 9, the ability test, s2, s3, s4, oc and Year 10; questions and cards; every figure kind), except the ${skipped} figures of PR 7a that main cannot draw yet (3 polynomial curves, 2 trigonometric graphs, a circle with axes), is drawn byte for byte as main draws it, with its alt text` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
 
 // ---- deliberate faults: each must make a check fail
 const mutate = (from, to) => { if (CODE.split(from).length !== 2) return null; return load(CODE.replace(from, to)); };
