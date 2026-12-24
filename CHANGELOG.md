@@ -17,7 +17,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Tests:** new `tests/y10-cards.test.js` (58 checks, 28 deliberate faults: counts, places, the 57 figures read back from the SVG and compared with the examples, 23 step boxes, 22 videos, bad input);
   new `tests/check_videos.py` (needs the internet, so NOT in run-all: 22/22 on 2026-12-25); `sympy_y10_bank.py` (7 changed example checks, 44 new card checks, 10 more deliberate faults);
   `y10-bank.test.js` (card fields with optional `figs`; the card parts in their places; "the 79 cards are the approved ones": the 12 unchanged cards equal `CARDS_JSONL`, the 67 others equal `SUMMARY_JSONL`);
-  `y10-circlefigs`, `y10-funcfigs` and `y10-statfigs` ("same as main": the 14 circle figures are compared again; exactly 9 card figures, 8 in `y10-statfigs`, are skipped by their new data fields, because main cannot draw them yet);
+  `y10-circlefigs`, `y10-funcfigs` and `y10-statfigs` ("same as main": the 14 circle figures are compared again; exactly 10 card figures, 9 in `y10-statfigs`, are skipped by their new data fields, because main cannot draw them yet);
   `y10_ui.py` (all 22 units, every card open, diagrams on and off, all sizes, light and dark); `run-all.py` (the new suite). Test results: see the PR.
 - **Known limit:** only the title, channel and length of a video can be checked by script; the owner chose the videos.
 - **Docs:** README.md, tests/README.md, docs/claude-rules.md (Figures, Marking), docs/figures-2b.md o, docs/courses-design.md 6.9, docs/y10-questions-review.md.
