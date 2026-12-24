@@ -163,7 +163,7 @@ const tg = Q[50].fig, gp_ = Q[17].fig;
 let MAIN = null; try { MAIN = execSync("git show main:index.html", { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { MAIN = null; }
 if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check is skipped"); else {
   const old = load(script(MAIN)), figs = []; let skipped = 0;
-  const mainCant = f => f.t === "trig" || (f.t === "circle" && f.axes) || (f.curves || []).some(c => c.fn === "poly");
+  const mainCant = f => f.t === "cgeo";   // PR 7b (y10-extensions): the only 14 figures that main cannot draw yet (circle geometry); the 6 figures of PR 7a are on main now and stay in the check
   const take = (items, tag) => items.forEach(q => { if (q.fig) { if (mainCant(q.fig)) skipped++; else figs.push([tag, q.fig]); } (q.figs || []).forEach(f => f && figs.push([tag + " card", f])); });
   app.Y9_CHAPTERS.forEach(c => { take(c.questionPool, "y9"); take(c.concepts || [], "y9 card"); });
   take(app.ASSESSMENT, "bank");
@@ -171,7 +171,7 @@ if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check
   Y10.units.forEach(u => { take(u.questionPool, "y10"); take(u.concepts || [], "y10 card"); });
   const bad = []; figs.forEach(([tag, fig]) => { const a = app.renderFig(JSON.parse(JSON.stringify(fig))), b = old.renderFig(JSON.parse(JSON.stringify(fig)));
     if (a !== b || app.figAlt(fig) !== old.figAlt(fig)) bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
-  ok(figs.length >= 560 && !bad.length && skipped === 6, `every one of the ${figs.length} other figures (Year 9, the ability test, s2, s3, s4, oc and Year 10; questions and cards; every figure kind, the parabola of question 86 included) is drawn byte for byte as main draws it, with its alt text; ${skipped} figures main cannot draw yet` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
+  ok(figs.length >= 560 && !bad.length && skipped === 14, `every one of the ${figs.length} other figures (Year 9, the ability test, s2, s3, s4, oc and Year 10; questions and cards; every figure kind, the 6 figures of PR 7a included) is drawn byte for byte as main draws it, with its alt text; ${skipped} circle-geometry figures main cannot draw yet` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
 
 // ---- deliberate faults: each must make a check fail
 const mutate = (from, to) => { if (CODE.split(from).length !== 2) return null; return load(CODE.replace(from, () => to)); };

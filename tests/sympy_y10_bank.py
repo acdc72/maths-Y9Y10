@@ -38,14 +38,14 @@ UNITS_TITLES = {1: 'Consumer arithmetic', 2: 'Review of surds', 3: 'Algebra revi
                 5: 'Quadratic equations', 6: 'Surface area and volume', 7: 'The parabola', 8: 'Review of congruence and similarity',
                 9: 'Indices, exponentials and logarithms 1', 11: 'Circles, hyperbolas and simultaneous equations', 12: 'Further trigonometry',
                 14: 'Indices, exponentials and logarithms 2', 15: 'Probability', 16: 'Direct and inverse proportion', 17: 'Polynomials', 18: 'Statistics', 19: 'Trigonometric functions', 20: 'Functions',
-                108: 'Extension: Congruence and similarity proofs'}   # unit id = ICE-EM Year 10 chapter number (108: owner decision)
-UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108]   # the order of units in content/y10.js
-BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14, 11, 15, 16, 18, 17, 19, 20]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data, then PR 5 data, then PR 6 data, then PR 7a data)
+                108: 'Extension: Congruence and similarity proofs', 113: 'Extension: Circle geometry', 117: 'Extension: Polynomial division and theorems', 120: 'Extension: Inverse and composite functions'}   # unit id = ICE-EM Year 10 chapter number (108: owner decision)
+UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108, 113, 117, 120]   # the order of units in content/y10.js
+BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14, 11, 15, 16, 18, 17, 19, 20, 113, 117, 120]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data, then PR 5 data, then PR 6 data, then PR 7a data, then PR 7b data)
 OLD_UNITS = (1, 2, 3, 4, 5, 7)
-EXT_UNITS = (108,)
-UNIT_NUMS = {u: 'Unit %d' % u for u in UNIT_ORDER}; UNIT_NUMS[108] = 'Unit 8 Ext'
-CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 11: 4, 12: 4, 14: 4, 15: 4, 16: 4, 17: 4, 18: 4, 19: 4, 20: 4, 108: 3}
-LEVEL_COUNTS = {'A': 5, 'B': 5, 'C': 4, 'D': 3}   # units 1-4, 8 and 108
+EXT_UNITS = (108, 113, 117, 120)
+UNIT_NUMS = {u: 'Unit %d' % u for u in UNIT_ORDER}; UNIT_NUMS[108] = 'Unit 8 Ext'; UNIT_NUMS[113] = 'Unit 13 Ext'; UNIT_NUMS[117] = 'Unit 17 Ext'; UNIT_NUMS[120] = 'Unit 20 Ext'
+CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 11: 4, 12: 4, 14: 4, 15: 4, 16: 4, 17: 4, 18: 4, 19: 4, 20: 4, 108: 3, 113: 3, 117: 3, 120: 3}
+LEVEL_COUNTS = {'A': 5, 'B': 5, 'C': 4, 'D': 3}   # units 1-4, 8 and the 4 Extension units (108, 113, 117, 120)
 LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20
 def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20) else LEVEL_COUNTS
 MC_KEYS = {'A': 4, 'B': 4, 'C': 5, 'D': 4}   # the key counts of the 17 multiple-choice questions of unit 108
@@ -587,6 +587,57 @@ BANK_JSONL = r'''
 {"id":"y10-1h1hv8u","unit":20,"s":"D","tag":"Advanced","q":"f(x + 1) = x² + 3x for every value of x. Find f(5).","a":"28","alts":["f(5)=28"],"h":"x + 1 = 5 when x = 4. So f(5) = 4² + 3 × 4 = 16 + 12 = 28.","ok":[],"no":["40","54","18"]}
 {"id":"y10-147pvsj","unit":20,"s":"D","tag":"Advanced","q":"f(x) = x² − 2x. Write the equation of the graph y = f(x − 1) + 3 in expanded form.","a":"y=x²−4x+6","alts":[],"h":"Replace x with x − 1: (x − 1)² − 2(x − 1) + 3 = x² − 2x + 1 − 2x + 2 + 3 = x² − 4x + 6.","ok":["x^2-4x+6"],"no":["y=x²−2x+2","y=x²−4x+2","y=x²+2"]}
 {"id":"y10-1g3cb08","unit":20,"s":"D","tag":"Advanced","q":"f(x) = x² − 4x + 1 has the domain 0 ≤ x ≤ 5. Find the range of f(x).","a":"−3≤y≤6","alts":["−3≤f(x)≤6"],"h":"The vertex is at x = 2, and f(2) = −3 is the least value. At the ends, f(0) = 1 and f(5) = 6, so the greatest value is 6. The range is −3 ≤ y ≤ 6.","ok":["-3<=y<=6","y≥−3 and y≤6"],"no":["1≤y≤6","y≥−3","−3≤x≤6","0≤y≤5"]}
+{"id":"y10-18w4skd","unit":113,"s":"A","tag":"Extension","q":"AB is a diameter of the circle and ∠PAB = 34°. Find θ, the size of ∠PBA.","a":"56°","alts":["56","θ=56°"],"h":"The angle in a semicircle is 90°, so ∠APB = 90°. θ = 180° − 90° − 34° = 56°.","fig":{"t":"cgeo","need":"H","on":{"A":180,"B":0,"P":68},"segs":["AB","AP","PB"],"angs":{"PAB":"34°","PBA":"θ"}},"ok":[],"no":["34","146","90"]}
+{"id":"y10-1gbd6s8","unit":113,"s":"A","tag":"Extension","q":"O is the centre of the circle and ∠AOB = 124°. Find θ, the size of ∠APB.","a":"62°","alts":["62","θ=62°"],"h":"The angle at the centre is twice the angle at the circumference on the same arc. θ = 124° ÷ 2 = 62°.","fig":{"t":"cgeo","need":"H","on":{"A":208,"B":332,"P":100},"segs":["AO","OB","AP","PB"],"angs":{"AOB":"124°","APB":"θ"}},"ok":[],"no":["124","248","56"]}
+{"id":"y10-1rmhnys","unit":113,"s":"A","tag":"Extension","q":"A, B, Q and P are points on a circle, and ∠APB = 48°. Find θ, the size of ∠AQB.","a":"48°","alts":["48","θ=48°"],"h":"Both angles stand on the same arc AB. Angles at the circumference on the same arc are equal, so θ = 48°.","fig":{"t":"cgeo","need":"H","on":{"A":222,"B":318,"P":125,"Q":60},"segs":["AP","PB","AQ","QB"],"angs":{"APB":"48°","AQB":"θ"}},"ok":[],"no":["96","132","24"]}
+{"id":"y10-09wc70c","unit":113,"s":"A","tag":"Extension","q":"ABCD is a cyclic quadrilateral and ∠DAB = 73°. Find θ, the size of ∠BCD.","a":"107°","alts":["107","θ=107°"],"h":"Opposite angles of a cyclic quadrilateral add to 180°. θ = 180° − 73° = 107°.","fig":{"t":"cgeo","need":"H","on":{"A":200,"B":285,"C":15,"D":71},"segs":["AB","BC","CD","DA"],"angs":{"DAB":"73°","BCD":"θ"}},"ok":[],"no":["73","17","146"]}
+{"id":"y10-0q4ybhh","unit":113,"s":"A","tag":"Extension","q":"PT is a tangent to the circle with centre O, and ∠TPO = 28°. Find θ, the size of ∠TOP.","a":"62°","alts":["62","θ=62°"],"h":"A tangent is perpendicular to the radius at the point of contact, so ∠OTP = 90°. θ = 180° − 90° − 28° = 62°.","fig":{"t":"cgeo","need":"H","on":{"T":90},"pts":{"P":["tl","T",-1.880726465346332]},"segs":["OT","TP","PO"],"angs":{"TPO":"28°","TOP":"θ"}},"ok":[],"no":["28","152","56"]}
+{"id":"y10-1yen9c1","unit":113,"s":"B","tag":"Extension","q":"A circle has centre O and radius 13 cm. The chord AB is 24 cm long, and M is the midpoint of AB. Find OM.","a":"5","alts":["5 cm","OM=5"],"h":"OM is perpendicular to the chord, and AM = 24 ÷ 2 = 12 cm. OM² = 13² − 12² = 25, so OM = 5 cm.","fig":{"t":"cgeo","need":"H","on":{"A":202.6198649480404,"B":337.3801350519596},"pts":{"M":["on","A","B",0.5]},"segs":["AB","OA","OM"],"lens":{"OA":"13 cm"},"right":["OMB"]},"ok":[],"no":["11","25","12","17.7"]}
+{"id":"y10-1g0fyus","unit":113,"s":"B","tag":"Extension","q":"PS and PT are tangents to a circle, and ∠SPT = 50°. Find θ, the size of ∠PST.","a":"65°","alts":["65","θ=65°"],"h":"Tangents from a point outside the circle are equal, so PS = PT and △PST is isosceles. θ = (180° − 50°) ÷ 2 = 65°.","fig":{"t":"cgeo","need":"H","on":{"S":245,"T":115},"pts":{"P":["tan","S","T"]},"segs":["PS","PT","ST"],"angs":{"SPT":"50°","PST":"θ"}},"ok":[],"no":["50","130","40"]}
+{"id":"y10-0n8wg7p","unit":113,"s":"B","tag":"Extension","q":"XA is a tangent to the circle at A. ∠XAB = 64° and ∠PAB = 50°. Find θ, the size of ∠ABP.","a":"66°","alts":["66","θ=66°"],"h":"The angle between a tangent and a chord equals the angle in the alternate segment, so ∠APB = 64°. In △ABP, θ = 180° − 64° − 50° = 66°.","fig":{"t":"cgeo","need":"H","on":{"A":270,"B":142,"P":42},"pts":{"X":["tl","A",-1.3],"Y":["tl","A",1.1]},"hide":["Y"],"segs":["XY","AB","BP","PA"],"angs":{"XAB":"64°","PAB":"50°","ABP":"θ"}},"ok":[],"no":["64","50","116"]}
+{"id":"y10-1rts93l","unit":113,"s":"B","tag":"Extension","q":"Two chords, AB and CD, meet at M inside a circle. AM = 3 cm, MB = 8 cm and CM = 4 cm. Find MD.","a":"6","alts":["6 cm","MD=6"],"h":"Intersecting chords: AM × MB = CM × MD. 3 × 8 = 4 × MD, so MD = 24 ÷ 4 = 6 cm.","fig":{"t":"cgeo","need":"H","on":{"A":183.801,"B":356.199,"C":230.1064,"D":99.8936},"pts":{"M":["meet","A","B","C","D"]},"segs":["AB","CD"],"lens":{"AM":"3 cm","MB":"8 cm","CM":"4 cm"}},"ok":[],"no":["24","7","1.5"]}
+{"id":"y10-0p0zcnt","unit":113,"s":"B","tag":"Extension","q":"MT is a tangent to the circle at T. The line MAB cuts the circle at A and B. MT = 6 cm and MA = 4 cm. Find AB.","a":"5","alts":["5 cm","AB=5"],"h":"Tangent and secant: MA × MB = MT². 4 × MB = 36, so MB = 9 cm. AB = MB − MA = 9 − 4 = 5 cm.","fig":{"t":"cgeo","need":"H","on":{"T":123.6901,"A":205.6589,"B":283.0233},"pts":{"X":["tl","T",0.3],"M":["meet","T","X","A","B"]},"hide":["X"],"segs":["MT","MB"],"lens":{"MT":"6 cm","MA":"4 cm"}},"ok":[],"no":["9","2","36","2.5"]}
+{"id":"y10-026mqr5","unit":113,"s":"C","tag":"Extension","q":"ABCD is a cyclic quadrilateral, and AB is extended to E. A proof says: ∠ABC + ∠ADC = 180° (reason 1) and ∠ABC + ∠CBE = 180° (reason 2), so ∠CBE = ∠ADC. What is reason 1?","a":"A","alts":[],"h":"∠ABC and ∠ADC are opposite angles of the cyclic quadrilateral. Reason 2 is the straight line ABE. So the answer is A: Opposite angles of a cyclic quadrilateral add to 180°.","mc":["Opposite angles of a cyclic quadrilateral add to 180°","Angles on a straight line add to 180°","Co-interior angles on parallel lines","The angle in a semicircle is 90°"],"ok":[],"no":[]}
+{"id":"y10-07xcx0i","unit":113,"s":"C","tag":"Extension","q":"PS and PT are tangents to a circle with centre O, at S and T. To prove PS = PT, we first prove △OSP ≡ △OTP. Which congruence test do we use?","a":"D","alts":[],"h":"∠OSP = ∠OTP = 90° (radius and tangent), OP is the hypotenuse of both triangles, and OS = OT (radii). So the answer is D: RHS.","mc":["SSS","SAS","AAS","RHS"],"fig":{"t":"cgeo","need":"H","on":{"S":118,"T":242},"pts":{"P":["tan","S","T"]},"segs":["OS","OT","PS","PT","OP"]},"ok":[],"no":[]}
+{"id":"y10-0gkhvgf","unit":113,"s":"C","tag":"Extension","q":"A, B and P are three points, and ∠APB = 90°. What must be true?","a":"B","alts":[],"h":"This is the converse of the angle in a semicircle theorem. The hypotenuse AB is a diameter of the circle through A, B and P. So the answer is B: P is on the circle with diameter AB.","mc":["AB is a tangent to the circle through A, B and P","P is on the circle with diameter AB","P is the centre of a circle through A and B","AP = BP"],"ok":[],"no":[]}
+{"id":"y10-0iql9gq","unit":113,"s":"C","tag":"Extension","q":"O is the centre of the circle and ∠AOB = 140°. P is on the minor arc AB. Find θ, the size of ∠APB.","a":"110°","alts":["110","θ=110°"],"h":"∠APB stands on the major arc AB. The reflex angle at O is 360° − 140° = 220°. θ = 220° ÷ 2 = 110°.","fig":{"t":"cgeo","need":"H","on":{"A":160,"B":20,"P":80},"segs":["AO","OB","AP","PB"],"angs":{"AOB":"140°","APB":"θ"}},"ok":[],"no":["70","140","40","220"]}
+{"id":"y10-1doi9l2","unit":113,"s":"D","tag":"Extension","q":"Two lines from a point M cut a circle. One line meets it at A and then B. The other line meets it at P and then Q. MA = 5 cm, AB = 7 cm and MP = 4 cm. Find PQ.","a":"11","alts":["11 cm","PQ=11"],"h":"MA × MB = MP × MQ, and lengths are measured from M. MB = 5 + 7 = 12, so 5 × 12 = 4 × MQ and MQ = 15 cm. PQ = 15 − 4 = 11 cm.","fig":{"t":"cgeo","need":"H","on":{"A":156.3684,"B":105.8354,"P":195.2489,"Q":279.496},"pts":{"M":["meet","A","B","P","Q"]},"segs":["MB","MQ"],"lens":{"MA":"5 cm","AB":"7 cm","MP":"4 cm"}},"ok":[],"no":["15","8.75","60","12"]}
+{"id":"y10-1w3orjq","unit":113,"s":"D","tag":"Extension","q":"A circle inside △ABC touches all three sides. AB = 13 cm, BC = 14 cm and CA = 15 cm. Find the distance from A to the point where the circle touches AB.","a":"7","alts":["7 cm"],"h":"Tangents from a point are equal. Let the lengths from A, B and C be x, y and z. x + y = 13, y + z = 14 and z + x = 15. Add them: x + y + z = 21. So x = 21 − 14 = 7 cm.","ok":[],"no":["6","8","6.5","21"]}
+{"id":"y10-0t2uzoh","unit":113,"s":"D","tag":"Extension","q":"AB is a diameter of a circle. The chord CD is perpendicular to AB and meets it at M. AM = 4 cm and MB = 9 cm. Find CD.","a":"12","alts":["12 cm","CD=12"],"h":"The diameter is perpendicular to the chord, so it bisects the chord: CM = MD. CM × MD = AM × MB = 36, so CM = 6 cm. CD = 2 × 6 = 12 cm.","fig":{"t":"cgeo","need":"H","on":{"A":180,"B":0,"C":112.61986494804043,"D":247.38013505195957},"pts":{"M":["meet","A","B","C","D"]},"segs":["AB","CD"],"lens":{"AM":"4 cm","MB":"9 cm"},"right":["CMB"]},"ok":[],"no":["6","36","13","18"]}
+{"id":"y10-04m9zzj","unit":117,"s":"A","tag":"Extension","q":"Use the remainder theorem to find the remainder when x³ − 2x + 5 is divided by x − 2.","a":"9","alts":[],"h":"The remainder is P(2) = 2³ − 2 × 2 + 5 = 8 − 4 + 5 = 9.","ok":[],"no":["1","5","−9"]}
+{"id":"y10-1dbd9y6","unit":117,"s":"A","tag":"Extension","q":"Find the remainder when 2x³ + x² − 4 is divided by x + 1.","a":"−5","alts":[],"h":"x + 1 = x − (−1), so the remainder is P(−1) = −2 + 1 − 4 = −5.","ok":[],"no":["−1","5","−4"]}
+{"id":"y10-1b1zpg8","unit":117,"s":"A","tag":"Extension","q":"P(x) = x³ − 4x² + x + 6. Which of these is a factor of P(x)?","a":"D","alts":[],"h":"P(2) = 8 − 16 + 2 + 6 = 0, so x − 2 is a factor. P(1) = 4, P(−2) = −20 and P(−3) = −60 are not 0. So the answer is D: x − 2.","mc":["x − 1","x + 2","x + 3","x − 2"],"ok":[],"no":[]}
+{"id":"y10-0ktgcn2","unit":117,"s":"A","tag":"Extension","q":"A polynomial of degree 7 is divided by a polynomial of degree 3. Find the degree of the quotient.","a":"4","alts":[],"h":"Divide the leading terms: x⁷ ÷ x³ = x⁴. The degree is 7 − 3 = 4.","ok":[],"no":["10","3","2.33"]}
+{"id":"y10-0mxtys0","unit":117,"s":"A","tag":"Extension","q":"Find the quotient when x² + 7x + 15 is divided by x + 4.","a":"x+3","alts":[],"h":"x² ÷ x = x, and x(x + 4) = x² + 4x. This leaves 3x + 15. 3x ÷ x = 3, and 3(x + 4) = 3x + 12. The quotient is x + 3 and the remainder is 3.","ok":["3+x"],"no":["3","x+11","x−3"]}
+{"id":"y10-0ajql6d","unit":117,"s":"B","tag":"Extension","q":"Find the quotient when x³ + 2x² − 5x + 1 is divided by x − 2.","a":"x²+4x+3","alts":[],"h":"Use long division. x³ ÷ x = x², then 4x² ÷ x = 4x, then 3x ÷ x = 3. The quotient is x² + 4x + 3 and the remainder is 7.","ok":["x^2+4x+3"],"no":["7","x²+3","x²−5"]}
+{"id":"y10-0yfpdsu","unit":117,"s":"B","tag":"Extension","q":"x − 3 is a factor of x³ − kx² + 2x + 3. Find k.","a":"4","alts":["k=4"],"h":"P(3) = 0, so 27 − 9k + 6 + 3 = 0. 9k = 36, so k = 4.","ok":[],"no":["−4","36","3"]}
+{"id":"y10-1c0or2b","unit":117,"s":"B","tag":"Extension","q":"When x³ + ax − 2 is divided by x − 2, the remainder is 12. Find a.","a":"3","alts":["a=3"],"h":"P(2) = 12, so 8 + 2a − 2 = 12. 2a = 6, so a = 3.","ok":[],"no":["−3","9","6"]}
+{"id":"y10-1i4zlpw","unit":117,"s":"B","tag":"Extension","q":"Factorise x³ − 7x + 6 completely.","a":"(x−1)(x−2)(x+3)","alts":[],"h":"P(1) = 1 − 7 + 6 = 0, so x − 1 is a factor. Divide: x³ − 7x + 6 = (x − 1)(x² + x − 6) = (x − 1)(x − 2)(x + 3).","ok":["(x+3)(x-2)(x-1)"],"no":["(x−1)(x²+x−6)","(x+1)(x+2)(x−3)"]}
+{"id":"y10-1oir5rg","unit":117,"s":"B","tag":"Extension","q":"Factorise x³ + 4x² + x − 6 completely.","a":"(x−1)(x+2)(x+3)","alts":[],"h":"P(1) = 1 + 4 + 1 − 6 = 0, so x − 1 is a factor. Divide: (x − 1)(x² + 5x + 6) = (x − 1)(x + 2)(x + 3).","ok":["(x+3)(x+2)(x-1)"],"no":["(x+1)(x−2)(x−3)","(x−1)(x²+5x+6)"]}
+{"id":"y10-0xr0fk2","unit":117,"s":"C","tag":"Extension","q":"Solve x³ − 3x² − 6x + 8 = 0.","a":"x=1, x=4 or x=−2","alts":[],"h":"P(1) = 0, so x − 1 is a factor. Divide: (x − 1)(x² − 2x − 8) = (x − 1)(x − 4)(x + 2) = 0. So x = 1, 4 or −2.","ok":["-2, 1, 4"],"no":["x=−1, x=−4 or x=2","x=1"]}
+{"id":"y10-12wg7v5","unit":117,"s":"C","tag":"Extension","q":"Solve x³ − x² − 4x − 2 = 0. Give exact answers.","a":"x=−1 or x=1±√3","alts":["x=−1, x=1+√3 or x=1−√3"],"h":"P(−1) = −1 − 1 + 4 − 2 = 0, so x + 1 is a factor. Divide: (x + 1)(x² − 2x − 2) = 0. The quadratic formula gives x = 1 ± √3.","ok":["1+√3, 1−√3, −1"],"no":["x=−1","x=−1 or x=1+√3","x=1 or x=1±√3"]}
+{"id":"y10-15lqroy","unit":117,"s":"C","tag":"Extension","q":"The volume of a box is (x³ + 6x² + 11x + 6) cm³. Its base is (x + 1) cm by (x + 2) cm. Find an expression for its height.","a":"x+3","alts":["(x+3) cm"],"h":"The base area is (x + 1)(x + 2) = x² + 3x + 2. Divide: (x³ + 6x² + 11x + 6) ÷ (x² + 3x + 2) = x + 3.","ok":["3+x"],"no":["x+6","x−3","3"]}
+{"id":"y10-1egb8tl","unit":117,"s":"C","tag":"Extension","q":"x³ + ax² + bx − 10 is divisible by x − 1 and by x + 2. Find a and b.","a":"a=6, b=3","alts":["a=6 and b=3"],"h":"P(1) = 0 gives a + b = 9. P(−2) = 0 gives −8 + 4a − 2b − 10 = 0, so 2a − b = 9. Add: 3a = 18, so a = 6 and b = 3.","ok":["b=3, a=6"],"no":["a=3, b=6","a=−6, b=15"]}
+{"id":"y10-164aype","unit":117,"s":"D","tag":"Extension","q":"P(x) has remainder 4 when it is divided by x − 1, and remainder 7 when it is divided by x − 2. Find the remainder when P(x) is divided by (x − 1)(x − 2).","a":"3x+1","alts":[],"h":"The divisor has degree 2, so the remainder has the form ax + b. P(1) = a + b = 4 and P(2) = 2a + b = 7. So a = 3 and b = 1. The remainder is 3x + 1.","ok":["1+3x"],"no":["28","11","x+3","3"]}
+{"id":"y10-1ydjto0","unit":117,"s":"D","tag":"Extension","q":"Factorise 2x³ − 3x² − 11x + 6 completely.","a":"(x−3)(2x−1)(x+2)","alts":[],"h":"P(3) = 54 − 27 − 33 + 6 = 0, so x − 3 is a factor. Divide: (x − 3)(2x² + 3x − 2) = (x − 3)(2x − 1)(x + 2).","ok":["(x+2)(x-3)(2x-1)"],"no":["(x−3)(2x²+3x−2)","(x+3)(2x+1)(x−2)"]}
+{"id":"y10-02sht9l","unit":117,"s":"D","tag":"Extension","q":"Solve x⁴ − x³ − 7x² + x + 6 = 0.","a":"x=1, x=−1, x=3 or x=−2","alts":["x=±1, x=3 or x=−2"],"h":"P(1) = 0 and P(−1) = 0, so (x − 1)(x + 1) = x² − 1 is a factor. Divide: (x² − 1)(x² − x − 6) = (x² − 1)(x − 3)(x + 2) = 0. So x = 1, −1, 3 or −2.","ok":["-2, -1, 1, 3"],"no":["x=1, x=3 or x=−2","x=1, x=−1, x=−3 or x=2"]}
+{"id":"y10-0hb5nt2","unit":120,"s":"A","tag":"Extension","q":"Find the inverse function of y = x + 9.","a":"y=x−9","alts":[],"h":"Swap x and y: x = y + 9. Then make y the subject: y = x − 9.","ok":["x-9"],"no":["y=x+9","y=9−x","y=x/9"]}
+{"id":"y10-1u5p77f","unit":120,"s":"A","tag":"Extension","q":"f(x) = 2x and g(x) = x + 3. Find g(f(4)).","a":"11","alts":["g(f(4))=11"],"h":"Work from the inside. f(4) = 2 × 4 = 8. Then g(8) = 8 + 3 = 11.","ok":[],"no":["14","8","56"]}
+{"id":"y10-1cwngqt","unit":120,"s":"A","tag":"Extension","q":"The point (2, 7) is on the graph of y = f(x). Which point must be on the graph of its inverse function?","a":"(7, 2)","alts":["7, 2"],"h":"The inverse swaps the x-values and the y-values. So (2, 7) goes to (7, 2).","ok":["(7,2)"],"no":["(2, 7)","(−2, −7)","(−7, −2)"]}
+{"id":"y10-0phxazr","unit":120,"s":"A","tag":"Extension","q":"Find the inverse function of y = 5x.","a":"y=x/5","alts":["y=0.2x","y=(1/5)x"],"h":"Swap x and y: x = 5y. Then divide by 5: y = x/5.","ok":["x/5"],"no":["y=5/x","y=−5x","y=x−5"]}
+{"id":"y10-0ujcue3","unit":120,"s":"A","tag":"Extension","q":"Which function has an inverse function, when its domain is all real numbers?","a":"C","alts":[],"h":"Use the horizontal line test. The graph of y = x³ + 1 always goes up, so a horizontal line cuts it once only. The other graphs are cut more than once. So the answer is C: y = x³ + 1.","mc":["y = x²","y = cos x","y = x³ + 1","y = x⁴ − 2"],"ok":[],"no":[]}
+{"id":"y10-1e2903o","unit":120,"s":"B","tag":"Extension","q":"f(x) = 3x − 4. Find the inverse function of f(x).","a":"y=(x+4)/3","alts":["y=x/3+4/3","f<sup>−1</sup>(x)=(x+4)/3","f^−1(x)=(x+4)/3","f⁻¹(x)=(x+4)/3","g(x)=(x+4)/3"],"h":"Write y = 3x − 4 and swap x and y: x = 3y − 4. Then 3y = x + 4, so y = (x + 4)/3.","ok":["(x+4)/3","(4+x)/3"],"no":["y=x/3+4","y=(x−4)/3","y=x+4/3"]}
+{"id":"y10-10njafr","unit":120,"s":"B","tag":"Extension","q":"f(x) = x³ + 5, and g(x) is the inverse function of f(x). Find g(13).","a":"2","alts":["g(13)=2"],"h":"g(13) is the value of x for which f(x) = 13. x³ + 5 = 13, so x³ = 8 and x = 2.","ok":[],"no":["2202","8","18"]}
+{"id":"y10-0o24siq","unit":120,"s":"B","tag":"Extension","q":"f(x) = x² + 1 and g(x) = x − 3. Find f(g(x)) in expanded form.","a":"x²−6x+10","alts":[],"h":"Put g(x) into f: f(x − 3) = (x − 3)² + 1 = x² − 6x + 9 + 1 = x² − 6x + 10.","ok":["x^2-6x+10"],"no":["x²−2","x²+10","x²−8"]}
+{"id":"y10-0c062gd","unit":120,"s":"B","tag":"Extension","q":"Find the inverse function of y = 7 − 2x.","a":"y=(7−x)/2","alts":["y=7/2−x/2","y=3.5−0.5x","y=(x−7)/(−2)"],"h":"Swap x and y: x = 7 − 2y. Then 2y = 7 − x, so y = (7 − x)/2.","ok":["(7-x)/2","(−x+7)/2"],"no":["y=(x−7)/2","y=7−x/2","y=(7+x)/2"]}
+{"id":"y10-0csflbj","unit":120,"s":"B","tag":"Extension","q":"f(x) = √x and g(x) = x − 4. Find the domain of f(g(x)).","a":"x≥4","alts":[],"h":"f(g(x)) = √(x − 4). The square root is defined when x − 4 ≥ 0, so x ≥ 4.","ok":["x>=4"],"no":["x≥0","x>4","x≥−4"]}
+{"id":"y10-12trmkh","unit":120,"s":"C","tag":"Extension","q":"Find the inverse function of y = 1/(x − 2).","a":"y=1/x+2","alts":["y=2+1/x","y=(1+2x)/x","y=(2x+1)/x"],"h":"Swap x and y: x = 1/(y − 2). Then y − 2 = 1/x, so y = 1/x + 2.","ok":["1/x+2"],"no":["y=1/(x+2)","y=x−2","y=1/x−2"]}
+{"id":"y10-0ra9x7j","unit":120,"s":"C","tag":"Extension","q":"A shop takes 20% off a price and then adds $15 for delivery. For a price of p dollars, f(p) = 0.8p and g(p) = p + 15. Mia pays g(f(p)) = 95 dollars. Find p.","a":"100","alts":["$100","p=100"],"h":"g(f(p)) = 0.8p + 15 = 95. Go backwards: 95 − 15 = 80, and 80 ÷ 0.8 = 100.","ok":[],"no":["103.75","91","80"]}
+{"id":"y10-0toilbx","unit":120,"s":"C","tag":"Extension","q":"Which function is the inverse of y = 3<sup>x</sup>?","a":"B","alts":[],"h":"Swap x and y: x = 3<sup>y</sup>. The power y is the logarithm of x, base 3, so y = log₃ x. So the answer is B: y = log₃ x.","mc":["y = 3<sup>−x</sup>","y = log₃ x","y = x/3","y = x³"],"ok":[],"no":[]}
+{"id":"y10-1ovbc9o","unit":120,"s":"C","tag":"Extension","q":"f(x) = (x − 2)² + 3 has the domain x ≥ 2, so it has an inverse function. Find the domain of the inverse function.","a":"x≥3","alts":[],"h":"The domain of the inverse is the range of f. (x − 2)² is 0 or more, so the range of f is y ≥ 3. The domain of the inverse is x ≥ 3.","ok":["x>=3"],"no":["x≥2","x>3","y≥2"]}
+{"id":"y10-1yj41f3","unit":120,"s":"D","tag":"Extension","q":"f(x) = ax + b, where a is greater than 0, and f(f(x)) = 9x + 8. Find a and b.","a":"a=3, b=2","alts":["a=3 and b=2"],"h":"f(f(x)) = a(ax + b) + b = a²x + ab + b. a² = 9 and a is greater than 0, so a = 3. Then 3b + b = 8, so b = 2.","ok":["b=2, a=3"],"no":["a=3, b=8","a=9, b=8","a=−3, b=−4"]}
+{"id":"y10-1mpzhlm","unit":120,"s":"D","tag":"Extension","q":"Find the inverse function of y = (2x + 1)/(x − 3).","a":"y=(3x+1)/(x−2)","alts":["y=(−3x−1)/(2−x)"],"h":"Swap x and y: x(y − 3) = 2y + 1. Then xy − 2y = 3x + 1, so y(x − 2) = 3x + 1 and y = (3x + 1)/(x − 2).","ok":["(3x+1)/(x-2)","(1+3x)/(x−2)"],"no":["y=(x−3)/(2x+1)","y=(3x−1)/(x−2)","y=(3x+1)/(x+2)"]}
+{"id":"y10-1a5ign2","unit":120,"s":"D","tag":"Extension","q":"f(x) = x² − 4x + 7 has the domain x ≥ 2, and g(x) is its inverse function. Find g(12).","a":"5","alts":["g(12)=5"],"h":"Solve f(x) = 12 with x ≥ 2: x² − 4x − 5 = 0, so (x − 5)(x + 1) = 0. x is at least 2, so x = 5 and g(12) = 5.","ok":[],"no":["−1","103","5 or −1"]}
 '''
 
 CARDS_JSONL = r'''
@@ -660,6 +711,15 @@ CARDS_JSONL = r'''
 {"unit":20,"icon":"↔️","title":"Domain","summary":"The domain is the set of x-values that you can use.","detail":"<p>There are three common limits. A denominator cannot be 0. The number under a square root must be 0 or more. The number in a logarithm must be more than 0.</p><div class=\"worked\">y = √(2x + 10):\n2x + 10 ≥ 0\n2x ≥ −10\nx ≥ −5</div><div class=\"tip\">Writing x > −5 for a square root. √0 = 0, so the end point is included.</div>"}
 {"unit":20,"icon":"↕️","title":"Range","summary":"The range is the set of y-values that you can get.","detail":"<p>Find the least and greatest values of y. For a parabola, use the vertex. If the domain is limited, also check the y-values at both ends.</p><div class=\"worked\">y = (x − 3)² − 8:\n(x − 3)² ≥ 0\nleast value of y: −8\nrange: y ≥ −8</div><div class=\"tip\">Using only the two end points of the domain. The vertex can be lower or higher than both.</div>"}
 {"unit":20,"icon":"🪞","title":"Moving and reflecting graphs","summary":"Changes outside f move the graph up or down. Changes inside f move it left or right.","detail":"<p>y = f(x) + k moves the graph up k units. y = f(x − h) moves it right h units. y = −f(x) is a reflection in the x-axis. y = f(−x) is a reflection in the y-axis.</p><div class=\"worked\">y = x³, 4 units right and 1 unit down:\nreplace x with x − 4: y = (x − 4)³\nsubtract 1: y = (x − 4)³ − 1</div><div class=\"tip\">Moving f(x + 3) to the right. It moves to the left, because x must be 3 smaller to give the same value.</div>"}
+{"unit":113,"icon":"⭕","title":"Angles in a circle","summary":"The angle at the centre is twice the angle at the circumference on the same arc.","detail":"<p>Angles at the circumference on the same arc are equal. The angle in a semicircle is 90°. Opposite angles of a cyclic quadrilateral add to 180°.</p><div class=\"worked\">angle at the centre: 96°\nangle at the circumference: 96° ÷ 2 = 48°\nopposite angle in a cyclic quadrilateral: 180° − 48° = 132°</div><div class=\"tip\">Using two angles that stand on different arcs. Check that both angles start from the same two points.</div>"}
+{"unit":113,"icon":"📐","title":"Chords and tangents","summary":"A tangent is perpendicular to the radius at the point where it touches the circle.","detail":"<p>The line from the centre to the midpoint of a chord is perpendicular to the chord, so you can use Pythagoras. Two tangents from the same point are equal. The angle between a tangent and a chord equals the angle in the alternate segment (the segment on the other side of the chord).</p><div class=\"worked\">radius 10 cm, chord 16 cm:\nhalf of the chord: 8 cm\ndistance from the centre: √(10² − 8²) = 6 cm</div><div class=\"tip\">Using the whole chord in Pythagoras. Use half of the chord.</div>"}
+{"unit":113,"icon":"✖️","title":"Intersecting chords and secants","summary":"If two lines through M cut a circle, the products of the lengths from M are equal.","detail":"<p>For lines that cut the circle at A, B and at C, D: MA × MB = MC × MD. This is true when M is inside or outside the circle. If MT is a tangent, then MA × MB = MT².</p><div class=\"worked\">MA = 2, MB = 18, MT is a tangent:\nMT² = 2 × 18 = 36\nMT = 6</div><div class=\"tip\">Using AB instead of MB when M is outside the circle. Measure every length from M.</div>"}
+{"unit":117,"icon":"➗","title":"Dividing polynomials","summary":"P(x) = divisor × quotient + remainder.","detail":"<p>Divide the leading terms, multiply back, subtract, and repeat. Stop when the degree of the remainder is less than the degree of the divisor. Write 0x² or 0x for a missing term.</p><div class=\"worked\">(x² + 5x + 9) ÷ (x + 2):\nx² ÷ x = x, leaves 3x + 9\n3x ÷ x = 3, leaves 3\nx² + 5x + 9 = (x + 2)(x + 3) + 3</div><div class=\"tip\">Forgetting a missing term. Write x³ − 2x as x³ + 0x² − 2x.</div>"}
+{"unit":117,"icon":"🎯","title":"Remainder and factor theorems","summary":"When P(x) is divided by x − a, the remainder is P(a).","detail":"<p>If P(a) = 0, then x − a is a factor of P(x). If x − a is a factor, then P(a) = 0. You do not need long division to find the remainder.</p><div class=\"worked\">P(x) = x³ + x − 10:\nP(2) = 8 + 2 − 10 = 0, so x − 2 is a factor\nP(−1) = −1 − 1 − 10 = −12\nremainder for x + 1: −12</div><div class=\"tip\">Using the wrong sign. For the divisor x + 1, find P(−1).</div>"}
+{"unit":117,"icon":"🔓","title":"Factorising a cubic","summary":"Find one zero, divide, then factorise the quadratic.","detail":"<p>Test numbers that divide the constant term: ±1, ±2 and so on. When P(a) = 0, divide P(x) by x − a. Then factorise the quadratic, or use the quadratic formula.</p><div class=\"worked\">x³ − 2x² − 5x + 6:\nP(1) = 0, so x − 1 is a factor\ndivide: (x − 1)(x² − x − 6)\n= (x − 1)(x − 3)(x + 2)</div><div class=\"tip\">Stopping at the quadratic. Check if it factorises again.</div>"}
+{"unit":120,"icon":"🔁","title":"Finding an inverse function","summary":"The inverse function does the opposite of f. It takes each output back to its input.","detail":"<p>Swap x and y, then make y the subject. The domain of the inverse is the range of f. The range of the inverse is the domain of f. The graphs are reflections of each other in the line y = x.</p><div class=\"worked\">y = 4x + 1:\nswap: x = 4y + 1\nx − 1 = 4y\ny = (x − 1)/4</div><div class=\"tip\">Reading the inverse as 1/f(x). The −1 in f<sup>−1</sup>(x) is not a power.</div>"}
+{"unit":120,"icon":"📏","title":"When does an inverse function exist?","summary":"Use the horizontal line test.","detail":"<p>If a horizontal line cuts the graph more than once, two inputs have the same output, so f has no inverse function. You can limit the domain so that the graph only goes up or only goes down.</p><div class=\"worked\">f(x) = x², x ≥ 0:\nthe graph only goes up\ninverse function: y = √x</div><div class=\"tip\">Writing y = ±√x. A function gives only one output, so use the domain to choose the sign.</div>"}
+{"unit":120,"icon":"🔗","title":"Composite functions","summary":"f(g(x)) means: do g first, then do f.","detail":"<p>Work from the inside to the outside. Put the whole of g(x), in brackets, in the place of x in f. The order matters: f(g(x)) and g(f(x)) are usually different.</p><div class=\"worked\">f(x) = x², g(x) = x + 5:\nf(g(x)) = (x + 5)²\ng(f(x)) = x² + 5</div><div class=\"tip\">Working from left to right. The function next to x comes first.</div>"}
 '''
 
 
@@ -1703,6 +1763,13 @@ def same_value(kind, val, s):
     return False
 
 
+_SV_CACHE = {}
+_same_value_uncached = same_value
+def same_value(kind, val, s):   # the same (kind, computed value, text) is parsed once, not once per deliberate fault
+    key = (kind, repr(val), s)
+    if key not in _SV_CACHE: _SV_CACHE[key] = _same_value_uncached(kind, val, s)
+    return _SV_CACHE[key]
+
 def surd_simplest(s):
     """True if every surd in the text has a square-free radicand and no surd is in a denominator (simplest surd form)."""
     from sympy import factorint
@@ -1727,7 +1794,11 @@ version_of = lambda text: hashlib.sha256(text.encode('utf-8')).hexdigest()[:10]
 
 
 # ============================================================================ card examples (computed, not typed)
-def card_checks():
+_CARD_CACHE = []
+def card_checks():   # the worked examples are pure sympy checks: computed once, not once per deliberate fault
+    if not _CARD_CACHE: _CARD_CACHE.append(_card_checks())
+    return _CARD_CACHE[0]
+def _card_checks():
     """(name, ok): every number in a Summary card's worked example, recomputed with sympy."""
     r = R; out = []
     def chk(name, cond): out.append((name, bool(cond)))
@@ -1803,6 +1874,7 @@ def card_checks():
     chk('card pr6 standard deviation: 1, 3, 8 has mean 4, squares 9, 1, 16 and sigma = sqrt(26/3) = 2.9 to 1 decimal place', R(1 + 3 + 8, 3) == 4 and [(z - 4) ** 2 for z in (1, 3, 8)] == [9, 1, 16] and st_sigma([1, 3, 8]) == sqrt(R(26, 3)) and rnd(st_sigma([1, 3, 8]), 1) == R('2.9'))
     chk('card pr6 line of best fit: y = 4x + 7 gives y = 31 at x = 6 (inside 2 to 10) and y = 67 at x = 15 (outside 2 to 10)', 4 * 6 + 7 == 31 and 2 <= 6 <= 10 and 4 * 15 + 7 == 67 and not 2 <= 15 <= 10)
     out += pr7a_card_checks()
+    out += pr7b_card_checks()
     return out
 
 
@@ -2209,6 +2281,7 @@ def quad_forms(w):
     return {w, str(n_), {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}[n_], w + ' quadrant', 'q%d' % n_, 'quadrant %d' % n_, 'i' * n_ if n_ < 4 else 'iv'}
 
 def same_value7(kind, val, s):
+    if kind in K7B: return same_value7b(kind, val, s)   # PR 7b
     if kind == 'numx': return numx_back(s) == R(val)
     if kind.startswith('factfull'):
         t_ = clean(s).strip()
@@ -2321,6 +2394,304 @@ def roots_mult(e_):
     return roots(Poly(e_, x))
 
 
+# ============================================================================ PR 7b (y10-extensions): units 113, 117 and 120
+# 51 questions and 9 cards: three Extension units (Chapters 13, 17 and 20). Every answer below is computed from the numbers in the question (or in its figure).
+from sympy import diff, div as _pdiv, rem as _prem, quo as _pquo, factor_list as _factor_list
+PR7B_UNITS = (113, 117, 120)   # PR 7b (y10-extensions): 51 questions (17 + 17 + 17), 9 cards; 6 multiple-choice questions (11 A, 12 D, 13 B in unit 113, 20 D in unit 117, 39 C and 47 B in unit 120), 14 circle-geometry figures (unit 113)
+_R7B = None
+def _row7b(prefix):
+    global _R7B
+    if _R7B is None: _R7B = [json.loads(l) for l in BANK_JSONL.strip().split('\n')]
+    r_ = [e for e in _R7B if e['unit'] in PR7B_UNITS and e['q'].startswith(prefix)]
+    assert len(r_) == 1, prefix
+    return r_[0]
+
+# ---- circle geometry: the points of a "cgeo" figure, built from its data like the page does (radius 1, centre O, y down)
+def cg_points(f):
+    P = {'O': 0j}
+    for k, a in f['on'].items(): P[k] = complex(math.cos(math.radians(a)), -math.sin(math.radians(a)))
+    for k, r in f.get('pts', {}).items():
+        if r[0] == 'tan': s_ = P[r[1]] + P[r[2]]; P[k] = s_ * 2 / (s_.real ** 2 + s_.imag ** 2)
+        elif r[0] == 'tl': A_ = P[r[1]]; P[k] = A_ + complex(A_.imag, -A_.real) * r[2]
+        elif r[0] == 'on': P[k] = P[r[1]] + (P[r[2]] - P[r[1]]) * r[3]
+        elif r[0] == 'meet':
+            a_, b_, c_, d_ = [P[z] for z in r[1:5]]; u_, v_, w_ = b_ - a_, d_ - c_, c_ - a_
+            t_ = (w_.real * v_.imag - w_.imag * v_.real) / (u_.real * v_.imag - u_.imag * v_.real); P[k] = a_ + u_ * t_
+        else: raise KeyError(r[0])
+    return P
+
+def cg_angle(P, s):   # the angle at the middle letter, in degrees from 0 to 180
+    v_ = P[s[1]]; a_, b_ = P[s[0]] - v_, P[s[2]] - v_
+    return math.degrees(math.acos(max(-1, min(1, (a_.conjugate() * b_).real / abs(a_) / abs(b_)))))
+
+def cg_len(P, s): return abs(P[s[0]] - P[s[1]])
+
+def cg_theta(prefix):   # the angle marked theta, measured on the coordinates of the figure
+    e_ = _row7b(prefix); f_ = e_['fig']; th_ = [k for k, v in f_['angs'].items() if v == '\u03b8']; assert len(th_) == 1, prefix
+    return cg_angle(cg_points(f_), th_[0])
+
+def cg_deg(prefix, val):   # the theorem value, checked against the angle measured on the figure
+    m_ = cg_theta(prefix); assert abs(m_ - float(val)) < 0.05, (prefix, m_, val)
+    return R(val)
+
+def cg_lens(f):   # the lengths written in a figure: {segment: number}
+    return {s: R(re.match(r'(\d+(?:\.\d+)?) cm$', v_).group(1)) for s, v_ in f.get('lens', {}).items()}
+
+def cg_length(prefix, ask, val):   # the theorem value, checked against the length measured on the figure at the scale of its labels
+    f_ = _row7b(prefix)['fig']; P = cg_points(f_); kn_ = cg_lens(f_)
+    sc_ = [float(v_) / cg_len(P, s_) for s_, v_ in kn_.items()]; assert max(sc_) / min(sc_) < 1.02, (prefix, sc_)
+    m_ = cg_len(P, ask) * sum(sc_) / len(sc_); assert abs(m_ - float(val)) / float(val) < 0.02, (prefix, m_, val)
+    return val
+
+def _cg6():   # a chord of 24 cm in a circle of radius 13 cm: the distance to the centre
+    return cg_length('A circle has centre O and radius 13', 'OM', sqrt(13 ** 2 - (R(24, 2)) ** 2))
+
+def _cg10():   # tangent and secant: MA x MB = MT^2
+    mb_ = R(6) ** 2 / 4
+    return cg_length('MT is a tangent to the circle at T.', 'AB', mb_ - 4)
+
+def _cg15():
+    mq_ = 5 * (5 + 7) / R(4)
+    return cg_length('Two lines from a point M cut a circle', 'PQ', mq_ - 4)
+
+def _cg17():   # the diameter is perpendicular to the chord, CM x MD = AM x MB and CM = MD
+    cm_ = sqrt(4 * 9)
+    return cg_length('AB is a diameter of a circle. The chord CD', 'CD', 2 * cm_)
+
+def _cg9():
+    return cg_length('Two chords, AB and CD', 'MD', R(3 * 8, 4))
+
+def _cg16():   # the triangle with sides 13, 14 and 15 and its incircle: the distance from A to the touching point on AB
+    from sympy import Point, Segment, Line
+    B_, C_ = Point(0, 0), Point(14, 0)
+    xa_ = R(13 ** 2 - 15 ** 2 + 14 ** 2, 2 * 14); A_ = Point(xa_, sqrt(13 ** 2 - xa_ ** 2))
+    assert A_.distance(B_) == 13 and A_.distance(C_) == 15
+    a_, b_, c_ = 14, 15, 13   # the sides opposite A, B and C
+    I_ = Point((a_ * A_.x + b_ * B_.x + c_ * C_.x) / (a_ + b_ + c_), (a_ * A_.y + b_ * B_.y + c_ * C_.y) / (a_ + b_ + c_))
+    r_ = simplify(Line(B_, C_).distance(I_)); assert simplify(Line(A_, B_).distance(I_) - r_) == 0 and simplify(Line(A_, C_).distance(I_) - r_) == 0
+    T_ = Line(A_, B_).projection(I_)
+    return simplify(A_.distance(T_))
+
+def _cg_mc11():   # B and D are opposite vertices of ABCD, so the angles ABC and ADC are opposite angles
+    ops_ = _row7b('ABCD is a cyclic quadrilateral, and AB is extended')['mc']
+    assert 'ABCD'.index('D') - 'ABCD'.index('B') == 2   # opposite vertices
+    ok_ = [o_ for o_ in ops_ if o_.startswith('Opposite angles of a cyclic quadrilateral')]; assert len(ok_) == 1
+    return ok_[0]
+
+def _cg_mc12():   # on the coordinates: right angles at S and T, OS = OT, OP common: right angle, hypotenuse, side
+    e_ = _row7b('PS and PT are tangents to a circle with centre O, at S and T.'); P = cg_points(e_['fig'])
+    assert abs(cg_angle(P, 'OSP') - 90) < 1e-6 and abs(cg_angle(P, 'OTP') - 90) < 1e-6 and abs(cg_len(P, 'OS') - cg_len(P, 'OT')) < 1e-9
+    assert cg_len(P, 'OP') > cg_len(P, 'OS')   # OP is the longest side: the hypotenuse
+    return 'RHS'
+
+def _cg_mc13():   # (A - P).(B - P) = 0 is the same as P on the circle with centre the midpoint of AB and radius AB/2
+    ax_, ay_, bx_, by_, px_, py_ = symbols('ax ay bx by px py')
+    d_ = (ax_ - px_) * (bx_ - px_) + (ay_ - py_) * (by_ - py_) - ((px_ - (ax_ + bx_) / 2) ** 2 + (py_ - (ay_ + by_) / 2) ** 2 - ((ax_ - bx_) ** 2 + (ay_ - by_) ** 2) / 4)
+    assert expand(d_) == 0
+    ops_ = _row7b('A, B and P are three points')['mc']; ok_ = [o_ for o_ in ops_ if o_ == 'P is on the circle with diameter AB']; assert len(ok_) == 1
+    return ok_[0]
+
+# ---- polynomials
+def _b7_c20():   # which option is a factor: P(root) = 0
+    ops_ = _row7b('P(x) = x\u00b3 \u2212 4x\u00b2 + x + 6.')['mc']; P_ = x ** 3 - 4 * x ** 2 + x + 6
+    ok_ = [o_ for o_ in ops_ if P_.subs(x, solve(expr7(o_), x)[0]) == 0]; assert len(ok_) == 1
+    return ok_[0]
+
+def _b7_c32():   # the remainder on division by (x - 1)(x - 2): the same for every polynomial with remainders 4 and 7
+    rs_ = []
+    for extra_ in (1, x + 5, x ** 2 - 3 * x + 2):
+        P_ = (x - 1) * (x - 2) * extra_ * x + 3 * x + 1
+        assert P_.subs(x, 1) == 4 and P_.subs(x, 2) == 7
+        rs_.append(expand(_prem(P_, (x - 1) * (x - 2), x)))
+    a_, b_ = symbols('a b'); s_ = solve([a_ + b_ - 4, 2 * a_ + b_ - 7], [a_, b_])
+    assert all(r_ == rs_[0] for r_ in rs_) and rs_[0] == s_[a_] * x + s_[b_]
+    return rs_[0]
+
+def _full(P_):   # a cubic or quartic that factorises into linear factors: check it, return it
+    fl_ = _factor_list(P_)[1]; assert all(Poly(f_, x).degree() == 1 for f_, _ in fl_), P_
+    return P_
+
+def _b7_c34(): return solve(x ** 4 - x ** 3 - 7 * x ** 2 + x + 6, x)
+
+# ---- functions
+def inv_fn(fx):   # the inverse of the function fx(x), as an expression in x, with both compositions checked
+    yy_ = Symbol('yy'); sols_ = solve(Eq(fx.subs(x, yy_), x), yy_); assert len(sols_) == 1
+    g_ = sols_[0]; assert simplify(fx.subs(x, g_) - x) == 0 and simplify(g_.subs(x, fx) - x) == 0
+    return g_
+
+def _b7_c37():   # a point (2, 7) of y = f(x): two different functions, whose inverse passes through (7, 2)
+    for f_ in (x + 5, 3 * x + 1):
+        assert f_.subs(x, 2) == 7 and inv_fn(f_).subs(x, 7) == 2
+    return (7, 2)
+
+def _mono(g_):   # strictly increasing or strictly decreasing at 601 points of -3 to 3 (the horizontal line test, numerically)
+    vs_ = [float(g_.subs(x, R(i, 100)).evalf()) for i in range(-300, 301)]
+    return all(b_ > a_ for a_, b_ in zip(vs_, vs_[1:])) or all(b_ < a_ for a_, b_ in zip(vs_, vs_[1:]))
+
+def _b7_c39():
+    ops_ = _row7b('Which function has an inverse function')['mc']
+    ok_ = [o_ for o_ in ops_ if _mono(expr7(o_.split(' = ')[1]))]; assert len(ok_) == 1
+    assert diff(expr7(ok_[0].split(' = ')[1]), x) == 3 * x ** 2   # x^3 + 1 never goes down
+    return ok_[0]
+
+def _b7_c47():   # the option g with g(3^t) = t for every t
+    ops_ = _row7b('Which function is the inverse of y = 3<sup>x</sup>?')['mc']
+    def fn_(o_): return expr7(o_.split(' = ')[1].replace('log\u2083 x', 'log(x)/log(3)'))
+    ok_ = [o_ for o_ in ops_ if all(abs(float(fn_(o_).subs(x, 3 ** R(t_, 2)).evalf()) - t_ / 2) < 1e-9 for t_ in (-3, 1, 3, 4))]; assert len(ok_) == 1
+    return ok_[0]
+
+def _b7_c46():   # g(f(p)) = 95 with f(p) = 0.8p and g(p) = p + 15
+    p_ = Symbol('p'); f_ = R(8, 10) * p_; g_ = lambda v_: v_ + 15
+    s_ = solve(Eq(g_(f_), 95), p_); assert len(s_) == 1
+    return s_[0]
+
+def _b7_c48():   # the domain of the inverse is the range of f: f is increasing for x >= 2
+    f_ = (x - 2) ** 2 + 3; assert diff(f_, x).subs(x, 2) == 0 and solve_univariate_inequality(diff(f_, x) >= 0, x, relational=False).intersect(Interval(2, oo)) == Interval(2, oo)
+    return (function_range(f_, x, Interval(2, oo)), x)
+
+def _b7_c49():   # f(f(x)) = 9x + 8 with f(x) = ax + b and a > 0
+    a_, b_ = symbols('a b'); ff_ = expand((a_ * (a_ * x + b_) + b_) - (9 * x + 8))
+    s_ = [t_ for t_ in solve([ff_.coeff(x, 1), ff_.coeff(x, 0)], [a_, b_], dict=True) if t_[a_] > 0]; assert len(s_) == 1
+    return (s_[0][a_], s_[0][b_])
+
+def _b7_c51():   # solve f(x) = 12 with x >= 2
+    s_ = [r_ for r_ in solve(Eq(x ** 2 - 4 * x + 7, 12), x) if r_ >= 2]; assert len(s_) == 1
+    return s_[0]
+
+def _b7_c41():
+    s_ = [r_ for r_ in solve(Eq(x ** 3 + 5, 13), x) if r_.is_real]; assert len(s_) == 1
+    return s_[0]
+
+COMPUTE_7B = [
+    # ---- unit 113 (Extension: Circle geometry), questions 1-17
+    ('deg:0', lambda: cg_deg('AB is a diameter of the circle and', 180 - 90 - 34)),
+    ('deg:0', lambda: cg_deg('O is the centre of the circle and \u2220AOB = 124', R(124, 2))),
+    ('deg:0', lambda: cg_deg('A, B, Q and P are points on a circle', 48)),
+    ('deg:0', lambda: cg_deg('ABCD is a cyclic quadrilateral and', 180 - 73)),
+    ('deg:0', lambda: cg_deg('PT is a tangent to the circle with centre O', 180 - 90 - 28)),
+    ('num', _cg6),
+    ('deg:0', lambda: cg_deg('PS and PT are tangents to a circle, and', R(180 - 50, 2))),
+    ('deg:0', lambda: cg_deg('XA is a tangent to the circle at A.', 180 - 64 - 50)),
+    ('num', _cg9),
+    ('num', _cg10),
+    ('mc', _cg_mc11),
+    ('mc', _cg_mc12),
+    ('mc', _cg_mc13),
+    ('deg:0', lambda: cg_deg('O is the centre of the circle and \u2220AOB = 140', R(360 - 140, 2))),
+    ('num', _cg15),
+    ('num', _cg16),
+    ('num', _cg17),
+    # ---- unit 117 (Extension: Polynomial division and theorems), questions 18-34
+    ('num', lambda: _prem(x ** 3 - 2 * x + 5, x - 2, x)),
+    ('num', lambda: _prem(2 * x ** 3 + x ** 2 - 4, x + 1, x)),
+    ('mc', _b7_c20),
+    ('num', lambda: Poly(_pquo(x ** 7 + 1, x ** 3 + 1, x), x).degree()),
+    ('expr', lambda: _pquo(x ** 2 + 7 * x + 15, x + 4, x)),
+    ('expr', lambda: _pquo(x ** 3 + 2 * x ** 2 - 5 * x + 1, x - 2, x)),
+    ('num', lambda: solve(Eq((x ** 3 - k * x ** 2 + 2 * x + 3).subs(x, 3), 0), k)[0]),
+    ('num', lambda: solve(Eq((x ** 3 + a * x - 2).subs(x, 2), 12), a)[0]),
+    ('factfull', lambda: _full(x ** 3 - 7 * x + 6)),
+    ('factfull', lambda: _full(x ** 3 + 4 * x ** 2 + x - 6)),
+    ('set', lambda: solve(x ** 3 - 3 * x ** 2 - 6 * x + 8, x)),
+    ('set', lambda: solve(x ** 3 - x ** 2 - 4 * x - 2, x)),
+    ('expr', lambda: cancel((x ** 3 + 6 * x ** 2 + 11 * x + 6) / ((x + 1) * (x + 2)))),
+    ('kv:ab', lambda: (lambda s_: (s_[a], s_[b]))(solve([(x ** 3 + a * x ** 2 + b * x - 10).subs(x, 1), (x ** 3 + a * x ** 2 + b * x - 10).subs(x, -2)], [a, b]))),
+    ('expr', _b7_c32),
+    ('factfull', lambda: _full(2 * x ** 3 - 3 * x ** 2 - 11 * x + 6)),
+    ('set', _b7_c34),
+    # ---- unit 120 (Extension: Inverse and composite functions), questions 35-51
+    ('invf', lambda: inv_fn(x + 9)),
+    ('valn', lambda: (lambda f_, g_: g_.subs(x, f_.subs(x, 4)))(2 * x, x + 3)),
+    ('ptx', _b7_c37),
+    ('invf', lambda: inv_fn(5 * x)),
+    ('mc', _b7_c39),
+    ('invf', lambda: inv_fn(3 * x - 4)),
+    ('valn', _b7_c41),
+    ('expr', lambda: expand(((x ** 2 + 1)).subs(x, x - 3))),
+    ('invf', lambda: inv_fn(7 - 2 * x)),
+    ('ineqn', lambda: (solve_univariate_inequality(x - 4 >= 0, x, relational=False), x)),
+    ('invf', lambda: inv_fn(1 / (x - 2))),
+    ('num', _b7_c46),
+    ('mc', _b7_c47),
+    ('ineqn', _b7_c48),
+    ('kv:ab', _b7_c49),
+    ('invf', lambda: inv_fn((2 * x + 1) / (x - 3))),
+    ('valn', _b7_c51),
+]
+COMPUTE.extend(COMPUTE_7B)
+
+# ---- the parsers of the PR 7b answer kinds
+def valn_back(s):   # g(13)=2, g(f(4))=11: the name and its brackets, then a number
+    t = clean(s).replace(' ', '').replace('$', '')
+    return num_back(re.sub(r'^[A-Za-z\u03b8]+(?:\(.*\))?=', '', t))
+
+def invf_back(s):   # y=, f<sup>-1</sup>(x)=, f^-1(x)=, f⁻¹(x)= or g(x)= before the right side, or nothing
+    t = clean(s).strip()
+    t = re.sub(r'^(?:y|g\(x\)|f<sup>-1</sup>\(x\)|f\^-1\(x\)|f\u207b\u00b9\(x\))\s*=\s*', '', t)
+    return None if '=' in t else expr7(t)
+
+def same_value7b(kind, val, s):
+    if kind == 'valn': return valn_back(s) == R(val)
+    if kind == 'invf':
+        g_ = invf_back(s); return g_ is not None and simplify(g_ - val) == 0
+    raise KeyError(kind)
+K7B = ('valn', 'invf')
+K7 = K7 + K7B
+
+# ---- figure checks of PR 7b
+def pr7b_figure_checks(rows, pairs):
+    """The 14 circle-geometry figures of unit 113, each measured on the coordinates built from its own data."""
+    out = []
+    fq = [(e, kv) for e, kv in pairs if e['unit'] in PR7B_UNITS and 'fig' in e]
+    idx = [i for i, e in enumerate([r for r in rows if r['unit'] == 113], 1) if 'fig' in e]
+    out.append(('PR 7b figures: exactly 14 questions (1-10, 12, 14, 15 and 17 of unit 113) have a figure, all of type "cgeo", need "H"',
+                len(fq) == 14 and idx == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 17] and all(e['unit'] == 113 and e['fig']['t'] == 'cgeo' and e['fig']['need'] == 'H' for e, _ in fq)))
+    ASK = {'A circle has centre O and radius 13': 'OM', 'Two chords, AB and CD': 'MD', 'MT is a tangent to the circle at T.': 'AB', 'Two lines from a point M': 'PQ', 'AB is a diameter of a circle. The chord CD': 'CD'}
+    def one(n, e, kv):
+        f = e['fig']; q = e['q']
+        try:
+            P = cg_points(f); k_, v_ = kv
+            ok = set(f) <= {'t', 'need', 'on', 'pts', 'segs', 'angs', 'lens', 'right', 'hide'} and all(abs(abs(P[k]) - 1) < 1e-9 for k in f['on'])
+            ok = ok and all(len(s) == 2 and s[0] in P and s[1] in P for s in f['segs']) and all(h in f.get('pts', {}) for h in f.get('hide', []))
+            # every angle label is a number written next to its angle in the text, measured on the figure; the theta is the answer
+            for s, lab in f.get('angs', {}).items():
+                m_ = cg_angle(P, s)
+                if lab == '\u03b8': ok = ok and k_ == 'deg:0' and abs(m_ - float(v_)) < 0.05 and '\u2220' + s in q and '\u03b8' in q
+                else: ok = ok and lab.endswith('\u00b0') and abs(m_ - float(lab[:-1])) < 0.05 and ('\u2220%s = %s' % (s, lab)) in q
+            # every length label is in the text and in proportion to the drawn length; the length asked for is the answer at that scale
+            kn_ = cg_lens(f)
+            for s, v in kn_.items(): ok = ok and ((('%s = %s cm' % (s, v)) in q) or (('radius %s cm' % v) in q))
+            if kn_:
+                sc_ = [float(v) / cg_len(P, s) for s, v in kn_.items()]; ask_ = next(a for p, a in ASK.items() if q.startswith(p))
+                ok = ok and max(sc_) / min(sc_) < 1.02 and k_ == 'num' and abs(cg_len(P, ask_) * sum(sc_) / len(sc_) - float(v_)) / float(v_) < 0.02
+            for s in f.get('right', []): ok = ok and abs(cg_angle(P, s) - 90) < 0.05
+            for k, r in f.get('pts', {}).items():
+                if r[0] == 'tan': ok = ok and abs((P[k] - P[r[1]]).real * P[r[1]].real + (P[k] - P[r[1]]).imag * P[r[1]].imag) < 1e-9 and abs((P[k] - P[r[2]]).real * P[r[2]].real + (P[k] - P[r[2]]).imag * P[r[2]].imag) < 1e-9
+                if r[0] == 'tl': ok = ok and abs(abs(P[k] - P[r[1]]) - abs(r[2])) < 1e-9 and abs(((P[k] - P[r[1]]) * P[r[1]].conjugate()).real) < 1e-9
+            return ok
+        except Exception:
+            return False
+    for n, (e, kv) in enumerate(fq, 1):
+        out.append(('PR 7b figure %d: %s' % (idx[n - 1], 'points on the circle, labels equal the text and the measured angles and lengths, the angle marked \u03b8 or the length asked for equals the answer, right angles measure 90\u00b0, tangents are perpendicular to their radius'),
+                    one(n, e, kv)))
+    return out
+
+# ---- card checks of PR 7b
+def pr7b_card_checks():
+    out = []
+    def chk(name, cond): out.append((name, bool(cond)))
+    chk('card pr7b angles: centre 96 gives 48 at the circumference and 180 - 48 = 132 for the opposite angle', R(96, 2) == 48 and 180 - 48 == 132)
+    chk('card pr7b chords: radius 10, chord 16: half 8, sqrt(100 - 64) = 6', sqrt(10 ** 2 - 8 ** 2) == 6 and R(16, 2) == 8)
+    chk('card pr7b secants: MA = 2, MB = 18 gives MT^2 = 36 and MT = 6', 2 * 18 == 36 and sqrt(36) == 6)
+    chk('card pr7b division: (x^2 + 5x + 9) / (x + 2) = x + 3 remainder 3', _pdiv(x ** 2 + 5 * x + 9, x + 2, x) == (x + 3, 3) and expand((x + 2) * (x + 3) + 3 - (x ** 2 + 5 * x + 9)) == 0)
+    P_ = x ** 3 + x - 10
+    chk('card pr7b remainder: P = x^3 + x - 10 has P(2) = 0 and P(-1) = -12', P_.subs(x, 2) == 0 and P_.subs(x, -1) == -12 and _prem(P_, x + 1, x) == -12)
+    chk('card pr7b cubic: x^3 - 2x^2 - 5x + 6 = (x - 1)(x - 3)(x + 2) and (x - 1)(x^2 - x - 6)', (x ** 3 - 2 * x ** 2 - 5 * x + 6).subs(x, 1) == 0 and expand((x - 1) * (x ** 2 - x - 6) - (x ** 3 - 2 * x ** 2 - 5 * x + 6)) == 0 and expand((x - 1) * (x - 3) * (x + 2) - (x ** 3 - 2 * x ** 2 - 5 * x + 6)) == 0)
+    chk('card pr7b inverse: y = 4x + 1 has inverse y = (x - 1)/4', simplify(inv_fn(4 * x + 1) - (x - 1) / 4) == 0)
+    chk('card pr7b horizontal line: f(x) = x^2 with x >= 0 has inverse sqrt(x), and f(sqrt x) = x', simplify((sqrt(x)) ** 2 - x) == 0 and solve(Eq(x ** 2, 4), x) == [-2, 2])
+    chk('card pr7b composite: f = x^2, g = x + 5: f(g(x)) = (x + 5)^2 and g(f(x)) = x^2 + 5, and they differ', (x ** 2).subs(x, x + 5) == (x + 5) ** 2 and (x + 5).subs(x, x ** 2) == x ** 2 + 5 and expand((x + 5) ** 2) != x ** 2 + 5)
+    return out
+
 def load_bank():
     rows = [json.loads(l) for l in BANK_JSONL.strip().split('\n')]
     cards = [json.loads(l) for l in CARDS_JSONL.strip().split('\n')]
@@ -2338,7 +2709,7 @@ def item(e):
         if k_ in e: d[k_] = e[k_]
     return d
 
-HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log, PR 5 y10-curves-chance, PR 6 y10-statistics, PR 7a y10-functions). Loaded by index.html only when the\n'
+HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log, PR 5 y10-curves-chance, PR 6 y10-statistics, PR 7a y10-functions, PR 7b y10-extensions). Loaded by index.html only when the\n'
           '// course is chosen (COURSES entry \'y10\', with this file\'s content hash as its version). GENERATED by\n'
           '// tests/sympy_y10_bank.py --write: do not edit by hand. Every answer and alt is computed with sympy there.\n')
 
@@ -2362,10 +2733,10 @@ Y10_RE = re.compile(r"(\{id:'y10',[^\n]*?version:')([0-9a-f]{10})(')")
 MARKER = '<!-- generated by tests/sympy_y10_bank.py --write: everything below this line -->'
 def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 
-DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 11, 12 and 14-20, PRs 1-6 and 7a "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log", "y10-curves-chance", "y10-statistics", "y10-functions")
+DOC_HEAD = """# Year 10 questions review (Chapters 1-9 and 11-20, PRs 1-6, 7a and 7b "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log", "y10-curves-chance", "y10-statistics", "y10-functions", "y10-extensions")
 
-Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 11, 12 and 14-20 are used for topics only (no textbook text is
-copied). The owner approved the content on 2026-12-20. The tags Core and Advanced are for documents only: they are never
+Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9 and 11-20 are used for topics only (no textbook text is
+copied). The owner approved the content on 2026-12-20 (PRs 1-2), 2026-12-22 (PR 3) and 2026-12-24 (PR 7b, with a circle geometry figure added to the figure engine); the draft of units 9 and 14 (PR 4) was approved on 2026-12-22, with the graph curves added to the figure engine and no typed logarithms. The draft of units 11, 15 and 16 (PR 5) was approved on 2026-12-23, with hyperbolas and shaded regions added to the figure engine. Units 108, 113, 117 and 120 are the four Extension units ("Unit 8 Ext", "Unit 13 Ext", "Unit 17 Ext" and "Unit 20 Ext"; 113, 117 and 120 are PR 7b, one for each of Chapters 13, 17 and 20). The tags Core, Advanced and Extension are for documents only: they are never
 shown on screen. Every answer is computed by `tests/sympy_y10_bank.py` with sympy (the only source of
 `content/y10.js`); IDs are `y10-` + hashId("y10|" + question text). This part is written by hand; the part below the marker is
 generated by `python tests/sympy_y10_bank.py --write` and must not be edited.
@@ -2395,16 +2766,16 @@ def read(p):
 def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     res = []
     def chk(name, ok, detail=''): res.append((name, bool(ok), detail))
-    chk('531 questions in 19 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108), 70 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3)', len(rows) == 531 and len(cards) == 70 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108]
-        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
+    chk('582 questions in 22 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108, 113, 117, 120), 79 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3)', len(rows) == 582 and len(cards) == 79 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108, 113, 117, 120]
+        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
     bad = [u for u in UNIT_ORDER if {s: sum(1 for e in rows if e['unit'] == u and e['s'] == s) for s in 'ABCD'} != level_counts(u)]
-    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)', not bad, 'units %s' % bad)
+    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and the 4 Extension units (108, 113, 117, 120)) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)', not bad, 'units %s' % bad)
     chk('one computation per question', len(vals) == len(rows), '%d vs %d' % (len(vals), len(rows)))
     chk('IDs: computed y10-hashId equals the approved id (the text was copied exactly)', all(qid(e) == e['id'] for e in rows), [e['id'] for e in rows if qid(e) != e['id']])
     chk('IDs are unique', len({qid(e) for e in rows}) == len(rows))
     chk('every question has q, a, alts and a hint', all(e.get('q') and e.get('a') and isinstance(e.get('alts'), list) and e.get('h') for e in rows), [e['id'] for e in rows if not e.get('h')])
-    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14, then 11, 15 and 16, then 18, then 17, 19 and 20)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
-    chk('only unit 108 is an Extension unit, and its num is Unit 8 Ext', EXT_UNITS == (108,) and [u for u in UNIT_ORDER if UNIT_NUMS[u] != 'Unit %d' % u] == [108] and UNIT_NUMS[108] == 'Unit 8 Ext')
+    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14, then 11, 15 and 16, then 18, then 17, 19 and 20, then 113, 117 and 120)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
+    chk('4 Extension units (108, 113, 117, 120), the last four units in that order, with num Unit 8 Ext, Unit 13 Ext, Unit 17 Ext and Unit 20 Ext; 22 units, 582 questions, 79 cards', EXT_UNITS == (108, 113, 117, 120) and UNIT_ORDER[-4:] == [108, 113, 117, 120] and [u for u in UNIT_ORDER if UNIT_NUMS[u] != 'Unit %d' % u] == [108, 113, 117, 120] and [UNIT_NUMS[u] for u in EXT_UNITS] == ['Unit 8 Ext', 'Unit 13 Ext', 'Unit 17 Ext', 'Unit 20 Ext'] and len(UNIT_ORDER) == 22 and len(rows) == 582 and len(cards) == 79)
     chk('no question text has the tag', all('Core' not in e['q'] and 'Advanced' not in e['q'] for e in rows))
     pairs = list(zip(rows, vals)); typed = [(e, kv) for e, kv in pairs if kv[0] != 'mc']
     bad = [e['id'] for e, (k_, v_) in typed if not same_value(k_, v_, e['a'])]
@@ -2427,8 +2798,8 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     sq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'stw']
     chk('word questions of unit 18 (22 Maths, 25 extrapolation): kind "word", the answer is the computed word, and accept + the answer = the computed forms of the word', len(sq) == 2 and all(e['unit'] == 18 and e.get('kind') == 'word' and e['a'].lower() == v_.lower() and {z.lower() for z in e['accept']} | {e['a'].lower()} == stw_forms(v_) for e, v_ in sq) and [e['a'] for e, _ in sq] == ['Maths', 'extrapolation'])
     mq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'mc']
-    chk('multiple choice: exactly the 17 questions of unit 108, the 2 of unit 14, the 5 of PR 5 (units 11, 15 and 16), the 3 of PR 6 (unit 18) and the 4 of PR 7a (units 17, 19 and 20) have mc, and no other question does', len(mq) == 31 and all(e['unit'] in (108, 14, 11, 15, 16, 18, 17, 19, 20) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17
-        and sum(1 for e, _ in mq if e['unit'] in PR5_UNITS) == 5 and sum(1 for e, _ in mq if e['unit'] in PR6_UNITS) == 3 and sum(1 for e, _ in mq if e['unit'] in PR7A_UNITS) == 4 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
+    chk('multiple choice: exactly the 17 questions of unit 108, the 2 of unit 14, the 5 of PR 5 (units 11, 15 and 16), the 3 of PR 6 (unit 18), the 4 of PR 7a (units 17, 19 and 20) and the 6 of PR 7b (units 113, 117 and 120) have mc, and no other question does', len(mq) == 37 and all(e['unit'] in (108, 14, 11, 15, 16, 18, 17, 19, 20, 113, 117, 120) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17
+        and sum(1 for e, _ in mq if e['unit'] in PR5_UNITS) == 5 and sum(1 for e, _ in mq if e['unit'] in PR6_UNITS) == 3 and sum(1 for e, _ in mq if e['unit'] in PR7A_UNITS) == 4 and sum(1 for e, _ in mq if e['unit'] in PR7B_UNITS) == 6 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
     chk('multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer',
         all(isinstance(e['mc'], list) and len(e['mc']) == 4 and len(set(e['mc'])) == 4 and e['a'] in 'ABCD' and len(e['a']) == 1 and e['alts'] == [] and e['ok'] == [] and e['no'] == [] and e['mc']['ABCD'.index(e['a'])] == v_ for e, v_ in mq),
         [e['id'] for e, v_ in mq if e['mc']['ABCD'.index(e['a'])] != v_])
@@ -2440,6 +2811,8 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('multiple choice (PR 6): questions 7, 9 and 16 of unit 18 have keys D, B and C (each computed: the largest sigma, the sign and size of the correlation, the mean below the median)', [e['a'] for e, _ in mq if e['unit'] == 18] == ['D', 'B', 'C'] and [e['q'][:12] for e, _ in mq if e['unit'] == 18] == ['All four dat', 'The scatter ', 'The dot plot'])
     chk('multiple choice (PR 7a): questions 7 and 18 of unit 17, question 35 of unit 19 and question 73 of unit 20 have keys C, B, D and C (each computed: the only polynomial, the touching behaviour of a squared factor, the only negative value, the only equation with two y-values for one x)',
         [e['a'] for e, _ in mq if e['unit'] == 17] == ['C', 'B'] and [e['a'] for e, _ in mq if e['unit'] == 19] == ['D'] and [e['a'] for e, _ in mq if e['unit'] == 20] == ['C'] and [e["q"][:12] for e, _ in mq if e["unit"] in PR7A_UNITS] == ['Which expres', 'What does th', 'Which value ', 'Which equati'])
+    chk('multiple choice (PR 7b): questions 11, 12 and 13 of unit 113 have keys A, D and B, question 20 of unit 117 has key D, questions 39 and 47 of unit 120 have keys C and B (each computed: the reason, the congruence test on coordinates, the converse, the zero of the factor, the only option that takes every value once, the only inverse)',
+        [e['a'] for e, _ in mq if e['unit'] == 113] == ['A', 'D', 'B'] and [e['a'] for e, _ in mq if e['unit'] == 117] == ['D'] and [e['a'] for e, _ in mq if e['unit'] == 120] == ['C', 'B'] and [e['q'][:12] for e, _ in mq if e['unit'] in PR7B_UNITS] == ['ABCD is a cy', 'PS and PT ar', 'A, B and P a', 'P(x) = x\u00b3 \u2212 ', 'Which functi', 'Which functi'])
     fq = [e for e in rows if 'fig' in e and e['unit'] in OLD_UNITS]
     def fig_ok(e):
         f = e['fig']; fx = expr_back(f['curves'][0]['eq'].split('=')[1])
@@ -2448,7 +2821,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return (f['t'] == 'grid' and f.get('read') is True and f['need'] == 'R' and len(f['curves']) == 1 and simplify(fx - qe) == 0
                 and f['x'][0] < min(r_) and f['x'][1] > max(r_) and f['y'][0] < vy < f['y'][1] and 'l' not in f['curves'][0])
     chk('figure: exactly one PR 1-2 question has a fig, the Year 9 grid of the curve in its own text (roots and vertex inside the range)', len(fq) == 1 and fig_ok(fq[0]), [e['id'] for e in fq])
-    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS + PR7A_UNITS]
+    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS + PR7A_UNITS + PR7B_UNITS]
     def labels(o):
         if isinstance(o, dict):
             if 'l' in o and isinstance(o['l'], str): yield o
@@ -2461,7 +2834,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return l_ == '?' or bool(re.fullmatch(r'[A-Za-z\u03b8]', l_)) or l_ in e['q']   # the unknown: "?", its letter, or "x cm" as in the text
     bad = [(e['id'], lb['l']) for e in nf for lb in labels(e['fig']) if not label_ok(e, lb)]
     chk('PR 3 figures: 31 figures with the allowed types, every label copied from the question text (the unknown is "?" or its letter)', len(nf) == 31 and all(e['fig']['t'] in ('solid', 'tri', 'nested', 'quad') for e in nf) and all(e['fig']['need'] == 'H' for e in nf) and not bad, bad)
-    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS + PR7A_UNITS]
+    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS + PR7A_UNITS + PR7B_UNITS]
     chk('PR 3 solids: 7 pyramids, 1 box with diag, 1 cube with diag and base, and the older kinds', Counter(sol) == Counter({'pyramid': 7, 'cyl': 3, 'cone': 4, 'sphere': 1, 'box': 1, 'cube': 1}) and
         sum(1 for e in nf if e['fig'].get('diag')) == 2 and sum(1 for e in nf if e['fig'].get('base')) == 1, Counter(sol))
     # PR 4 figures: the 4 graph questions (17, 26, 51 and 59 of the draft), the curve drawn is the one the answer is read from
@@ -2480,6 +2853,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     for nm_, ok_ in pr5_figure_checks(rows, pairs): chk(nm_, ok_)
     for nm_, ok_ in pr6_figure_checks(rows, pairs): chk(nm_, ok_)
     for nm_, ok_ in pr7a_figure_checks(rows, pairs): chk(nm_, ok_)
+    for nm_, ok_ in pr7b_figure_checks(rows, pairs): chk(nm_, ok_)
     for name, ok in card_checks(): chk(name, ok)
     cq = [(c['unit'], c['title']) for c in cards]
     chk('card titles are unique in a unit', len(set(cq)) == len(cq))
@@ -2487,6 +2861,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('card checks: the worked examples of the 12 PR 5 cards (units 11, 15 and 16) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr5')) == 12)
     chk('card checks: the worked examples of the 4 PR 6 cards (unit 18) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr6')) == 4)
     chk('card checks: the worked examples of the 12 PR 7a cards (units 17, 19 and 20) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr7a')) == 12)
+    chk('card checks: the worked examples of the 9 PR 7b cards (units 113, 117 and 120) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr7b')) == 9)
     chk('card checks: the worked examples of the 11 PR 3 cards that have numbers recomputed (the other 3 have none)', sum(1 for nm, ok in card_checks() if ok and nm.split(':')[0] in ('card cylinder', 'card cone', 'card sphere', 'card enlargement', 'card polygon', 'card similar', 'card midpoints', 'card exact values', 'card sine rule', 'card cosine rule', 'card area')) == 11)
     chk('level names equal Year 9 (index.html COURSES[0])', all(("%s:'%s'" % (k_, v_)) in html_text for k_, v_ in LEVEL_NAMES.items()))
     units = build_units(rows, cards)
@@ -2552,8 +2927,13 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
         def mut(rs, cs, vs, ct, ht):
             rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['unit'] in PR7A_UNITS and e['q'].startswith(prefix)); edit(rs[i]); return rs, cs, vs, ct, ht
         return mut
+    def f7b(prefix, edit):
+        def mut(rs, cs, vs, ct, ht):
+            rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['unit'] in PR7B_UNITS and e['q'].startswith(prefix)); edit(rs[i]); return rs, cs, vs, ct, ht
+        return mut
     ANS = 'sympy: every answer parses back to the computed value'
     MCK = 'multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer'
+    P7B = lambda pre: next(n for n, _ in pr7b_figure_checks(rows, list(zip(rows, vals))) if n.startswith(pre))
     P7 = lambda pre: next(n for n, _ in pr7a_figure_checks(rows, list(zip(rows, vals))) if n.startswith(pre))
     def stale(rs, cs, vs, ct, ht):
         return rs, cs, vs, ct, Y10_RE.sub(lambda m: m.group(1) + '0123456789' + m.group(3), ht)
@@ -2561,8 +2941,8 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
         rs = copy.deepcopy(rs); rs[0]['q'] = rs[0]['q'].replace('35%', '36%'); return rs, cs, vs, ct, ht
     for name, mut, expect in [('a wrong answer', wrong, 'sympy: every answer parses back to the computed value'),
                               ('a missing hint', nohint, 'every question has q, a, alts and a hint'),
-                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)'),
-                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)'),
+                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and the 4 Extension units (108, 113, 117, 120)) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)'),
+                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and the 4 Extension units (108, 113, 117, 120)) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)'),
                               ('a wrong multiple of pi (unit 6)', wrongpi, 'sympy: every answer parses back to the computed value'),
                               ('an answer with the wrong number of decimal places (unit 12)', wrongdp, 'sympy: every answer parses back to the computed value'),
                               ('a wrong angle (unit 12)', wrongangle, 'sympy: every answer parses back to the computed value'),
@@ -2606,6 +2986,20 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
                               ('a trigonometric graph that is not the one of the answer (unit 19)', f7('The graph shows y = a sin x + c.', lambda e: e['fig']['curves'][0].update(a=2)), P7('PR 7a figure 57:')),
                               ('the point P of the unit circle at the wrong angle (unit 19)', f7('P is the point on the unit circle', lambda e: e['fig']['pts'].update(P=100)), P7('PR 7a figure 42:')),
                               ('a parabola that is not the one of the range question (unit 20)', f7('Use the graph of y = f(x) to find the range', lambda e: e['fig']['curves'][0].update(eq='y=x^2-2x-1')), P7('PR 7a figure 86:')),
+                              ('the angle at the centre not halved (unit 113)', f7b('O is the centre of the circle and \u2220AOB = 124', lambda e: e.update(a='124\u00b0')), ANS),
+                              ('a wrong length from intersecting chords, the product not divided (unit 113)', f7b('Two chords, AB and CD', lambda e: e.update(a='24')), ANS),
+                              ('a wrong multiple-choice key in unit 113 (the congruence test)', f7b('PS and PT are tangents to a circle with centre O', lambda e: e.update(a='C')), MCK),
+                              ('a figure label that does not match its point (unit 113)', f7b('AB is a diameter of the circle and', lambda e: e['fig']['on'].update(P=70)), P7B('PR 7b figure 1:')),
+                              ('a tangent that does not touch the circle at the right angle (unit 113)', f7b('PS and PT are tangents to a circle, and', lambda e: e['fig']['pts'].update(P=['tl', 'S', 1.5])), P7B('PR 7b figure 7:')),
+                              ('a right angle that is not 90 degrees (unit 113)', f7b('A circle has centre O and radius 13', lambda e: e['fig']['on'].update(B=330)), P7B('PR 7b figure 6:')),
+                              ('a remainder with the wrong sign (unit 117)', f7b('Find the remainder when 2x\u00b3 + x\u00b2 \u2212 4', lambda e: e.update(a='5')), ANS),
+                              ('a factorised answer that is not fully factorised (unit 117)', f7b('Factorise x\u00b3 \u2212 7x + 6 completely.', lambda e: e.update(a='(x\u22121)(x\u00b2+x\u22126)')), ANS),
+                              ('a solution missing (unit 117)', f7b('Solve x\u2074 \u2212 x\u00b3', lambda e: e.update(a='x=1, x=\u22121 or x=3')), ANS),
+                              ('a wrong multiple-choice key in unit 117 (the factor)', f7b('P(x) = x\u00b3 \u2212 4x\u00b2 + x + 6.', lambda e: e.update(a='A')), MCK),
+                              ('an inverse that is not an inverse (unit 120)', f7b('f(x) = 3x \u2212 4. Find the inverse', lambda e: e.update(a='y=x/3+4')), ANS),
+                              ('a domain that loses its end point (unit 120)', f7b('f(x) = \u221ax and g(x) = x \u2212 4.', lambda e: e.update(a='x>4')), ANS),
+                              ('the root that the domain rules out (unit 120)', f7b('f(x) = x\u00b2 \u2212 4x + 7 has the domain', lambda e: e.update(a='\u22121')), ANS),
+                              ('a wrong multiple-choice key in unit 120 (the inverse of 3 to the power x)', f7b('Which function is the inverse of y = 3', lambda e: e.update(a='A')), MCK),
                               ('a stale version', stale, 'index.html: the y10 version in COURSES = sha256(content/y10.js)[:10]'),
                               ('a changed question text', retext, 'IDs: computed y10-hashId equals the approved id (the text was copied exactly)')]:
         rs, cs, vs, ct, ht = mut(rows, cards, vals, content_text, html_text)

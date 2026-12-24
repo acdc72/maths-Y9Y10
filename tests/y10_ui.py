@@ -5,7 +5,9 @@ over two lines); Unit 5 and Unit 7 open, a surd answer typed as "-3+2√3 or -3-
 and "x>-7 or x<4" is wrong, and question 43 shows its graph (the Year 9 grid figure) inside its card; Units 6, 8 and 12 open ("112π", "92.1°" and "121° or 59°" are right), questions 1, 87 and 97 show their solid figures inside the card;
 the Me page has the Extension section (Off by default; the Extension unit 108 is hidden); turned On, unit 108 ("Unit 8 Ext · Extension") is the last
 card, its multiple-choice questions work (a right letter right, a wrong one wrong, no answer box) and fit the screen; turned Off while it is open, back
-to Home. A page from before PR 3 (6 units, no Extension unit) still gets the older checks, with the TEST-ONLY fixture unit
+to Home. Since PR 7b ("y10-extensions") there are 4 Extension units (108, 113, 117 and 120): turned On the page has NU + 4 cards (a page before PR 7b has NU + 1 and still passes), unit 108 at index NU and
+then 113, 117 and 120; the Summary cards of the 3 new units fit, the 14 circle figures are inside their cards, typed answers (56 right and 34 wrong, a fully factorised cubic, exact solutions, a pair a and b,
+an inverse function, a domain) and multiple-choice letters are marked, the longest questions fit, and turned Off again all 4 units are hidden. A page from before PR 3 (6 units, no Extension unit) still gets the older checks, with the TEST-ONLY fixture unit
 (tests/fixtures/y10-ext-unit.js, added by this test, never by index.html).
 Usage: python y10_ui.py [url] [screenshots_dir]"""
 import os, re, sys
@@ -317,9 +319,14 @@ with sync_playwright() as p:
                 ok(pg.get_attribute('#extChips button:nth-child(1)', 'aria-pressed') == 'true' and pg.evaluate('extOn') is True, f'{tag}: tapping On turns it on')
                 if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-me-on.png'), full_page=True)
                 pg.evaluate('goHome()'); s = pg.evaluate(STATE)
-                ok(len(s['cards']) == NU + 1 and s['cards'][NU].lower().startswith('unit 8 ext · extension') and 'extension: congruence and similarity proofs' in s['cards'][NU].lower()
-                   and s['label'] == f'0 / {NU + 1} units complete' and not s['scroll'] and not any('extension' in c.lower() for c in s['cards'][:NU]),
-                   f'{tag}: switch On: unit 108 is the last card, marked "Extension" ({s["cards"][NU]})')
+                NX = pg.evaluate('CHAPTERS.filter(u=>u.ext).length')   # the Extension units of the page: 1 (unit 108, a page before PR 7b) or 4 (108, 113, 117 and 120)
+                ok(NX in (1, 4) and len(s['cards']) == NU + NX and s['cards'][NU].lower().startswith('unit 8 ext · extension') and 'extension: congruence and similarity proofs' in s['cards'][NU].lower()
+                   and s['label'] == f'0 / {NU + NX} units complete' and not s['scroll'] and not any('extension' in c.lower() for c in s['cards'][:NU]),
+                   f'{tag}: switch On: unit 108 is the first Extension card, marked "Extension" ({s["cards"][NU]}); {NX} Extension unit(s)')
+                if NX == 4:
+                    ok([c.lower().split(' · ')[0] for c in s['cards'][NU:]] == ['unit 8 ext', 'unit 13 ext', 'unit 17 ext', 'unit 20 ext'] and all('· extension' in c.lower() for c in s['cards'][NU:]) and 'extension: circle geometry' in s['cards'][NU + 1].lower()
+                       and 'extension: polynomial division and theorems' in s['cards'][NU + 2].lower() and 'extension: inverse and composite functions' in s['cards'][NU + 3].lower(),
+                       f'{tag}: switch On: the last 4 cards are units 108, 113, 117 and 120 in that order ({"; ".join(s["cards"][NU:])})')
                 if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-home-ext.png'), full_page=True)
                 # unit 108: the cards fit; multiple choice (a right letter right, a wrong one wrong, no answer box), nothing wider than the screen
                 pg.evaluate(f'openChapter(CHAPTERS[{NU}]);switchTab("summary")'); pg.wait_for_timeout(120)
@@ -335,10 +342,50 @@ with sync_playwright() as p:
                 ok(nq == 15 and len(opts) == 4 and all(o['r'] <= w and not o['w'] for o in opts) and 'correct' in c1 and 'wrong' in c2 and pg.locator('#qi_0').count() == 0 and not pg.evaluate(WIDE) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
                    f'{tag}: Unit 8 Ext practice: 15 questions, 4 options each inside the screen, letter {key0} is right and {wrong1} is wrong ({c1} / {c2}), no answer box, no sideways scroll')
                 if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-unit8ext-practice.png'), full_page=True)
+                if NX == 4:
+                    # PR 7b: units 113, 117 and 120 (cards NU + 1 to NU + 3): the Summary cards fit, the 14 figures are inside their card, typed answers right and wrong, multiple choice by letter, the longest questions
+                    for k, nm in enumerate(['Unit 13 Ext', 'Unit 17 Ext', 'Unit 20 Ext'], 1):
+                        pg.evaluate(f'openChapter(CHAPTERS[{NU + k}]);switchTab("summary")'); pg.wait_for_timeout(120)
+                        pg.evaluate('document.querySelectorAll("#tabSummary .concept-card").forEach((c,i)=>{if(!c.classList.contains("open"))toggleConcept(i)})'); pg.wait_for_timeout(120)
+                        ok(pg.evaluate('document.querySelectorAll("#tabSummary .concept-card").length') == 3 and not pg.evaluate(WIDE) and not pg.evaluate(SPLIT) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
+                           f'{tag}: {nm} Summary: 3 cards expanded, nothing wider than the screen, no number split')
+                        if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-unit{nm.split()[1]}ext-cards.png'), full_page=True)
+                    pg.evaluate(f'openChapter(CHAPTERS[{NU + 1}]);switchTab("practice");currentQuestions=CHAPTERS[{NU + 1}].questionPool.filter(q=>q.fig);buildQuestions()'); pg.wait_for_timeout(250)
+                    g = pg.evaluate("""()=>[...document.querySelectorAll('#tabPractice .q-card')].map(c=>{const sv=c.querySelector('figure svg');if(!sv)return null;const a=sv.getBoundingClientRect(),b=c.getBoundingClientRect();
+                      const t=[...sv.querySelectorAll('text')].map(x=>x.getBoundingClientRect());return{inside:a.left>=b.left-1&&a.right<=b.right+1&&a.width>150&&a.height>100,texts:t.length,tin:t.every(r=>r.left>=a.left-1&&r.right<=a.right+1&&r.top>=a.top-1&&r.bottom<=a.bottom+1)}})""")
+                    ok(len(g) == 14 and all(x and x['inside'] and x['tin'] and x['texts'] >= 2 for x in g) and not pg.evaluate(WIDE) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
+                       f'{tag}: unit 113: the 14 circle figures are inside their cards with every letter and label inside the figure, no sideways scroll ({len(g)} figures)')
+                    if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-cgeo-figures.png'), full_page=True)
+                    SHX = "([ci,start])=>{openChapter(CHAPTERS[ci]);switchTab('practice');const q=CHAPTERS[ci].questionPool.find(x=>x.q.startsWith(start));currentQuestions=[q,q];buildQuestions();}"
+                    def pair(ci, start, right, wrong):
+                        pg.evaluate(SHX, [NU + ci, start]); pg.wait_for_timeout(150)
+                        return answer(pg, 0, right), answer(pg, 1, wrong)
+                    for nm, ci, start, right, wrong in [('1', 1, 'AB is a diameter of the circle and', '56', '34'), ('26', 2, 'Factorise x³ − 7x + 6 completely.', '(x+3)(x-2)(x-1)', '(x−1)(x²+x−6)'),
+                                                        ('29', 2, 'Solve x³ − x² − 4x − 2 = 0.', '1+√3, 1−√3, −1', 'x=−1'), ('31', 2, 'x³ + ax² + bx − 10 is divisible', 'b=3, a=6', 'a=3, b=6'),
+                                                        ('40', 3, 'f(x) = 3x − 4. Find the inverse', '(x+4)/3', 'y=x/3+4'), ('44', 3, 'f(x) = √x and g(x) = x − 4.', 'x>=4', 'x>4')]:
+                        c1, c2 = pair(ci, start, right, wrong)
+                        ok('correct' in c1 and 'wrong' in c2, f'{tag}: question {nm}: "{right}" is right, "{wrong}" is wrong ({c1} / {c2})')
+                    for nm, ci, start in [('11', 1, 'ABCD is a cyclic quadrilateral, and AB is extended'), ('12', 1, 'PS and PT are tangents to a circle with centre O'), ('13', 1, 'A, B and P are three points'),
+                                          ('20', 2, 'P(x) = x³ − 4x² + x + 6.'), ('39', 3, 'Which function has an inverse function'), ('47', 3, 'Which function is the inverse of y = 3')]:
+                        pg.evaluate(SHX, [NU + ci, start]); pg.wait_for_timeout(150)
+                        key = pg.evaluate('currentQuestions[0].a'); wrongL = [x for x in 'ABCD' if x != key][0]
+                        pg.click(f'#mc_0_{key}'); pg.click(f'#mc_1_{wrongL}'); pg.wait_for_timeout(80)
+                        c1 = pg.evaluate("document.getElementById('qc_0').className"); c2 = pg.evaluate("document.getElementById('qc_1').className")
+                        ok('correct' in c1 and 'wrong' in c2 and not pg.evaluate(WIDE) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'), f'{tag}: question {nm}: letter {key} is right and {wrongL} is wrong ({c1} / {c2}), inside the screen')
+                    for nm, ci, start in [('11', 1, 'ABCD is a cyclic quadrilateral, and AB is extended'), ('15', 1, 'Two lines from a point M cut a circle'), ('32', 2, 'P(x) has remainder 4 when it is divided'), ('46', 3, 'A shop takes 20% off a price')]:
+                        pg.evaluate(SHX, [NU + ci, start]); pg.wait_for_timeout(120)
+                        if pg.locator('#qi_0').count(): answer(pg, 0, 'zzz')
+                        pg.evaluate('showHint(0)'); pg.wait_for_timeout(80)
+                        wide = pg.evaluate(WIDE); split = pg.evaluate(SPLIT); sc = pg.evaluate('document.documentElement.scrollWidth>window.innerWidth')
+                        ok(not wide and not split and not sc, f'{tag}: long question {nm} with its hint: inside the card, no number or surd split, no sideways scroll{" " + str(split[:3]) if split else ""}')
+                        if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-pr7b-long{nm}.png'), full_page=True)
+                pg.evaluate(f'openChapter(CHAPTERS[{NU + NX - 1}])'); pg.wait_for_timeout(100)
                 opened = pg.evaluate("document.getElementById('lessonView').style.display")
                 pg.evaluate('setExtOn(false)'); pg.wait_for_timeout(100)
                 ok(opened == 'block' and pg.evaluate("document.getElementById('lessonView').style.display") == 'none' and pg.evaluate("document.getElementById('homeView').style.display") != 'none',
-                   f'{tag}: turned off while unit 108 is open: back to Home')
+                   f'{tag}: turned off while the last Extension unit is open: back to Home')
+                s = pg.evaluate(STATE)
+                ok(len(s['cards']) == NU and s['label'] == f'0 / {NU} units complete' and not any('ext' in c.lower() for c in s['cards']), f'{tag}: switch Off again: all {NX} Extension unit(s) are hidden ({NU} units)')
             else:
                 # the Me page: no Extension section for Year 10 as shipped
                 pg.evaluate('openMe()'); pg.wait_for_timeout(100)

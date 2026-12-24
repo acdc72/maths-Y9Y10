@@ -360,7 +360,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'0eb14e02ae',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'1a6fda008d',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -2565,11 +2565,40 @@ function figTrig(f){const C=figCanvas(),[lo,hi,st]=f.y,n=Math.round((hi-lo)/st),
   f.curves.forEach((K,i)=>{const a=K.a==null?1:+K.a,b=+K.b||1,c=+K.c||0,F=v=>a*Math[K.fn](b*v*D2R)+c,ps=Array.from({length:121},(_,j)=>gp(X(3*j),Y(F(3*j))));C.pathB('M'+ps.map(q=>f2f1(q.x)+' '+f2f1(q.y)).join(' L'),i?'fd':'fs',ps,` data-curve="${K.fn} ${a} ${b} ${c}"`);});
   f2grid(C,gl);
   return f2wrap(f,C,`Graph with x from 0° to 360°, a grid line every 30°, and y from ${f2n(lo)} to ${f2n(hi)}, a grid line every ${f2n(st)}. ${f.curves.map(K=>{const a=K.a==null?1:+K.a,b=+K.b||1,c=+K.c||0,m=[0,90,180,270,360].map(v=>`(${v}°, ${f2n(+(a*Math[K.fn](b*v*D2R)+c).toFixed(6))})`);return'A smooth wave through '+f2list(m);}).join('. ')}.`,'trig');}
+// circle geometry: a circle of radius 1 with centre O. on = points on the circle (angle in degrees); pts = other points, in order:
+// ["tan",A,B] where the tangents at A and B meet; ["tl",A,k] on the tangent at A, k radii along; ["meet",A,B,C,D] where AB meets CD; ["on",A,B,t] on AB
+// segs = lines drawn; angs = {ABC: label}; lens = {AB: label}; right = ["ABC"]; hide = points without a letter. The centre is drawn only when a line uses O.
+function cgPts(f){const P={O:gp(0,0)};Object.keys(f.on||{}).forEach(k=>{P[k]=f2dir(f.on[k]);});
+  Object.keys(f.pts||{}).forEach(k=>{const r=f.pts[k],q=r.slice(1).map(c=>P[c]);
+    if(r[0]==='tan'){const s=gadd(q[0],q[1]);P[k]=gmul(s,2/(s.x*s.x+s.y*s.y));}
+    else if(r[0]==='tl')P[k]=gadd(q[0],gmul(gp(q[0].y,-q[0].x),r[2]));
+    else if(r[0]==='on')P[k]=gadd(q[0],gmul(gsub(q[1],q[0]),r[3]));
+    else{const[a,b,c,d]=q,u=gsub(b,a),v=gsub(d,c),w=gsub(c,a),t=(w.x*v.y-w.y*v.x)/(u.x*v.y-u.y*v.x);P[k]=gadd(a,gmul(u,t));}});return P;}
+// every letter used must be a point that is defined before it, and no point may be far away (parallel lines never meet)
+function cgOk(f){const K=['O'],has=s=>[...s].every(c=>K.includes(c)),n={tan:2,tl:1,meet:4,on:2};if(!Object.values(f.on).every(v=>typeof v==='number'&&isFinite(v)))return false;K.push(...Object.keys(f.on));
+  for(const[k,r]of Object.entries(f.pts||{})){if(!Array.isArray(r)||!n[r[0]]||r.length!==1+n[r[0]]+(r[0]==='tl'||r[0]==='on'?1:0)||r.slice(1,1+n[r[0]]).some(c=>!K.includes(c))||(r[0]==='tl'||r[0]==='on')&&!isFinite(r[r.length-1]))return false;K.push(k);}
+  return Object.values(cgPts(f)).every(p=>Math.hypot(p.x,p.y)<8)&&f.segs.every(s=>s.length===2&&has(s))&&Object.keys(f.angs||{}).concat(f.right||[]).every(s=>s.length===3&&has(s))&&Object.keys(f.lens||{}).every(s=>s.length===2&&has(s));}
+function figCgeo(f){const C=figCanvas(),U=cgPts(f),hid=f.hide||[],SG=f.segs||[],cen=SG.some(s=>s.includes('O')),names=Object.keys(U).filter(k=>k!=='O'&&!hid.includes(k)),used=Object.keys(U).filter(k=>SG.some(s=>s.includes(k))),xs=[-1,1,...used.map(k=>U[k].x)],ys=[-1,1,...used.map(k=>U[k].y)];
+  const R=Math.min(92,236/(Math.max(...xs)-Math.min(...xs)),250/(Math.max(...ys)-Math.min(...ys))),P={};Object.keys(U).forEach(k=>{P[k]=gmul(U[k],R);});const n1=v=>(+v).toFixed(1);
+  C.pathB(`M${n1(-R)} 0a${n1(R)} ${n1(R)} 0 1 0 ${n1(2*R)} 0a${n1(R)} ${n1(R)} 0 1 0 ${n1(-2*R)} 0Z`,'fs',Array.from({length:73},(_,k)=>gmul(f2dir(5*k),R)),` data-circle="${n1(R)}"`);
+  SG.forEach(s=>C.line(P[s[0]],P[s[1]],'fs',` data-seg="${s}"`));
+  if(cen)C.circle(P.O,3,'fpt',' data-centre="1"');names.forEach(k=>C.circle(P[k],2.6,'fpt',` data-cpt="${k}"`));
+  const dr=(v,k)=>{const d=gsub(P[k],P[v]);return Math.atan2(-d.y,d.x)/D2R;};
+  (f.right||[]).forEach(s=>C.rightMark(P[s[1]],gunit(gsub(P[s[0]],P[s[1]])),gunit(gsub(P[s[2]],P[s[1]])),10));
+  Object.keys(f.angs||{}).forEach(s=>{const a=dr(s[1],s[0]),b=dr(s[1],s[2]),w=((b-a)%360+360)%360;f2arc(C,P[s[1]],w<=180?a:b,w<=180?w:360-w,f.angs[s],s);});
+  // letters: outside the circle for its own points; for other points and O, the first clear direction
+  const put=(k,dirs,role)=>{const o={cls:'fp',fs:F2L,role,anchor:'middle',base:'central'};for(const d of[13,16,19,23])for(const a of dirs){const q=gadd(P[k],gmul(f2dir(a),d));if(C.clear(C.ink(q,k,o)))return C.text(q,k,o);}C.text(gadd(P[k],gmul(f2dir(dirs[0]),14)),k,Object.assign(o,{fb:1}));};
+  const near=a=>[0,20,-20,40,-40,60,-60,80,-80,100,-100,130,-130,160,-160,180].map(e=>a+e);
+  names.forEach(k=>{const out=Math.atan2(-U[k].y,U[k].x)/D2R;put(k,near(out),'pt');});if(cen)put('O',near(250),'centre');
+  Object.keys(f.lens||{}).forEach(s=>{const a=P[s[0]],b=P[s[1]],m=gmid(a,b);C.sideLabel(a,b,glen(m)>4?gp(0,0):gp(0,20),{l:f.lens[s],fs:F2L},7);});
+  const on=names.filter(k=>f.on&&f.on[k]!=null),oth=names.filter(k=>!on.includes(k)),pos=k=>glen(U[k])<1?'inside':'outside';
+  return f2wrap(f,C,[`A circle${cen?' with centre O':''}`,`${f2list(on)} on the circle`,...oth.map(k=>`${k} ${pos(k)} the circle`),`lines drawn: ${f2list(SG.filter(s=>![...s].some(c=>hid.includes(c))||s.length>2))||'a line'}`,...(f.pts?oth.concat(on).filter(k=>Object.values(f.pts).some(r=>r[0]==='tl'&&r[1]===k)).map(k=>`a tangent touches the circle at ${k}`):[]),
+    ...Object.keys(f.angs||{}).map(s=>`angle ${s} is ${f2U(f.angs[s])?f.angs[s]+' (to find)':f.angs[s]}`),...Object.keys(f.lens||{}).map(s=>`${s} is ${f.lens[s]}`),...(f.right||[]).map(s=>`right angle at ${s[1]}`)].join('; ')+'.','cgeo');}
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals)&&(f.vals2==null&&f.names==null||A(f.vals2)&&f.vals2.length===f.vals.length&&Array.isArray(f.names)&&f.names.length===2&&f.names.every(x=>x!=null&&String(x)!=='')),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
-  trig:()=>A(f.y)&&f.y.length===3&&f.y.every(N)&&f.y[2]>0&&f.y[0]<=0&&f.y[1]>0&&A(f.curves)&&f.curves.every(K=>K.fn==='sin'||K.fn==='cos'),box:()=>N(f.from)&&N(f.to)&&f.step>0&&f.to>f.from&&A(f.plots)&&f.plots.every(p=>A(p.v)&&p.v.length===5&&p.v.every(N)),scatter:()=>f.x&&f.y&&f.x.step>0&&f.y.step>0&&A(f.pts),line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
+  cgeo:()=>!!f.on&&A(f.segs)&&cgOk(f),trig:()=>A(f.y)&&f.y.length===3&&f.y.every(N)&&f.y[2]>0&&f.y[0]<=0&&f.y[1]>0&&A(f.curves)&&f.curves.every(K=>K.fn==='sin'||K.fn==='cos'),box:()=>N(f.from)&&N(f.to)&&f.step>0&&f.to>f.from&&A(f.plots)&&f.plots.every(p=>A(p.v)&&p.v.length===5&&p.v.every(N)),scatter:()=>f.x&&f.y&&f.x.step>0&&f.y.step>0&&A(f.pts),line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
   numberline:()=>isFinite(f2num(f.from))&&isFinite(f2num(f.to))&&f2num(f.step)>0&&f2num(f.to)>f2num(f.from),clock:()=>N(f.h),fraction:()=>A(f.models)||!!f.model,circle:()=>true,
   polygon:()=>(f.regular>=3||(A(f.pts)&&f.pts.length>=3))&&(f.sym==null||f2symOk(f)),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f),ruler:()=>f2ruOk(f),jug:()=>f2jgOk(f),dial:()=>f2dlOk(f),timeline:()=>f2tlOk(f)}[f.t]();};
-const FIG2B={trig:figTrig,box:figBox,scatter:figLine,dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
+const FIG2B={cgeo:figCgeo,trig:figTrig,box:figBox,scatter:figLine,dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
   numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares,ruler:figRuler,jug:figJug,dial:figDial,timeline:figTimeline};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
 // FIG_WIDE: labels may be drawn in a wide fallback font (a phone's or tablet's system font), so the canvas places and

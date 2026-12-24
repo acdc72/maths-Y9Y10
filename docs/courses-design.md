@@ -960,3 +960,13 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **Tests:** `y10-funcfigs.test.js` (new), `y10-bank.test.js` (19 units, 531 IDs, 31 multiple-choice and 7 word questions, 500 typed), `y10-extension.test.js` (18 units with the switch off, 19 on), `y10-regions.test.js` and `y10-statfigs.test.js`
   (the same-as-main check skips only the figures main cannot draw), `marking-ineq.test.js` (19 questions with a compound-inequality answer), `y10_ui.py`, `sympy_y10_bank.py` (the new checks and 17 more deliberate faults).
 - **Known limits:** the student does not draw graphs; trigonometric equations use x, because the marker does not read "θ=30° or θ=150°" as a set of solutions; ≠ is not on the keypad, so no question needs it (question 30 stores it only as an alt).
+
+### 6.8 PR 7b "y10-extensions" (branch `feature/y10-extensions`): units 113, 117 and 120
+
+- **This is PR 7b of 8 and completes PR 7.** Three Extension units are added, one for each of ICE-EM Ch 13, 17 and 20: id 113 "Extension: Circle geometry" ("Unit 13 Ext"), id 117 "Extension: Polynomial division and theorems" ("Unit 17 Ext") and
+  id 120 "Extension: Inverse and composite functions" ("Unit 20 Ext"), each 17 questions (A5 B5 C4 D3) and 3 cards, owner-approved on 2026-12-24. Course total: 22 units (18 review units and 4 Extension units 108, 113, 117, 120, last in that order),
+  582 questions, 79 cards. The Extension switch code is unchanged (it hides every unit with `ext: true`). `pick` stays A5 B5 C3 D2. PR 8 is the Year 10 ability test and mock test.
+- **Owner decisions.** (1) Three separate Extension units, one for each chapter (13, 17, 20). (2) A circle geometry figure is added (docs/figures-2b.md n).
+- **Content:** only `tests/sympy_y10_bank.py --write`. New answer kinds: a number with a name before it (`g(13)=`, `g(f(4))=`), an inverse function (`y=`, `f⁻¹(x)=`, `f^−1(x)=`, `f<sup>−1</sup>(x)=`, `g(x)=` or nothing). 6 multiple-choice questions (11 A, 12 D, 13 B, 20 D, 39 C, 47 B), 14 figures. Marking is unchanged.
+- **Known limits:** no written proofs; the proof steps are multiple choice (11, 12, 13).
+- **Tests:** `y10-circlefigs.test.js` (new), `y10-bank.test.js`, `y10-extension.test.js`, `y10-funcfigs.test.js`, `y10-statfigs.test.js`, `y10-regions.test.js`, `marking-ineq.test.js`, `y10_ui.py`, `sympy_y10_bank.py`, `run-all.py`.
