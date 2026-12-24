@@ -3,6 +3,23 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-24 — Year 10 Extension units 113, 117 and 120 and circle geometry figures (PR 7b of 8, completes PR 7) — branch `feature/y10-extensions` — released 2026-12-24 (PR #55)
+
+- **Three Extension units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 113 "Extension: Circle geometry" ("Unit 13 Ext"), id 117 "Extension: Polynomial division and theorems" ("Unit 17 Ext") and
+  id 120 "Extension: Inverse and composite functions" ("Unit 20 Ext"), each 17 questions (A5 B5 C4 D3) and 3 cards: 51 questions and 9 cards, owner-approved on 2026-12-24. Year 10 now has 22 units (18 review units and 4 Extension units
+  108, 113, 117 and 120, last in that order), 582 questions and 79 cards; the older units are byte for byte unchanged. Y10 content version `1a6fda008d`. Every answer was computed with sympy (circle answers also measured on coordinates;
+  inverses checked both ways; fully factorised answers; question 32 with three different polynomials). 6 multiple-choice questions (11 A, 12 D, 13 B, 20 D, 39 C, 47 B).
+- **Figure engine (`index.html`: cgPts, cgOk, figCgeo, f2ok and FIG2B only):** `t: "cgeo"`, a circle of radius 1 with centre O, points on it by angle, points by rule (`tan`, `tl`, `meet`, `on`), lines, angle and length labels, right angles, hidden points.
+  14 questions use it (unit 113: 1-10, 12, 14, 15 and 17). Every other figure (576) is drawn byte for byte as before. docs/figures-2b.md n.
+- **Owner decisions:** (1) three separate Extension units, one for each chapter (13, 17, 20); (2) a circle geometry figure is added.
+- **Known limits:** no written proofs; the proof steps are multiple choice (11, 12, 13).
+- **Tests:** new `tests/y10-circlefigs.test.js` (34 checks, 6 deliberate faults); `y10-bank.test.js` (22 units, 582 IDs, 79 cards, 37 multiple-choice and 7 word questions, 545 typed; the 14 figures; faults for each new unit; one listed pair for the card
+  "Composite functions", whose general `f(g(x))` is also in question 42), `y10-extension.test.js` (18 units off, 22 on; all 4 hidden when off; unit 120 opens), `y10-funcfigs.test.js` and `y10-statfigs.test.js` (the same-as-main check
+  skips only the 14 cgeo figures), `y10-regions.test.js` (nothing skipped), `marking-ineq.test.js` (18 questions with a compound-inequality answer: the tags `<sup>` and `</sup>` are removed first; the earlier 19 counted `y=−2<sup>x</sup>−5`),
+  `y10_ui.py` (NU + 4 cards, a page before this PR still passes), `sympy_y10_bank.py` (new kinds, 9 card checks, 14 figure checks, 14 more deliberate faults; `card_checks` and `same_value` are cached so the faults run in about 90 seconds) and
+  `run-all.py` updated. Marking code, keypad, switch code, rules and indexes are unchanged. Test results: see the PR.
+- **Docs:** README.md, tests/README.md, docs/claude-rules.md (Figures), docs/figures-2b.md n, docs/courses-design.md 6.8, docs/y10-questions-review.md.
+
 ## 2026-12-24 — Year 10 units 17, 19 and 20 (Polynomials, Trigonometric functions, Functions) and polynomial curves, sin and cos graphs and circle axes (PR 7a of 8) — branch `feature/y10-functions` — released 2026-12-24 (PR #54)
 
 - **Three units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 17 "Polynomials", id 19 "Trigonometric functions" and id 20 "Functions", each 33 questions (A10 B10 C7 D6) and 4 cards: 99 questions and 12 cards,

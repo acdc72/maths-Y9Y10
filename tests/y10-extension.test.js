@@ -1,8 +1,9 @@
 // The Extension switch (PR "y10-shell"): a unit with ext: true is an Extension unit, shown only while the course's extOn is true.
-// Since PR 3 ("y10-measure-trig") Year 10 ships one Extension unit (108, "Unit 8 Ext"): the "as shipped" checks below test it (the section shows, default
-// off, unit 108 hidden; on, it shows last, marked "Extension"; multiple choice). The switch checks themselves still use the TEST-ONLY fixture unit
-// tests/fixtures/y10-ext-unit.js: it replaces unit 108 in the content they load (a course with exactly one Extension unit, id 99), and a course without
-// any Extension unit is Year 10 with unit 108 taken out.
+// Since PR 3 ("y10-measure-trig") and PR 7b ("y10-extensions") Year 10 ships four Extension units (108, 113, 117 and 120: "Unit 8 Ext", "Unit 13 Ext",
+// "Unit 17 Ext" and "Unit 20 Ext"): the "as shipped" checks below test them (the section shows, default off, all 4 hidden; on, they show last, in that order,
+// marked "Extension"; unit 108 is multiple choice; unit 120 opens). The switch checks themselves still use the TEST-ONLY fixture unit
+// tests/fixtures/y10-ext-unit.js: it replaces the 4 Extension units in the content they load (a course with exactly one Extension unit, id 99), and a course
+// without any Extension unit is Year 10 with its 4 Extension units taken out.
 // Checks (mocked DOM and Firebase): off by default; hidden while off from the Home unit list, the progress total, Review mistakes
 // (the card, the list, the chips), the practise-all pick list and the Parent view; shown at the end of the list, marked
 // "Extension", while on; progress, mistakes and scores kept across off and on; extOn saved per course (local storage y10extOn, the
@@ -118,30 +119,34 @@ async function y10(opts) { const b = boot(CODE, opts); b.A.renderHome(); if (!(a
 
   // ---------- the section only for a course with an Extension unit
   b = await y10({ withExt: false }); b.A.renderMe();
-  ok(!b.A.hasExt() && b.A.extSectionHtml() === "" && !/extSection/.test(b.els.meView.innerHTML) && !/Extension/.test(b.els.meView.innerHTML), "a course without an Extension unit (Year 10 with unit 108 taken out): no Extension section on the Me page");
+  ok(!b.A.hasExt() && b.A.extSectionHtml() === "" && !/extSection/.test(b.els.meView.innerHTML) && !/Extension/.test(b.els.meView.innerHTML), "a course without an Extension unit (Year 10 with its Extension units taken out): no Extension section on the Me page");
   b.A.renderHome(); ok(b.A.homeUnits().length === NR && b.els.progressLabel.textContent === `0 / ${NR} units complete`, "a course without an Extension unit: the review units only, none done");
   b.A.setProgress({ 1: true }); b.A.saveProgress(); ok(!("y10extOn" in b.store), "a course without an Extension unit saves no extOn (its keys are as before)");
   ok(b.A.setExtOn(true) === undefined && b.A.extOn === false, "setExtOn does nothing for a course without an Extension unit");
 
-  // ---------- Year 10 as shipped (PR 3): one Extension unit, 108 "Extension: Congruence and similarity proofs", "Unit 8 Ext", all multiple choice
-  b = await y10({ shipped: true }); const SR = b.A.CHAPTERS.length - 1;
-  ok(b.A.ACTIVE.id === "y10" && b.A.hasExt() && SR === 18 && b.A.CHAPTERS.map(u => u.id).join() === "1,2,3,4,5,6,7,8,9,11,12,14,15,16,17,18,19,20,108" && b.A.CHAPTERS[SR].ext === true && b.A.CHAPTERS[SR].num === "Unit 8 Ext"
-    && b.A.CHAPTERS[SR].title === "Extension: Congruence and similarity proofs" && b.A.CHAPTERS.slice(0, SR).every(u => !u.ext), "Year 10 has one Extension unit (108, \"Unit 8 Ext\"), the last of 19 units; the other 18 are not Extension");
+  // ---------- Year 10 as shipped (PR 3 and PR 7b): four Extension units, 108 "Extension: Congruence and similarity proofs" (all multiple choice), 113, 117 and 120
+  b = await y10({ shipped: true }); const SR = b.A.CHAPTERS.filter(u => !u.ext).length;   // the review units (18); the 4 Extension units follow
+  const EXTU = [[108, "Unit 8 Ext", "Extension: Congruence and similarity proofs"], [113, "Unit 13 Ext", "Extension: Circle geometry"], [117, "Unit 17 Ext", "Extension: Polynomial division and theorems"], [120, "Unit 20 Ext", "Extension: Inverse and composite functions"]];
+  ok(b.A.ACTIVE.id === "y10" && b.A.hasExt() && SR === 18 && b.A.CHAPTERS.length === 22 && b.A.CHAPTERS.map(u => u.id).join() === "1,2,3,4,5,6,7,8,9,11,12,14,15,16,17,18,19,20,108,113,117,120" && EXTU.every(([id, num, title], k) => b.A.CHAPTERS[SR + k].id === id && b.A.CHAPTERS[SR + k].ext === true && b.A.CHAPTERS[SR + k].num === num && b.A.CHAPTERS[SR + k].title === title)
+    && b.A.CHAPTERS.slice(0, SR).every(u => !u.ext), "Year 10 has four Extension units (108 \"Unit 8 Ext\", 113 \"Unit 13 Ext\", 117 \"Unit 17 Ext\", 120 \"Unit 20 Ext\"), the last four of 22 units; the other 18 are not Extension");
   b.A.renderMe(); ok(b.A.extSectionHtml() !== "" && /id="extSection"/.test(b.els.meView.innerHTML) && /Show Extension units \(harder, for Extension 1\)/.test(b.els.meView.innerHTML) && /rv-chip on" aria-pressed="true" onclick="setExtOn\(false\)">Off</.test(b.els.meView.innerHTML),
     "Year 10 as shipped: the Me page has the Extension section, default Off");
   const XQ = [...b.A.QBYID.values()].filter(q => q.ch === 108), CQ = [...b.A.QBYID.values()].find(q => q.ch === 1);
   ok(XQ.length === 17 && XQ.every(q => Array.isArray(q.mc) && q.mc.length === 4), "Year 10 as shipped: unit 108 has 17 questions, all multiple choice with 4 options");
-  ok(b.A.extOn === false && b.A.shownUnits().length === 18 && b.A.homeUnits().length === 18 && !b.A.homeUnits().some(([, u]) => u.ext), "Year 10 as shipped, default off: the Home unit list has the 18 review units, unit 108 hidden");
+  ok([113, 117, 120].every(id => [...b.A.QBYID.values()].filter(q => q.ch === id).length === 17), "Year 10 as shipped: units 113, 117 and 120 have 17 questions each");
+  ok(b.A.extOn === false && b.A.shownUnits().length === 18 && b.A.homeUnits().length === 18 && !b.A.homeUnits().some(([, u]) => u.ext) && ![108, 113, 117, 120].some(id => b.A.homeUnits().some(([, u]) => u.id === id)), "Year 10 as shipped, default off: the Home unit list has the 18 review units, all 4 Extension units (108, 113, 117, 120) hidden");
   b.A.setProgress({ 1: true, 108: true }); b.A.setScore(108, { v: 2, best: 15, of: 15, at: T }); b.A.recordWrong(XQ[0]); b.A.recordWrong(CQ); b.A.renderHome();
   ok(b.els.progressLabel.textContent === "1 / 18 units complete" && b.A.bookEntries(null).length === 1 && b.A.bookEntries(null)[0][0] === CQ.id && /Review mistakes \(1\)/.test(b.A.reviewCardHtml()),
     "Year 10 as shipped, off: the progress total (1 / 18) and Review mistakes (1) leave unit 108 out; its progress and mistake are kept");
-  b.A.openReview(null); ok(!/Unit 8 Ext/.test(b.A.reviewBar()) && /All chapters · 1/.test(b.A.reviewBar()), "Year 10 as shipped, off: the Review mistakes chips have no unit 108");
+  b.A.openReview(null); ok(!/Unit 8 Ext/.test(b.A.reviewBar()) && !/Unit (13|17|20) Ext/.test(b.A.reviewBar()) && /All chapters · 1/.test(b.A.reviewBar()), "Year 10 as shipped, off: the Review mistakes chips have no Extension unit");
   b.A.setExtOn(true); b.A.renderHome();
-  ok(b.A.extOn === true && b.A.homeUnits().length === 19 && b.A.homeUnits()[18][1].id === 108 && b.A.homeUnits()[18][1].ext === true, "Year 10 as shipped, on: unit 108 is the last of the 19 Home units");
-  ok(/Unit 8 Ext · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")) && !/Unit 1 · Extension/.test(b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("")), "Year 10 as shipped, on: its card is marked \"Extension\" (Unit 8 Ext · Extension)");
-  ok(b.els.progressLabel.textContent === "2 / 19 units complete" && b.A.bookEntries(null).length === 2 && /Review mistakes \(2\)/.test(b.A.reviewCardHtml()), "Year 10 as shipped, on: the progress total (2 / 19) and Review mistakes (2) count unit 108, with the data kept from before");
-  b.A.openChapter(b.A.CHAPTERS[18]); ok(b.A.currentChapter && b.A.currentChapter.id === 108 && b.els.lessonView.style.display === "block", "Year 10 as shipped, on: unit 108 opens");
-  b.A.setExtOn(false); ok(b.A.currentChapter === null && b.A.homeUnits().length === 18, "Year 10 as shipped: turned off while unit 108 is open: back to Home, the unit hidden");
+  ok(b.A.extOn === true && b.A.homeUnits().length === 22 && b.A.homeUnits().slice(18).map(([, u]) => u.id).join() === "108,113,117,120" && b.A.homeUnits().slice(18).every(([, u]) => u.ext === true), "Year 10 as shipped, on: the 4 Extension units (108, 113, 117, 120) are the last four of the 22 Home units, in that order");
+  const GH = b.els.chapterGrid.kids.map(k => k.innerHTML || "").join("");
+  ok(/Unit 8 Ext · Extension/.test(GH) && /Unit 13 Ext · Extension/.test(GH) && /Unit 17 Ext · Extension/.test(GH) && /Unit 20 Ext · Extension/.test(GH) && !/Unit 1 · Extension/.test(GH), "Year 10 as shipped, on: the 4 cards are marked \"Extension\" (Unit 8 Ext · Extension, Unit 13 Ext · Extension, Unit 17 Ext · Extension, Unit 20 Ext · Extension)");
+  ok(b.els.progressLabel.textContent === "2 / 22 units complete" && b.A.bookEntries(null).length === 2 && /Review mistakes \(2\)/.test(b.A.reviewCardHtml()), "Year 10 as shipped, on: the progress total (2 / 22) and Review mistakes (2) count unit 108, with the data kept from before");
+  b.A.openChapter(b.A.CHAPTERS[SR]); ok(b.A.currentChapter && b.A.currentChapter.id === 108 && b.els.lessonView.style.display === "block", "Year 10 as shipped, on: unit 108 opens");
+  b.A.openChapter(b.A.CHAPTERS[SR + 3]); ok(b.A.currentChapter && b.A.currentChapter.id === 120 && b.A.currentChapter.num === "Unit 20 Ext" && b.els.lessonView.style.display === "block", "Year 10 as shipped, on: unit 120 opens");
+  b.A.setExtOn(false); ok(b.A.currentChapter === null && b.A.homeUnits().length === 18 && ![108, 113, 117, 120].some(id => b.A.homeUnits().some(([, u]) => u.id === id)), "Year 10 as shipped: turned off while unit 120 is open: back to Home, all 4 Extension units hidden");
 
   // ---------- an open Extension unit page goes back to Home when the switch is turned off
   b = await y10(); b.A.setExtOn(true); b.A.renderHome();

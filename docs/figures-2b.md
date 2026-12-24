@@ -279,6 +279,14 @@ fig: { t: "trig", need: "R", y: [-3, 5, 1], curves: [{ fn: "sin", a: 3, c: 1 }] 
 - `axes: 1` on `t: "circle"` draws an x axis and a y axis through the centre (with arrows and the letters x and y), each longer than the radius, for the unit circle. A circle figure without `axes` is drawn byte for byte as before. The alt text adds "on x and y axes that cross at its centre".
 - **Tests.** tests/y10-funcfigs.test.js reads the three forms back from the drawn SVG; every other figure is byte for byte as on main.
 
+### n. `cgeo`: circle geometry (Year 10 PR 7b)
+
+- `{ t: "cgeo", need: "H", on, pts, segs, angs, lens, right, hide }`. The circle has radius 1 and centre O. `on`: points on the circle with their angle in degrees. `pts`: other points, in order: `["tan", A, B]` where the tangents at A and B meet,
+  `["tl", A, k]` on the tangent at A, k radii along, `["meet", A, B, C, D]` where line AB meets line CD, `["on", A, B, t]` on AB at t of the way. `segs`: the lines to draw. `angs`: angle labels (`{ABC: "34°"}`, the unknown is "θ").
+  `lens`: length labels (`{AB: "3 cm"}`). `right`: right-angle marks. `hide`: points drawn without a letter. The centre is drawn only when a line uses O. Bad data (an unknown letter, a bad rule, parallel lines that meet, tangents at the ends of a diameter) draws nothing and gives no error.
+- Drawn to scale: every numeric angle label equals the drawn angle, length labels are in proportion to the drawn lengths. The alt text gives only what a sighted student can read, never the answer or the name of a theorem.
+- **Tests.** tests/y10-circlefigs.test.js reads the 14 figures back from the drawn SVG; every other figure is byte for byte as on main.
+
 ## 3. Decisions the brief did not settle
 
 1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated

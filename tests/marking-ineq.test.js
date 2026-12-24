@@ -67,7 +67,7 @@ ok(["c>9", "c > 9", "9<c"].every(f => app.markAnswer(f, Q61) === "right") && ["c
 // ---- 2. side by side with the base ref
 const REF = process.env.INEQ_BASE_REF || "origin/main";
 let bh = null; try { bh = execSync(`git show ${REF}:index.html`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); } catch (e) {}
-const compound = q => [q.a, ...(q.alts || [])].some(z => /[<>≤≥]/.test(z) && (/\b(or|and)\b|,/.test(z) || /[<>≤≥][^<>≤≥]*[<>≤≥]/.test(z)));
+const compound = q => [q.a, ...(q.alts || [])].map(z => z.replace(/<\/?sup>/g, "")).some(z => /[<>≤≥]/.test(z) && (/\b(or|and)\b|,/.test(z) || /[<>≤≥][^<>≤≥]*[<>≤≥]/.test(z)));   // PR 7b: only the tags <sup> and </sup> are removed first (the < and > of a power such as y=−2<sup>x</sup>−5 are not inequality signs; a general tag pattern would also remove text such as "<−1 or x>")
 const mutants = z => { const out = new Set([z.replace(/[<>≤≥]/g, c => ({ "<": ">", ">": "<", "≤": "≥", "≥": "≤" })[c]), z.replace(/≤/g, "<").replace(/≥/g, ">"), z.replace(/</g, "≤").replace(/>/g, "≥"), z.replace(/ or /g, " and "), z.replace(/ and /g, " or "),
   z.replace(/x/g, "y"), z.replace(/[−-]/g, ""), z + " or x=0", "0", "x", "", z.replace(/ or /g, ", "), z.replace(/ and /g, " , ")]); return [...out]; };
 const GENERIC = ["x<0", "x>0 or x<-1", "-1<x<1", "x≤2 and x≥-3", "0<x<1 or x>2", "abc", "x≥5, x≤-4"];
@@ -86,7 +86,7 @@ else {
 // ---- 3. only y10 has a compound-inequality answer
 const outside = Object.entries(courseQs).filter(([c]) => c !== "y10").flatMap(([c, qs]) => typed(qs).filter(compound).map(q => c + ": " + q.q.slice(0, 40)));
 const inside = Y10.filter(compound).length;
-ok(!outside.length && inside === 19, `only y10 has compound-inequality answers: ${inside} y10 questions, ${outside.length} in Year 9, the ability test, s2, s3, s4 and oc` + (outside.length ? " — " + outside.slice(0, 4).join("; ") : ""));
+ok(!outside.length && inside === 18, `only y10 has compound-inequality answers: ${inside} y10 questions, ${outside.length} in Year 9, the ability test, s2, s3, s4 and oc` + (outside.length ? " — " + outside.slice(0, 4).join("; ") : ""));
 
 // ---- 4. deliberate faults, each run on a changed copy of the page
 const fault = (from, to, what) => { if (CODE.split(from).length !== 2) { ok(false, `deliberate fault setup: ${what} (the text to change is not found once)`); return; }

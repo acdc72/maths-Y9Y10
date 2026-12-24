@@ -111,16 +111,15 @@ const base = Q9.fig, tryFig = f => { try { return read(f); } catch (e) { return 
 // ---- every grid figure outside Units 11, 15 and 16 is drawn as main draws it (the shade and hyperbola code adds nothing to them)
 let MAIN = null; try { MAIN = execSync("git show main:index.html", { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { MAIN = null; }
 if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check is skipped"); else {
-  const old = load(script(MAIN)), figs = []; let skipped = 0;
-  const mainCant = f => (f.curves || []).some(c => c.fn === "poly");   // PR 7a (y10-functions): the only 3 grid figures that main cannot draw yet (a polynomial curve); the parabola of question 86 stays in the check
-  const take = (qs, tag) => qs.forEach(q => { if (q.fig && q.fig.t === "grid") { if (mainCant(q.fig)) skipped++; else figs.push([tag, q.fig]); } });
+  const old = load(script(MAIN)), figs = []; let skipped = 0;   // PR 7b: main draws every grid figure now (the 3 polynomial curves of PR 7a included), so nothing is skipped
+  const take = (qs, tag) => qs.forEach(q => { if (q.fig && q.fig.t === "grid") figs.push([tag, q.fig]); });
   app.Y9_CHAPTERS.forEach(c => { take(c.questionPool, "y9"); c.concepts && c.concepts.forEach(k => k.fig && take([k], "y9 card")); });
   take(app.ASSESSMENT, "bank");
   for (const f of ["s2", "s3", "s4"]) loadContent(f).units.forEach(u => take(u.questionPool, f));
   take(Y10.units.filter(u => ![11, 15, 16].includes(u.id)).flatMap(u => u.questionPool), "y10");
   const bad = []; figs.forEach(([tag, fig]) => { const a = app.renderFig(JSON.parse(JSON.stringify(fig))), b = old.renderFig(JSON.parse(JSON.stringify(fig)));
     if (a !== b || app.figAlt(fig) !== old.figAlt(fig)) bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
-  ok(figs.length >= 60 && !bad.length && skipped === 3, `every one of the ${figs.length} grid figures outside Units 11, 15 and 16 (every kind: lines, parabolas, points, circles, exponential and log curves; Year 9, the ability test, s2, s3, s4 and Year 10), except the ${skipped} polynomial curves of PR 7a that main cannot draw yet, is drawn byte for byte as main draws it, with its alt text` + (bad.length ? " — " + bad.slice(0, 3).join(" | ") : "")); }
+  ok(figs.length >= 60 && !bad.length && skipped === 0, `every one of the ${figs.length} grid figures outside Units 11, 15 and 16 (every kind: lines, parabolas, points, circles, exponential, log and polynomial curves; Year 9, the ability test, s2, s3, s4 and Year 10; none skipped) is drawn byte for byte as main draws it, with its alt text` + (bad.length ? " — " + bad.slice(0, 3).join(" | ") : "")); }
 
 // ---- deliberate faults: each must make a check fail
 const mutate = (from, to) => { if (CODE.split(from).length !== 2) return null; return load(CODE.replace(from, to)); };
