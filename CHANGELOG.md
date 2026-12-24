@@ -3,7 +3,26 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-24 — Year 10 Summary cards: diagrams, step-by-step examples and videos (phase "y10-summary-cards") — branch `feature/y10-summary-cards` — released 2026-12-24 (PR #56)
+## Unreleased — Year 10 ability test and study plan (PR 8a, phase "y10-ability") — branch `feature/y10-ability`
+
+- **Year 10 now has an ability test and a study plan** (owner-approved format and questions, 2026-12-25), with the engine of the Year 9 ability test: 5 parts of 15 minutes (units 1-4; 5, 7, 11, 17; 6, 8, 12, 19; 9, 14, 20; 15, 16, 18),
+  2 questions per unit, only the 18 main units (never an Extension unit), its own dependency map (13 pairs) and its own bank: **162 new questions, 9 per unit (3 A, 3 B, 2 C, 1 D), 6 figures**, in `content/y10-ability.js` (version `9f3e5ac147`),
+  written only by `tests/sympy_y10_ability.py --write` (with `docs/y10-ability-review.md`). The bank is loaded only when a part starts (not on the home page or the intro); if it cannot load, a message shows and nothing starts.
+- **New button "Not learnt yet"** (Year 10 only, first question of a unit only): the unit is rated "Not learnt yet" and gets no second question; the question total goes down by 1 (8, 7, 6); it is not counted as "not answered". In the plan the action is
+  "Learn from the start", after Weak, Developing and Not finished and before Secure; the unit holds back the units that depend on it. Plan buttons: a Weak or Developing unit links to its Year 9 chapters ("Practise in Year 9: …", `Y10_Y9`);
+  with the Extension switch on, a Strong unit links to its Extension unit ("Ready for Extension: …", `Y10_EXT`). Extension units are never tested and are not in the Parent view's table. The word "unit" replaces "chapter" in Year 10 screens.
+- **Whose test is it?** `cleanAbility` finds the course of a saved test from its question IDs (`abKind`), not from the open course, because sync cleans and merges every course's data while another course is open. A Year 9 test in the Year 10
+  document is never shown as a Year 10 test, and the other way round; both are kept. "Not learnt yet" is dropped from a Year 9 test and from a result with a second question.
+- **App code (`index.html`, the 47 edits of the prompt, used as given):** `AB_SET`/`abC()` (settings per course), `AB10_*`, `Y10_Y9`, `Y10_EXT`, `AB10_BANK`/`registerAbilityBank`/`loadAbilityBank`, `abNotLearnt`, `ab10Html`, `abPractiseY9`; `ability: true` on the y10 course.
+  The Year 9 ability test screens are byte-identical to main (a test compares 8 of them). No change to marking, keypad, figure engine, Extension switch, ASSESSMENT, content/y10.js, s2, s3, s4, oc, Firestore rules or indexes; nothing deployed.
+- **Tests:** new `tests/sympy_y10_ability.py` (16/16: every answer recomputed with sympy, alts, ok and no forms, counts, concepts are card titles, figures, version, 15 deliberate faults); new `tests/y10-ability.test.js` (149/149: structure, loading, the 4 paths, Not learnt yet,
+  time-out, 200 random plans, buttons, data safety with y9, s2, s3, s4 and y10 open and signed in, cleaning, no answers shown, marking, near-duplicates, Year 9 screens same as main, 14 deliberate faults); new `tests/y10_ability_ui.py` (256/256: 320, 390, iPad, laptop,
+  light and dark, fake clock); changed checks: `y10-bank.test.js` and `y10_ui.py` (Year 10 now has the ability card with 5 parts, still no mock test card; both accept the page before this PR), `parent_xss.test.js` (a payload in every field of `abilityTests` of the y10 course document), `run-all.py` (3 suites added).
+- **Owner decisions (2026-12-25):** (1) 5 parts of 15 minutes; (2) "Not learnt yet"; (3) Extension units are not tested, only "Ready for Extension" in the plan; (4) weak units link to Year 9 chapters; (5) the ability test and the mock test are two PRs (the mock test, PR 8b, is not in this PR).
+- **Known limits:** the 15 minutes are an estimate; only the final answer is marked; a device that still has an old version of the page open does not know Year 10 tests and can remove their results when it syncs, so reload the app on every device after the release. The "Not learnt yet" button is 32 px tall, like Skip and Leave.
+- **Docs:** docs/ability-test.md ("Year 10"), docs/courses-design.md 6.10, docs/claude-rules.md (Assessment bank), docs/requirements-assessment.md, docs/y10-ability-review.md, README.md, tests/README.md.
+
+## 2026-12-25 — Year 10 Summary cards: diagrams, step-by-step examples and videos (phase "y10-summary-cards") — branch `feature/y10-summary-cards` — released 2026-12-25 (PR #56)
 
 - **67 of the 79 Year 10 Summary cards improved (owner-approved 2026-12-24); the other 12 are unchanged:** 54 cards get a diagram (57 figures), 23 get a step-by-step example (a numbered box, 3 to 6 steps, each with words and maths) and
   22 get one optional YouTube link (one in each of 22 units; Eddie Woo or Khan Academy, 10 minutes or less; a plain link at the bottom, no embed, with title, channel and length). 7 short examples were rewritten (pyramids and cones, similar

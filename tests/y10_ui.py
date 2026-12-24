@@ -25,7 +25,7 @@ def ok(c, m):
 STATE = """()=>({h1:document.getElementById('homeTitle')?.textContent,title:document.title,logo:document.querySelector('.nav-logo').innerText.trim(),
   chips:[...document.querySelectorAll('#coursePick [data-course]')].map(b=>({id:b.dataset.course,on:b.getAttribute('aria-pressed'),r:b.getBoundingClientRect().right})),
   cards:[...document.querySelectorAll('#chapterGrid .chapter-card')].map(c=>c.innerText.replace(/\\s+/g,' ').trim()),
-  ability:document.getElementById('abilitySlot').innerHTML.trim().length,mock:(document.getElementById('mockSlot')||{innerHTML:''}).innerHTML.trim().length,
+  ability:document.getElementById('abilitySlot').innerHTML.trim().length,abparts:document.querySelectorAll('#abilitySlot .ab-part').length,mock:(document.getElementById('mockSlot')||{innerHTML:''}).innerHTML.trim().length,
   label:document.getElementById('progressLabel').textContent,scroll:document.documentElement.scrollWidth>window.innerWidth})"""
 # a number, a dollar amount or a surd split over two lines (the text of #tabPractice and #tabSummary, found with a Range per match)
 SPLIT = """()=>{const out=[];const re=/√\\s*\\d+|\\$?\\d[\\d.,]*\\d%?|\\d/g;
@@ -74,9 +74,9 @@ with sync_playwright() as p:
             NU = len(s['cards']); six = NU >= 6; nine = NU >= 9; eleven = NU in (11, 14, 15, 18); fourteen = NU in (14, 15, 18); fifteen = NU in (15, 18); eighteen = NU == 18   # a page from before PR 2 has 4 units, before PR 3 six, before PR 4 nine (the PR 1-3 checks run on those); PR 4 has 11, PR 5 has 14, PR 6 has 15 and PR 7a has 18 (unit 108 hidden)
             I12 = 10 if fourteen else 9 if eleven else 8   # the index of Unit 12 (Further trigonometry)
             I14 = 11 if fourteen else 10   # the index of Unit 14 (PR 4 pages)
-            ok(s['h1'] == 'Year 10 Maths' and s['title'] == 'Year 10 Maths' and s['logo'] == '📐 Year 10' and NU in (4, 6, 9, 11, 14, 15, 18) and s['label'] == f'0 / {NU} units complete' and s['ability'] == 0 and s['mock'] == 0
+            ok(s['h1'] == 'Year 10 Maths' and s['title'] == 'Year 10 Maths' and s['logo'] == '📐 Year 10' and NU in (4, 6, 9, 11, 14, 15, 18) and s['label'] == f'0 / {NU} units complete' and ((s['ability'] == 0 and s['abparts'] == 0) or s['abparts'] == 5) and s['mock'] == 0
                and [c['on'] for c in s['chips']] == ['false', 'false', 'false', 'false', 'true'] and not s['scroll'],
-               f'{tag}: Year 10 home: title, {NU} units, "0 / {NU} units complete", no ability test or mock test card, no sideways scroll')
+               f'{tag}: Year 10 home: title, {NU} units, "0 / {NU} units complete", the ability test card with 5 part buttons (none on a page before PR 8a), no mock test card, no sideways scroll')
             ok(all('undefined' not in c and 'extension' not in c.lower() for c in s['cards']) and s['cards'][0].lower().startswith('unit 1 consumer arithmetic') and s['cards'][3].lower().startswith('unit 4 lines and linear equations')
                and (not six or nine or (s['cards'][4].lower().startswith('unit 5 quadratic equations') and s['cards'][5].lower().startswith('unit 7 the parabola') and not any(c.lower().startswith('unit 6') for c in s['cards'])))
                and (not nine or ([c.lower().split(' ')[1] for c in s['cards']] == (['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16', '17', '18', '19', '20'] if eighteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16', '18'] if fifteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16'] if fourteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '14'] if eleven else ['1', '2', '3', '4', '5', '6', '7', '8', '12']) and s['cards'][5].lower().startswith('unit 6 surface area and volume') and s['cards'][7].lower().startswith('unit 8 review of congruence and similarity')
