@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 10 Summary cards: diagrams, step-by-step examples and videos (phase "y10-summary-cards") — branch `feature/y10-summary-cards` (PR #56)
+## 2026-12-24 — Year 10 Summary cards: diagrams, step-by-step examples and videos (phase "y10-summary-cards") — branch `feature/y10-summary-cards` — released 2026-12-24 (PR #56)
 
 - **67 of the 79 Year 10 Summary cards improved (owner-approved 2026-12-24); the other 12 are unchanged:** 54 cards get a diagram (57 figures), 23 get a step-by-step example (a numbered box, 3 to 6 steps, each with words and maths) and
   22 get one optional YouTube link (one in each of 22 units; Eddie Woo or Khan Academy, 10 minutes or less; a plain link at the bottom, no embed, with title, channel and length). 7 short examples were rewritten (pyramids and cones, similar
@@ -18,7 +18,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
   new `tests/check_videos.py` (needs the internet, so NOT in run-all: 22/22 on 2026-12-25); `sympy_y10_bank.py` (7 changed example checks, 44 new card checks, 10 more deliberate faults);
   `y10-bank.test.js` (card fields with optional `figs`; the card parts in their places; "the 79 cards are the approved ones": the 12 unchanged cards equal `CARDS_JSONL`, the 67 others equal `SUMMARY_JSONL`);
   `y10-circlefigs`, `y10-funcfigs` and `y10-statfigs` ("same as main": the 14 circle figures are compared again; exactly 10 card figures, 9 in `y10-statfigs`, are skipped by their new data fields, because main cannot draw them yet);
-  `y10_ui.py` (all 22 units, every card open, diagrams on and off, all sizes, light and dark); `run-all.py` (the new suite). Test results: see the PR.
+  `y10_ui.py` (all 22 units, every card open, diagrams on and off, all sizes, light and dark); `run-all.py` (the new suite). Test results: full local run 94/94 suites on the branch (head 7e3be47); as if merged, all new and changed suites pass; check_videos.py 22/22.
 - **Known limit:** only the title, channel and length of a video can be checked by script; the owner chose the videos.
 - **Docs:** README.md, tests/README.md, docs/claude-rules.md (Figures, Marking), docs/figures-2b.md o, docs/courses-design.md 6.9, docs/y10-questions-review.md.
 
