@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 10 Extension units 113, 117 and 120 and circle geometry figures (PR 7b of 8, completes PR 7) — branch `feature/y10-extensions`
+## 2026-12-24 — Year 10 Extension units 113, 117 and 120 and circle geometry figures (PR 7b of 8, completes PR 7) — branch `feature/y10-extensions` — released 2026-12-24 (PR #55)
 
 - **Three Extension units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 113 "Extension: Circle geometry" ("Unit 13 Ext"), id 117 "Extension: Polynomial division and theorems" ("Unit 17 Ext") and
   id 120 "Extension: Inverse and composite functions" ("Unit 20 Ext"), each 17 questions (A5 B5 C4 D3) and 3 cards: 51 questions and 9 cards, owner-approved on 2026-12-24. Year 10 now has 22 units (18 review units and 4 Extension units
