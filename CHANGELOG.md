@@ -3,6 +3,22 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-24 — Year 10 units 17, 19 and 20 (Polynomials, Trigonometric functions, Functions) and polynomial curves, sin and cos graphs and circle axes (PR 7a of 8) — branch `feature/y10-functions` — Unreleased
+
+- **Three units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 17 "Polynomials", id 19 "Trigonometric functions" and id 20 "Functions", each 33 questions (A10 B10 C7 D6) and 4 cards: 99 questions and 12 cards,
+  owner-approved on 2026-12-24. Year 10 now has 19 units (18 review units and the Extension unit 108), 531 questions and 70 cards; the older units are byte for byte unchanged. Home order with the Extension switch off: 1-9, 11, 12, 14-20.
+  Every answer was computed with sympy from the data of the question or its figure (every whole degree from 0 to 360 tested for the trigonometric equations; sets compared on the real line; fully factorised answers); all 99 equal the draft's.
+  Y10 content version `0eb14e02ae`.
+- **Figure engine (`index.html`: gridDraw, gridAlt, figCircle, the new figTrig, f2ok and FIG2B only):** `curves: [{fn: "poly", a, z}]` on the grid figure, `t: "trig"` (sin and cos graphs, x from 0° to 360°) and `axes: 1` on the circle figure.
+  7 questions use them (17, 22, 33, 42, 50, 57 and the existing parabola of 86). Every other figure (570) is drawn byte for byte as before, with the same alt text. docs/figures-2b.md k, l and m.
+- **Owner decisions:** (1) PR 7 is split into 7a (this PR) and 7b (the Extension units 113, 117 and 120 and a circle geometry figure); (2) polynomial curves, sin and cos graphs and the unit circle are added to the figures; (3) Unit 19 uses degrees,
+  with 4 questions in radians (51, 52, 59 and 66).
+- **Known limits:** no drawing of graphs; trigonometric equations use x, because the marker does not read "θ=30° or θ=150°" as a set of solutions; ≠ is not on the keypad, so no question needs it.
+- **Tests:** new `tests/y10-funcfigs.test.js` (29 checks, 6 deliberate faults); `y10-bank.test.js` (counts: 19 units, 531 questions, 70 cards, 7 word and 31 multiple-choice questions, 500 typed; the 7 figures; one fault for each new unit),
+  `y10-extension.test.js` (18 units off, 19 on), `y10-regions.test.js` and `y10-statfigs.test.js` (the same-as-main check skips only the figures main cannot draw: 3 and 6), `marking-ineq.test.js` (19 questions with a compound-inequality answer, was 7),
+  `y10_ui.py` (18 units, the new answers, the 7 figures), `sympy_y10_bank.py` (the new kinds, 12 card checks, 7 figure checks, 17 more deliberate faults) and `run-all.py` updated. Test results: see the PR.
+- **Docs:** README.md, tests/README.md, docs/claude-rules.md (Figures), docs/figures-2b.md, docs/courses-design.md 6.7, docs/y10-questions-review.md.
+
 ## 2026-12-24 — Year 10 unit 18 (Statistics) and box plots and scatter plots (PR 6 of 8) — branch `feature/y10-statistics` — released 2026-12-24 (PR #53)
 
 - **One unit added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 18 "Statistics", 33 questions (A10 B10 C7 D6) and 4 cards, owner-approved on 2026-12-23. Year 10 now has 16 units

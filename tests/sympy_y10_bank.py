@@ -37,17 +37,17 @@ SUPS = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')
 UNITS_TITLES = {1: 'Consumer arithmetic', 2: 'Review of surds', 3: 'Algebra review', 4: 'Lines and linear equations',
                 5: 'Quadratic equations', 6: 'Surface area and volume', 7: 'The parabola', 8: 'Review of congruence and similarity',
                 9: 'Indices, exponentials and logarithms 1', 11: 'Circles, hyperbolas and simultaneous equations', 12: 'Further trigonometry',
-                14: 'Indices, exponentials and logarithms 2', 15: 'Probability', 16: 'Direct and inverse proportion', 18: 'Statistics',
+                14: 'Indices, exponentials and logarithms 2', 15: 'Probability', 16: 'Direct and inverse proportion', 17: 'Polynomials', 18: 'Statistics', 19: 'Trigonometric functions', 20: 'Functions',
                 108: 'Extension: Congruence and similarity proofs'}   # unit id = ICE-EM Year 10 chapter number (108: owner decision)
-UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 18, 108]   # the order of units in content/y10.js
-BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14, 11, 15, 16, 18]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data, then PR 5 data, then PR 6 data)
+UNIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108]   # the order of units in content/y10.js
+BANK_ORDER = [1, 2, 3, 4, 5, 7, 6, 8, 108, 12, 9, 14, 11, 15, 16, 18, 17, 19, 20]   # the order of the questions in BANK_JSONL (PR 1-2 data, then PR 3 data, then PR 4 data, then PR 5 data, then PR 6 data, then PR 7a data)
 OLD_UNITS = (1, 2, 3, 4, 5, 7)
 EXT_UNITS = (108,)
 UNIT_NUMS = {u: 'Unit %d' % u for u in UNIT_ORDER}; UNIT_NUMS[108] = 'Unit 8 Ext'
-CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 11: 4, 12: 4, 14: 4, 15: 4, 16: 4, 18: 4, 108: 3}
+CARD_COUNTS = {1: 3, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 3, 9: 4, 11: 4, 12: 4, 14: 4, 15: 4, 16: 4, 17: 4, 18: 4, 19: 4, 20: 4, 108: 3}
 LEVEL_COUNTS = {'A': 5, 'B': 5, 'C': 4, 'D': 3}   # units 1-4, 8 and 108
-LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18
-def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 11, 12, 14, 15, 16, 18) else LEVEL_COUNTS
+LEVEL_COUNTS_BIG = {'A': 10, 'B': 10, 'C': 7, 'D': 6}   # units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20
+def level_counts(u): return LEVEL_COUNTS_BIG if u in (5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20) else LEVEL_COUNTS
 MC_KEYS = {'A': 4, 'B': 4, 'C': 5, 'D': 4}   # the key counts of the 17 multiple-choice questions of unit 108
 PR4_UNITS = (9, 14)   # PR 4 (y10-exp-log): 66 questions (33 + 33), 8 cards; unit 14 has 2 multiple-choice questions (keys C and D), and 4 graph figures are in these units
 PR5_UNITS = (11, 15, 16)   # PR 5 (y10-curves-chance): 99 questions (33 + 33 + 33), 12 cards; 5 multiple-choice questions (10 C, 20 A, 27 B in unit 11, 43 D in unit 15, 71 B in unit 16), 11 figures, 2 word questions (8 and 47)
@@ -488,6 +488,105 @@ BANK_JSONL = r'''
 {"id":"y10-0pgvj7y","unit":18,"s":"D","tag":"Advanced","q":"The values 11, 14, 15, 17, 18, 20, 23, x are in order, and x is a whole number. Use the 1.5 × IQR rule. Find the smallest value of x that is an outlier.","a":"33","alts":["x=33"],"h":"Q1 = (14 + 15) ÷ 2 = 14.5 and Q3 = (20 + 23) ÷ 2 = 21.5. They do not depend on x. IQR = 7, and 21.5 + 1.5 × 7 = 32. An outlier must be greater than 32, so the smallest value is 33.","ok":[],"no":["32","24","34","31"]}
 {"id":"y10-1i1m5zp","unit":18,"s":"D","tag":"Advanced","q":"A data set has 8 values. The mean is 20 and the standard deviation is 3. The value 20 is added to the data set. Find the new standard deviation, correct to 1 decimal place.","a":"2.8","alts":["σ=2.8"],"h":"The sum of the squares of the differences is 8 × 3² = 72. The new value is equal to the mean, so the mean stays 20 and the sum stays 72. Now there are 9 values: σ = √(72 ÷ 9) = √8 = 2.8 to 1 decimal place.","ok":[],"no":["3","2.7","2.83","8"]}
 {"id":"y10-1x0mtgk","unit":18,"s":"D","tag":"Advanced","q":"A scatter plot shows hours of screen time each day (x) and test marks (y). The line of best fit passes through (2, 64) and (8, 46). A student with 5 hours of screen time scored 60. How many marks above the predicted mark is this?","a":"5","alts":["5 marks"],"h":"The gradient is (46 − 64) ÷ (8 − 2) = −3, so y = −3x + 70. When x = 5, the predicted mark is −15 + 70 = 55. The student is 60 − 55 = 5 marks above it.","ok":[],"no":["55","−5","25","3"]}
+{"id":"y10-0vcuu59","unit":17,"s":"A","tag":"Advanced","q":"Find the degree of the polynomial 7 − 2x³ + 5x.","a":"3","alts":[],"h":"The degree is the highest power of x. The highest power is x³, so the degree is 3.","ok":[],"no":["−2","7","2"]}
+{"id":"y10-07lc522","unit":17,"s":"A","tag":"Advanced","q":"Find the leading coefficient of 4x² − 9x⁵ + x.","a":"−9","alts":[],"h":"The leading term is the term with the highest power, −9x⁵. Its coefficient is −9.","ok":[],"no":["4","9","5"]}
+{"id":"y10-1xhgao4","unit":17,"s":"A","tag":"Advanced","q":"Find the constant term of (x − 3)(x² + 4) when it is expanded.","a":"−12","alts":[],"h":"The constant term comes from the two numbers: −3 × 4 = −12.","ok":[],"no":["12","1","4"]}
+{"id":"y10-1cds7tm","unit":17,"s":"A","tag":"Advanced","q":"P(x) = x³ − 4x + 7. Find P(−2).","a":"7","alts":["P(−2)=7"],"h":"Replace x with −2: (−2)³ − 4 × (−2) + 7 = −8 + 8 + 7 = 7.","ok":[],"no":["−9","23","−1"]}
+{"id":"y10-0mxldgp","unit":17,"s":"A","tag":"Advanced","q":"P(x) = 2x³ − x² + 4 and Q(x) = x³ + 5x² − x. Find P(x) + Q(x).","a":"3x³+4x²−x+4","alts":[],"h":"Collect like terms: 2x³ + x³ = 3x³ and −x² + 5x² = 4x². So P(x) + Q(x) = 3x³ + 4x² − x + 4.","ok":["3x^3+4x^2-x+4","4−x+4x²+3x³"],"no":["3x³+6x²−x+4","x³−6x²+x+4"]}
+{"id":"y10-0jjew0z","unit":17,"s":"A","tag":"Advanced","q":"P(x) = x⁴ + 3x² − 5 and Q(x) = x⁴ − 2x² + x. Find P(x) − Q(x).","a":"5x²−x−5","alts":[],"h":"Change every sign in Q(x): x⁴ + 3x² − 5 − x⁴ + 2x² − x = 5x² − x − 5.","ok":["5x^2-x-5"],"no":["x²+x−5","5x²+x−5","2x⁴+x²+x−5"]}
+{"id":"y10-1rk5zkm","unit":17,"s":"A","tag":"Advanced","q":"Which expression is a polynomial?","a":"C","alts":[],"h":"Every power of x must be a whole number. In 5x³ − √2 x the powers are 3 and 1. A coefficient can be a surd. So the answer is C: 5x³ − √2 x.","mc":["3/x + 2","√x − 1","5x³ − √2 x","2<sup>x</sup> + x"],"ok":[],"no":[]}
+{"id":"y10-1mvgbl9","unit":17,"s":"A","tag":"Advanced","q":"Solve (x − 4)(x + 1)(x + 6) = 0.","a":"x=4, x=−1 or x=−6","alts":[],"h":"One of the factors must be 0. x − 4 = 0, x + 1 = 0 or x + 6 = 0, so x = 4, −1 or −6.","ok":["−6, −1, 4","x=-1 or x=4 or x=-6"],"no":["x=−4, x=1 or x=6","x=4 or x=−1"]}
+{"id":"y10-09zeyj9","unit":17,"s":"A","tag":"Advanced","q":"P(x) has degree 3 and Q(x) has degree 4. Find the degree of P(x) × Q(x).","a":"7","alts":[],"h":"Multiply the leading terms: x³ × x⁴ = x⁷. Add the degrees: 3 + 4 = 7.","ok":[],"no":["12","4","1"]}
+{"id":"y10-006d0bn","unit":17,"s":"A","tag":"Advanced","q":"Find the y-intercept of the graph of y = (x − 2)(x + 3)(x + 5).","a":"−30","alts":["y=−30","(0, −30)"],"h":"Put x = 0: y = (−2) × 3 × 5 = −30.","ok":[],"no":["30","6","0"]}
+{"id":"y10-0nj8hvy","unit":17,"s":"B","tag":"Advanced","q":"Expand and simplify (x + 2)(x² − 3x + 4).","a":"x³−x²−2x+8","alts":[],"h":"x(x² − 3x + 4) = x³ − 3x² + 4x and 2(x² − 3x + 4) = 2x² − 6x + 8. Add them: x³ − x² − 2x + 8.","ok":["x^3-x^2-2x+8"],"no":["x³+8","x³−x²+10x+8","x³−5x²−2x+8"]}
+{"id":"y10-06yebb7","unit":17,"s":"B","tag":"Advanced","q":"P(x) = x³ − 2x² + ax + 6 and P(3) = 0. Find a.","a":"−5","alts":["a=−5"],"h":"P(3) = 27 − 18 + 3a + 6 = 15 + 3a. This is 0, so 3a = −15 and a = −5.","ok":[],"no":["5","−15","−3"]}
+{"id":"y10-0zlh8j9","unit":17,"s":"B","tag":"Advanced","q":"P(x) = x³ + 4x − 1 and Q(x) = x² − 2x + 5. Find 2P(x) − 3Q(x).","a":"2x³−3x²+14x−17","alts":[],"h":"2P(x) = 2x³ + 8x − 2 and 3Q(x) = 3x² − 6x + 15. Subtract every term: 2x³ − 3x² + 8x + 6x − 2 − 15 = 2x³ − 3x² + 14x − 17.","ok":["2x^3-3x^2+14x-17"],"no":["2x³−3x²+2x−17","2x³−3x²+2x+13","2x³−3x²+14x+13"]}
+{"id":"y10-1cxp3vt","unit":17,"s":"B","tag":"Advanced","q":"Factorise x³ − 9x completely.","a":"x(x−3)(x+3)","alts":["(x−3)(x+3)x","(x+3)(x−3)x","(x−3)x(x+3)","(x+3)x(x−3)"],"h":"Take out x: x(x² − 9). Then use the difference of two squares: x(x − 3)(x + 3).","ok":["x(x+3)(x-3)"],"no":["x(x²−9)","(x−3)(x+3)","x(x−9)"]}
+{"id":"y10-1t455an","unit":17,"s":"B","tag":"Advanced","q":"Factorise x³ + 2x² − 15x completely.","a":"x(x+5)(x−3)","alts":["(x+5)(x−3)x","(x−3)(x+5)x","(x+5)x(x−3)","(x−3)x(x+5)"],"h":"Take out x: x(x² + 2x − 15). Two numbers with product −15 and sum 2 are 5 and −3. So x(x + 5)(x − 3).","ok":["x(x-3)(x+5)"],"no":["x(x−5)(x+3)","x(x²+2x−15)"]}
+{"id":"y10-0td5k77","unit":17,"s":"B","tag":"Advanced","q":"Solve x³ − 6x² + 8x = 0.","a":"x=0, x=2 or x=4","alts":[],"h":"Take out x: x(x² − 6x + 8) = x(x − 2)(x − 4) = 0. So x = 0, 2 or 4. Do not divide by x, because you lose x = 0.","ok":["0, 2, 4","x=4 or x=2 or x=0"],"no":["x=2 or x=4","x=0, x=−2 or x=−4"]}
+{"id":"y10-1otw1n2","unit":17,"s":"B","tag":"Advanced","q":"Use the graph of y = x³ − 4x to solve x³ − 4x > 0.","a":"−2<x<0 or x>2","alts":[],"h":"Find where the graph is above the x-axis. It is above the axis between x = −2 and x = 0, and again to the right of x = 2.","fig":{"t":"grid","need":"R","read":true,"x":[-3,3],"y":[-4,4],"curves":[{"fn":"poly","a":1,"z":[-2,0,2]}]},"ok":["x>2 or -2<x<0","0>x>−2 or x>2"],"no":["x>2","x<−2 or 0<x<2","−2<x<2","−2≤x≤0 or x≥2"]}
+{"id":"y10-0k7o87o","unit":17,"s":"B","tag":"Advanced","q":"What does the graph of y = (x − 3)²(x + 1) do at x = 3?","a":"B","alts":[],"h":"The factor (x − 3) is squared, so y has the same sign on both sides of x = 3. The graph touches the axis and turns back. So the answer is B: It touches the x-axis but does not cross it.","mc":["It crosses the x-axis","It touches the x-axis but does not cross it","It does not meet the x-axis","It crosses the y-axis"],"ok":[],"no":[]}
+{"id":"y10-1aicrwb","unit":17,"s":"B","tag":"Advanced","q":"Find the coefficient of x² in the expansion of (x² + 3x − 2)(2x² − x + 5).","a":"−2","alts":[],"h":"Find the pairs that give x²: x² × 5 = 5x², 3x × (−x) = −3x² and −2 × 2x² = −4x². The total is 5 − 3 − 4 = −2.","ok":[],"no":["2","6","12"]}
+{"id":"y10-17md4ed","unit":17,"s":"B","tag":"Advanced","q":"Expand and simplify (x³ − 2)(x³ + 5).","a":"x⁶+3x³−10","alts":[],"h":"x³ × x³ = x⁶. The middle terms are 5x³ − 2x³ = 3x³. The last term is −2 × 5 = −10.","ok":["x^6+3x^3-10"],"no":["x⁹+3x³−10","x⁶−3x³−10","x⁶−10"]}
+{"id":"y10-16x01fd","unit":17,"s":"C","tag":"Advanced","q":"A rectangular sheet of card is 20 cm by 12 cm. A square of side x cm is cut from each corner, and the sides are folded up to make an open box. Find the volume of the box in expanded form.","a":"4x³−64x²+240x","alts":["V=4x³−64x²+240x"],"h":"The box is (20 − 2x) by (12 − 2x) by x. V = x(20 − 2x)(12 − 2x) = x(240 − 64x + 4x²) = 4x³ − 64x² + 240x.","ok":["4x^3-64x^2+240x","240x−64x²+4x³"],"no":["x³−32x²+240x","4x²−64x+240","4x³+64x²+240x"]}
+{"id":"y10-0kdt1tm","unit":17,"s":"C","tag":"Advanced","q":"The sketch shows the graph of y = a(x + 2)(x − 1)(x − 3). It passes through (0, 3). Find a.","a":"1/2","alts":["0.5","a=1/2"],"h":"Put x = 0 and y = 3: 3 = a × 2 × (−1) × (−3) = 6a. So a = 3 ÷ 6 = 1/2.","fig":{"t":"grid","need":"H","style":"sketch","x":[-3,4],"y":[-4,5],"pts":[{"l":"(0, 3)","at":[0,3]}],"curves":[{"fn":"poly","a":0.5,"z":[-2,1,3]}]},"ok":[],"no":["2","18","−1/2"]}
+{"id":"y10-17rw61s","unit":17,"s":"C","tag":"Advanced","q":"The product of three consecutive whole numbers is 24 times the middle number. The middle number is greater than 0. Find the middle number.","a":"5","alts":[],"h":"Call the middle number n. (n − 1)n(n + 1) = 24n, so n³ − 25n = 0 and n(n − 5)(n + 5) = 0. n is greater than 0, so n = 5.","ok":[],"no":["4","25","−5"]}
+{"id":"y10-10qej30","unit":17,"s":"C","tag":"Advanced","q":"The height of a roller-coaster track is y = 0.1x(x − 4)(x − 9) metres, for 0 ≤ x ≤ 9. For which values of x is the track below ground level (y < 0)?","a":"4<x<9","alts":[],"h":"The zeros are 0, 4 and 9. Test a value in each part: x = 1 gives y > 0, and x = 5 gives y = 0.1 × 5 × 1 × (−4) < 0. So the track is below ground level for 4 < x < 9.","ok":["x>4 and x<9","9>x>4"],"no":["0<x<4","4≤x≤9","x<4 or x>9"]}
+{"id":"y10-1348dtx","unit":17,"s":"C","tag":"Advanced","q":"The graph of a monic cubic polynomial touches the x-axis at x = 2 and crosses it at x = −5. Write its equation in factorised form.","a":"y=(x−2)²(x+5)","alts":["y=(x−2)(x−2)(x+5)"],"h":"The graph touches at x = 2, so (x − 2) is a squared factor. It crosses at x = −5, so (x + 5) is a factor. Monic means that the leading coefficient is 1.","ok":["y=(x+5)(x-2)^2","(x+5)(x−2)²"],"no":["y=(x−2)(x+5)","y=(x+2)²(x−5)","y=(x−2)(x+5)²"]}
+{"id":"y10-0w1wjn7","unit":17,"s":"C","tag":"Advanced","q":"The graph of y = x³ + ax² + b passes through (1, 2) and (2, 18). Find a and b.","a":"a=3, b=−2","alts":["a=3 and b=−2"],"h":"(1, 2) gives 1 + a + b = 2, so a + b = 1. (2, 18) gives 8 + 4a + b = 18, so 4a + b = 10. Subtract: 3a = 9, so a = 3 and b = −2.","ok":["b=-2, a=3"],"no":["a=−2, b=3","a=3, b=2"]}
+{"id":"y10-09gpkt0","unit":17,"s":"C","tag":"Advanced","q":"The volume of a box is (x³ + 3x² − 10x) cm³. The height is x cm and the width is (x − 2) cm. Find an expression for the length.","a":"x+5","alts":["(x+5) cm"],"h":"Divide by x: x² + 3x − 10. This factorises as (x − 2)(x + 5). So the length is (x + 5) cm.","ok":["5+x"],"no":["x−5","x+2","x²+3x−10"]}
+{"id":"y10-09hec5c","unit":17,"s":"D","tag":"Advanced","q":"Solve x³ − 2x² − 5x + 10 = 0. Give exact answers.","a":"x=2 or x=±√5","alts":["x=2, x=√5 or x=−√5"],"h":"Group in pairs: x²(x − 2) − 5(x − 2) = (x − 2)(x² − 5) = 0. So x = 2, or x² = 5 and x = ±√5.","ok":["√5, −√5, 2","x=±√5 or x=2"],"no":["x=2 or x=√5","x=2 or x=±5","x=2"]}
+{"id":"y10-1f5b4id","unit":17,"s":"D","tag":"Advanced","q":"P(x) = x³ + ax² + bx + 8, P(−1) = 0 and P(2) = 0. Find a and b.","a":"a=−5, b=2","alts":["a=−5 and b=2"],"h":"P(−1) = −1 + a − b + 8 = 0, so a − b = −7. P(2) = 8 + 4a + 2b + 8 = 0, so 2a + b = −8. Add: 3a = −15, so a = −5 and b = 2.","ok":["b=2, a=-5"],"no":["a=5, b=−2","a=2, b=−5"]}
+{"id":"y10-0cgamhl","unit":17,"s":"D","tag":"Advanced","q":"Solve (x − 1)²(x + 3) > 0.","a":"−3<x<1 or x>1","alts":["x>−3, x≠1","x>−3 and x≠1","x>−3 except x=1"],"h":"(x − 1)² is positive except at x = 1, where it is 0. So we need x + 3 > 0 and x ≠ 1. The solution is −3 < x < 1 or x > 1.","ok":["x>1 or -3<x<1"],"no":["x>−3","x>1","−3<x<1","x<−3"]}
+{"id":"y10-173dkpe","unit":17,"s":"D","tag":"Advanced","q":"How many different real solutions does x³(x − 2)²(x² + 4) = 0 have?","a":"2","alts":[],"h":"x³ = 0 gives x = 0. (x − 2)² = 0 gives x = 2. x² + 4 = 0 has no real solution. So there are 2 different solutions.","ok":[],"no":["3","4","7","5"]}
+{"id":"y10-18b4qd3","unit":17,"s":"D","tag":"Advanced","q":"The graph of y = x³ is translated 2 units to the left and 3 units down. Write the equation of the new graph in expanded form.","a":"y=x³+6x²+12x+5","alts":[],"h":"The new equation is y = (x + 2)³ − 3. (x + 2)³ = x³ + 6x² + 12x + 8. Subtract 3: y = x³ + 6x² + 12x + 5.","ok":["x^3+6x^2+12x+5"],"no":["y=x³−6x²+12x−11","y=x³+5","y=x³+6x²+12x+11"]}
+{"id":"y10-1yv00pr","unit":17,"s":"D","tag":"Advanced","q":"The sketch shows a cubic graph. It touches the x-axis at (−1, 0), crosses it at (2, 0), and has y-intercept −1. Find y when x = 4.","a":"25","alts":["y=25"],"h":"The equation is y = a(x + 1)²(x − 2). Put x = 0: −1 = a × 1 × (−2), so a = 1/2. When x = 4, y = 1/2 × 25 × 2 = 25.","fig":{"t":"grid","need":"H","style":"sketch","x":[-3,3],"y":[-3,4],"pts":[{"l":"(−1, 0)","at":[-1,0]},{"l":"(2, 0)","at":[2,0]}],"curves":[{"fn":"poly","a":0.5,"z":[-1,-1,2]}]},"ok":[],"no":["50","−25","10"]}
+{"id":"y10-0tnedf7","unit":19,"s":"A","tag":"Advanced","q":"Which quadrant is the angle 250° in: first, second, third or fourth?","a":"third","alts":[],"h":"The third quadrant is from 180° to 270°. 250° is between them.","kind":"word","accept":["3","3rd","third quadrant","Q3","quadrant 3","III"],"ok":[],"no":["second","fourth","2"]}
+{"id":"y10-1smc477","unit":19,"s":"A","tag":"Advanced","q":"Which value is negative?","a":"D","alts":[],"h":"130° is in the second quadrant. Only sine is positive there, so cos 130° is negative. So the answer is D: cos 130°.","mc":["sin 160°","cos 310°","tan 200°","cos 130°"],"ok":[],"no":[]}
+{"id":"y10-02mel2q","unit":19,"s":"A","tag":"Advanced","q":"Find the related acute angle for 325°.","a":"35°","alts":["35"],"h":"325° is in the fourth quadrant. The related angle is 360° − 325° = 35°.","ok":[],"no":["55°","145°","−35°"]}
+{"id":"y10-0d1myam","unit":19,"s":"A","tag":"Advanced","q":"Find the value of sin 270°.","a":"−1","alts":[],"h":"At 270° the point on the unit circle is (0, −1). Sine is the y-coordinate, so sin 270° = −1.","ok":[],"no":["1","0"]}
+{"id":"y10-0v00i2c","unit":19,"s":"A","tag":"Advanced","q":"Find the exact value of tan 225°.","a":"1","alts":[],"h":"225° is in the third quadrant, where tan is positive. The related angle is 225° − 180° = 45°. tan 45° = 1.","ok":[],"no":["−1","√2/2"]}
+{"id":"y10-0twvfjl","unit":19,"s":"A","tag":"Advanced","q":"Find the exact value of sin 210°.","a":"−1/2","alts":["−0.5"],"h":"210° is in the third quadrant, where sine is negative. The related angle is 30°. So sin 210° = −sin 30° = −1/2.","ok":[],"no":["1/2","−√3/2"]}
+{"id":"y10-1k6nfa9","unit":19,"s":"A","tag":"Advanced","q":"Find the exact value of cos 330°.","a":"√3/2","alts":[],"h":"330° is in the fourth quadrant, where cosine is positive. The related angle is 30°. So cos 330° = cos 30° = √3/2.","ok":["sqrt(3)/2"],"no":["−√3/2","1/2"]}
+{"id":"y10-0mb2sm5","unit":19,"s":"A","tag":"Advanced","q":"Write sin 200° as the sine of an acute angle, with the correct sign.","a":"−sin 20°","alts":["−sin 20","−sin(20°)","−sin(20)"],"h":"200° is in the third quadrant, where sine is negative. The related angle is 200° − 180° = 20°. So sin 200° = −sin 20°.","ok":["-sin20°"],"no":["sin 20°","−sin 70°"]}
+{"id":"y10-1xuiabf","unit":19,"s":"A","tag":"Advanced","q":"P is the point on the unit circle at an angle of 120°, as shown. Find the exact coordinates of P.","a":"(−1/2, √3/2)","alts":["(−0.5, √3/2)","−1/2, √3/2"],"h":"P is (cos 120°, sin 120°). The related angle is 60°. In the second quadrant cosine is negative and sine is positive, so P is (−1/2, √3/2).","fig":{"t":"circle","need":"H","centre":"O","axes":1,"pts":{"P":120},"sector":{"from":0,"to":120,"l":"120°"}},"ok":["(-1/2,√3/2)"],"no":["(1/2, √3/2)","(−√3/2, 1/2)","(√3/2, −1/2)"]}
+{"id":"y10-08af011","unit":19,"s":"A","tag":"Advanced","q":"Find the greatest value of y = 5 sin x.","a":"5","alts":["y=5"],"h":"The greatest value of sin x is 1. So the greatest value of 5 sin x is 5 × 1 = 5.","ok":[],"no":["1","90","−5"]}
+{"id":"y10-1gcej1a","unit":19,"s":"B","tag":"Advanced","q":"Find the exact value of tan 300°.","a":"−√3","alts":[],"h":"300° is in the fourth quadrant, where tan is negative. The related angle is 60°. So tan 300° = −tan 60° = −√3.","ok":["-sqrt(3)"],"no":["√3","−√3/3","−1/√3"]}
+{"id":"y10-1yrlmqb","unit":19,"s":"B","tag":"Advanced","q":"Find the exact value of cos(−45°).","a":"√2/2","alts":["1/√2"],"h":"−45° is in the fourth quadrant, where cosine is positive. The related angle is 45°. So cos(−45°) = cos 45° = √2/2.","ok":["sqrt(2)/2"],"no":["−√2/2","−1/√2"]}
+{"id":"y10-1aan4r8","unit":19,"s":"B","tag":"Advanced","q":"Find the exact value of sin 420°.","a":"√3/2","alts":[],"h":"Take away one full turn: 420° − 360° = 60°. So sin 420° = sin 60° = √3/2.","ok":["sqrt(3)/2"],"no":["−√3/2","1/2"]}
+{"id":"y10-0e83hgw","unit":19,"s":"B","tag":"Advanced","q":"Solve cos x = 1/2 for 0° ≤ x ≤ 360°.","a":"x=60° or x=300°","alts":["60,300"],"h":"The related angle is 60°. Cosine is positive in the first and fourth quadrants. So x = 60° or x = 360° − 60° = 300°.","ok":["300°, 60°","x=60 or x=300","x=60,300"],"no":["x=60°","x=60° or x=120°","x=30° or x=330°"]}
+{"id":"y10-09qv9cl","unit":19,"s":"B","tag":"Advanced","q":"Solve tan x = −1 for 0° ≤ x ≤ 360°.","a":"x=135° or x=315°","alts":["135,315"],"h":"The related angle is 45°. Tan is negative in the second and fourth quadrants. So x = 180° − 45° = 135° or x = 360° − 45° = 315°.","ok":["315°, 135°","x=135 or x=315","x=135,315"],"no":["x=45° or x=225°","x=−45°","x=135°"]}
+{"id":"y10-0d96mp5","unit":19,"s":"B","tag":"Advanced","q":"Solve sin x = −√3/2 for 0° ≤ x ≤ 360°.","a":"x=240° or x=300°","alts":["240,300"],"h":"The related angle is 60°. Sine is negative in the third and fourth quadrants. So x = 180° + 60° = 240° or x = 360° − 60° = 300°.","ok":["300°, 240°","x=240 or x=300","x=240,300"],"no":["x=60° or x=120°","x=210° or x=330°","x=240°"]}
+{"id":"y10-1skagk0","unit":19,"s":"B","tag":"Advanced","q":"Use the graph of y = cos x to solve cos x = −0.5 for 0° ≤ x ≤ 360°.","a":"x=120° or x=240°","alts":["120,240"],"h":"Find −0.5 on the y-axis and go across to the curve. The curve is at −0.5 when x = 120° and when x = 240°.","fig":{"t":"trig","need":"R","y":[-1,1,0.5],"curves":[{"fn":"cos"}]},"ok":["240°, 120°","x=120 or x=240","x=120,240"],"no":["x=60° or x=300°","x=120°","x=150° or x=210°"]}
+{"id":"y10-0eylbiz","unit":19,"s":"B","tag":"Advanced","q":"A full turn is 2π radians, so 180° = π radians. Write 150° in radians, in terms of π.","a":"5π/6","alts":["5π/6 radians"],"h":"Multiply by π/180: 150 × π/180 = 150π/180 = 5π/6.","ok":["5pi/6"],"no":["6π/5","150π","5/6"]}
+{"id":"y10-0meng3w","unit":19,"s":"B","tag":"Advanced","q":"π radians = 180°. Write 7π/4 radians in degrees.","a":"315°","alts":["315"],"h":"Replace π with 180°: 7 × 180° ÷ 4 = 315°.","ok":[],"no":["630","45","102.9"]}
+{"id":"y10-0pwhx38","unit":19,"s":"B","tag":"Advanced","q":"Solve cos x = 0.35 for 0° ≤ x ≤ 360°. Give answers to the nearest degree.","a":"x=70° or x=290°","alts":["70,290"],"h":"The calculator gives cos⁻¹ 0.35 ≈ 70°. Cosine is also positive in the fourth quadrant, so the other answer is 360° − 70° = 290°.","ok":["290°, 70°","70 and 290"],"no":["x=70°","x=70° or x=110°","x=69.5° or x=290.5°"]}
+{"id":"y10-01jfad7","unit":19,"s":"C","tag":"Advanced","q":"A Ferris wheel turns through x degrees from its lowest point. The height of a seat is h = 12 − 10 cos x metres. Find the height of the seat when x = 120.","a":"17","alts":["17 m","h=17"],"h":"cos 120° = −1/2. So h = 12 − 10 × (−1/2) = 12 + 5 = 17 m.","ok":[],"no":["7","20.66","1"]}
+{"id":"y10-0vcpld5","unit":19,"s":"C","tag":"Advanced","q":"The depth of water in a harbour is d = 5 + 2 sin(30t)° metres, where t is the number of hours after midnight. Find the first time t when the depth is 4 metres.","a":"7","alts":["t=7","7 hours"],"h":"5 + 2 sin(30t)° = 4, so sin(30t)° = −1/2. The first angle after 0° with this sine is 210°. 30t = 210, so t = 7.","ok":[],"no":["1","11","−1","210"]}
+{"id":"y10-1iyn8xj","unit":19,"s":"C","tag":"Advanced","q":"A seat on a wheel turns through x degrees from its lowest point. Its height is h = 12 − 10 cos x metres. Find the two values of x, from 0° to 360°, when the height is 7 metres.","a":"x=60° or x=300°","alts":["60,300"],"h":"12 − 10 cos x = 7, so 10 cos x = 5 and cos x = 1/2. The related angle is 60°. So x = 60° or x = 300°.","ok":["300°, 60°","x=60 or x=300","x=60,300"],"no":["x=60°","x=120° or x=240°"]}
+{"id":"y10-1jovdv6","unit":19,"s":"C","tag":"Advanced","q":"The graph shows y = a sin x + c. Find a and c. (a is greater than 0.)","a":"a=3, c=1","alts":["a=3 and c=1"],"h":"The greatest value is 4 and the least value is −2. The middle is (4 + (−2)) ÷ 2 = 1, so c = 1. The graph goes 3 above and 3 below the middle, so a = 3.","fig":{"t":"trig","need":"R","y":[-3,5,1],"curves":[{"fn":"sin","a":3,"c":1}]},"ok":["c=1, a=3"],"no":["a=4, c=−2","a=1, c=3","a=6, c=1"]}
+{"id":"y10-13t0bi0","unit":19,"s":"C","tag":"Advanced","q":"sin 35° = 0.574, correct to 3 decimal places. Use this value to find sin 325°, correct to 3 decimal places.","a":"−0.574","alts":[],"h":"325° is in the fourth quadrant, where sine is negative. The related angle is 360° − 325° = 35°. So sin 325° = −sin 35° = −0.574.","ok":[],"no":["0.574","0.426","−0.819"]}
+{"id":"y10-0yxbz2w","unit":19,"s":"C","tag":"Advanced","q":"A full circle has an angle of 2π radians at the centre. A sector has radius 6 cm and an angle of π/3 radians. Find the length of its arc, in terms of π.","a":"2π","alts":["2π cm"],"h":"The sector is π/3 ÷ 2π = 1/6 of the circle. The circumference is 2 × π × 6 = 12π cm. The arc is 12π ÷ 6 = 2π cm.","ok":["2pi"],"no":["6π","12π","2","π/3"]}
+{"id":"y10-01ushyk","unit":19,"s":"C","tag":"Advanced","q":"P is a point on the unit circle in the second quadrant. The y-coordinate of P is 0.6. Find the x-coordinate of P.","a":"−0.8","alts":["−4/5","x=−0.8"],"h":"x² + 0.6² = 1, so x² = 0.64 and x = 0.8 or −0.8. In the second quadrant x is negative, so x = −0.8.","ok":[],"no":["0.8","0.4","−0.4","0.64"]}
+{"id":"y10-1n9xpgh","unit":19,"s":"D","tag":"Advanced","q":"Solve 4 cos² x = 3 for 0° ≤ x ≤ 360°.","a":"x=30°, x=150°, x=210° or x=330°","alts":["30,150,210,330"],"h":"cos² x = 3/4, so cos x = √3/2 or cos x = −√3/2. The related angle is 30°, and there is an answer in every quadrant: 30°, 150°, 210° and 330°.","ok":["330°, 210°, 150°, 30°","x=30 or x=150 or x=210 or x=330","x=30,150,210,330"],"no":["x=30° or x=330°","x=60°, x=120°, x=240° or x=300°","x=30°"]}
+{"id":"y10-0rnyoem","unit":19,"s":"D","tag":"Advanced","q":"Solve 2 sin² x − sin x − 1 = 0 for 0° ≤ x ≤ 360°.","a":"x=90°, x=210° or x=330°","alts":["90,210,330"],"h":"Factorise: (2 sin x + 1)(sin x − 1) = 0. sin x = −1/2 gives x = 210° or 330°. sin x = 1 gives x = 90°.","ok":["330°, 210°, 90°","x=90 or x=210 or x=330","x=90,210,330"],"no":["x=210° or x=330°","x=90°","x=30°, x=150° or x=270°"]}
+{"id":"y10-0dgo4sf","unit":19,"s":"D","tag":"Advanced","q":"Solve sin x = √3 cos x for 0° ≤ x ≤ 360°.","a":"x=60° or x=240°","alts":["60,240"],"h":"Divide both sides by cos x: tan x = √3. The related angle is 60°, and tan is positive in the first and third quadrants. So x = 60° or x = 240°.","ok":["240°, 60°","x=60 or x=240","x=60,240"],"no":["x=60°","x=30° or x=210°","x=60° or x=120°"]}
+{"id":"y10-0sdiium","unit":19,"s":"D","tag":"Advanced","q":"sin θ = 5/13 and θ is between 90° and 180°. Find the exact value of tan θ.","a":"−5/12","alts":["tan θ=−5/12"],"h":"cos² θ = 1 − 25/169 = 144/169. In the second quadrant cosine is negative, so cos θ = −12/13. tan θ = sin θ ÷ cos θ = −5/12.","ok":[],"no":["5/12","−12/5","12/13"]}
+{"id":"y10-1ii81m1","unit":19,"s":"D","tag":"Advanced","q":"How many solutions does sin 2x = 1/2 have for 0° ≤ x ≤ 360°?","a":"4","alts":[],"h":"When x goes from 0° to 360°, 2x goes from 0° to 720°, which is two full turns. sin 2x = 1/2 has 2 solutions in each turn, so there are 4: x = 15°, 75°, 195° and 255°.","ok":[],"no":["2","1","8"]}
+{"id":"y10-12iohab","unit":19,"s":"D","tag":"Advanced","q":"Solve 2 cos x + 1 = 0 for 0 ≤ x ≤ 2π. Give answers in radians, in terms of π.","a":"x=2π/3 or x=4π/3","alts":[],"h":"cos x = −1/2. The related angle is 60° = π/3. Cosine is negative in the second and third quadrants. So x = π − π/3 = 2π/3 or x = π + π/3 = 4π/3.","ok":["4π/3, 2π/3","x=2pi/3 or x=4pi/3"],"no":["x=120° or x=240°","x=2π/3","x=π/3 or x=5π/3"]}
+{"id":"y10-1ev2tdm","unit":20,"s":"A","tag":"Advanced","q":"f(x) = 3x² − 4. Find f(−2).","a":"8","alts":["f(−2)=8"],"h":"Replace x with −2: 3 × (−2)² − 4 = 3 × 4 − 4 = 8.","ok":[],"no":["−16","32","−10"]}
+{"id":"y10-1i58bvv","unit":20,"s":"A","tag":"Advanced","q":"f(x) = 5 − 2x. Find x if f(x) = −7.","a":"6","alts":["x=6"],"h":"5 − 2x = −7, so −2x = −12 and x = 6.","ok":[],"no":["19","1","−6"]}
+{"id":"y10-09yd3mz","unit":20,"s":"A","tag":"Advanced","q":"Find the domain of y = √(x − 6).","a":"x≥6","alts":[],"h":"You cannot take the square root of a negative number. So x − 6 ≥ 0, which gives x ≥ 6.","ok":["x>=6","6≤x"],"no":["x>6","x≥−6","x≤6","y≥6"]}
+{"id":"y10-0znsml4","unit":20,"s":"A","tag":"Advanced","q":"For which value of x is y = 4/(x + 5) not defined?","a":"−5","alts":["x=−5"],"h":"The denominator cannot be 0. x + 5 = 0 when x = −5.","ok":[],"no":["5","0","4"]}
+{"id":"y10-1dednzf","unit":20,"s":"A","tag":"Advanced","q":"Find the range of y = x² + 3.","a":"y≥3","alts":["f(x)≥3"],"h":"x² is never negative. Its least value is 0, so the least value of y is 3. The range is y ≥ 3.","ok":["y>=3","3≤y"],"no":["y>3","x≥3","y≤3"]}
+{"id":"y10-04faa3o","unit":20,"s":"A","tag":"Advanced","q":"Find the domain of y = log₅(x − 2).","a":"x>2","alts":[],"h":"You can only take the logarithm of a positive number. So x − 2 > 0, which gives x > 2.","ok":["2<x"],"no":["x≥2","x>0","x>−2"]}
+{"id":"y10-0f7x67x","unit":20,"s":"A","tag":"Advanced","q":"Which equation is not a function?","a":"C","alts":[],"h":"The graph of x² + y² = 16 is a circle. A vertical line can cut it twice, so one x-value can have two y-values. So the answer is C: x² + y² = 16.","mc":["y = x³ − 1","y = 1/x","x² + y² = 16","y = √x"],"ok":[],"no":[]}
+{"id":"y10-1vneyqh","unit":20,"s":"A","tag":"Advanced","q":"g(x) = 2<sup>x</sup>. Find g(−3).","a":"1/8","alts":["0.125","g(−3)=1/8"],"h":"2<sup>−3</sup> = 1/2³ = 1/8.","ok":[],"no":["−8","−6","8"]}
+{"id":"y10-0mglt1a","unit":20,"s":"A","tag":"Advanced","q":"The point (3, 5) is on the graph of y = f(x). Which point must be on the graph of y = f(x) + 2?","a":"(3, 7)","alts":["3, 7"],"h":"Adding 2 moves every point up 2 units. (3, 5) moves to (3, 7).","ok":["(3,7)"],"no":["(5, 5)","(1, 5)","(3, 3)"]}
+{"id":"y10-1fn3sci","unit":20,"s":"A","tag":"Advanced","q":"The graph of y = g(x) passes through (−2, 6). Find the matching point on the graph of y = −g(x).","a":"(−2, −6)","alts":["−2, −6"],"h":"y = −g(x) is a reflection in the x-axis. The y-value changes sign, so (−2, 6) goes to (−2, −6).","ok":["(-2,-6)"],"no":["(2, 6)","(2, −6)","(6, −2)"]}
+{"id":"y10-0cvt722","unit":20,"s":"B","tag":"Advanced","q":"f(x) = x² − 4x. Find f(a + 1) in expanded form.","a":"a²−2a−3","alts":[],"h":"Replace x with a + 1: (a + 1)² − 4(a + 1) = a² + 2a + 1 − 4a − 4 = a² − 2a − 3.","ok":["a^2-2a-3"],"no":["a²−4a+1","a²−2a+5","a²−3"]}
+{"id":"y10-0zy691b","unit":20,"s":"B","tag":"Advanced","q":"k(x) = x² − 6x. Find the values of x for which k(x) = 16.","a":"x=8 or x=−2","alts":[],"h":"x² − 6x − 16 = 0, so (x − 8)(x + 2) = 0. So x = 8 or x = −2.","ok":["-2, 8"],"no":["x=8","x=−8 or x=2","160"]}
+{"id":"y10-1dusl14","unit":20,"s":"B","tag":"Advanced","q":"Find the domain of y = √(25 − x²).","a":"−5≤x≤5","alts":[],"h":"25 − x² ≥ 0, so x² ≤ 25. This is true from −5 to 5. The graph is the top half of a circle with radius 5.","ok":["-5<=x<=5","x≥−5 and x≤5"],"no":["x≤5","−5<x<5","0≤x≤5","x≥5"]}
+{"id":"y10-0yc0s0p","unit":20,"s":"B","tag":"Advanced","q":"Find the range of y = √(36 − x²).","a":"0≤y≤6","alts":["0≤f(x)≤6"],"h":"The graph is the top half of a circle with centre (0, 0) and radius 6. The lowest y-value is 0 and the highest is 6.","ok":["0<=y<=6","y≥0 and y≤6"],"no":["−6≤y≤6","y≤6","0≤x≤6","0≤y≤36"]}
+{"id":"y10-0g4qyio","unit":20,"s":"B","tag":"Advanced","q":"Find the range of y = 5 − 2(x − 1)².","a":"y≤5","alts":["f(x)≤5"],"h":"(x − 1)² is never negative, so we always take away 0 or more from 5. The greatest value is 5, so y ≤ 5.","ok":["y<=5","5≥y"],"no":["y≥5","y<5","y≤1","y≤3"]}
+{"id":"y10-1lp2vj9","unit":20,"s":"B","tag":"Advanced","q":"Find the range of y = 3<sup>x</sup> − 4.","a":"y>−4","alts":["f(x)>−4"],"h":"3<sup>x</sup> is always greater than 0, but it is never equal to 0. Take away 4: y > −4.","ok":["y>-4","−4<y"],"no":["y≥−4","y>0","x>−4","y>−1"]}
+{"id":"y10-1ix6h56","unit":20,"s":"B","tag":"Advanced","q":"The lowest point of the graph of y = f(x) is (4, −1). Find the lowest point of the graph of y = f(x + 3).","a":"(1, −1)","alts":["1, −1"],"h":"y = f(x + 3) is y = f(x) moved 3 units to the left. (4, −1) moves to (1, −1). Check: f(1 + 3) = f(4) = −1.","ok":["(1,-1)"],"no":["(7, −1)","(4, 2)","(4, −4)"]}
+{"id":"y10-00qhg5w","unit":20,"s":"B","tag":"Advanced","q":"The graph of y = √x is reflected in the y-axis. Write the equation of the new graph.","a":"y=√(−x)","alts":["y=√−x"],"h":"To reflect in the y-axis, replace x with −x. The new equation is y = √(−x). Its domain is x ≤ 0.","ok":["√(-x)"],"no":["y=−√x","y=√x"]}
+{"id":"y10-1sk9yvv","unit":20,"s":"B","tag":"Advanced","q":"Move the graph of y = 2<sup>x</sup> up 5 units, then reflect it in the x-axis. What is the new equation?","a":"y=−2<sup>x</sup>−5","alts":["y=−(2<sup>x</sup>+5)","y=−2^x−5","y=−(2^x+5)","y=−5−2^x"],"h":"Moving up 5 units gives y = 2<sup>x</sup> + 5. A reflection in the x-axis changes the sign of every y-value: y = −(2<sup>x</sup> + 5) = −2<sup>x</sup> − 5.","ok":["y = -2^x - 5"],"no":["y=5−2^x","y=−2^x+5","y=2^x−5"]}
+{"id":"y10-1ig94p4","unit":20,"s":"B","tag":"Advanced","q":"Use the graph of y = f(x) to find the range of f(x). The graph continues upwards on both sides.","a":"y≥−3","alts":["f(x)≥−3"],"h":"The lowest point of the graph has y = −3. The graph goes up from there on both sides, so the range is y ≥ −3.","fig":{"t":"grid","need":"R","read":true,"x":[-3,4],"y":[-4,5],"curves":[{"eq":"y=x^2-2x-2"}]},"ok":["y>=-3"],"no":["y>−3","x≥−3","y≥1","y≤−3"]}
+{"id":"y10-0nxavvb","unit":20,"s":"C","tag":"Advanced","q":"The cost of a taxi trip of d km is C(d) = 4 + 2.5d dollars. Find d if C(d) = 29.","a":"10","alts":["10 km","d=10"],"h":"4 + 2.5d = 29, so 2.5d = 25 and d = 10.","ok":[],"no":["76.5","13.2","11.6"]}
+{"id":"y10-1le1iqp","unit":20,"s":"C","tag":"Advanced","q":"A ball is thrown upwards from the ground. Its height after t seconds is h(t) = 20t − 5t² metres. Find the domain of h(t), from when the ball is thrown until it lands.","a":"0≤t≤4","alts":[],"h":"h(t) = 5t(4 − t). The height is 0 when t = 0 and when t = 4. So the domain is 0 ≤ t ≤ 4.","ok":["0<=t<=4","t≥0 and t≤4"],"no":["0≤t≤20","t≥0","t≤4","0≤t≤2"]}
+{"id":"y10-1cl9iie","unit":20,"s":"C","tag":"Advanced","q":"A rectangle has a perimeter of 40 cm and a width of x cm. Its area is A = x(20 − x) cm². Find the range of A.","a":"0<A≤100","alts":[],"h":"The area is greatest when x = 10: A = 10 × 10 = 100. The width must be between 0 and 20, so the area is always more than 0. The range is 0 < A ≤ 100.","ok":["0<A<=100","A>0 and A≤100"],"no":["A≤100","0≤A≤100","0<A<20","0<x≤100"]}
+{"id":"y10-0gwjvcw","unit":20,"s":"C","tag":"Advanced","q":"The function F(c) = 1.8c + 32 changes a temperature of c °C to °F. At which temperature is F(c) = c?","a":"−40","alts":["−40°","c=−40","−40 °C"],"h":"1.8c + 32 = c, so 0.8c = −32 and c = −40.","ok":[],"no":["40","−32","11.4"]}
+{"id":"y10-0w71tdf","unit":20,"s":"C","tag":"Advanced","q":"g(x) = ax + b, g(1) = 5 and g(4) = 14. Find a and b.","a":"a=3, b=2","alts":["a=3 and b=2"],"h":"a + b = 5 and 4a + b = 14. Subtract: 3a = 9, so a = 3 and b = 2.","ok":["b=2, a=3"],"no":["a=2, b=3","a=3, b=5"]}
+{"id":"y10-1e04vwp","unit":20,"s":"C","tag":"Advanced","q":"The mass of a substance after t days is m(t) = 80 × 0.5<sup>t</sup> grams. Find t if m(t) = 5.","a":"4","alts":["t=4","4 days"],"h":"0.5<sup>t</sup> = 5 ÷ 80 = 1/16. (1/2)⁴ = 1/16, so t = 4.","ok":[],"no":["16","8","5"]}
+{"id":"y10-186jq2h","unit":20,"s":"C","tag":"Advanced","q":"f(x) = x². Simplify f(x + 3) − f(x − 3).","a":"12x","alts":[],"h":"(x + 3)² − (x − 3)² = (x² + 6x + 9) − (x² − 6x + 9) = 12x.","ok":[],"no":["18","36","6x","0"]}
+{"id":"y10-08g7bhs","unit":20,"s":"D","tag":"Advanced","q":"Find the domain of y = √(x² − 9).","a":"x≤−3 or x≥3","alts":[],"h":"x² − 9 ≥ 0, so (x − 3)(x + 3) ≥ 0. This is true when x ≤ −3 or x ≥ 3.","ok":["x>=3 or x<=-3","x≤−3, x≥3"],"no":["x≥3","−3≤x≤3","x<−3 or x>3"]}
+{"id":"y10-1304rgd","unit":20,"s":"D","tag":"Advanced","q":"Find the domain of y = √(6 − x) + √(x + 1).","a":"−1≤x≤6","alts":[],"h":"Both square roots must be defined. 6 − x ≥ 0 gives x ≤ 6. x + 1 ≥ 0 gives x ≥ −1. Both are true when −1 ≤ x ≤ 6.","ok":["-1<=x<=6","x≤6 and x≥−1"],"no":["x≤6","x≥−1","−6≤x≤1","x≤−1 or x≥6"]}
+{"id":"y10-10bn30x","unit":20,"s":"D","tag":"Advanced","q":"Find the range of y = 1/(x² + 2).","a":"0<y≤1/2","alts":["0<y≤0.5","0<f(x)≤1/2"],"h":"x² + 2 is at least 2, so y is at most 1/2. When x is very large, y is close to 0, but it is always positive. The range is 0 < y ≤ 1/2.","ok":["0<y<=1/2","y>0 and y≤1/2"],"no":["y≤1/2","0≤y≤1/2","y>0","0<y≤2"]}
+{"id":"y10-1h1hv8u","unit":20,"s":"D","tag":"Advanced","q":"f(x + 1) = x² + 3x for every value of x. Find f(5).","a":"28","alts":["f(5)=28"],"h":"x + 1 = 5 when x = 4. So f(5) = 4² + 3 × 4 = 16 + 12 = 28.","ok":[],"no":["40","54","18"]}
+{"id":"y10-147pvsj","unit":20,"s":"D","tag":"Advanced","q":"f(x) = x² − 2x. Write the equation of the graph y = f(x − 1) + 3 in expanded form.","a":"y=x²−4x+6","alts":[],"h":"Replace x with x − 1: (x − 1)² − 2(x − 1) + 3 = x² − 2x + 1 − 2x + 2 + 3 = x² − 4x + 6.","ok":["x^2-4x+6"],"no":["y=x²−2x+2","y=x²−4x+2","y=x²+2"]}
+{"id":"y10-1g3cb08","unit":20,"s":"D","tag":"Advanced","q":"f(x) = x² − 4x + 1 has the domain 0 ≤ x ≤ 5. Find the range of f(x).","a":"−3≤y≤6","alts":["−3≤f(x)≤6"],"h":"The vertex is at x = 2, and f(2) = −3 is the least value. At the ends, f(0) = 1 and f(5) = 6, so the greatest value is 6. The range is −3 ≤ y ≤ 6.","ok":["-3<=y<=6","y≥−3 and y≤6"],"no":["1≤y≤6","y≥−3","−3≤x≤6","0≤y≤5"]}
 '''
 
 CARDS_JSONL = r'''
@@ -549,6 +648,18 @@ CARDS_JSONL = r'''
 {"unit":18,"icon":"📦","title":"Box plots and outliers","summary":"A box plot shows the minimum, Q1, the median, Q3 and the maximum.","detail":"<p>Each of the 4 parts holds about 25% of the data. A value is an outlier if it is more than 1.5 × IQR below Q1 or above Q3. An outlier is drawn as a dot. A long tail on the right means positively skewed. A long tail on the left means negatively skewed.</p><div class=\"worked\">Q1 = 12, Q3 = 22:\nIQR = 10\n1.5 × 10 = 15\nupper limit = 22 + 15 = 37\nlower limit = 12 − 15 = −3</div><div class=\"tip\">Measuring 1.5 × IQR from the median. Measure it from Q1 and Q3, the ends of the box.</div>"}
 {"unit":18,"icon":"🎯","title":"Standard deviation","summary":"The standard deviation (σ) shows how far the values are from the mean.","detail":"<p>A small σ means that the values are close to the mean. On your calculator, use σ (divide by n), not s (divide by n − 1). To compare two results, find how many standard deviations each one is from its mean: (value − mean) ÷ σ.</p><div class=\"worked\">1, 3, 8:\nmean = 4\nsquares: 9, 1, 16\nσ = √(26 ÷ 3)\nσ = 2.9 (1 decimal place)</div><div class=\"tip\">Reading s instead of σ on the calculator. The answer is then too big.</div>"}
 {"unit":18,"icon":"📈","title":"Scatter plots and lines of best fit","summary":"A scatter plot shows if two quantities are related. A line of best fit shows the trend.","detail":"<p>If the points go up from left to right, the relationship is positive. If they go down, it is negative. It is strong if the points are close to a line. Use two points on the line to find its equation, then use the equation to predict. Interpolation is a prediction inside the range of the data. Extrapolation is outside the range, so it is less reliable.</p><div class=\"worked\">y = 4x + 7, data from x = 2 to x = 10:\nx = 6: y = 31 (interpolation)\nx = 15: y = 67 (extrapolation)</div><div class=\"tip\">Using two data points that are not on the line. Choose two points on the line itself.</div>"}
+{"unit":17,"icon":"🔤","title":"The language of polynomials","summary":"A polynomial is a sum of terms. Every power of x is a whole number.","detail":"<p>The degree is the highest power of x. The leading term is the term with the highest power, and its number is the leading coefficient. A monic polynomial has leading coefficient 1. The constant term has no x. P(a) means: replace x with a.</p><div class=\"worked\">P(x) = 6x⁴ − x³ + 8:\ndegree: 4\nleading coefficient: 6\nconstant term: 8\nP(1) = 6 − 1 + 8 = 13</div><div class=\"tip\">Using the first term as the leading term. Look for the highest power, because the terms can be in any order.</div>"}
+{"unit":17,"icon":"➕","title":"Add, subtract and multiply","summary":"Collect like terms. To multiply, multiply every term by every term.","detail":"<p>To subtract, change every sign in the second polynomial, then collect like terms. When you multiply two polynomials, the degrees add.</p><div class=\"worked\">(x − 3)(x² + 2x + 5):\nx(x² + 2x + 5) = x³ + 2x² + 5x\n−3(x² + 2x + 5) = −3x² − 6x − 15\nanswer: x³ − x² − x − 15</div><div class=\"tip\">Changing only the first sign when you subtract. Every sign in the second polynomial changes.</div>"}
+{"unit":17,"icon":"🧩","title":"Solving with factors","summary":"If a product is 0, then one of its factors is 0.","detail":"<p>Take out the common factor first. Then factorise the part that is left. Make each factor equal to 0. A cubic equation can have 1, 2 or 3 different real solutions.</p><div class=\"worked\">x³ − x² − 12x = 0:\nx(x² − x − 12) = 0\nx(x − 4)(x + 3) = 0\nx = 0, x = 4 or x = −3</div><div class=\"tip\">Dividing both sides by x. You then lose the solution x = 0.</div>"}
+{"unit":17,"icon":"📈","title":"Sketching polynomials","summary":"Use the zeros, the y-intercept and the sign of y between the zeros.","detail":"<p>At a zero from a single factor, the graph crosses the x-axis. At a zero from a squared factor, the graph touches the x-axis and turns back. If the leading coefficient of a cubic is positive, the graph goes up on the right side.</p><div class=\"worked\">y = (x + 4)(x − 1)²:\ncrosses at x = −4\ntouches at x = 1\ny-intercept: 4 × 1 = 4</div><div class=\"tip\">Using the wrong sign for a zero. The factor (x + 4) gives x = −4.</div>"}
+{"unit":19,"icon":"🧭","title":"The four quadrants","summary":"cos is the x-coordinate and sin is the y-coordinate of a point on the unit circle.","detail":"<p>Angles start from the positive x-axis and turn anticlockwise. In the first quadrant all are positive. In the second only sin is positive, in the third only tan, and in the fourth only cos. The related angle is the acute angle to the x-axis.</p><div class=\"worked\">tan 150°:\nsecond quadrant, so tan is negative\nrelated angle: 180° − 150° = 30°\ntan 150° = −tan 30° = −√3/3</div><div class=\"tip\">Measuring the related angle from the y-axis. Always measure it to the x-axis.</div>"}
+{"unit":19,"icon":"🔍","title":"Solving trigonometric equations","summary":"Most equations have two solutions from 0° to 360°.","detail":"<p>1. Find the related angle r. 2. Use the sign to choose two quadrants. 3. Write the angles: r, 180° − r, 180° + r or 360° − r. If sin x or cos x is squared, take both the positive and the negative square root.</p><div class=\"worked\">2 sin x = −√2:\nsin x = −√2/2\nrelated angle: 45°\nsine is negative in the third and fourth quadrants\nx = 225° or x = 315°</div><div class=\"tip\">Giving only the calculator's answer. There is usually a second solution in another quadrant.</div>"}
+{"unit":19,"icon":"🌊","title":"Graphs of sin, cos and tan","summary":"The graphs of sin x and cos x are waves between −1 and 1. They repeat every 360°.","detail":"<p>In y = a sin x + c, a is the amplitude (the height above the middle line) and y = c is the middle line. The period is the length of one full wave. The period of y = sin nx is 360° ÷ n. The graph of y = tan x repeats every 180°.</p><div class=\"worked\">y = 2 sin 3x + 5:\namplitude: 2\ngreatest value: 5 + 2 = 7\nleast value: 5 − 2 = 3\nperiod: 360° ÷ 3 = 120°</div><div class=\"tip\">Using the greatest value as the amplitude. Measure from the middle line, not from the x-axis.</div>"}
+{"unit":19,"icon":"🥧","title":"Degrees and radians","summary":"π radians = 180°. A full turn is 2π radians.","detail":"<p>To change degrees to radians, multiply by π/180. To change radians to degrees, replace π with 180°. If a question gives the domain in terms of π, give the answers in radians.</p><div class=\"worked\">40° in radians:\n40 × π/180 = 2π/9\n5π/9 radians in degrees:\n5 × 180° ÷ 9 = 100°</div><div class=\"tip\">Leaving the calculator in the wrong mode. Check if it shows D (degrees) or R (radians).</div>"}
+{"unit":20,"icon":"⚙️","title":"Function notation","summary":"f(x) is the output of the function f for the input x.","detail":"<p>A relation is a function if each x-value has only one y-value. The vertical line test: a vertical line never cuts the graph of a function more than once. To find f(a), replace every x with a, in brackets.</p><div class=\"worked\">f(x) = x² + 5x, f(−4):\n(−4)² + 5 × (−4)\n= 16 − 20\n= −4</div><div class=\"tip\">Leaving out the brackets for a negative number. (−4)² is 16, not −16.</div>"}
+{"unit":20,"icon":"↔️","title":"Domain","summary":"The domain is the set of x-values that you can use.","detail":"<p>There are three common limits. A denominator cannot be 0. The number under a square root must be 0 or more. The number in a logarithm must be more than 0.</p><div class=\"worked\">y = √(2x + 10):\n2x + 10 ≥ 0\n2x ≥ −10\nx ≥ −5</div><div class=\"tip\">Writing x > −5 for a square root. √0 = 0, so the end point is included.</div>"}
+{"unit":20,"icon":"↕️","title":"Range","summary":"The range is the set of y-values that you can get.","detail":"<p>Find the least and greatest values of y. For a parabola, use the vertex. If the domain is limited, also check the y-values at both ends.</p><div class=\"worked\">y = (x − 3)² − 8:\n(x − 3)² ≥ 0\nleast value of y: −8\nrange: y ≥ −8</div><div class=\"tip\">Using only the two end points of the domain. The vertex can be lower or higher than both.</div>"}
+{"unit":20,"icon":"🪞","title":"Moving and reflecting graphs","summary":"Changes outside f move the graph up or down. Changes inside f move it left or right.","detail":"<p>y = f(x) + k moves the graph up k units. y = f(x − h) moves it right h units. y = −f(x) is a reflection in the x-axis. y = f(−x) is a reflection in the y-axis.</p><div class=\"worked\">y = x³, 4 units right and 1 unit down:\nreplace x with x − 4: y = (x − 4)³\nsubtract 1: y = (x − 4)³ − 1</div><div class=\"tip\">Moving f(x + 3) to the right. It moves to the left, because x must be 3 smaller to give the same value.</div>"}
 '''
 
 
@@ -1471,6 +1582,8 @@ def word_forms(w):
 def same_value(kind, val, s):
     """Parse the answer text `s` back and compare it with the computed value."""
     try:
+        if kind in K7 or kind.startswith('r2:'):
+            return same_value7(kind, val, s)
         if kind == 'num':
             return num_back(s) == R(val)
         if kind == 'sci':   # scientific notation: mantissa from 1 up to 10, any of 3.08 x 10^-4 typed forms
@@ -1689,6 +1802,7 @@ def card_checks():
     chk('card pr6 outliers: Q1 = 12 and Q3 = 22 give IQR = 10, 1.5 x 10 = 15, an upper limit of 37 and a lower limit of -3', (lambda i_: (i_, R(3, 2) * i_, 22 + R(3, 2) * i_, 12 - R(3, 2) * i_))(R(22 - 12)) == (10, 15, 37, -3))
     chk('card pr6 standard deviation: 1, 3, 8 has mean 4, squares 9, 1, 16 and sigma = sqrt(26/3) = 2.9 to 1 decimal place', R(1 + 3 + 8, 3) == 4 and [(z - 4) ** 2 for z in (1, 3, 8)] == [9, 1, 16] and st_sigma([1, 3, 8]) == sqrt(R(26, 3)) and rnd(st_sigma([1, 3, 8]), 1) == R('2.9'))
     chk('card pr6 line of best fit: y = 4x + 7 gives y = 31 at x = 6 (inside 2 to 10) and y = 67 at x = 15 (outside 2 to 10)', 4 * 6 + 7 == 31 and 2 <= 6 <= 10 and 4 * 15 + 7 == 67 and not 2 <= 15 <= 10)
+    out += pr7a_card_checks()
     return out
 
 
@@ -1812,6 +1926,401 @@ def pr6_figure_checks(rows, pairs):
     return out
 
 # ============================================================================ build
+# ============================================================================ PR 7a (y10-functions): units 17, 19 and 20
+# 99 questions and 12 cards. Every answer below is computed from the numbers in the question (or in its figure); the stored answer is never copied.
+from sympy import Complement, Reals as _Reals
+from sympy.calculus.util import function_range
+PR7A_UNITS = (17, 19, 20)   # PR 7a (y10-functions): 99 questions (33 + 33 + 33), 12 cards; 4 multiple-choice questions (7 C, 18 B in unit 17, 35 D in unit 19, 73 C in unit 20), 7 figures, one word question (34)
+_R7 = None
+def _row7(prefix):
+    global _R7
+    if _R7 is None: _R7 = [json.loads(l) for l in BANK_JSONL.strip().split('\n')]
+    r_ = [e for e in _R7 if e['unit'] in PR7A_UNITS and e['q'].startswith(prefix)]
+    assert len(r_) == 1, prefix
+    return r_[0]
+
+def _poly_fig(prefix):   # the polynomial a(x - z1)(x - z2)... drawn in the figure of a question
+    f_ = _row7(prefix)['fig']['curves'][0]
+    out_ = R(str(f_['a']))
+    for z_ in f_['z']: out_ = out_ * (x - z_)
+    return expand(out_)
+
+def _ineq_set(e_, rel):   # the solution set of e_ rel 0 as a set of numbers
+    return solve_univariate_inequality(rel(e_, 0), x, relational=False)
+
+def deg_sols(e_):   # every whole degree from 0 to 360 where the expression e_(x) (x in radians) is 0, found numerically and confirmed exactly
+    out_ = set()
+    for d_ in range(0, 361):
+        v_ = e_.subs(x, d_ * pi / 180)
+        try: f_ = complex(v_.evalf())
+        except Exception: continue
+        if abs(f_) < 1e-9:
+            assert simplify(v_) == 0, d_
+            out_.add(R(d_))
+    return out_
+
+def _c7a_mc7():
+    ops_ = _row7('Which expression is a polynomial?')['mc']
+    def poly_ok(o_): return expr7(o_).is_polynomial(x)
+    ok_ = [o_ for o_ in ops_ if poly_ok(o_)]; assert len(ok_) == 1
+    return ok_[0]
+
+def _c7a_mc18():
+    ops_ = _row7('What does the graph of y = (x \u2212 3)\u00b2(x + 1) do at x = 3?')['mc']
+    f_ = (x - 3) ** 2 * (x + 1); e_ = R(1, 1000)
+    touch_ = f_.subs(x, 3) == 0 and (f_.subs(x, 3 - e_) > 0) == (f_.subs(x, 3 + e_) > 0)   # y has the same sign on both sides of x = 3
+    cross_ = f_.subs(x, 3) == 0 and not touch_
+    want_ = 'touches' if touch_ else 'crosses'
+    ok_ = [o_ for o_ in ops_ if want_ in o_ and 'x-axis' in o_ and ('not' in o_) == touch_]; assert len(ok_) == 1
+    return ok_[0]
+
+def _c7a_mc35():
+    ops_ = _row7('Which value is negative?')['mc']; neg_ = []
+    for o_ in ops_:
+        m_ = re.fullmatch(r'(sin|cos|tan) (\d+)\u00b0', o_); fn_ = {'sin': sin, 'cos': cos, 'tan': tan}[m_.group(1)]
+        if fn_(int(m_.group(2)) * pi / 180).evalf() < 0: neg_.append(o_)
+    assert len(neg_) == 1
+    return neg_[0]
+
+def _c7a_mc73():
+    ops_ = _row7('Which equation is not a function?')['mc']; bad_ = []
+    for o_ in ops_:
+        l_, r_ = [expr7(z_) for z_ in re.split(r'\s=\s', o_)]
+        ys_ = [v_ for v_ in solve(Eq(l_, r_).subs(x, 2), y) if v_.is_real]   # the real y-values for one x-value
+        if len(ys_) != 1: bad_.append(o_)
+    assert len(bad_) == 1
+    return bad_[0]
+
+def _c7a_57():
+    c_ = _row7('The graph shows y = a sin x + c.')['fig']['curves'][0]
+    vs_ = [R(str(c_['a'])) * sin(d_ * pi / 180) + R(str(c_.get('c', 0))) for d_ in range(0, 361)]
+    mx_, mn_ = max(vs_), min(vs_)
+    return [(mx_ - mn_) / 2, (mx_ + mn_) / 2]   # a, then c
+
+def _c7a_55():
+    ds_ = sorted(deg_sols(5 + 2 * sin(x) - 4))   # 5 + 2 sin(30t) = 4: the angles 30t from 0 to 360
+    return ds_[0] / 30
+
+def _c7a_53():
+    r_ = rnd(acos(R(35, 100)) * 180 / pi, 0)   # cos x = 0.35 to the nearest degree: the calculator angle, and 360 - it in the fourth quadrant
+    return {r_, rnd(360 - acos(R(35, 100)) * 180 / pi, 0)}
+
+def _c7a_64():
+    s_ = R(5, 13); c_ = -sqrt(1 - s_ ** 2)   # second quadrant: cosine is negative
+    return s_ / c_
+
+def _c7a_89():
+    return function_range(x * (20 - x), x, Interval.open(0, 20))   # width x between 0 and 20 (perimeter 40)
+
+def _c7a_80():
+    dom_ = solve_univariate_inequality(36 - x ** 2 >= 0, x, relational=False)
+    return function_range(sqrt(36 - x ** 2), x, dom_)
+
+def _c7a_95():
+    return Intersection(solve_univariate_inequality(6 - x >= 0, x, relational=False), solve_univariate_inequality(x + 1 >= 0, x, relational=False))
+
+def _c7a_92():
+    t_ = solve(Eq(80 * R(1, 2) ** t, 5), t)[0]
+    return simplify(expand_log(t_, force=True))
+
+def _c7a_28():
+    return [r_ for r_ in solve(x ** 3 - 2 * x ** 2 - 5 * x + 10, x)]
+
+def _c7a_24():
+    return Intersection(_ineq_set(R(1, 10) * x * (x - 4) * (x - 9), Lt), Interval(0, 9))
+
+def _c7a_86():
+    fx_ = expr_back(_row7('Use the graph of y = f(x) to find the range')['fig']['curves'][0]['eq'].split('=')[1])
+    return function_range(fx_, x, _Reals)
+
+def _c7a_23():
+    n_ = Symbol('n')
+    return [r_ for r_ in solve((n_ - 1) * n_ * (n_ + 1) - 24 * n_, n_) if r_ > 0][0]
+
+def _c7a_97():
+    xv_ = solve(x + 1 - 5, x)[0]   # f(x + 1) = x^2 + 3x, so f(5) comes from x = 4
+    return (x ** 2 + 3 * x).subs(x, xv_)
+
+def _c7a_66():
+    return list(solveset(2 * cos(x) + 1, x, Interval(0, 2 * pi)))
+
+from sympy import solveset
+COMPUTE_7A = [
+    # ---- unit 17 (Polynomials)
+    ('num', lambda: Poly(7 - 2 * x ** 3 + 5 * x, x).degree()),
+    ('num', lambda: Poly(4 * x ** 2 - 9 * x ** 5 + x, x).LC()),
+    ('num', lambda: expand((x - 3) * (x ** 2 + 4)).subs(x, 0)),
+    ('numx', lambda: (x ** 3 - 4 * x + 7).subs(x, -2)),
+    ('expr', lambda: (2 * x ** 3 - x ** 2 + 4) + (x ** 3 + 5 * x ** 2 - x)),
+    ('expr', lambda: (x ** 4 + 3 * x ** 2 - 5) - (x ** 4 - 2 * x ** 2 + x)),
+    ('mc', _c7a_mc7),
+    ('set', lambda: solve((x - 4) * (x + 1) * (x + 6), x)),
+    ('num', lambda: Poly(x ** 3, x).degree() + Poly(x ** 4, x).degree()),
+    ('yint', lambda: ((x - 2) * (x + 3) * (x + 5)).subs(x, 0)),
+    ('expr', lambda: expand((x + 2) * (x ** 2 - 3 * x + 4))),
+    ('numx', lambda: solve((x ** 3 - 2 * x ** 2 + a * x + 6).subs(x, 3), a)[0]),
+    ('expr', lambda: expand(2 * (x ** 3 + 4 * x - 1) - 3 * (x ** 2 - 2 * x + 5))),
+    ('factfull', lambda: x * (x - 3) * (x + 3)),
+    ('factfull', lambda: x * (x + 5) * (x - 3)),
+    ('set', lambda: solve(x ** 3 - 6 * x ** 2 + 8 * x, x)),
+    ('ineqn', lambda: (_ineq_set(_poly_fig('Use the graph of y = x\u00b3 \u2212 4x'), Gt), x)),
+    ('mc', _c7a_mc18),
+    ('num', lambda: Poly(expand((x ** 2 + 3 * x - 2) * (2 * x ** 2 - x + 5)), x).coeff_monomial(x ** 2)),
+    ('expr', lambda: expand((x ** 3 - 2) * (x ** 3 + 5))),
+    ('rhs:V', lambda: expand((20 - 2 * x) * (12 - 2 * x) * x)),
+    ('numx', lambda: solve(Eq(a * (0 + 2) * (0 - 1) * (0 - 3), 3), a)[0]),
+    ('num', _c7a_23),
+    ('ineqn', lambda: (_c7a_24(), x)),
+    ('factfull:y', lambda: (x - 2) ** 2 * (x + 5)),
+    ('kv:ab', lambda: [solve([1 + a + b - 2, 8 + 4 * a + b - 18], [a, b])[a], solve([1 + a + b - 2, 8 + 4 * a + b - 18], [a, b])[b]]),
+    ('expr', lambda: cancel((x ** 3 + 3 * x ** 2 - 10 * x) / (x * (x - 2)))),
+    ('set', _c7a_28),
+    ('kv:ab', lambda: [solve([(x ** 3 + a * x ** 2 + b * x + 8).subs(x, -1), (x ** 3 + a * x ** 2 + b * x + 8).subs(x, 2)], [a, b])[a], solve([(x ** 3 + a * x ** 2 + b * x + 8).subs(x, -1), (x ** 3 + a * x ** 2 + b * x + 8).subs(x, 2)], [a, b])[b]]),
+    ('ineqn', lambda: (_ineq_set((x - 1) ** 2 * (x + 3), Gt), x)),
+    ('cnt', lambda: len({r_ for r_ in solve(x ** 3 * (x - 2) ** 2 * (x ** 2 + 4), x) if r_.is_real})),
+    ('rhs:y', lambda: expand((x + 2) ** 3 - 3)),
+    ('numx', lambda: (lambda a_: a_ * (4 + 1) ** 2 * (4 - 2))(solve(Eq(a * (0 + 1) ** 2 * (0 - 2), -1), a)[0])),
+    # ---- unit 19 (Trigonometric functions)
+    ('quad', lambda: ['first', 'second', 'third', 'fourth'][250 // 90]),
+    ('mc', _c7a_mc35),
+    ('deg:0', lambda: R(360 - 325)),
+    ('num', lambda: sin(270 * pi / 180)),
+    ('num', lambda: tan(225 * pi / 180)),
+    ('num', lambda: sin(210 * pi / 180)),
+    ('expr', lambda: cos(330 * pi / 180)),
+    ('sgnsin', lambda: (-1 if sin(200 * pi / 180).evalf() < 0 else 1, 200 - 180)),
+    ('ptx', lambda: (cos(120 * pi / 180), sin(120 * pi / 180))),
+    ('numx', lambda: max(5 * sin(d_ * pi / 180) for d_ in range(0, 361))),
+    ('expr', lambda: tan(300 * pi / 180)),
+    ('expr', lambda: cos(-45 * pi / 180)),
+    ('expr', lambda: sin(420 * pi / 180)),
+    ('degset', lambda: deg_sols(cos(x) - R(1, 2))),
+    ('degset', lambda: deg_sols(tan(x) + 1)),
+    ('degset', lambda: deg_sols(sin(x) + sqrt(3) / 2)),
+    ('degset', lambda: deg_sols(cos(x) - R(-5, 10))),
+    ('pirad', lambda: 150 * pi / 180),
+    ('deg:0', lambda: R(7) * 180 / 4),
+    ('degset', _c7a_53),
+    ('numx', lambda: 12 - 10 * cos(120 * pi / 180)),
+    ('numx', _c7a_55),
+    ('degset', lambda: deg_sols(12 - 10 * cos(x) - 7)),
+    ('kv:ac', _c7a_57),
+    ('num', lambda: -R('0.574')),
+    ('pi', lambda: (pi / 3) / (2 * pi) * 2 * pi * 6),
+    ('numx', lambda: -sqrt(1 - R(6, 10) ** 2)),
+    ('degset', lambda: deg_sols(4 * cos(x) ** 2 - 3)),
+    ('degset', lambda: deg_sols(2 * sin(x) ** 2 - sin(x) - 1)),
+    ('degset', lambda: deg_sols(sin(x) - sqrt(3) * cos(x))),
+    ('numx', _c7a_64),
+    ('cnt', lambda: len(deg_sols(sin(2 * x) - R(1, 2)))),
+    ('radset', _c7a_66),
+    # ---- unit 20 (Functions)
+    ('numx', lambda: (3 * x ** 2 - 4).subs(x, -2)),
+    ('numx', lambda: solve(5 - 2 * x + 7, x)[0]),
+    ('ineqn', lambda: (solve_univariate_inequality(x - 6 >= 0, x, relational=False), x)),
+    ('numx', lambda: solve(x + 5, x)[0]),
+    ('ineqn', lambda: (function_range(x ** 2 + 3, x, _Reals), y)),
+    ('ineqn', lambda: (solve_univariate_inequality(x - 2 > 0, x, relational=False), x)),
+    ('mc', _c7a_mc73),
+    ('numx', lambda: R(2) ** (-3)),
+    ('ptx', lambda: (3, 5 + 2)),
+    ('ptx', lambda: (-2, -6)),
+    ('expr', lambda: expand((x ** 2 - 4 * x).subs(x, a + 1))),
+    ('set', lambda: solve(x ** 2 - 6 * x - 16, x)),
+    ('ineqn', lambda: (solve_univariate_inequality(25 - x ** 2 >= 0, x, relational=False), x)),
+    ('ineqn', lambda: (_c7a_80(), y)),
+    ('ineqn', lambda: (function_range(5 - 2 * (x - 1) ** 2, x, _Reals), y)),
+    ('ineqn', lambda: (function_range(3 ** x - 4, x, _Reals), y)),
+    ('ptx', lambda: (4 - 3, -1)),
+    ('r2:y', lambda: sqrt(-x)),
+    ('r2:y', lambda: -(2 ** x + 5)),
+    ('ineqn', lambda: (_c7a_86(), y)),
+    ('numx', lambda: solve(4 + R(5, 2) * Symbol('d') - 29, Symbol('d'))[0]),
+    ('ineqn', lambda: (solve_univariate_inequality(20 * t - 5 * t ** 2 >= 0, t, relational=False), t)),
+    ('ineqn', lambda: (_c7a_89(), Symbol('A'))),
+    ('numx', lambda: solve(R(18, 10) * c + 32 - c, c)[0]),
+    ('kv:ab', lambda: [solve([a + b - 5, 4 * a + b - 14], [a, b])[a], solve([a + b - 5, 4 * a + b - 14], [a, b])[b]]),
+    ('numx', _c7a_92),
+    ('expr', lambda: expand((x + 3) ** 2 - (x - 3) ** 2)),
+    ('ineqn', lambda: (solve_univariate_inequality(x ** 2 - 9 >= 0, x, relational=False), x)),
+    ('ineqn', lambda: (_c7a_95(), x)),
+    ('ineqn', lambda: (function_range(1 / (x ** 2 + 2), x, _Reals), y)),
+    ('numx', _c7a_97),
+    ('rhs:y', lambda: expand((x ** 2 - 2 * x).subs(x, x - 1) + 3)),
+    ('ineqn', lambda: (function_range(x ** 2 - 4 * x + 1, x, Interval(0, 5)), y)),
+]
+COMPUTE.extend(COMPUTE_7A)
+
+# ---- the parsers of the PR 7a answer kinds
+def sup_norm(s): return s.replace('<sup>', '^(').replace('</sup>', ')')
+
+def expr7(s):
+    """An expression typed in a PR 7a answer: <sup>x</sup> and ^ powers, √(…) and √-x."""
+    t = sup_norm(clean(s)).replace('\u00d7', '*').replace('\u00f7', '/').replace('\u221a(', 'sqrt(')
+    t = re.sub(r'\u221a(-?\w+)', r'sqrt(\1)', t)
+    return expr_back(t)
+
+def numx_back(s):
+    t = clean(s).replace(' ', '')
+    t = re.sub(r'^(?:tan\u03b8|[A-Za-z]+(?:\([^)]*\))?)=', '', t)   # y=, h=, t=, V=, f(-2)=, P(-2)=, g(-3)=, tan θ=
+    return num_back(t)
+
+def ff_factors(e_):
+    if e_.is_Mul:
+        for a_ in e_.args: yield from ff_factors(a_)
+    elif e_.is_Pow and e_.exp.is_Integer and e_.exp > 0:
+        for _ in range(int(e_.exp)): yield from ff_factors(e_.base)
+    else: yield e_
+
+def ineqn_back(s):
+    """An answer with inequalities as (a set of numbers, the set of letters used). 'or' joins; with x≠1 (or "except x=1"), a comma and 'and' overlap, otherwise only 'and' does. f(x) is y."""
+    t = clean(s).replace('\u2264', '<=').replace('\u2265', '>=').replace('f(x)', 'y')
+    t = re.sub(r'\s+except\s+x=', ' and x\u2260', t)
+    ne_ = '\u2260' in t; total = None; letters = set()
+    for part in re.split(r'\s+or\s+' if ne_ else r'\s+or\s+|\s*,\s*', t):
+        if not part.strip(): continue
+        cur = None
+        for atom in re.split(r'\s+and\s+|\s*,\s*' if ne_ else r'\s+and\s+', part):
+            atom = atom.replace(' ', '')
+            if '\u2260' in atom:
+                l_, v_ = atom.split('\u2260'); letters.add(expr_back(l_)); st = Complement(_Reals, FiniteSet(expr_back(v_)))
+            else:
+                tok = re.split(r'(<=|>=|<|>)', atom); assert len(tok) in (3, 5), atom
+                st = None
+                for i in range(0, len(tok) - 2, 2):
+                    rel = OPS[tok[i + 1]](expr_back(tok[i]), expr_back(tok[i + 2]))
+                    fs = rel.free_symbols; assert len(fs) == 1, atom
+                    letters |= fs; one = rel.as_set(); st = one if st is None else Intersection(st, one)
+            cur = st if cur is None else Intersection(cur, st)
+        total = cur if total is None else Union(total, cur)
+    return total, {l_.name for l_ in letters}
+
+def same_sets(a_, b_):
+    return simplify(a_ ^ b_) == S.EmptySet or (a_ == b_)
+
+def deg_back(s):
+    out_ = set()
+    for z_ in [z_ for z_ in re.split(r'\s+or\s+|\s+and\s+|\s*,\s*', clean(s).strip()) if z_.strip()]:
+        out_.add(R(re.sub(r'^[a-zA-Z]\s*=\s*', '', z_.strip()).replace('\u00b0', '').replace(' ', '')))
+    return out_
+
+def quad_forms(w):
+    n_ = ['first', 'second', 'third', 'fourth'].index(w) + 1
+    return {w, str(n_), {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}[n_], w + ' quadrant', 'q%d' % n_, 'quadrant %d' % n_, 'i' * n_ if n_ < 4 else 'iv'}
+
+def same_value7(kind, val, s):
+    if kind == 'numx': return numx_back(s) == R(val)
+    if kind.startswith('factfull'):
+        t_ = clean(s).strip()
+        if kind == 'factfull:y': t_ = re.sub(r'^y\s*=\s*', '', t_)
+        t_ = sup_norm(t_)
+        g_ = expr_back(t_, evaluate=False)
+        fs_ = list(ff_factors(g_))
+        return expand(g_ - val) == 0 and all(Poly(f_.doit(), x).degree() == 1 for f_ in fs_)   # every factor is linear: fully factorised
+    if kind == 'ineqn':
+        st_, letters_ = ineqn_back(s); return same_sets(st_, val[0]) and letters_ == {val[1].name}
+    if kind == 'degset': return deg_back(s) == {R(v_) for v_ in val}
+    if kind == 'radset':
+        got_ = [pi_back(re.sub(r'^[a-zA-Z]\s*=\s*', '', z_.strip())) for z_ in re.split(r'\s+or\s+|\s+and\s+|\s*,\s*', clean(s).strip()) if z_.strip()]
+        return bool(got_) and all(any(simplify(g_ - w_) == 0 for w_ in val) for g_ in got_) and all(any(simplify(g_ - w_) == 0 for g_ in got_) for w_ in val)
+    if kind == 'pirad': return simplify(pi_back(re.sub(r'\s*radians?$', '', clean(s).strip())) - val) == 0
+    if kind == 'ptx':
+        t_ = clean(s).replace(' ', '')
+        if t_.startswith('(') and t_.endswith(')'): t_ = t_[1:-1]
+        parts_ = t_.split(',')
+        return len(parts_) == 2 and all(simplify(expr7(p_) - v_) == 0 for p_, v_ in zip(parts_, val))
+    if kind == 'sgnsin':
+        m_ = re.fullmatch(r'(-?)sin\(?(\d+)\u00b0?\)?', clean(s).replace(' ', ''))
+        return bool(m_) and (-1 if m_.group(1) else 1, int(m_.group(2))) == tuple(val)
+    if kind == 'quad': return s.strip().lower() in quad_forms(val)
+    if kind.startswith('r2:'):
+        parts_ = split_eq(sup_norm(clean(s)).replace('=', '=', 1))
+        if len(parts_) == 1: return simplify(expr7(parts_[0]) - val) == 0
+        return len(parts_) == 2 and parts_[0] == kind[3:] and simplify(expr7(parts_[1]) - val) == 0
+    raise KeyError(kind)
+K7 = ('numx', 'factfull', 'factfull:y', 'ineqn', 'degset', 'radset', 'pirad', 'ptx', 'sgnsin', 'quad')
+
+# ---- figure checks of PR 7a
+def pr7a_figure_checks(rows, pairs):
+    """The 7 figures of units 17, 19 and 20, each checked against the numbers of its own question and answer."""
+    out = []
+    fq = [(e, kv) for e, kv in pairs if e['unit'] in PR7A_UNITS and 'fig' in e]
+    types = Counter(e['fig']['t'] for e, _ in fq)
+    out.append(('PR 7a figures: exactly 7 questions of units 17, 19 and 20 have a figure (4 grids, 2 trigonometric graphs, 1 circle)',
+                len(fq) == 7 and types == Counter({'grid': 4, 'trig': 2, 'circle': 1})))
+    q_ = lambda s_: next(((e, kv) for e, kv in fq if e['q'].startswith(s_)), None)
+    def poly_of(f):
+        c_ = f['curves'][0]; p_ = R(str(c_['a']))
+        for z_ in c_['z']: p_ = p_ * (x - z_)
+        return expand(p_)
+    def sel(s_, test):
+        r_ = q_(s_)
+        try: return bool(r_) and bool(test(r_[0]['fig'], r_[1][1], r_[0]))
+        except Exception: return False
+    def one_poly(f): return len(f['curves']) == 1 and f['curves'][0].get('fn') == 'poly' and 'l' not in f['curves'][0] and f['curves'][0]['z'] and all(isinstance(z_, int) for z_ in f['curves'][0]['z'])
+    # 17: read grid of y = x^3 - 4x; zeros -2, 0, 2
+    out.append(('PR 7a figure 17: a numbered grid ("Use the graph") of the polynomial in the question, y = x^3 - 4x, an unlabelled curve with zeros -2, 0 and 2 inside the window',
+                sel('Use the graph of y = x\u00b3 \u2212 4x', lambda f, v, e: f['t'] == 'grid' and f.get('read') is True and f['need'] == 'R' and one_poly(f) and expand(poly_of(f) - (x ** 3 - 4 * x)) == 0
+                    and sorted(f['curves'][0]['z']) == [-2, 0, 2] and f['x'][0] < -2 and f['x'][1] > 2 and 'style' not in f)))
+    # 22: sketch of y = a(x + 2)(x - 1)(x - 3) through (0, 3); a is the answer
+    out.append(('PR 7a figure 22: a sketch (no numbers) of y = a(x + 2)(x - 1)(x - 3) with zeros -2, 1 and 3, through the point (0, 3) labelled as in the text, and a = the answer',
+                sel('The sketch shows the graph of y = a(x + 2)', lambda f, v, e: f['t'] == 'grid' and f['need'] == 'H' and f.get('style') == 'sketch' and not f.get('read') and one_poly(f) and sorted(f['curves'][0]['z']) == [-2, 1, 3]
+                    and R(str(f['curves'][0]['a'])) == R(v) and poly_of(f).subs(x, 0) == 3 and f['pts'] == [{'l': '(0, 3)', 'at': [0, 3]}] and '(0, 3)' in e['q'])))
+    # 33: sketch, touches at -1, crosses at 2, y-intercept -1
+    out.append(('PR 7a figure 33: a sketch of the cubic that touches the x-axis at (-1, 0) (a repeated zero) and crosses at (2, 0), y-intercept -1, with both points labelled as in the text',
+                sel('The sketch shows a cubic graph.', lambda f, v, e: f['t'] == 'grid' and f['need'] == 'H' and f.get('style') == 'sketch' and not f.get('read') and one_poly(f) and sorted(f['curves'][0]['z']) == [-1, -1, 2]
+                    and poly_of(f).subs(x, 0) == -1 and [p_['at'] for p_ in f['pts']] == [[-1, 0], [2, 0]] and all(p_['l'] in e['q'] for p_ in f['pts']) and poly_of(f).subs(x, 4) == R(v))))
+    # 42: the unit circle with axes; P at 120 degrees
+    out.append(('PR 7a figure 42: the circle has axes through its centre, the point P at 120 degrees (the angle of the question) and the sector from 0 to 120 with the label from the question',
+                sel('P is the point on the unit circle', lambda f, v, e: f['t'] == 'circle' and f['need'] == 'H' and f.get('axes') == 1 and f.get('centre') == 'O' and f['pts'] == {'P': 120}
+                    and f['sector'] == {'from': 0, 'to': 120, 'l': '120\u00b0'} and '120\u00b0' in e['q'] and (cos(120 * pi / 180), sin(120 * pi / 180)) == tuple(v))))
+    def trig_ok(f):
+        lo_, hi_, st_ = f['y']; return f['t'] == 'trig' and f['need'] == 'R' and st_ > 0 and lo_ <= 0 < hi_ and (R(str(hi_)) - R(str(lo_))) % R(str(st_)) == 0 and 2 <= (R(str(hi_)) - R(str(lo_))) / R(str(st_)) <= 12
+    def vals_of(c_):
+        a_, b_, cc_ = R(str(c_.get('a', 1))), R(str(c_.get('b', 1))), R(str(c_.get('c', 0))); fn_ = {'sin': sin, 'cos': cos}[c_['fn']]
+        return [a_ * fn_(b_ * d_ * pi / 180) + cc_ for d_ in range(0, 361)]
+    # 50: the graph of y = cos x
+    out.append(('PR 7a figure 50: the trigonometric graph is y = cos x (a = 1, c = 0) from -1 to 1 in steps of 0.5, so -0.5 is on a grid line; the two answers 120 and 240 are on 30-degree lines',
+                sel('Use the graph of y = cos x', lambda f, v, e: trig_ok(f) and len(f['curves']) == 1 and f['curves'][0] == {'fn': 'cos'} and f['y'] == [-1, 1, 0.5]
+                    and [d_ for d_, v_ in enumerate(vals_of(f['curves'][0])) if v_ == R(-1, 2)] == [120, 240] and all(d_ % 30 == 0 for d_ in v) and all(R(-1, 2) == (R(str(f['y'][0])) + k_ * R(str(f['y'][2]))) for k_ in [1]))))
+    # 57: y = a sin x + c from a graph with greatest value 4 and least value -2
+    def f57(f, v, e):
+        c_ = f['curves'][0]; vs_ = vals_of(c_)
+        return (trig_ok(f) and len(f['curves']) == 1 and c_['fn'] == 'sin' and R(str(c_['a'])) == v[0] and R(str(c_['c'])) == v[1] and 'b' not in c_
+                and max(vs_) == 4 and min(vs_) == -2 and f['y'][0] <= -2 and f['y'][1] >= 4 and f['y'] == [-3, 5, 1] and 'a sin x + c' in e['q'])
+    out.append(('PR 7a figure 57: the trigonometric graph is y = a sin x + c with a and c the answer; greatest value 4 at 90 degrees and least value -2 at 270 degrees, both inside the numbered range, each on a grid line', sel('The graph shows y = a sin x + c.', f57)))
+    # 86: the parabola of the range question
+    out.append(('PR 7a figure 86: a numbered grid ("Use the graph") of one unlabelled parabola y = x^2 - 2x - 2 whose lowest point (1, -3) is inside the window and whose arms leave it',
+                sel('Use the graph of y = f(x) to find the range', lambda f, v, e: f['t'] == 'grid' and f.get('read') is True and f['need'] == 'R' and len(f['curves']) == 1 and 'l' not in f['curves'][0]
+                    and f['curves'][0]['eq'] == 'y=x^2-2x-2' and f['x'][0] < 1 < f['x'][1] and f['y'][0] < -3 < f['y'][1] and (x ** 2 - 2 * x - 2).subs(x, f['x'][0]) > f['y'][1] and (x ** 2 - 2 * x - 2).subs(x, f['x'][1]) > f['y'][1])))
+    return out
+
+# ---- card checks of PR 7a
+def pr7a_card_checks():
+    out = []
+    def chk(name, cond): out.append((name, bool(cond)))
+    P_ = 6 * x ** 4 - x ** 3 + 8
+    chk('card pr7a polynomials: P(x) = 6x^4 - x^3 + 8 has degree 4, leading coefficient 6, constant term 8 and P(1) = 13', Poly(P_, x).degree() == 4 and Poly(P_, x).LC() == 6 and P_.subs(x, 0) == 8 and P_.subs(x, 1) == 13)
+    chk('card pr7a multiply: (x - 3)(x^2 + 2x + 5) = x^3 + 2x^2 + 5x - 3x^2 - 6x - 15 = x^3 - x^2 - x - 15', expand(x * (x ** 2 + 2 * x + 5)) == x ** 3 + 2 * x ** 2 + 5 * x and expand(-3 * (x ** 2 + 2 * x + 5)) == -3 * x ** 2 - 6 * x - 15 and expand((x - 3) * (x ** 2 + 2 * x + 5)) == x ** 3 - x ** 2 - x - 15)
+    chk('card pr7a factors: x^3 - x^2 - 12x = x(x^2 - x - 12) = x(x - 4)(x + 3) with solutions 0, 4 and -3', expand(x * (x - 4) * (x + 3)) == x ** 3 - x ** 2 - 12 * x and expand(x * (x ** 2 - x - 12)) == x ** 3 - x ** 2 - 12 * x and set(solve(x ** 3 - x ** 2 - 12 * x, x)) == {0, 4, -3})
+    chk('card pr7a sketch: y = (x + 4)(x - 1)^2 crosses at x = -4 (a single factor), touches at x = 1 (a squared factor) and has y-intercept 4', set(solve((x + 4) * (x - 1) ** 2, x)) == {-4, 1} and Poly((x + 4) * (x - 1) ** 2, x).degree_list() == (3,) and ((x + 4) * (x - 1) ** 2).subs(x, 0) == 4 and (x + 4).subs(x, -4) == 0
+        and sorted(roots_mult((x + 4) * (x - 1) ** 2).items()) == [(-4, 1), (1, 2)] and Poly((x + 4) * (x - 1) ** 2, x).LC() > 0)
+    chk('card pr7a quadrants: tan 150 = -tan 30 = -sqrt3/3 (second quadrant, related angle 180 - 150 = 30)', 180 - 150 == 30 and simplify(tan(150 * pi / 180) + tan(pi / 6)) == 0 and simplify(tan(150 * pi / 180) + sqrt(3) / 3) == 0)
+    chk('card pr7a equations: 2 sin x = -sqrt2 gives sin x = -sqrt2/2, related angle 45, and x = 225 or 315 from 0 to 360', deg_sols(2 * sin(x) + sqrt(2)) == {225, 315} and simplify(sin(pi / 4) - sqrt(2) / 2) == 0)
+    chk('card pr7a graphs: y = 2 sin 3x + 5 has greatest value 7, least value 3 and period 120', max(2 * sin(3 * d_ * pi / 180) + 5 for d_ in range(0, 361)) == 7 and min(2 * sin(3 * d_ * pi / 180) + 5 for d_ in range(0, 361)) == 3 and R(360, 3) == 120 and 5 + 2 == 7 and 5 - 2 == 3
+        and all(simplify(sin(3 * (d_ + 120) * pi / 180) - sin(3 * d_ * pi / 180)) == 0 for d_ in (0, 10, 20, 45)))
+    chk('card pr7a radians: 40 degrees = 2 pi/9 radians and 5 pi/9 radians = 100 degrees', R(40) * pi / 180 == 2 * pi / 9 and R(5) * 180 / 9 == 100)
+    chk('card pr7a functions: f(x) = x^2 + 5x gives f(-4) = 16 - 20 = -4, and (-4)^2 = 16 not -16', (x ** 2 + 5 * x).subs(x, -4) == -4 and (-4) ** 2 == 16 and -4 ** 2 == -16)
+    chk('card pr7a domain: sqrt(2x + 10) needs 2x + 10 >= 0, so x >= -5, and sqrt0 = 0 so the end point is included', solve_univariate_inequality(2 * x + 10 >= 0, x, relational=False) == Interval(-5, oo) and sqrt(0) == 0)
+    chk('card pr7a range: y = (x - 3)^2 - 8 has least value -8, so y >= -8', function_range((x - 3) ** 2 - 8, x, _Reals) == Interval(-8, oo))
+    chk('card pr7a moving: y = x^3 moved 4 right and 1 down is y = (x - 4)^3 - 1', expand(x ** 3).subs(x, x - 4) - 1 == (x - 4) ** 3 - 1 and ((x - 4) ** 3 - 1).subs(x, 4) == -1 and solve(x + 3, x)[0] == -3)
+    return out
+
+def roots_mult(e_):
+    from sympy import roots
+    return roots(Poly(e_, x))
+
+
 def load_bank():
     rows = [json.loads(l) for l in BANK_JSONL.strip().split('\n')]
     cards = [json.loads(l) for l in CARDS_JSONL.strip().split('\n')]
@@ -1829,7 +2338,7 @@ def item(e):
         if k_ in e: d[k_] = e[k_]
     return d
 
-HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log, PR 5 y10-curves-chance, PR 6 y10-statistics). Loaded by index.html only when the\n'
+HEADER = ('// Year 10 course content: docs/courses-design.md part 6 (PR 1 y10-shell, PR 2 y10-quadratics, PR 3 y10-measure-trig, PR 4 y10-exp-log, PR 5 y10-curves-chance, PR 6 y10-statistics, PR 7a y10-functions). Loaded by index.html only when the\n'
           '// course is chosen (COURSES entry \'y10\', with this file\'s content hash as its version). GENERATED by\n'
           '// tests/sympy_y10_bank.py --write: do not edit by hand. Every answer and alt is computed with sympy there.\n')
 
@@ -1853,9 +2362,9 @@ Y10_RE = re.compile(r"(\{id:'y10',[^\n]*?version:')([0-9a-f]{10})(')")
 MARKER = '<!-- generated by tests/sympy_y10_bank.py --write: everything below this line -->'
 def esc_md(s): return str(s).replace('|', '\\|').replace('\n', ' ')
 
-DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 11, 12, 14-16 and 18, PRs 1-6 "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log", "y10-curves-chance", "y10-statistics")
+DOC_HEAD = """# Year 10 questions review (Chapters 1-9, 11, 12 and 14-20, PRs 1-6 and 7a "y10-shell", "y10-quadratics", "y10-measure-trig", "y10-exp-log", "y10-curves-chance", "y10-statistics", "y10-functions")
 
-Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 11, 12, 14-16 and 18 are used for topics only (no textbook text is
+Source: our own questions and Summary cards. ICE-EM Year 10 Chapters 1-9, 11, 12 and 14-20 are used for topics only (no textbook text is
 copied). The owner approved the content on 2026-12-20. The tags Core and Advanced are for documents only: they are never
 shown on screen. Every answer is computed by `tests/sympy_y10_bank.py` with sympy (the only source of
 `content/y10.js`); IDs are `y10-` + hashId("y10|" + question text). This part is written by hand; the part below the marker is
@@ -1886,15 +2395,15 @@ def read(p):
 def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     res = []
     def chk(name, ok, detail=''): res.append((name, bool(ok), detail))
-    chk('432 questions in 16 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 18, 108), 58 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 3)', len(rows) == 432 and len(cards) == 58 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 18, 108]
-        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
+    chk('531 questions in 19 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108), 70 cards (3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3)', len(rows) == 531 and len(cards) == 70 and UNIT_ORDER == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108]
+        and [CARD_COUNTS[u] for u in UNIT_ORDER] == [3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3] and all(sum(1 for c in cards if c['unit'] == u) == CARD_COUNTS[u] for u in UNIT_ORDER))
     bad = [u for u in UNIT_ORDER if {s: sum(1 for e in rows if e['unit'] == u and e['s'] == s) for s in 'ABCD'} != level_counts(u)]
-    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18)', not bad, 'units %s' % bad)
+    chk('each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)', not bad, 'units %s' % bad)
     chk('one computation per question', len(vals) == len(rows), '%d vs %d' % (len(vals), len(rows)))
     chk('IDs: computed y10-hashId equals the approved id (the text was copied exactly)', all(qid(e) == e['id'] for e in rows), [e['id'] for e in rows if qid(e) != e['id']])
     chk('IDs are unique', len({qid(e) for e in rows}) == len(rows))
     chk('every question has q, a, alts and a hint', all(e.get('q') and e.get('a') and isinstance(e.get('alts'), list) and e.get('h') for e in rows), [e['id'] for e in rows if not e.get('h')])
-    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14, then 11, 15 and 16, then 18)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
+    chk('questions are in unit order (the PR 1-2 units, then 6, 8, 108, 12, then 9 and 14, then 11, 15 and 16, then 18, then 17, 19 and 20)', [e['unit'] for e in rows] == sorted((e['unit'] for e in rows), key=BANK_ORDER.index))
     chk('only unit 108 is an Extension unit, and its num is Unit 8 Ext', EXT_UNITS == (108,) and [u for u in UNIT_ORDER if UNIT_NUMS[u] != 'Unit %d' % u] == [108] and UNIT_NUMS[108] == 'Unit 8 Ext')
     chk('no question text has the tag', all('Core' not in e['q'] and 'Advanced' not in e['q'] for e in rows))
     pairs = list(zip(rows, vals)); typed = [(e, kv) for e, kv in pairs if kv[0] != 'mc']
@@ -1912,12 +2421,14 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('yes/no questions (unit 8 and question 47 of unit 15): kind "word", accept ["y"], the answer is the computed word', len(yq) == 2 and sorted(e['unit'] for e, _ in yq) == [8, 15] and all(e.get('kind') == 'word' and e['accept'] == ['y'] and e['a'] == v_ == 'yes' for e, v_ in yq))
     pq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'pos']
     chk('inside/on/outside question (question 8 of unit 11): kind "word", accept = the computed forms of the word (inside the circle, in) without the answer itself, the answer is the computed word', len(pq) == 1 and pq[0][0]['unit'] == 11 and all(e.get('kind') == 'word' and set(e['accept']) | {e['a']} == pos_forms(v_) and e['a'] == v_ == 'inside' for e, v_ in pq))
-    chk('only the six word questions (maximum, unit 8, question 8 and question 47, and questions 22 and 25 of unit 18) have kind or accept', all(('kind' in e) == (k_ in ('word', 'yesno', 'pos', 'stw')) and ('accept' in e) == (k_ in ('word', 'yesno', 'pos', 'stw')) for e, (k_, v_) in pairs) and sum(1 for e in rows if 'kind' in e) == 6)
+    chk('only the seven word questions (maximum, unit 8, question 8 and question 47, questions 22 and 25 of unit 18, and question 34 of unit 19) have kind or accept', all(('kind' in e) == (k_ in ('word', 'yesno', 'pos', 'stw', 'quad')) and ('accept' in e) == (k_ in ('word', 'yesno', 'pos', 'stw', 'quad')) for e, (k_, v_) in pairs) and sum(1 for e in rows if 'kind' in e) == 7)
+    qq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'quad']
+    chk('word question 34 of unit 19 (the quadrant of 250 degrees): kind "word", the answer is the computed quadrant, and accept + the answer = its computed forms (3, 3rd, third quadrant, Q3, quadrant 3, III)', len(qq) == 1 and all(e['unit'] == 19 and e.get('kind') == 'word' and e['a'] == v_ == 'third' and {z.lower() for z in e['accept']} | {e['a'].lower()} == quad_forms(v_) for e, v_ in qq))
     sq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'stw']
     chk('word questions of unit 18 (22 Maths, 25 extrapolation): kind "word", the answer is the computed word, and accept + the answer = the computed forms of the word', len(sq) == 2 and all(e['unit'] == 18 and e.get('kind') == 'word' and e['a'].lower() == v_.lower() and {z.lower() for z in e['accept']} | {e['a'].lower()} == stw_forms(v_) for e, v_ in sq) and [e['a'] for e, _ in sq] == ['Maths', 'extrapolation'])
     mq = [(e, v_) for e, (k_, v_) in pairs if k_ == 'mc']
-    chk('multiple choice: exactly the 17 questions of unit 108, the 2 of unit 14, the 5 of PR 5 (units 11, 15 and 16) and the 3 of PR 6 (unit 18) have mc, and no other question does', len(mq) == 27 and all(e['unit'] in (108, 14, 11, 15, 16, 18) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17
-        and sum(1 for e, _ in mq if e['unit'] in PR5_UNITS) == 5 and sum(1 for e, _ in mq if e['unit'] in PR6_UNITS) == 3 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
+    chk('multiple choice: exactly the 17 questions of unit 108, the 2 of unit 14, the 5 of PR 5 (units 11, 15 and 16), the 3 of PR 6 (unit 18) and the 4 of PR 7a (units 17, 19 and 20) have mc, and no other question does', len(mq) == 31 and all(e['unit'] in (108, 14, 11, 15, 16, 18, 17, 19, 20) for e, _ in mq) and sum(1 for e, _ in mq if e['unit'] == 108) == 17
+        and sum(1 for e, _ in mq if e['unit'] in PR5_UNITS) == 5 and sum(1 for e, _ in mq if e['unit'] in PR6_UNITS) == 3 and sum(1 for e, _ in mq if e['unit'] in PR7A_UNITS) == 4 and all(('mc' in e) == (k_ == 'mc') for e, (k_, v_) in pairs))
     chk('multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer',
         all(isinstance(e['mc'], list) and len(e['mc']) == 4 and len(set(e['mc'])) == 4 and e['a'] in 'ABCD' and len(e['a']) == 1 and e['alts'] == [] and e['ok'] == [] and e['no'] == [] and e['mc']['ABCD'.index(e['a'])] == v_ for e, v_ in mq),
         [e['id'] for e, v_ in mq if e['mc']['ABCD'.index(e['a'])] != v_])
@@ -1927,6 +2438,8 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
     chk('multiple choice (PR 5): questions 10, 20 and 27 of unit 11 have keys C, A and B, question 43 of unit 15 has key D and question 71 of unit 16 has key B (each computed by testing the points, the region or the product xy)',
         [e['a'] for e, _ in mq if e['unit'] == 11] == ['C', 'A', 'B'] and [e['a'] for e, _ in mq if e['unit'] == 15] == ['D'] and [e['a'] for e, _ in mq if e['unit'] == 16] == ['B'])
     chk('multiple choice (PR 6): questions 7, 9 and 16 of unit 18 have keys D, B and C (each computed: the largest sigma, the sign and size of the correlation, the mean below the median)', [e['a'] for e, _ in mq if e['unit'] == 18] == ['D', 'B', 'C'] and [e['q'][:12] for e, _ in mq if e['unit'] == 18] == ['All four dat', 'The scatter ', 'The dot plot'])
+    chk('multiple choice (PR 7a): questions 7 and 18 of unit 17, question 35 of unit 19 and question 73 of unit 20 have keys C, B, D and C (each computed: the only polynomial, the touching behaviour of a squared factor, the only negative value, the only equation with two y-values for one x)',
+        [e['a'] for e, _ in mq if e['unit'] == 17] == ['C', 'B'] and [e['a'] for e, _ in mq if e['unit'] == 19] == ['D'] and [e['a'] for e, _ in mq if e['unit'] == 20] == ['C'] and [e["q"][:12] for e, _ in mq if e["unit"] in PR7A_UNITS] == ['Which expres', 'What does th', 'Which value ', 'Which equati'])
     fq = [e for e in rows if 'fig' in e and e['unit'] in OLD_UNITS]
     def fig_ok(e):
         f = e['fig']; fx = expr_back(f['curves'][0]['eq'].split('=')[1])
@@ -1935,7 +2448,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return (f['t'] == 'grid' and f.get('read') is True and f['need'] == 'R' and len(f['curves']) == 1 and simplify(fx - qe) == 0
                 and f['x'][0] < min(r_) and f['x'][1] > max(r_) and f['y'][0] < vy < f['y'][1] and 'l' not in f['curves'][0])
     chk('figure: exactly one PR 1-2 question has a fig, the Year 9 grid of the curve in its own text (roots and vertex inside the range)', len(fq) == 1 and fig_ok(fq[0]), [e['id'] for e in fq])
-    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS]
+    nf = [e for e in rows if 'fig' in e and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS + PR7A_UNITS]
     def labels(o):
         if isinstance(o, dict):
             if 'l' in o and isinstance(o['l'], str): yield o
@@ -1948,7 +2461,7 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         return l_ == '?' or bool(re.fullmatch(r'[A-Za-z\u03b8]', l_)) or l_ in e['q']   # the unknown: "?", its letter, or "x cm" as in the text
     bad = [(e['id'], lb['l']) for e in nf for lb in labels(e['fig']) if not label_ok(e, lb)]
     chk('PR 3 figures: 31 figures with the allowed types, every label copied from the question text (the unknown is "?" or its letter)', len(nf) == 31 and all(e['fig']['t'] in ('solid', 'tri', 'nested', 'quad') for e in nf) and all(e['fig']['need'] == 'H' for e in nf) and not bad, bad)
-    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS]
+    sol = [e['fig']['kind'] for e in rows if 'fig' in e and e['fig'].get('t') == 'solid' and e['unit'] not in OLD_UNITS + PR4_UNITS + PR5_UNITS + PR6_UNITS + PR7A_UNITS]
     chk('PR 3 solids: 7 pyramids, 1 box with diag, 1 cube with diag and base, and the older kinds', Counter(sol) == Counter({'pyramid': 7, 'cyl': 3, 'cone': 4, 'sphere': 1, 'box': 1, 'cube': 1}) and
         sum(1 for e in nf if e['fig'].get('diag')) == 2 and sum(1 for e in nf if e['fig'].get('base')) == 1, Counter(sol))
     # PR 4 figures: the 4 graph questions (17, 26, 51 and 59 of the draft), the curve drawn is the one the answer is read from
@@ -1966,12 +2479,14 @@ def run_checks(rows, cards, vals, content_text, html_text, doc_text):
         len(gq) == 4 and all(curve_ok(e, v_) for e, v_ in gq), [e['id'] for e, v_ in gq if not curve_ok(e, v_)])
     for nm_, ok_ in pr5_figure_checks(rows, pairs): chk(nm_, ok_)
     for nm_, ok_ in pr6_figure_checks(rows, pairs): chk(nm_, ok_)
+    for nm_, ok_ in pr7a_figure_checks(rows, pairs): chk(nm_, ok_)
     for name, ok in card_checks(): chk(name, ok)
     cq = [(c['unit'], c['title']) for c in cards]
     chk('card titles are unique in a unit', len(set(cq)) == len(cq))
     chk('card checks: the worked examples of units 5 and 7 recomputed', all(ok for nm, ok in card_checks() if nm.startswith('card quad')))
     chk('card checks: the worked examples of the 12 PR 5 cards (units 11, 15 and 16) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr5')) == 12)
     chk('card checks: the worked examples of the 4 PR 6 cards (unit 18) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr6')) == 4)
+    chk('card checks: the worked examples of the 12 PR 7a cards (units 17, 19 and 20) recomputed', sum(1 for nm, ok in card_checks() if ok and nm.startswith('card pr7a')) == 12)
     chk('card checks: the worked examples of the 11 PR 3 cards that have numbers recomputed (the other 3 have none)', sum(1 for nm, ok in card_checks() if ok and nm.split(':')[0] in ('card cylinder', 'card cone', 'card sphere', 'card enlargement', 'card polygon', 'card similar', 'card midpoints', 'card exact values', 'card sine rule', 'card cosine rule', 'card area')) == 11)
     chk('level names equal Year 9 (index.html COURSES[0])', all(("%s:'%s'" % (k_, v_)) in html_text for k_, v_ in LEVEL_NAMES.items()))
     units = build_units(rows, cards)
@@ -2033,14 +2548,21 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
         def mut(rs, cs, vs, ct, ht):
             rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['unit'] == 18 and e['q'].startswith(prefix)); edit(rs[i]); return rs, cs, vs, ct, ht
         return mut
+    def f7(prefix, edit):
+        def mut(rs, cs, vs, ct, ht):
+            rs = copy.deepcopy(rs); i = next(i for i, e in enumerate(rs) if e['unit'] in PR7A_UNITS and e['q'].startswith(prefix)); edit(rs[i]); return rs, cs, vs, ct, ht
+        return mut
+    ANS = 'sympy: every answer parses back to the computed value'
+    MCK = 'multiple choice: 4 different options, a is a letter A-D, empty alts, ok and no, and the keyed option is the computed answer'
+    P7 = lambda pre: next(n for n, _ in pr7a_figure_checks(rows, list(zip(rows, vals))) if n.startswith(pre))
     def stale(rs, cs, vs, ct, ht):
         return rs, cs, vs, ct, Y10_RE.sub(lambda m: m.group(1) + '0123456789' + m.group(3), ht)
     def retext(rs, cs, vs, ct, ht):
         rs = copy.deepcopy(rs); rs[0]['q'] = rs[0]['q'].replace('35%', '36%'); return rs, cs, vs, ct, ht
     for name, mut, expect in [('a wrong answer', wrong, 'sympy: every answer parses back to the computed value'),
                               ('a missing hint', nohint, 'every question has q, a, alts and a hint'),
-                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18)'),
-                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18)'),
+                              ('a wrong level count', levels, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)'),
+                              ('a wrong level count in unit 7', levels7, 'each unit has A5 B5 C4 D3 (units 1-4, 8 and 108) or A10 B10 C7 D6 (units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20)'),
                               ('a wrong multiple of pi (unit 6)', wrongpi, 'sympy: every answer parses back to the computed value'),
                               ('an answer with the wrong number of decimal places (unit 12)', wrongdp, 'sympy: every answer parses back to the computed value'),
                               ('a wrong angle (unit 12)', wrongangle, 'sympy: every answer parses back to the computed value'),
@@ -2068,6 +2590,22 @@ def faults(rows, cards, vals, content_text, html_text, doc_text):
                               ('a box plot whose whisker is outside the outlier limit (unit 18)', f18('The box plot shows the marks', lambda e: e['fig']['plots'][0]['v'].__setitem__(0, 25)), PR6_BOX),
                               ('a line of best fit that is not the answer (unit 18)', f18('The scatter plot shows the hours of study', lambda e: e['fig'].update(fit=[[0, 40], [10, 80]])), PR6_SCAT),
                               ('a scatter point off its grid crossing (unit 18)', f18('The scatter plot shows the temperature', lambda e: e['fig']['pts'].__setitem__(0, [11, 70])), PR6_SCAT),
+                              ('a trigonometric equation with a solution missing (unit 19)', f7('Solve cos x = 1/2 for', lambda e: e.update(a='x=60\u00b0')), ANS),
+                              ('a wrong sign in a quadrant (unit 19)', f7('Write sin 200\u00b0 as', lambda e: e.update(a='sin 20\u00b0')), ANS),
+                              ('a degree answer where radians are asked (unit 19)', f7('Solve 2 cos x + 1 = 0', lambda e: e.update(a='x=120\u00b0 or x=240\u00b0')), ANS),
+                              ('a wrong word answer, the quadrant of 250 degrees (unit 19)', f7('Which quadrant is the angle', lambda e: e.update(a='second')), ANS),
+                              ('a range without its end point (unit 20)', f7('Find the range of y = x\u00b2 + 3.', lambda e: e.update(a='y>3')), ANS),
+                              ('a domain with the wrong letter (unit 20)', f7('Find the domain of y = \u221a(x \u2212 6).', lambda e: e.update(a='y\u22656')), ANS),
+                              ('a wrong expansion (unit 17)', f7('Expand and simplify (x + 2)', lambda e: e.update(a='x\u00b3\u2212x\u00b2+2x+8')), ANS),
+                              ('a factorised answer that is not fully factorised (unit 17)', f7('Factorise x\u00b3 \u2212 9x completely.', lambda e: e.update(a='x(x\u00b2\u22129)')), ANS),
+                              ('an inequality that loses x not equal to 1 (unit 17)', f7('Solve (x \u2212 1)\u00b2(x + 3) > 0.', lambda e: e.update(a='x>\u22123')), ANS),
+                              ('a wrong multiple-choice key in unit 17', f7('Which expression is a polynomial?', lambda e: e.update(a='A')), MCK),
+                              ('a wrong multiple-choice key in unit 20', f7('Which equation is not a function?', lambda e: e.update(a='B')), MCK),
+                              ('a polynomial curve with a zero moved (unit 17)', f7('Use the graph of y = x\u00b3 \u2212 4x', lambda e: e['fig']['curves'][0]['z'].__setitem__(2, 3)), P7('PR 7a figure 17:')),
+                              ('a sketch whose curve does not pass through the given point (unit 17)', f7('The sketch shows the graph of y = a(x + 2)', lambda e: e['fig']['curves'][0].update(a=1)), P7('PR 7a figure 22:')),
+                              ('a trigonometric graph that is not the one of the answer (unit 19)', f7('The graph shows y = a sin x + c.', lambda e: e['fig']['curves'][0].update(a=2)), P7('PR 7a figure 57:')),
+                              ('the point P of the unit circle at the wrong angle (unit 19)', f7('P is the point on the unit circle', lambda e: e['fig']['pts'].update(P=100)), P7('PR 7a figure 42:')),
+                              ('a parabola that is not the one of the range question (unit 20)', f7('Use the graph of y = f(x) to find the range', lambda e: e['fig']['curves'][0].update(eq='y=x^2-2x-1')), P7('PR 7a figure 86:')),
                               ('a stale version', stale, 'index.html: the y10 version in COURSES = sha256(content/y10.js)[:10]'),
                               ('a changed question text', retext, 'IDs: computed y10-hashId equals the approved id (the text was copied exactly)')]:
         rs, cs, vs, ct, ht = mut(rows, cards, vals, content_text, html_text)

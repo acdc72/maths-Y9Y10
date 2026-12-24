@@ -44,7 +44,7 @@ else:
     url = f'http://localhost:{PORT}/'
 
 PY, NODE = sys.executable, 'node'
-MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py', 's2-bank.test.js', 'sympy_s2_bank.py', 's2_ui.py', 'figures-2b4.test.js', 'figures_2b4_ui.py', 'figures-2b5.test.js', 'figures_2b5_ui.py', 's3-bank.test.js', 'sympy_s3_bank.py', 's3_ui.py', 'mock-4a.test.js', 'oc-bank.test.js', 'sympy_oc_bank.py', 'y10-bank.test.js', 'sympy_y10_bank.py', 'y10-extension.test.js', 'y10-figures.test.js', 'y10-curves.test.js', 'y10-regions.test.js', 'y10-statfigs.test.js', 'y10_ui.py', 'marking-ineq.test.js'}  # with --live: origin/main's copy of these suites
+MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py', 's2-bank.test.js', 'sympy_s2_bank.py', 's2_ui.py', 'figures-2b4.test.js', 'figures_2b4_ui.py', 'figures-2b5.test.js', 'figures_2b5_ui.py', 's3-bank.test.js', 'sympy_s3_bank.py', 's3_ui.py', 'mock-4a.test.js', 'oc-bank.test.js', 'sympy_oc_bank.py', 'y10-bank.test.js', 'sympy_y10_bank.py', 'y10-extension.test.js', 'y10-figures.test.js', 'y10-curves.test.js', 'y10-regions.test.js', 'y10-statfigs.test.js', 'y10-funcfigs.test.js', 'y10_ui.py', 'marking-ineq.test.js'}  # with --live: origin/main's copy of these suites
 MAIN_TREE = os.path.join(OUT, 'main-tree')
 shots = os.path.join(OUT, 'screenshots', mode)
 SUITES = [
@@ -63,11 +63,12 @@ SUITES = [
     ('Review questions (Ch 10 and Ch 20)', [NODE, 'review-questions.test.js', html]),
     ('Wording fixes and step-0 tables', [NODE, 'wording-step0.test.js', html]),
     ('Year 9 additions (59 Practice questions and 12 cards: IDs, marking, figures, no duplicates, base unchanged, deliberate faults)', [NODE, 'y9-additions.test.js', html]),
-    ('Year 10 bank in the app (course entry, 16 units, 432 IDs, marking, multiple choice, no near-duplicates, cards, practice set, deliberate faults)', [NODE, 'y10-bank.test.js', html]),
+    ('Year 10 bank in the app (course entry, 19 units, 531 IDs, marking, multiple choice, no near-duplicates, cards, practice set, deliberate faults)', [NODE, 'y10-bank.test.js', html]),
     ('Year 10 solid figures (pyramid, box and cube diagonal; geometry, labels, every existing solid unchanged, deliberate faults)', [NODE, 'y10-figures.test.js', html]),
     ('Year 10 exponential and log curves (the 4 graph questions: points on the curve, clipped, unlabelled, bad input, every other grid figure unchanged, deliberate faults)', [NODE, 'y10-curves.test.js', html]),
     ('Year 10 hyperbolas, circle and shaded regions (the 5 new grid figures of units 11: two branches on the curve, regions exactly as the keyed option, circle, bad input, every other grid figure unchanged, deliberate faults)', [NODE, 'y10-regions.test.js', html]),
     ('Year 10 statistics figures (the 11 figures of Unit 18: box plots and scatter plots read back from the SVG, scales, marks inside, alt text, bad input, every other figure unchanged, deliberate faults)', [NODE, 'y10-statfigs.test.js', html]),
+    ('Year 10 function figures (the 7 figures of Units 17, 19 and 20: polynomial curves, sin and cos graphs and the unit circle with axes read back from the SVG, scales, marks inside, alt text, bad input, every other figure unchanged, deliberate faults)', [NODE, 'y10-funcfigs.test.js', html]),
     ('Year 10 Extension switch (off by default, hidden and shown, saved per course, Parent view, deliberate faults)', [NODE, 'y10-extension.test.js', html]),
     ('Diagrams step 1 (right triangle, setting, gallery)', [NODE, 'diagrams-step1.test.js', html]),
     ('Diagrams step 2 (quadrilaterals, triangle pairs, proofs)', [NODE, 'diagrams-step2.test.js', html]),
@@ -128,7 +129,7 @@ if not args.no_browser:
         ('Browser: assessment bank never shown', [PY, 'assessment_bank_ui.py', url]),
         ('Browser: ability test and study plan', [PY, 'ability_test_ui.py', url, shots]),
         ('Browser: course picker and switching (fixture course)', [PY, 'course_ui.py', url, shots]),
-        ('Browser: Year 10 course (picker, 15 units, practice, cards, surd, inequality and trigonometry answers, solid figures, exponential and log graphs, the Extension unit 108 and its switch)', [PY, 'y10_ui.py', url, shots]),
+        ('Browser: Year 10 course (picker, 18 units, practice, cards, surd, inequality and trigonometry answers, solid figures, exponential and log graphs, the Extension unit 108 and its switch)', [PY, 'y10_ui.py', url, shots]),
         ('Browser: not synced yet (status line, retry when online)', [PY, 'sync_status_ui.py', url, shots]),
         ('Browser: Stage 4 course (picker, practice, Summary, gallery, signed in)', [PY, 's4_ui.py', url, shots]),
         ('Browser: Phase 2a answer types and multiple choice (fixture course)', [PY, 'marking_2a_ui.py', url, shots]),

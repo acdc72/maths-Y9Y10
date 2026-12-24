@@ -60,15 +60,15 @@ with sync_playwright() as p:
                f'{tag}: the picker shows Year 10 after Year 9 ({",".join(ids)}), on screen, no sideways scroll')
             if shot: pg.locator('#homeView .home-header').screenshot(path=os.path.join(shots, f'{dev}-{scheme}-picker.png'))
             pg.click('#coursePick [data-course="y10"]'); pg.wait_for_function("ACTIVE.id==='y10'", timeout=8000); pg.wait_for_timeout(250); s = pg.evaluate(STATE)
-            NU = len(s['cards']); six = NU >= 6; nine = NU >= 9; eleven = NU in (11, 14, 15); fourteen = NU in (14, 15); fifteen = NU == 15   # a page from before PR 2 has 4 units, before PR 3 six, before PR 4 nine (the PR 1-3 checks run on those); PR 4 has 11, PR 5 has 14 and PR 6 has 15 (unit 108 hidden)
+            NU = len(s['cards']); six = NU >= 6; nine = NU >= 9; eleven = NU in (11, 14, 15, 18); fourteen = NU in (14, 15, 18); fifteen = NU in (15, 18); eighteen = NU == 18   # a page from before PR 2 has 4 units, before PR 3 six, before PR 4 nine (the PR 1-3 checks run on those); PR 4 has 11, PR 5 has 14, PR 6 has 15 and PR 7a has 18 (unit 108 hidden)
             I12 = 10 if fourteen else 9 if eleven else 8   # the index of Unit 12 (Further trigonometry)
             I14 = 11 if fourteen else 10   # the index of Unit 14 (PR 4 pages)
-            ok(s['h1'] == 'Year 10 Maths' and s['title'] == 'Year 10 Maths' and s['logo'] == '📐 Year 10' and NU in (4, 6, 9, 11, 14, 15) and s['label'] == f'0 / {NU} units complete' and s['ability'] == 0 and s['mock'] == 0
+            ok(s['h1'] == 'Year 10 Maths' and s['title'] == 'Year 10 Maths' and s['logo'] == '📐 Year 10' and NU in (4, 6, 9, 11, 14, 15, 18) and s['label'] == f'0 / {NU} units complete' and s['ability'] == 0 and s['mock'] == 0
                and [c['on'] for c in s['chips']] == ['false', 'false', 'false', 'false', 'true'] and not s['scroll'],
                f'{tag}: Year 10 home: title, {NU} units, "0 / {NU} units complete", no ability test or mock test card, no sideways scroll')
             ok(all('undefined' not in c and 'extension' not in c.lower() for c in s['cards']) and s['cards'][0].lower().startswith('unit 1 consumer arithmetic') and s['cards'][3].lower().startswith('unit 4 lines and linear equations')
                and (not six or nine or (s['cards'][4].lower().startswith('unit 5 quadratic equations') and s['cards'][5].lower().startswith('unit 7 the parabola') and not any(c.lower().startswith('unit 6') for c in s['cards'])))
-               and (not nine or ([c.lower().split(' ')[1] for c in s['cards']] == (['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16', '18'] if fifteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16'] if fourteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '14'] if eleven else ['1', '2', '3', '4', '5', '6', '7', '8', '12']) and s['cards'][5].lower().startswith('unit 6 surface area and volume') and s['cards'][7].lower().startswith('unit 8 review of congruence and similarity')
+               and (not nine or ([c.lower().split(' ')[1] for c in s['cards']] == (['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16', '17', '18', '19', '20'] if eighteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16', '18'] if fifteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '11', '12', '14', '15', '16'] if fourteen else ['1', '2', '3', '4', '5', '6', '7', '8', '9', '12', '14'] if eleven else ['1', '2', '3', '4', '5', '6', '7', '8', '12']) and s['cards'][5].lower().startswith('unit 6 surface area and volume') and s['cards'][7].lower().startswith('unit 8 review of congruence and similarity')
                                  and s['cards'][I12].lower().startswith('unit 12 further trigonometry')
                                  and (not eleven or (s['cards'][8].lower().startswith('unit 9 indices, exponentials and logarithms 1') and s['cards'][I14].lower().startswith('unit 14 indices, exponentials and logarithms 2')
                                                     and (not fourteen or (s['cards'][9].lower().startswith('unit 11 circles, hyperbolas and simultaneous equations') and s['cards'][12].lower().startswith('unit 15 probability') and s['cards'][13].lower().startswith('unit 16 direct and inverse proportion'))))))),
@@ -82,7 +82,7 @@ with sync_playwright() as p:
             ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 1: "{right}" is marked right, "zzz" is marked wrong ({c1} / {c2})')
             # every unit: practice page and cards fit, nothing split
             for u in range(NU):
-                nc = 4 if pg.evaluate('CHAPTERS[%d].id' % u) in (5, 6, 7, 9, 11, 12, 14, 15, 16, 18) else 3   # cards: 3 in units 1-4, 8 and 108, 4 in units 5, 6, 7, 9, 11, 12, 14, 15, 16 and 18
+                nc = 4 if pg.evaluate('CHAPTERS[%d].id' % u) in (5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20) else 3   # cards: 3 in units 1-4, 8 and 108, 4 in units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20
                 pg.evaluate(f'openChapter(CHAPTERS[{u}]);switchTab("summary")'); pg.wait_for_timeout(120)
                 pg.evaluate('document.querySelectorAll("#tabSummary .concept-card").forEach((c,i)=>{if(!c.classList.contains("open"))toggleConcept(i)})'); pg.wait_for_timeout(120)
                 wide = pg.evaluate(WIDE); split = pg.evaluate(SPLIT); sc = pg.evaluate('document.documentElement.scrollWidth>window.innerWidth')
@@ -224,8 +224,8 @@ with sync_playwright() as p:
             if fifteen:
                 # Unit 18 (PR 6): typed answers right and wrong (8, 22, 23, 28), multiple choice right (7) and wrong (16), the 11 figures inside their cards, the long questions
                 SHP6 = "([ci,starts])=>{openChapter(CHAPTERS[ci]);switchTab('practice');currentQuestions=starts.map(t=>CHAPTERS[ci].questionPool.find(x=>x.q.startsWith(t)));buildQuestions();}"
-                I18 = 14
-                ok(pg.evaluate(f'CHAPTERS[{I18}].id') == 18 and pg.evaluate(f'CHAPTERS[{I18}].num') == 'Unit 18' and pg.evaluate(f'CHAPTERS[{I18}].concepts.length') == 4, f'{tag}: Unit 18 Statistics is the 15th unit with 4 cards')
+                I18 = 15 if eighteen else 14   # the index of Unit 18 (14 before PR 7a, because Unit 17 comes first now)
+                ok(pg.evaluate(f'CHAPTERS[{I18}].id') == 18 and pg.evaluate(f'CHAPTERS[{I18}].num') == 'Unit 18' and pg.evaluate(f'CHAPTERS[{I18}].concepts.length') == 4, f'{tag}: Unit 18 Statistics is unit number {I18 + 1} with 4 cards')
                 pg.evaluate(SHP6, [I18, ['Find the standard deviation of 5, 7, 7, 9, 12'] * 2]); pg.wait_for_timeout(150)
                 c1 = answer(pg, 0, '2.4'); c2 = answer(pg, 1, '2.6')
                 ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 18, standard deviation (question 8): "2.4" is right, "2.6" (the sample value) is wrong ({c1} / {c2})')
@@ -259,6 +259,43 @@ with sync_playwright() as p:
                     wide = pg.evaluate(WIDE); split = pg.evaluate(SPLIT); sc = pg.evaluate('document.documentElement.scrollWidth>window.innerWidth')
                     ok(not wide and not split and not sc, f'{tag}: long {nm} of Unit 18 with its hint: inside the card, no number or surd split, no sideways scroll{" " + str(split[:3]) if split else ""}')
                     if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-pr6-long{nm.split()[1]}.png'), full_page=True)
+            if eighteen:
+                # Units 17, 19 and 20 (PR 7a): typed answers right and wrong, multiple choice by letter, the 7 figures inside their cards, the longest questions
+                SHP7 = "([ci,starts])=>{openChapter(CHAPTERS[ci]);switchTab('practice');currentQuestions=starts.map(t=>CHAPTERS[ci].questionPool.find(x=>x.q.startsWith(t)));buildQuestions();}"
+                I17, I19, I20 = 14, 16, 17
+                ok(all(pg.evaluate(f'[CHAPTERS[{i}].id, CHAPTERS[{i}].num, CHAPTERS[{i}].concepts.length]') == [uid, f'Unit {uid}', 4] for i, uid in ((I17, 17), (I18, 18), (I19, 19), (I20, 20))), f'{tag}: Units 17, 18, 19 and 20 are units number 15 to 18, with 4 cards each')
+                pg.evaluate(SHP7, [I17, ['Use the graph of y = x³ − 4x'] * 2]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, 'x>2 or -2<x<0'); c2 = answer(pg, 1, 'x>2')
+                ok('correct' in c1 and 'wrong' in c2, f'{tag}: Unit 17, inequality (question 17): "x>2 or -2<x<0" is right, "x>2" is wrong ({c1} / {c2})')
+                pg.evaluate(SHP7, [I19, ['Solve cos x = 1/2 for'] * 2 + ['A full turn is 2π radians'] * 2 + ['Which quadrant is the angle'] * 2]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, '300, 60'); c2 = answer(pg, 1, 'x=60°'); c3 = answer(pg, 2, '5pi/6'); c4 = answer(pg, 3, '6pi/5'); c5 = answer(pg, 4, '3rd'); c6 = answer(pg, 5, 'second')
+                ok('correct' in c1 and 'wrong' in c2 and 'correct' in c3 and 'wrong' in c4 and 'correct' in c5 and 'wrong' in c6,
+                   f'{tag}: Unit 19, "300, 60" is right and "x=60°" wrong (question 47), "5pi/6" is right (question 51), "3rd" is right (question 34) ({c1} / {c2} / {c3} / {c4} / {c5} / {c6})')
+                pg.evaluate(SHP7, [I20, ['Move the graph of y = 2'] * 2 + ['f(x) = x² − 4x + 1 has the domain'] * 2]); pg.wait_for_timeout(150)
+                c1 = answer(pg, 0, 'y=-2^x-5'); c2 = answer(pg, 1, 'y=5-2^x'); c3 = answer(pg, 2, 'y≥-3 and y≤6'); c4 = answer(pg, 3, 'y≥-3')
+                ok('correct' in c1 and 'wrong' in c2 and 'correct' in c3 and 'wrong' in c4, f'{tag}: Unit 20, "y=-2^x-5" is right and "y=5-2^x" wrong (question 85), "y≥-3 and y≤6" is right (question 99) ({c1} / {c2} / {c3} / {c4})')
+                for ci, starts, keys, nm in [(I17, ['Which expression is a polynomial?', 'What does the graph of y = (x − 3)²'], 'CB', 'questions 7 and 18'), (I19, ['Which value is negative?'], 'D', 'question 35'), (I20, ['Which equation is not a function?'], 'C', 'question 73')]:
+                    pg.evaluate(SHP7, [ci, starts]); pg.wait_for_timeout(200)
+                    ks = [pg.evaluate(f'currentQuestions[{i}].a') for i in range(len(starts))]; ws = [[x for x in 'ABCD' if x != k][0] for k in ks]
+                    opts = pg.evaluate("[...document.querySelectorAll('#tabPractice [id^=mc_]')].map(b=>({r:b.getBoundingClientRect().right,w:b.scrollWidth>b.clientWidth+1}))")
+                    pg.click(f'#mc_0_{ks[0]}'); cl = [pg.evaluate("document.getElementById('qc_0').className")]
+                    if len(starts) == 2: pg.click(f'#mc_1_{ws[1]}'); cl.append(pg.evaluate("document.getElementById('qc_1').className"))
+                    ok(''.join(ks) == keys and len(opts) == 4 * len(starts) and all(not o['w'] for o in opts) and 'correct' in cl[0] and (len(cl) == 1 or 'wrong' in cl[1]) and not pg.evaluate(WIDE) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'),
+                       f'{tag}: Unit {pg.evaluate("currentChapter.id")} multiple choice, {nm}: keys {"".join(ks)}, the key is right and a wrong letter is wrong ({cl}), options inside the card, no sideways scroll')
+                for ci, start, nm, what in [(I17, 'Use the graph of y = x³ − 4x', 'question 17', 'path[data-curve]'), (I17, 'The sketch shows the graph of y = a(x + 2)', 'question 22', 'path[data-curve]'), (I17, 'The sketch shows a cubic graph.', 'question 33', 'path[data-curve]'),
+                                            (I19, 'P is the point on the unit circle', 'question 42', 'line[data-axis]'), (I19, 'Use the graph of y = cos x', 'question 50', 'path[data-curve]'), (I19, 'The graph shows y = a sin x + c.', 'question 57', 'path[data-curve]'),
+                                            (I20, 'Use the graph of y = f(x) to find the range', 'question 86', 'path[data-curve]')]:
+                    pg.evaluate(SHP7, [ci, [start]]); pg.wait_for_timeout(200)
+                    g = pg.evaluate("""(sel)=>{const c=document.querySelector('#tabPractice .q-card'),sv=c&&c.querySelector('figure svg')||null,el=c&&c.querySelector(sel);if(!sv||!el)return null;const a=sv.getBoundingClientRect(),b=c.getBoundingClientRect();
+                      const t=[...sv.querySelectorAll('text')].map(x=>x.getBoundingClientRect()),inb=t.every(r=>r.left>=a.left-1&&r.right<=a.right+1);
+                      return{inside:a.left>=b.left-1&&a.right<=b.right+1&&a.width>150&&a.height>100,w:Math.round(a.width),nums:t.length,txt:inb}}""", what)
+                    ok(g and g['inside'] and g['txt'] and not pg.evaluate(WIDE) and not pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'), f'{tag}: Unit {pg.evaluate("currentChapter.id")} {nm} shows its figure inside the card ({g and g["w"]} px wide, {g and g["nums"]} labels), every label inside the figure, no sideways scroll')
+                    if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-pr7a-fig-{nm.split()[1]}.png'), full_page=True)
+                for ci, start, nm in [(I17, 'A rectangular sheet of card', 'question 21'), (I17, 'The height of a roller-coaster track', 'question 24'), (I19, 'The depth of water in a harbour', 'question 55'), (I20, 'A rectangle has a perimeter of 40 cm', 'question 89'), (I20, 'The mass of a substance after t days', 'question 92'), (I20, 'A ball is thrown upwards', 'question 88')]:
+                    pg.evaluate(SHP7, [ci, [start]]); pg.wait_for_timeout(120); answer(pg, 0, 'zzz'); pg.evaluate('showHint(0)'); pg.wait_for_timeout(80)
+                    wide = pg.evaluate(WIDE); split = pg.evaluate(SPLIT); sc = pg.evaluate('document.documentElement.scrollWidth>window.innerWidth')
+                    ok(not wide and not split and not sc, f'{tag}: long {nm} of Unit {pg.evaluate("currentChapter.id")} with its hint: inside the card, no number or surd split, no sideways scroll{" " + str(split[:3]) if split else ""}')
+                    if shot: pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-pr7a-long{nm.split()[1]}.png'), full_page=True)
             # a wrong fraction answer is shown in full (Unit 4, Q1 gradient: -2/5)
             pg.evaluate('openChapter(CHAPTERS[3]);switchTab("practice")'); pg.wait_for_timeout(150)
             if six: pg.evaluate("currentQuestions[0]=CHAPTERS[3].questionPool.find(q=>q.a==='−2/5');buildQuestions()"); pg.wait_for_timeout(100)
