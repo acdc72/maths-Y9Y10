@@ -287,6 +287,13 @@ fig: { t: "trig", need: "R", y: [-3, 5, 1], curves: [{ fn: "sin", a: 3, c: 1 }] 
 - Drawn to scale: every numeric angle label equals the drawn angle, length labels are in proportion to the drawn lengths. The alt text gives only what a sighted student can read, never the answer or the name of a theorem.
 - **Tests.** tests/y10-circlefigs.test.js reads the 14 figures back from the drawn SVG; every other figure is byte for byte as on main.
 
+### o. `area`, `quart` and small additions (Year 10 y10-summary-cards)
+
+- `{ t: "area", need: "H", a, b, r, cells: [4 labels], open, alt }`: an area model of a square with side a + b. `r` = the size of b compared with a (the part b is at least 52 units). `cells`: the four areas (top left, top right, bottom left, bottom right). `open`: the last cell is not there yet (dashed). `alt` is required; fewer or more than 4 cells draws nothing.
+- `{ t: "quart", need: "H", v: [an odd number of values in order], q: [Q1, median, Q3], alt }`: the values in a row, the middle one in a box with the word "median", a line under each half with its quartile. An even number of values, or no `q`, draws nothing.
+- `numberline`: `ray: "left" | "right"` draws an arrow from the first point (open or closed as the point). `venn`: `shade: "A"` shades the whole first circle. `trig`: `hl` = a dashed horizontal line (a number), `at` = the angles where it meets the curve (a list of numbers); anything else is ignored. `grid` curve `fn: "poly"`: `k` moves it up or down. `rtri`: `tall` = a taller triangle, so that a 30° label fits. Bad data never gives NaN or an error. `triSolve` also draws two sides and the angle between them to scale.
+- Card HTML classes: `figrow`, `figcap`, `stepbox`, `steph`, `steps`, `sm`, `vid`. **Tests.** tests/y10-cards.test.js reads the 57 figures of the cards back from the drawn SVG; every other figure is byte for byte as on main (y10-circlefigs, y10-funcfigs and y10-statfigs).
+
 ## 3. Decisions the brief did not settle
 
 1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated

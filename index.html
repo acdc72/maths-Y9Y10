@@ -61,6 +61,13 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .concept-body .worked{background:color-mix(in srgb,var(--accent) 6%,var(--surface2));border-left:3px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0;font-family:monospace;font-size:.85rem;white-space:pre-wrap;}
 .concept-body .tip{background:color-mix(in srgb,var(--warn) 10%,var(--surface2));border-left:3px solid var(--warn);border-radius:6px;padding:10px 14px;margin:10px 0;font-size:.85rem;}
 .concept-body .tip::before{content:"⚠️ Common mistake: ";font-weight:700;}
+.concept-body .figrow{display:flex;flex-wrap:wrap;gap:0 24px;align-items:flex-end;}.concept-body .figcap{font-size:.82rem;color:var(--muted);margin:-2px 0 10px;}
+.no-helpful .figcap{display:none;}
+.concept-body .stepbox{border:1px solid var(--border);border-radius:6px;padding:10px;margin:10px 0;}.concept-body .steph{font-weight:700;margin-bottom:6px;}
+.concept-body .steps{list-style:none;counter-reset:s;}.concept-body .steps li{counter-increment:s;position:relative;padding:0 0 10px 28px;}.concept-body .steps li:last-child{padding-bottom:0;}
+.concept-body .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--surface);font-size:.75rem;font-weight:700;line-height:20px;text-align:center;}
+.concept-body .sm{font-family:monospace;font-size:.85rem;margin-top:2px;}
+.concept-body .vid{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--border);margin-top:12px;padding-top:10px;color:var(--text);text-decoration:none;}.concept-body .vid b{display:block;color:var(--accent);}.concept-body .vid small{color:var(--muted);}
 .formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:14px 16px;}
 .fig{margin:0 0 12px;max-width:100%;overflow-x:auto;}.fig-table{border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--border);color:var(--text);}.fig-table caption{caption-side:top;text-align:left;font-size:.78rem;font-weight:700;color:var(--text);padding:0 0 4px;}.fig-table th,.fig-table td{padding:7px 16px;border-bottom:1px solid var(--border);text-align:center;}.fig-table thead th{font-size:.78rem;font-weight:700;color:var(--text);}.fig-table tbody tr:last-child>*{border-bottom:none;}
 /* PR #39 review: a table figure with compact: true (a timetable with several time columns) has narrower cells, so it
@@ -360,7 +367,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'1a6fda008d',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'78538c15eb',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -1327,7 +1334,7 @@ function rtAlt(f,fit){const side=(k,name)=>f[k]&&f[k].l?`${name} ${f[k].l==='?'?
   return (f.desc?f.desc+' ':'')+'Right-angled triangle'+(f.names&&f.names[0]?` with ${f.names[0]} at the bottom ${lr}`:'')+(fit?'':', not to scale')+': '+parts.join('; ')+'.';}
 function figRtri(f){let z=1,C;for(let i=0;i<4;i++){C=rtDraw(f,z);const w=C.width();if(w<=FIG_MAXW)break;z*=Math.max(0.6,FIG_MAXW/w);}
   const s=rtSolve(f),alt=f.alt||rtAlt(f,s.fit);return `<figure class="fig fig-svg"${f.need==='H'?' data-need="H"':''}>${C.svg(alt,!s.fit)}</figure>`;}
-function rtDraw(f,z){const s=rtSolve(f),m=f.mirror?-1:1,S=z*Math.min(190/(s.b+(s.d||0)),140/s.h),C=figCanvas();
+function rtDraw(f,z){const s=rtSolve(f),m=f.mirror?-1:1,S=z*Math.min(190/(s.b+(s.d||0)),(f.tall||140)/s.h),C=figCanvas();
   const R=gp(0,0),E=gp(-m*s.b*S,0),T=gp(0,-s.h*S),O=s.d!=null?gp(-m*(s.b+s.d)*S,0):null,G=gp((R.x+E.x+T.x)/3,(R.y+E.y+T.y)/3);
   const left=Math.min(E.x,R.x,O?O.x:0),right=Math.max(E.x,R.x,O?O.x:0);
   if(f.ground)C.line(gp(left-16,0),gp(right+16,0),'fg');
@@ -1359,6 +1366,7 @@ function triSolve(f,n){const[A,B,C]=n,a=gv(f,B+C),b=gv(f,A+C),c=gv(f,A+B);let aA
   if(f.rt){const R=f.rt,o=n.filter(x=>x!==R),[X,Y]=f.rtAxes||o,lx=gv(f,R+X),ly=gv(f,R+Y),hy=gv(f,X+Y);let x=lx,y=ly;
     if(x==null&&y!=null&&hy)x=Math.sqrt(hy*hy-y*y);if(y==null&&x!=null&&hy)y=Math.sqrt(hy*hy-x*x);if(x==null&&y==null){x=hy?hy*0.8:4;y=hy?hy*0.6:3;}
     if(x==null)x=y*1.33;if(y==null)y=x*0.75;const m=f.rtMirror?-1:1;return{[R]:pt(0,0),[X]:pt(m*x,0),[Y]:pt(0,y)};}
+  if(a&&b&&!c&&aC!=null){const cc=Math.sqrt(a*a+b*b-2*a*b*Math.cos(aC*D2R));return put(a,cc,Math.acos((a*a+cc*cc-b*b)/(2*a*cc))/D2R);}   // two sides and the angle between them (y10-summary-cards, the cosine rule card)
   if(a&&b&&c){const angB=Math.acos((a*a+c*c-b*b)/(2*a*c))/D2R;return put(a,c,angB);}
   if(aA!=null&&aB!=null){const k=a?a/Math.sin(aA*D2R):b?b/Math.sin(aB*D2R):c?c/Math.sin(aC*D2R):1;return put(k*Math.sin(aA*D2R),k*Math.sin(aC*D2R),aB);}
   if(f.iso){const e=c||b||(a?a*0.8:1),base=a||e*1.2,h=f.height&&f.height.v?+f.height.v:Math.sqrt(Math.max(e*e-base*base/4,0.01));return{[B]:pt(0,0),[C]:pt(base,0),[A]:pt(base/2,h)};}
@@ -1558,7 +1566,7 @@ function gridDraw(f,u){const C=figCanvas(),R=gridRange(f),[x0,x1]=R.x,[y0,y1]=R.
       const ps=pts.map(([x,y])=>gp(X(x),Y(y))),own=[];ps.slice(1).forEach((q,i)=>{const sg=[ps[i],q];C.segs.push(sg);own.push(sg);xing.push(sg);});own.forEach(s=>grp.set(s,own));
       C.items.push(`<path d="M${ps.map(q=>f1(q.x)+' '+f1(q.y)).join(' L')}" class="fs" data-curve="${K.fn} ${A} ${Kk} ${Hh}"/>`);return;}
     // polynomial y = a(x − z1)(x − z2)… (fn "poly", z = its zeros, a repeated zero listed twice), clipped to the window, a fine polyline, never labelled
-    if(K.fn==='poly'){if(!(K.z||[]).length)return;const F=x=>K.z.reduce((v,z)=>v*(x-z),+K.a||1),m=Math.ceil((x1-x0)*40),own=[],run=[];let cur=null;
+    if(K.fn==='poly'){if(!(K.z||[]).length)return;const F=x=>K.z.reduce((v,z)=>v*(x-z),+K.a||1)+(+K.k||0),m=Math.ceil((x1-x0)*40),own=[],run=[];let cur=null;
       const cut=(a,b)=>{const lim=F(b)>y1||F(a)>y1?y1:y0,s=F(a)<F(b)?1:-1;for(let i=0;i<40;i++){const q=(a+b)/2;if((F(q)-lim)*s<0)a=q;else b=q;}return[(a+b)/2,lim];};
       for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,y=F(x),inn=y>=y0&&y<=y1,px=x0+(x1-x0)*(i-1)/m;if(inn){if(!cur){cur=[];run.push(cur);if(i)cur.push(cut(px,x));}cur.push([x,y]);}else if(cur){cur.push(cut(px,x));cur=null;}}
       const d=run.filter(r=>r.length>1).map(r=>{const ps=r.map(([x,y])=>gp(X(x),Y(y)));ps.slice(1).forEach((q,i)=>{const sg=[ps[i],q];C.segs.push(sg);own.push(sg);xing.push(sg);});return'M'+ps.map(q=>f1(q.x)+' '+f1(q.y)).join(' L');}).join(' ');
@@ -2040,7 +2048,7 @@ function figVenn(f){const C=figCanvas(),S=f.sets||[],three=S.length===3,r=three?
   const ub=C.ink(gp(0,0),f.u||'ξ',{fs:F2L,anchor:'start',base:'hanging'});x0=Math.min(x0,nb[0][0]-(ub[2]-ub[0])-18);
   const rect=`M${f1(x0)} ${f1(y0)}H${f1(x1)}V${f1(y1)}H${f1(x0)}Z`,circ=c=>`M${f1(c.x-r)} ${f1(c.y)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
   if(f.shade&&!three){const h=Math.sqrt(r*r-36*36),T=`0 ${f1(-h)}`,B=`0 ${f1(h)}`,A=(l,s,p)=>`A${r} ${r} 0 ${l} ${s} ${p}`;
-    const d={'A∩B':`M${T}${A(0,1,B)}${A(0,1,T)}Z`,'A only':`M${T}${A(1,0,B)}${A(0,1,T)}Z`,'B only':`M${T}${A(1,1,B)}${A(0,0,T)}Z`,'A∪B':`M${T}${A(1,0,B)}${A(1,0,T)}Z`,'A′':rect+circ(cs[0]),'B′':rect+circ(cs[1]),'neither':rect+`M${T}${A(1,0,B)}${A(1,0,T)}Z`}[f.shade];
+    const d={'A':circ(cs[0]),'A∩B':`M${T}${A(0,1,B)}${A(0,1,T)}Z`,'A only':`M${T}${A(1,0,B)}${A(0,1,T)}Z`,'B only':`M${T}${A(1,1,B)}${A(0,0,T)}Z`,'A∪B':`M${T}${A(1,0,B)}${A(1,0,T)}Z`,'A′':rect+circ(cs[0]),'B′':rect+circ(cs[1]),'neither':rect+`M${T}${A(1,0,B)}${A(1,0,T)}Z`}[f.shade];
     if(d)C.items.push(`<path d="${d}" class="fsh" fill-rule="evenodd" data-shade="${esc(f.shade)}"/>`);}
   C.poly([gp(x0,y0),gp(x1,y0),gp(x1,y1),gp(x0,y1)],'fs');
   cs.forEach((c,i)=>C.pathB(circ(c),'fs',Array.from({length:61},(_,k)=>gp(c.x+r*Math.cos(k*6*D2R),c.y+r*Math.sin(k*6*D2R))),` data-cx="${c.x}" data-cy="${c.y}" data-r="${r}" data-set="${i}"`));
@@ -2127,7 +2135,8 @@ function figNumline(f){const C=figCanvas(),fr=f2num(f.from),to=f2num(f.to),st=f2
     C.pathB(`M${f2f1(w1.x)} ${f2f1(w1.y)}L${f2f1(tip.x)} ${f2f1(tip.y)}L${f2f1(w2.x)} ${f2f1(w2.y)}`,'fa',[w1,tip,w2]);top=Math.min(top,-h-4);jl.push([gp(xm,-h-8),j.l]);});
   const ay=Math.min(-34,top-16);
   AR.forEach((a,i)=>{const x=X(a.v);C.line(gp(x,ay),gp(x,-3),'fa',` data-arr="${i}" data-v="${f2num(a.v)}"`);C.pathB(`M${f2f1(x-4)} -10L${f2f1(x)} -3L${f2f1(x+4)} -10`,'fa',[gp(x-4,-10),gp(x,-3),gp(x+4,-10)]);});
-  PT.forEach((p,i)=>C.circle(gp(X(p.v),0),4.5,p.open?'fmid':'fpt',` data-npt="${i}" data-v="${f2num(p.v)}"`));
+  if(f.ray&&PT[0]){const s=f.ray==='left'?-1:1,x=X(PT[0].v),e=s<0?-14:W+14;C.line(gp(x,-14),gp(e,-14),'flvl',' data-ray="'+f.ray+'"');C.line(gp(e,-14),gp(e-s*8,-19),'flvl');C.line(gp(e,-14),gp(e-s*8,-9),'flvl');C.circle(gp(x,-14),4.5,PT[0].open?'fmid':'fpt');}
+  else PT.forEach((p,i)=>C.circle(gp(X(p.v),0),4.5,p.open?'fmid':'fpt',` data-npt="${i}" data-v="${f2num(p.v)}"`));
   jl.forEach(([p,l])=>{if(l!=null&&l!=='')f2put(C,p,gp(0,-1),String(l),{cls:f2cls(l),anchor:'middle',base:'auto',fs:F2L,role:'jump'});});
   AR.forEach(a=>{if(a.l)f2put(C,gp(X(a.v),ay-4),gp(0,-1),String(a.l),{cls:f2cls(a.l),anchor:'middle',base:'auto',fs:F2L,role:'arr'});});
   PT.forEach(p=>{if(!p.l)return;const s=String(p.l),o={cls:f2U(s)?'fu':'fp',anchor:'middle',base:'auto',fs:F2L,role:'pt'};for(let y=-10;y>=-70;y-=2){const q=gp(X(p.v),y);if(C.clear(C.ink(q,s,o)))return C.text(q,s,o);}C.text(gp(X(p.v),-10),s,o);});
@@ -2563,6 +2572,7 @@ function figTrig(f){const C=figCanvas(),[lo,hi,st]=f.y,n=Math.round((hi-lo)/st),
   for(let k=0;k<=12;k++){if(k)gl.push([gp(X(30*k),0),gp(X(30*k),-H),` data-gx="${30*k}"`]);if(k%3===0)C.text(gp(X(30*k),8),30*k+'°',{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});}
   for(let k=0;k<=n;k++){const v=tv(k);C.text(gp(-7,Y(v)),f2n(v),{cls:'ftk',anchor:'end',base:'central',fs:F2T});if(Math.abs(v)>1e-9)gl.push([gp(0,Y(v)),gp(W,Y(v)),` data-gy="${v}"`]);}
   f.curves.forEach((K,i)=>{const a=K.a==null?1:+K.a,b=+K.b||1,c=+K.c||0,F=v=>a*Math[K.fn](b*v*D2R)+c,ps=Array.from({length:121},(_,j)=>gp(X(3*j),Y(F(3*j))));C.pathB('M'+ps.map(q=>f2f1(q.x)+' '+f2f1(q.y)).join(' L'),i?'fd':'fs',ps,` data-curve="${K.fn} ${a} ${b} ${c}"`);});
+  if(typeof f.hl==='number'&&isFinite(f.hl)){C.line(gp(0,Y(f.hl)),gp(W,Y(f.hl)),'fd',` data-hl="${f.hl}"`);(Array.isArray(f.at)?f.at:[]).filter(v=>typeof v==='number'&&isFinite(v)).forEach((v,i)=>{C.circle(gp(X(v),Y(f.hl)),3.5,'fpt',` data-at="${v}"`);C.text(gp(X(v)+(i?5:-5),Y(f.hl)+5),v+'°',{cls:'fl',anchor:i?'start':'end',base:'hanging',fs:F2T});});}
   f2grid(C,gl);
   return f2wrap(f,C,`Graph with x from 0° to 360°, a grid line every 30°, and y from ${f2n(lo)} to ${f2n(hi)}, a grid line every ${f2n(st)}. ${f.curves.map(K=>{const a=K.a==null?1:+K.a,b=+K.b||1,c=+K.c||0,m=[0,90,180,270,360].map(v=>`(${v}°, ${f2n(+(a*Math[K.fn](b*v*D2R)+c).toFixed(6))})`);return'A smooth wave through '+f2list(m);}).join('. ')}.`,'trig');}
 // circle geometry: a circle of radius 1 with centre O. on = points on the circle (angle in degrees); pts = other points, in order:
@@ -2595,10 +2605,18 @@ function figCgeo(f){const C=figCanvas(),U=cgPts(f),hid=f.hide||[],SG=f.segs||[],
   return f2wrap(f,C,[`A circle${cen?' with centre O':''}`,`${f2list(on)} on the circle`,...oth.map(k=>`${k} ${pos(k)} the circle`),`lines drawn: ${f2list(SG.filter(s=>![...s].some(c=>hid.includes(c))||s.length>2))||'a line'}`,...(f.pts?oth.concat(on).filter(k=>Object.values(f.pts).some(r=>r[0]==='tl'&&r[1]===k)).map(k=>`a tangent touches the circle at ${k}`):[]),
     ...Object.keys(f.angs||{}).map(s=>`angle ${s} is ${f2U(f.angs[s])?f.angs[s]+' (to find)':f.angs[s]}`),...Object.keys(f.lens||{}).map(s=>`${s} is ${f.lens[s]}`),...(f.right||[]).map(s=>`right angle at ${s[1]}`)].join('; ')+'.','cgeo');}
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals)&&(f.vals2==null&&f.names==null||A(f.vals2)&&f.vals2.length===f.vals.length&&Array.isArray(f.names)&&f.names.length===2&&f.names.every(x=>x!=null&&String(x)!=='')),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
-  cgeo:()=>!!f.on&&A(f.segs)&&cgOk(f),trig:()=>A(f.y)&&f.y.length===3&&f.y.every(N)&&f.y[2]>0&&f.y[0]<=0&&f.y[1]>0&&A(f.curves)&&f.curves.every(K=>K.fn==='sin'||K.fn==='cos'),box:()=>N(f.from)&&N(f.to)&&f.step>0&&f.to>f.from&&A(f.plots)&&f.plots.every(p=>A(p.v)&&p.v.length===5&&p.v.every(N)),scatter:()=>f.x&&f.y&&f.x.step>0&&f.y.step>0&&A(f.pts),line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
+  area:()=>A(f.cells)&&f.cells.length===4,quart:()=>A(f.v)&&f.v.length%2===1&&A(f.q),cgeo:()=>!!f.on&&A(f.segs)&&cgOk(f),trig:()=>A(f.y)&&f.y.length===3&&f.y.every(N)&&f.y[2]>0&&f.y[0]<=0&&f.y[1]>0&&A(f.curves)&&f.curves.every(K=>K.fn==='sin'||K.fn==='cos'),box:()=>N(f.from)&&N(f.to)&&f.step>0&&f.to>f.from&&A(f.plots)&&f.plots.every(p=>A(p.v)&&p.v.length===5&&p.v.every(N)),scatter:()=>f.x&&f.y&&f.x.step>0&&f.y.step>0&&A(f.pts),line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
   numberline:()=>isFinite(f2num(f.from))&&isFinite(f2num(f.to))&&f2num(f.step)>0&&f2num(f.to)>f2num(f.from),clock:()=>N(f.h),fraction:()=>A(f.models)||!!f.model,circle:()=>true,
   polygon:()=>(f.regular>=3||(A(f.pts)&&f.pts.length>=3))&&(f.sym==null||f2symOk(f)),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f),ruler:()=>f2ruOk(f),jug:()=>f2jgOk(f),dial:()=>f2dlOk(f),timeline:()=>f2tlOk(f)}[f.t]();};
-const FIG2B={cgeo:figCgeo,trig:figTrig,box:figBox,scatter:figLine,dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
+// area model of a square with side a + b: cells = the four areas (top left, top right, bottom left, bottom right); open: the last one is not there yet (dashed)
+function figArea(f){const C=figCanvas(),S=112,B=Math.max(52,S*(f.r||0)),sq=(x,y,w,h,c)=>C.poly([gp(x,y),gp(x+w,y),gp(x+w,y+h),gp(x,y+h)],c),t=(x,y,l,a)=>C.text(gp(x,y),l,Object.assign({cls:'fl',anchor:'middle',base:'central',fs:F2L},a)),L=f.cells;
+  sq(0,0,S,S,'fc1');sq(S,0,B,S,'fc2');sq(0,S,S,B,'fc2');sq(S,S,B,B,f.open?'fd':'fc1');t(S/2,S/2,L[0]);t(S+B/2,S/2,L[1]);t(S/2,S+B/2,L[2]);t(S+B/2,S+B/2,L[3]);
+  t(S/2,-13,f.a);t(S+B/2,-13,f.b);t(-10,S/2,f.a,{anchor:'end'});t(-10,S+B/2,f.b,{anchor:'end'});return f2wrap(f,C,f.alt,'area');}
+// quartiles: an odd number of values in order, the middle one in a box, a line under each half with its quartile
+function figQuart(f){const C=figCanvas(),n=f.v.length,m=(n-1)/2,D=30,x=i=>i*D,t=(q,l,c)=>C.text(q,l,{cls:c||'fl',anchor:'middle',base:'central',fs:F2L});f.v.forEach((v,i)=>t(gp(x(i),0),String(v)));
+  C.poly([gp(x(m)-14,-14),gp(x(m)+14,-14),gp(x(m)+14,14),gp(x(m)-14,14)],'fs');t(gp(x(m),-28),'median');
+  [[0,m-1,'Q1 = '+f.q[0]],[m+1,n-1,'Q3 = '+f.q[2]]].forEach(([a,b,l])=>{C.path('M'+(x(a)-9)+' 18V25H'+(x(b)+9)+'V18','fa',[gp(x(a)-9,18),gp(x(b)+9,25)]);t(gp((x(a)+x(b))/2,40),l);});return f2wrap(f,C,f.alt,'quart');}
+const FIG2B={area:figArea,quart:figQuart,cgeo:figCgeo,trig:figTrig,box:figBox,scatter:figLine,dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
   numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares,ruler:figRuler,jug:figJug,dial:figDial,timeline:figTimeline};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
 // FIG_WIDE: labels may be drawn in a wide fallback font (a phone's or tablet's system font), so the canvas places and

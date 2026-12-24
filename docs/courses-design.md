@@ -970,3 +970,11 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **Content:** only `tests/sympy_y10_bank.py --write`. New answer kinds: a number with a name before it (`g(13)=`, `g(f(4))=`), an inverse function (`y=`, `f⁻¹(x)=`, `f^−1(x)=`, `f<sup>−1</sup>(x)=`, `g(x)=` or nothing). 6 multiple-choice questions (11 A, 12 D, 13 B, 20 D, 39 C, 47 B), 14 figures. Marking is unchanged.
 - **Known limits:** no written proofs; the proof steps are multiple choice (11, 12, 13).
 - **Tests:** `y10-circlefigs.test.js` (new), `y10-bank.test.js`, `y10-extension.test.js`, `y10-funcfigs.test.js`, `y10-statfigs.test.js`, `y10-regions.test.js`, `marking-ineq.test.js`, `y10_ui.py`, `sympy_y10_bank.py`, `run-all.py`.
+
+### 6.9 "y10-summary-cards" (branch `feature/y10-summary-cards`): diagrams, step-by-step examples and videos on the Summary cards
+
+- Owner-approved 2026-12-24. 67 of the 79 Year 10 Summary cards change: 54 get a diagram (57 figures), 23 a step-by-step example and 22 one optional YouTube link. The other 12 cards and all 582 questions and IDs are unchanged. Y10 version `78538c15eb`.
+- **Data.** `SUMMARY_JSONL` in `tests/sympy_y10_bank.py`: one JSON line per changed card, found by `unit` and `title` (`worked` = a new short example, `tip` = [old, new], `figs` and `cap` = diagrams and caption, `row` = side by side, `late` = after the example, `sfig` and `scap` = a diagram for the steps, `steps` = title and lines, `video`). `CARDS_JSONL` keeps the text of the first version. `content/y10.js` is still written only by `--write`; a card with diagrams has `figs` as its last field.
+- **Card layout.** note, [diagrams and caption], worked example, [step diagram, caption and step box], tip, [video link] ("Area and 3D problems": the diagram comes after the example). With "Show diagrams" off the diagrams and captions are hidden; step boxes and video links stay.
+- **Rules.** docs/claude-rules.md "Marking" (Summary card rules). Videos are a plain link (no embed, no iframe, nothing loaded from YouTube until the student taps), 22 in all; `python tests/check_videos.py` checks them (internet needed, not in run-all).
+- **Next step (not started).** The same for Year 9, then Stages 2 to 4. No videos in Stage 2 and Stage 3 for now.

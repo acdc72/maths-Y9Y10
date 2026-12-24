@@ -38,6 +38,19 @@ const byUnit = a => UNIT_ORDER.flatMap(u => a.filter(d => d.unit === u));
 const RAWROWS = py.match(/BANK_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l));
 const APPROVED = byUnit(RAWROWS), NEW100 = RAWROWS.slice(134, 234), NEW66 = RAWROWS.slice(234, 300), NEW99 = RAWROWS.slice(300, 399), NEW33 = RAWROWS.slice(399, 432), NEW7A = RAWROWS.slice(432, 531), NEW7B = RAWROWS.slice(531);   // NEW100: the 100 questions of PR 3, numbered 1-100 as the owner gave them; NEW66: PR 4; NEW99: the 99 questions of PR 5 (units 11, 15 and 16), numbered 1-99; NEW33: the 33 questions of PR 6; NEW7A: the 99 questions of PR 7a (units 17, 19 and 20), numbered 1-99
 const CARDS = byUnit(py.match(/CARDS_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l)));
+const SUMMARY = py.match(/SUMMARY_JSONL = r'''\n([\s\S]*?)'''/)[1].trim().split("\n").map(l => JSON.parse(l));   // the 67 changed cards (y10-summary-cards): one line each, found by unit and title
+const isDeep = require("util").isDeepStrictEqual;
+// the parts of a card's detail, in the only order they may come: note, [diagrams and caption], worked example, [diagrams and caption (Area and 3D problems only)], [step diagram, caption and step box], tip, [video link]
+const FIGS_RE = '(?:<div class="figrow">((?:<!--fig\\d+-->)+)</div>|((?:<!--fig\\d+-->)+))<div class="figcap">([^<]*)</div>';
+const STEP_RE = '(?:<!--fig(\\d+)--><div class="figcap">([^<]*)</div>)?<div class="stepbox"><div class="steph">Step by step: ([^<]*)</div><ol class="steps">((?:<li>[^<]*<div class="sm">(?:[^<]|<br>)*</div></li>)+)</ol></div>';
+const VID_RE = '<a class="vid" href="https://www\\.youtube\\.com/watch\\?v=([A-Za-z0-9_-]{11})" target="_blank" rel="noopener"><span aria-hidden="true">▶</span><span><b>([^<]*)</b><small>([^<]*?) · (\\d+:\\d\\d) · optional, opens YouTube</small></span></a>';
+const DETAIL_RE = new RegExp('^([\\s\\S]+?)(?:' + FIGS_RE + ')?<div class="worked">([\\s\\S]*?)</div>(?:' + STEP_RE + ')?<div class="tip">([\\s\\S]*?)</div>(?:' + VID_RE + ')?$');
+const DETAIL_LATE_RE = new RegExp('^([\\s\\S]+?)<div class="worked">([\\s\\S]*?)</div>(?:' + FIGS_RE + ')(?:' + STEP_RE + ')?<div class="tip">([\\s\\S]*?)</div>(?:' + VID_RE + ')?$');   // "Area and 3D problems": the diagram comes after the worked example
+const LATE_TITLE = "Area and 3D problems";
+const parseDetail = k => { const late = k.title === LATE_TITLE, m = (late ? DETAIL_LATE_RE : DETAIL_RE).exec(k.detail); if (!m) return null; const g = m.slice(1), F = late ? 1 : 0, W = late ? 1 : 4, Fi = late ? 2 : 1;
+  return { note: g[0], worked: g[W], row: !!g[Fi], idx: (g[Fi] || g[Fi + 1] || "").match(/\d+/g) || [], cap: g[Fi + 2], si: g[5], scap: g[6], sh: g[7], sl: g[8], tip: g[9], vid: g[10], vt: g[11], vc: g[12], vl: g[13] }; };
+const nb = s => s.replace(/</g, "&lt;").replace(/(\S) ([=≥≤]|&lt;) (?=\S)/g, "$1&nbsp;$2&nbsp;").replace(/\((\S+) ([+−]) (\S+)\)/g, "($1&nbsp;$2&nbsp;$3)");   // as nb_ in tests/sympy_y10_bank.py
+const SUMKEY = new Map(SUMMARY.map(t => [t.unit + "|" + t.title, t]));
 const FILE = fs.readFileSync(path.join(ROOT, "content", "y10.js"), "utf8");
 const load = text => { let g = null; new Function("registerCourseContent", text)(x => { g = x; }); return g; };
 const list = (a, n = +process.env.LISTN || 4) => a.length ? " — " + a.slice(0, n).join(" | ") + (a.length > n ? ` (+${a.length - n} more)` : "") : "";
@@ -69,8 +82,8 @@ const structureProblems = units => { const pr = [];
     L.forEach((l, k) => { const n = u.questionPool.filter(q => q.s === l).length; if (n !== N[k]) pr.push(`${tag} level ${l}: ${n} questions, not ${N[k]}`); });
     if (u.questionPool.length !== N.reduce((a, b) => a + b, 0)) pr.push(`${tag}: ${u.questionPool.length} questions`);
     if (u.concepts.length !== nc) pr.push(`${tag}: ${u.concepts.length} cards, not ${nc}`);
-    u.concepts.forEach(k => { if (Object.keys(k).join() !== "icon,title,summary,detail" || !Object.values(k).every(v => typeof v === "string" && v.trim())) pr.push(`${u.num}: card fields ${k.title}`);
-      if (!/^<p>[\s\S]+<\/p><div class="worked">[\s\S]+<\/div><div class="tip">[\s\S]+<\/div>$/.test(k.detail)) pr.push(`${k.title}: detail is not a note, a worked example and a tip`); });
+    u.concepts.forEach(k => { const keys = Object.keys(k).join(); if ((keys !== "icon,title,summary,detail" && keys !== "icon,title,summary,detail,figs") || !["icon", "title", "summary", "detail"].every(f => typeof k[f] === "string" && k[f].trim()) || ("figs" in k && !(Array.isArray(k.figs) && k.figs.length))) pr.push(`${u.num}: card fields ${k.title}`);
+      const d = parseDetail(k); if (!d || !/^<p>[\s\S]+<\/p>$/.test(d.note) || !d.worked.trim() || !d.tip.trim()) pr.push(`${k.title}: detail is not a note, a worked example and a tip (with the optional diagrams, step box and video link only in their places)`); });
     u.questionPool.forEach(q => { const first = units.slice(0, i).reduce((n, x) => n + x.questionPool.length, 0), A = APPROVED[first + u.questionPool.indexOf(q)];
       const keys = "s,q,a,alts,h" + (A && A.mc ? ",mc" : "") + (A && A.kind ? ",kind,accept" : "") + (A && A.unordered ? ",unordered" : "") + (A && A.fig ? ",fig" : "");   // key order: s, q, a, alts, h, mc, kind, accept, unordered, fig
       if (Object.keys(q).join() !== keys || !q.h.trim() || !Array.isArray(q.alts) || !!(A && A.mc) !== Array.isArray(q.mc)) pr.push(`${u.num}: question fields ${String(q.q).slice(0, 30)}`); }); });
@@ -78,8 +91,27 @@ const structureProblems = units => { const pr = [];
 const rawUnits = PRISTINE.units;
 ok(!structureProblems(rawUnits).length, "22 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 20, 108, 113, 117, 120; only 108, 113, 117 and 120 are Extension, num \"Unit 8 Ext\", \"Unit 13 Ext\", \"Unit 17 Ext\" and \"Unit 20 Ext\"), units 1-4, 8 and the 4 Extension units with 17 questions (A5 B5 C4 D3) and 3 cards, units 5, 6, 7, 9, 11, 12, 14, 15, 16, 17, 18, 19 and 20 with 33 questions (A10 B10 C7 D6) and 4 cards, cards with icon, title, summary, note + worked example + tip, question keys s, q, a, alts, h (+ mc, kind, accept, fig where the approved list has them), only units 108, 113, 117 and 120 with ext: true; mc in unit 108, in two questions of unit 14 and in five questions of PR 5 (units 11, 15 and 16) in three questions of PR 6 (unit 18) in four questions of PR 7a (units 17, 19 and 20) and in six questions of PR 7b (units 113, 117 and 120)" + list(structureProblems(rawUnits)));
 ok(Q.length === 582 && CARDS.length === 79 && APPROVED.length === 582 && RAWROWS.length === 582 && NEW33.length === 33 && NEW7A.length === 99 && NEW7B.length === 51 && rawUnits.map(u => u.concepts.length).join() === "3,3,3,3,4,4,4,3,4,4,4,4,4,4,4,4,4,4,3,3,3,3", "582 questions and 79 cards in all (cards 3, 3, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3 in unit order)");
-const sameCards = rawUnits.flatMap(u => u.concepts).every((k, i) => ["icon", "title", "summary", "detail"].every(f => k[f] === CARDS[i][f])) && rawUnits.every(u => u.concepts.every(k => CARDS[rawUnits.flatMap(x => x.concepts).indexOf(k)].unit === u.id));
-ok(sameCards, "the 79 cards are the approved ones, in unit order, in their units");
+// the 12 cards that are not in SUMMARY_JSONL equal CARDS_JSONL exactly; the 67 others keep icon, title, summary and note, and their example, tip, caption, steps, video and figs are the SUMMARY_JSONL line
+const cardProblemsApproved = units => { const pr = [], flat = units.flatMap(u => u.concepts), kUnit = k => units.find(u => u.concepts.includes(k)).id; let changed = 0;
+  if (flat.length !== CARDS.length) return ["card count " + flat.length];
+  flat.forEach((k, i) => { const c = CARDS[i], T = SUMKEY.get(c.unit + "|" + c.title), nm = c.title; if (kUnit(k) !== c.unit) pr.push(nm + ": wrong unit");
+    if (!T) { if (!["icon", "title", "summary", "detail"].every(f => k[f] === c[f]) || "figs" in k) pr.push(nm + ": an unchanged card differs from CARDS_JSONL"); return; }
+    changed++; if (k.icon !== c.icon || k.title !== c.title || k.summary !== c.summary) pr.push(nm + ": icon, title or summary changed");
+    const d = parseDetail(k); if (!d) { pr.push(nm + ": detail form"); return; }
+    const cw = /<div class="worked">([\s\S]*?)<\/div>/.exec(c.detail)[1], ct = /<div class="tip">([\s\S]*?)<\/div>$/.exec(c.detail)[1], cnote = c.detail.slice(0, c.detail.indexOf('<div class="worked">'));
+    if (d.note !== cnote) pr.push(nm + ": note changed");
+    if (d.worked !== (T.worked != null ? T.worked : cw)) pr.push(nm + ": worked example");
+    if (d.tip !== (T.tip ? ct.replace(T.tip[0], T.tip[1]) : ct)) pr.push(nm + ": tip");
+    const nf = (T.figs || []).length, want = Array.from({ length: nf }, (_, n) => String(n));
+    if (!isDeep(d.idx, want)) pr.push(nm + ": figure places"); if (nf && d.cap !== nb(T.cap)) pr.push(nm + ": caption"); if (!nf && d.cap) pr.push(nm + ": caption without a diagram"); if (d.row !== !!T.row) pr.push(nm + ": row");
+    if (T.sfig ? (d.si !== String(nf) || d.scap !== nb(T.scap)) : d.si != null) pr.push(nm + ": step diagram or its caption");
+    if (T.steps ? (d.sh !== nb(T.steps.t) || !isDeep([...d.sl.matchAll(/<li>([^<]*)<div class="sm">((?:[^<]|<br>)*)<\/div><\/li>/g)].map(m => [m[1], m[2]]), T.steps.l)) : d.sh != null) pr.push(nm + ": steps");
+    if (T.video ? (d.vid !== T.video.id || d.vt !== T.video.title.replace(/&/g, "&amp;") || d.vc !== T.video.channel || d.vl !== T.video.len) : d.vid != null) pr.push(nm + ": video");
+    const wf = [...(T.figs || []), ...(T.sfig ? [T.sfig] : [])]; if (wf.length ? !isDeep(k.figs, wf) : "figs" in k) pr.push(nm + ": figs"); });
+  if (changed !== 67 || SUMMARY.length !== 67) pr.push("the number of changed cards is " + changed);
+  return pr; };
+ok(!cardProblemsApproved(rawUnits).length, "the 79 cards are the approved ones, in unit order, in their units: the 12 cards that are not in SUMMARY_JSONL equal CARDS_JSONL; the 67 others keep icon, title, summary and note, and their worked example, tip, caption, steps, video and figs equal the SUMMARY_JSONL line" + list(cardProblemsApproved(rawUnits)));
+
 ok(!/"(tag|ok|no)"\s*:/.test(FILE) && rawUnits.every(u => u.questionPool.every(q => !("id" in q) && !("ch" in q))) && !/"(Core|Advanced)"/.test(FILE) && Q.every(q => !/\b(Core|Advanced)\b/.test(q.q)), "content/y10.js has no tag, ok or no field and no question id and no Core or Advanced tag; no question text has a tag");
 
 // ---- IDs
@@ -272,6 +304,10 @@ const clone = o => JSON.parse(JSON.stringify(o));
 { const u = clone(U), y = app.Y9_CHAPTERS[2].questionPool[0]; u[0].questionPool[0].q = y.q; ok(newDups(u.flatMap(x => x.questionPool)).length > 0, "deliberate fault: a copy of another Year 9 Practice question (not a listed pair) is caught"); }
 { const u = clone(U), q = u[0].questionPool[0]; u[0].concepts[0].detail = u[0].concepts[0].detail.replace(/<div class="worked">/, `<div class="worked">${q.q.replace(/[.?]$/, "")}:\n`); ok(cardProblems(u).length > 0, "deliberate fault: a card whose worked example is a Practice question is caught"); }
 { const bad = APPROVED.map(d => ({ ...d })); bad[0].no = ["91"]; ok(markProblems(U, bad).length > 0, "deliberate fault: a \"no\" form that is accepted is caught"); }
+{ const u = clone(rawUnits), k = u[0].concepts[1]; k.detail = k.detail.replace("3514.98", "3515.98"); ok(cardProblemsApproved(u).length > 0, "deliberate fault: a changed step line is caught"); }
+{ const u = clone(rawUnits), k = u[1].concepts[1]; k.figs[0].cells[1] = "√14"; ok(cardProblemsApproved(u).length > 0, "deliberate fault: a changed figure is caught"); }
+{ const u = clone(rawUnits), k = u[0].concepts[0]; k.summary += "!"; ok(cardProblemsApproved(u).length > 0, "deliberate fault: a changed summary of an unchanged card is caught"); }
+{ const u = clone(rawUnits), k = u[0].concepts[1]; k.detail = k.detail.replace('<div class="tip">', '<a class="vid" href="https://www.youtube.com/watch?v=FZBxvzAaGy4" target="_blank" rel="noopener"><span aria-hidden="true">▶</span><span><b>x</b><small>y · 1:00 · optional, opens YouTube</small></span></a><div class="tip">'); ok(structureProblems(u).length > 0, "deliberate fault: a video link before the tip is caught"); }
 { const u = clone(rawUnits); u[2].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count is caught"); }
 { const u = clone(rawUnits); u[6].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 7 (A10 B10 C7 D6) is caught"); }
 { const u = clone(rawUnits); u[5].questionPool[0].s = "B"; ok(structureProblems(u).length > 0, "deliberate fault: a wrong level count in unit 6 (A10 B10 C7 D6) is caught"); }

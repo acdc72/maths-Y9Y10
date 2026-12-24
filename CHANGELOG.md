@@ -3,6 +3,25 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-24 — Year 10 Summary cards: diagrams, step-by-step examples and videos (phase "y10-summary-cards") — branch `feature/y10-summary-cards` — released 2026-12-24 (PR #56)
+
+- **67 of the 79 Year 10 Summary cards improved (owner-approved 2026-12-24); the other 12 are unchanged:** 54 cards get a diagram (57 figures), 23 get a step-by-step example (a numbered box, 3 to 6 steps, each with words and maths) and
+  22 get one optional YouTube link (one in each of 22 units; Eddie Woo or Khan Academy, 10 minutes or less; a plain link at the bottom, no embed, with title, channel and length). 7 short examples were rewritten (pyramids and cones, similar
+  triangles, equation of a circle, conditional probability, scatter plots, sketching polynomials, intersecting chords and secants); the others only have new lines or line breaks. All 582 questions and their IDs are unchanged.
+  The data is `SUMMARY_JSONL` in `tests/sympy_y10_bank.py` (one line per changed card, found by unit and title; `CARDS_JSONL` keeps the text of the first version); `content/y10.js` is written only by `--write`. Y10 content version `78538c15eb`.
+- **App code (`index.html`, the 8 edits of the prompt):** two new figure forms (`t: "area"`, an area model of (a + b)², and `t: "quart"`, quartiles of an odd number of values); `ray` on `numberline`, shade `"A"` on `venn`, `hl` and `at` on `trig`,
+  `k` on `fn: "poly"` curves, `tall` on `rtri`; the card classes `figrow`, `figcap`, `stepbox`, `steph`, `steps`, `sm` and `vid`. With "Show diagrams" off the diagram and its caption are hidden, and the step boxes and video links stay.
+  Every existing figure is drawn byte for byte as on main (checked on 590 figures, with the same alt text).
+- **Two faults found in the given code and fixed (not in the prompt):** (1) `triSolve` could not draw two sides and the angle between them to scale (the cosine rule figure, 4, 6 and 60°, came out as a default shape with a 47° angle): one line added
+  for "two sides and the angle between them"; no existing figure changes. (2) A bad `hl` (not a number) or `at` (not a list) on `trig` gave NaN or an error: both are now ignored (the figure without the dashed line).
+- **Tests:** new `tests/y10-cards.test.js` (58 checks, 28 deliberate faults: counts, places, the 57 figures read back from the SVG and compared with the examples, 23 step boxes, 22 videos, bad input);
+  new `tests/check_videos.py` (needs the internet, so NOT in run-all: 22/22 on 2026-12-25); `sympy_y10_bank.py` (7 changed example checks, 44 new card checks, 10 more deliberate faults);
+  `y10-bank.test.js` (card fields with optional `figs`; the card parts in their places; "the 79 cards are the approved ones": the 12 unchanged cards equal `CARDS_JSONL`, the 67 others equal `SUMMARY_JSONL`);
+  `y10-circlefigs`, `y10-funcfigs` and `y10-statfigs` ("same as main": the 14 circle figures are compared again; exactly 10 card figures, 9 in `y10-statfigs`, are skipped by their new data fields, because main cannot draw them yet);
+  `y10_ui.py` (all 22 units, every card open, diagrams on and off, all sizes, light and dark); `run-all.py` (the new suite). Test results: full local run 94/94 suites on the branch (head 7e3be47); as if merged, all new and changed suites pass; check_videos.py 22/22.
+- **Known limit:** only the title, channel and length of a video can be checked by script; the owner chose the videos.
+- **Docs:** README.md, tests/README.md, docs/claude-rules.md (Figures, Marking), docs/figures-2b.md o, docs/courses-design.md 6.9, docs/y10-questions-review.md.
+
 ## 2026-12-24 — Year 10 Extension units 113, 117 and 120 and circle geometry figures (PR 7b of 8, completes PR 7) — branch `feature/y10-extensions` — released 2026-12-24 (PR #55)
 
 - **Three Extension units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 113 "Extension: Circle geometry" ("Unit 13 Ext"), id 117 "Extension: Polynomial division and theorems" ("Unit 17 Ext") and
