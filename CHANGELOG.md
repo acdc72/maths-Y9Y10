@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-24 — Year 10 units 17, 19 and 20 (Polynomials, Trigonometric functions, Functions) and polynomial curves, sin and cos graphs and circle axes (PR 7a of 8) — branch `feature/y10-functions` — Unreleased
+## 2026-12-24 — Year 10 units 17, 19 and 20 (Polynomials, Trigonometric functions, Functions) and polynomial curves, sin and cos graphs and circle axes (PR 7a of 8) — branch `feature/y10-functions` — released 2026-12-24 (PR #54)
 
 - **Three units added to Year 10 (`content/y10.js`, only through `tests/sympy_y10_bank.py --write`):** id 17 "Polynomials", id 19 "Trigonometric functions" and id 20 "Functions", each 33 questions (A10 B10 C7 D6) and 4 cards: 99 questions and 12 cards,
   owner-approved on 2026-12-24. Year 10 now has 19 units (18 review units and the Extension unit 108), 531 questions and 70 cards; the older units are byte for byte unchanged. Home order with the Extension switch off: 1-9, 11, 12, 14-20.
