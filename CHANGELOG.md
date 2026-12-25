@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 10 ability test and study plan (PR 8a, phase "y10-ability") — branch `feature/y10-ability`
+## 2026-12-25 — Year 10 ability test and study plan (PR 8a, phase "y10-ability") — branch `feature/y10-ability` — released 2026-12-25 (PR #57)
 
 - **Year 10 now has an ability test and a study plan** (owner-approved format and questions, 2026-12-25), with the engine of the Year 9 ability test: 5 parts of 15 minutes (units 1-4; 5, 7, 11, 17; 6, 8, 12, 19; 9, 14, 20; 15, 16, 18),
   2 questions per unit, only the 18 main units (never an Extension unit), its own dependency map (13 pairs) and its own bank: **162 new questions, 9 per unit (3 A, 3 B, 2 C, 1 D), 6 figures**, in `content/y10-ability.js` (version `9f3e5ac147`),
