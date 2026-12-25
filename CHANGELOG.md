@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Year 9 Summary cards (phase "y9-summary-cards") — branch `feature/y9-summary-cards` — 2026-12-25
+## 2026-12-25 — Year 9 Summary cards (phase "y9-summary-cards") — branch `feature/y9-summary-cards` — released 2026-12-25 (PR #59)
 
 - **45 of the 55 Year 9 Summary cards are improved and 3 are new (58 cards).** 19 cards get a new diagram (24 figures), 23 a step-by-step example and 18 one optional YouTube link (a plain link at the bottom of the card, never an embed; one in each chapter; Eddie Woo or Khan Academy, 10 minutes or less). The other 10 cards are unchanged. New cards: "Rationalise the denominator" (Ch 2), "Exact values" and "Elevation, depression and bearings" (Ch 13). The 12 cards of PR #47 are improved too; the current text is in `tests/y9-cards.jsonl`.
 - **Content** (owner-approved 2026-12-25): `tests/y9-cards.jsonl` (48 lines, check value `ef302c5bf0`), put into `index.html` by a one-time script (check value of the 58 cards `980e746e87`; `index.html` sha256 starts `d9e4176567`). No question, ID, formula, marking code, keypad, ability test question or `content/*.js` changed; all 758 Year 9 question IDs and every existing figure are unchanged.
