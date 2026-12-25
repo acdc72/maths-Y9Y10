@@ -73,7 +73,13 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
   const ab10Tests = [X, { id: X, parts: X, seen: [X] }, { id: "2026-12-01T00:00:00.000Z", parts: { ...ab10Parts, [X]: X, 6: ab10Parts[1] }, seen: [X, "y10T1-aaaaaaa"], [X]: X },
     { id: "2026-12-09T00:00:00.000Z", parts: { 1: { ...ab10Parts[1], res: { ...ab10Parts[1].res, 1: { ...ab10Parts[1].res[1], r: X } } }, 2: { at: X, un: 3, res: { 5: { b: X, n: X, sk: X } } } }, seen: [] }];
   cloud.evil.courseIds = ["s3", "y10", X];
-  cloud["evil/courses/y10"] = { abilityTests: ab10Tests, extOn: X, progress: { [X]: X } };
+  // Year 10 mock tests (PR 8b): the y10 course document, with the payload in every field; two results are valid in shape (a payload in the answers, the IDs and the extra fields)
+  const q15 = v => Array(15).fill(v), ymOk = { id: "mk-abcdef-abcdef", paper: "A1", startedAt: "2026-12-26T00:00:00.000Z", finishedAt: "2026-12-26T00:30:00.000Z", mode: "timed", secondsUsed: 1800,
+    autoSubmitted: true, qids: q15("y10MA1-aaaaaaa"), answers: q15("1"), marks: q15(false), flagsCount: 3, score: 0 };
+  const ymTests = [X, { id: X, paper: X, startedAt: X, finishedAt: X, mode: X, secondsUsed: X, autoSubmitted: X, qids: X, answers: X, marks: X, flagsCount: X, score: X, [X]: X },
+    { ...ymOk, id: "mk-abcdef-654321", paper: X }, { ...ymOk, id: X }, ymOk,
+    { ...ymOk, id: "mk-abcdef-777777", finishedAt: "2026-12-27T00:30:00.000Z", paper: "B2", secondsUsed: X, autoSubmitted: X, qids: q15(X), answers: q15(X), marks: q15(X), flagsCount: X, score: X, [X]: X }];
+  cloud["evil/courses/y10"] = { abilityTests: ab10Tests, mockTests: ymTests, extOn: X, progress: { [X]: X } };
   cloud["evil/courses/s3"] = { mockTests: [X, { id: X, startedAt: X, finishedAt: X, mode: X, secondsUsed: X, autoSubmitted: X, qids: X, answers: X, flagsCount: X, score: X, relaxed: X, [X]: X },
     { ...mkOk, id: "mk-abcdef-654321", mode: X }, { ...mkOk, id: X }, mkOk,
     { ...mkOk, id: "mk-abcdef-777777", finishedAt: "2026-12-15T00:30:00.000Z", secondsUsed: X, autoSubmitted: X, qids: q35(X), answers: q35(X), flagsCount: X, score: X, relaxed: [X], [X]: X }],

@@ -288,6 +288,7 @@ details.ab-more summary{cursor:pointer;font-size:.85rem;color:var(--ab-sec);padd
 .mk-rev{border-top:1px solid var(--border);padding-top:12px;margin-top:12px;}.mk-ro{cursor:default;}
 .mk-line{font-size:.88rem;margin-top:8px;}
 #mockCard .reset-actions button,.mk .reset-actions button{min-height:44px;}
+.ym .mk-grid{grid-template-columns:repeat(5,minmax(0,1fr));}.ym .ym-study{margin-top:6px;}.ym-row{margin-top:8px;}.ym-row .ab-part{flex:1 1 130px;}
 .mk-link{background:none;border:none;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -367,7 +368,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,ability:true,file:'content/y10.js',version:'78538c15eb',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,ability:true,mock:'y10',file:'content/y10.js',version:'78538c15eb',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -580,7 +581,7 @@ let lastCloudWrite=Promise.resolve(true);
 function renderAuth(){const el=document.getElementById('navAuth');if(!el)return;el.innerHTML='';if(!fbAuth)return;if(fbUser){const name=fbUser.displayName||fbUser.email||'Signed in';const av=document.createElement('span');av.className='auth-avatar';av.textContent=name.trim().charAt(0).toUpperCase();const nm=document.createElement('span');nm.className='auth-name';nm.textContent=name;const out=document.createElement('button');out.className='auth-link';out.textContent='Sign out';out.onclick=signOut;el.append(av,nm,out);}else{const b=document.createElement('button');b.className='auth-btn';b.title='Sign in with Google';const ex=document.createElement('span');ex.className='auth-extra';ex.textContent=' with Google';b.append('Sign in',ex);b.onclick=signIn;el.append(b);}}
 function signIn(){if(!fbAuth)return;const p=new firebase.auth.GoogleAuthProvider();fbAuth.signInWithPopup(p).catch(e=>{const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-environment')return fbAuth.signInWithRedirect(p);if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')showToast('Sign-in failed: '+((e&&e.message)||e));});}
 function signOut(){if(fbAuth)fbAuth.signOut();}
-if(fbAuth){fbAuth.onAuthStateChanged(async u=>{if(mkRun&&mkRun.key.split(':').pop()!==(u?u.uid:'local')){const tv=document.getElementById('testView');mkRun=null;mkStopTick();if(tv&&tv.style.display==='block'&&mkShown)goHome();}fbUser=u;synced={uid:null,ids:new Set(),daily:false};renderAuth();if(u){if(await loadCloudProgress(u.uid))storeDisplayName(u);}else{parentEmails=[];loadProgress();}findStudents(u);if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();});}
+if(fbAuth){fbAuth.onAuthStateChanged(async u=>{ymUser(u&&u.uid);if(mkRun&&mkRun.key.split(':').pop()!==(u?u.uid:'local')){const tv=document.getElementById('testView');mkRun=null;mkStopTick();if(tv&&tv.style.display==='block'&&mkShown)goHome();}fbUser=u;synced={uid:null,ids:new Set(),daily:false};renderAuth();if(u){if(await loadCloudProgress(u.uid))storeDisplayName(u);}else{parentEmails=[];loadProgress();}findStudents(u);if(document.getElementById('homeView').style.display!=='none')renderHome();else if(document.getElementById('meView').style.display==='block')renderMe();});}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 // The practice set: per level, in the course's order (Year 9: 5 A, 5 B, 3 C, 2 D).
 function pickQuestions(pool){const P=ACTIVE.pick,s={};Object.keys(P).forEach(k=>s[k]=[]);pool.forEach(q=>{if(s[q.s])s[q.s].push(q);});return Object.keys(P).flatMap(k=>shuffle(s[k]).slice(0,Math.min(P[k],s[k].length)));}
@@ -594,7 +595,7 @@ const PART_ORDER=['A','A/B','B'];
 function homeUnits(){const U=shownUnits();if(!U.some(ch=>ch.part))return U.map(ch=>[null,ch]);const out=[];
   for(const p of PART_ORDER){const us=U.filter(ch=>ch.part===p);us.forEach((ch,i)=>out.push([i?null:ch.year+' topics',ch]));}
   U.filter(ch=>!PART_ORDER.includes(ch.part)).forEach(ch=>out.push([null,ch]));return out;}
-function renderHome(){loadProgress();const SU=shownUnits(),done=hasExt()?SU.filter(u=>progress[u.id]).length:Object.values(progress).filter(Boolean).length,total=SU.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';if(mkOnReturn())return;const ms=document.getElementById('mockSlot');if(ms)ms.innerHTML=mkHere()?mkHomeHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;homeUnits().forEach(([hd,ch])=>{if(hd){const g=document.createElement('h3');g.className='unit-group';g.textContent=hd;grid.appendChild(g);}else if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}${ch.ext?' · Extension':''}</div><div class="card-title">${ch.title}</div>${ch.strand?`<div class="card-strand">${ch.strand}</div>`:''}${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
+function renderHome(){loadProgress();const SU=shownUnits(),done=hasExt()?SU.filter(u=>progress[u.id]).length:Object.values(progress).filter(Boolean).length,total=SU.length;document.getElementById('progressFill').style.width=(done/total*100)+'%';document.getElementById('progressLabel').textContent=done+' / '+total+' '+ACTIVE.unitWord+' complete';const hg=document.getElementById('homeGreet');if(hg)hg.textContent='Hi there! Tap a '+ACTIVE.unitWord.replace(/s$/,'')+' to review and practise.';renderCoursePick();document.getElementById('reviewCardSlot').innerHTML=reviewCardHtml();document.getElementById('abilitySlot').innerHTML=ACTIVE.ability?abilityHtml():'';if(mkOnReturn())return;const ms=document.getElementById('mockSlot');if(ms)ms.innerHTML=mkHere()?mkHomeHtml():ymHere()?ymHomeHtml():'';renderToday();const grid=document.getElementById('chapterGrid');grid.innerHTML='';let yr=null;homeUnits().forEach(([hd,ch])=>{if(hd){const g=document.createElement('h3');g.className='unit-group';g.textContent=hd;grid.appendChild(g);}else if(ch.year&&!ch.part&&ch.year!==yr){yr=ch.year;const g=document.createElement('h3');g.className='unit-group';g.textContent='Year '+yr;grid.appendChild(g);}const isDone=progress[ch.id];const sc=chapterScores[ch.id],old=legacyOf(sc);const scoreHtml=isV2(sc)?`<div class="card-score">Best ${sc.best} / ${sc.of}</div>`:old!=null?`<div class="card-score old">Old score ${old} — retake to update</div>`:'';const card=document.createElement('div');card.className='chapter-card'+(isDone?' done':'');card.innerHTML=`<div class="card-num">${ch.num}${ch.ext?' · Extension':''}</div><div class="card-title">${ch.title}</div>${ch.strand?`<div class="card-strand">${ch.strand}</div>`:''}${scoreHtml}${isDone?'<div class="card-done-badge">✓</div>':''}`;card.onclick=()=>openChapter(ch);grid.appendChild(card);const rn=ACTIVE.id==='y9'?REVIEW_NOTES[ch.id]:null;if(rn){const n=document.createElement('div');n.className='ch-note';n.textContent=rn;grid.appendChild(n);}});}
 
 // ---- Course picker (2.6): shown only when two or more courses are ready. Switching loads the course's content file
 // (Loading…; on an error the current course stays open), keeps the daily goal, and shows that course's home.
@@ -605,7 +606,7 @@ function setCourseChrome(){const c=ACTIVE;document.title=c.title;const h=documen
   if(h)h.textContent=c.title;if(n)n.textContent=' '+c.navTitle;if(l)l.title=c.navTitle;}
 let courseBusy=false;
 async function switchCourse(id){const c=courseById(id);if(!c||!c.ready||c===ACTIVE||courseBusy)return false;if(abGuard(()=>switchCourse(id)))return false;
-  const say=t=>{const m=document.getElementById('courseMsg');if(m)m.textContent=t;};if(mkBusy()){say(MK_BUSY_MSG);showToast(MK_BUSY_MSG);return false;}courseBusy=true;say('Loading…');
+  const say=t=>{const m=document.getElementById('courseMsg');if(m)m.textContent=t;};if(mkBusy()){say(mkBusyMsg());showToast(mkBusyMsg());return false;}courseBusy=true;say('Loading…');
   try{await loadCourseContent(c);}catch(e){courseBusy=false;say('Could not load '+c.short+'. Check the connection and try again.');return false;}
   const prev=ACTIVE,before=pickF(snapshot(),COURSE_FIELDS);if(fbUser)courseData[ACTIVE.id]=before;
   useCourse(c);
@@ -742,7 +743,7 @@ let parentCourse='y9';
 const parentCourses=s=>readyCourses().filter(c=>c.inline||(s.courses&&s.courses[c.id]));
 const parentData=s=>parentCourse==='y9'||!s.courses||!s.courses[parentCourse]?s.data:Object.assign({},s.data,s.courses[parentCourse]);
 function pickParentCourse(id){if(!courseById(id))return;parentCourse=id;renderParent();}
-async function openParent(){if(!parentStudents.length||abGuard(openParent))return;if(mkBusy()){showToast(MK_BUSY_MSG);return;}reviewMode=false;galleryMode=false;showView('parentView');document.getElementById('navTitle').textContent='Parent view';renderParent();await refreshStudent();}
+async function openParent(){if(!parentStudents.length||abGuard(openParent))return;if(mkBusy()){showToast(mkBusyMsg());return;}reviewMode=false;galleryMode=false;showView('parentView');document.getElementById('navTitle').textContent='Parent view';renderParent();await refreshStudent();}
 async function refreshStudent(){const s=parentStudents[parentPick];if(!s||!fbDb)return;
   try{const snap=await fbDb.collection('users').doc(s.uid).get();if(snap.exists){const raw=snap.data()||{};Object.assign(s,cleanCourses(raw,await studentCourses(s.uid,raw)));s.name=s.data.displayName;s.err='';}}catch(e){s.err='Could not load the latest data. Showing what was loaded at sign-in.';}
   if(parentStudents[parentPick]===s)renderParent();}
@@ -809,7 +810,7 @@ function renderParentNow(){const el=document.getElementById('parentView');if(!el
   st.disputes.forEach(d=>{h+='<div class="dispute-item"><div class="dispute-meta">'+e(chName(d.ch)+' · '+(d.at?sydneyStamp(d.at):d.day?fmtDay(d.day):'date unknown'))+'</div><div class="dispute-q">'+e(d.q)+'</div><div class="dispute-row"><span>Answer given:</span> <b>'+e(d.given)+'</b></div><div class="dispute-row"><span>Stored answer:</span> <b>'+e(d.stored)+'</b></div></div>';});
   h+='</section>';
   // ability tests (results and study plan), and a placeholder for the planned exams (docs/requirements-assessment.md)
-  if(ACTIVE.ability)h+=abParentHtml(st.ability,st.progress)+'<section class="me-box" id="phExams"><h3>Exams</h3><p class="me-empty">Not available yet. Results will show here when exams are added.</p></section>';if(ACTIVE.mock)h+=mkParentHtml(st.mock);h+='</div>';
+  if(ACTIVE.ability)h+=abParentHtml(st.ability,st.progress)+(ACTIVE.mock?'':'<section class="me-box" id="phExams"><h3>Exams</h3><p class="me-empty">Not available yet. Results will show here when exams are added.</p></section>');if(ACTIVE.mock)h+=ACTIVE.mock==='y10'?ymParentHtml(st.mock):mkParentHtml(st.mock);h+='</div>';
   el.innerHTML=h;}
 // ---- Ability test → study plan (docs/requirements-assessment.md, part A; decisions in docs/ability-test.md) ----
 // Four parts of 15 minutes. In each part: one B question per chapter, then for each chapter a C/D question if its B was
@@ -910,7 +911,7 @@ function abPick(ch,levels,t){const pool=abC().bank().filter(q=>q.ch===ch&&levels
   const tier=[pool.filter(q=>!now.has(q.id)&&!prev.has(q.id)),pool.filter(q=>!now.has(q.id)),pool].find(x=>x.length);return tier[Math.floor(Math.random()*tier.length)];}
 
 // ---- the test screens (testView) ----
-function abIntro(part){const S=abC(),N=abNParts();if(!S.parts[part])return;abRun=null;abLeaveAsk=null;reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='Ability test';
+function abIntro(part){const S=abC(),N=abNParts();if(!S.parts[part]||mkBlock())return;abRun=null;abLeaveAsk=null;reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='Ability test';
   const chs=S.parts[part],cur=abCurrent();
   document.getElementById('testView').innerHTML='<div class="me-wrap"><section class="me-box" id="abIntro"><h3>'+esc('Ability test · Part '+part+' of '+N)+'</h3>'+
     '<p class="me-sub">'+esc(chs.length*2+' questions from '+chs.map(c=>S.ab+c).join(', ')+'. You have '+AB_MINUTES+' minutes.')+'</p><ul class="ab-rules">'+
@@ -1018,6 +1019,145 @@ function abParentHtml(list,prog){const e=esc,done=list.filter(abComplete).sort((
   return h+'</section>';}
 function copyParentDisputes(){const s=parentStudents[parentPick];if(s)withCourse(courseById(parentCourse)||COURSES[0],()=>copyDisputes(normData(parentData(s)).disputes,'pCopyMsg','pCopyText'));}
 
+// ---- Year 10 mock test (PR 8b, docs/mock-test-y10.md): a course with mock: 'y10' only ----
+// Three fixed mock tests (A, B, C), each with 2 papers of 15 typed questions, 30 minutes (wall clock) or untimed. No hints and no marking
+// until the paper is submitted. The answers never go into Review mistakes, scores, Mark Done, Today or the goal. The results are saved in
+// mockTests with a "paper" field; an OC mock test (s3) never has one. The paper in progress is on this device only (localStorage, mkKey).
+const YM_N=15,YM_MIN=30,YM_WARN=5,YM_MAXLEN=80,YM_PAPERS=['A1','A2','B1','B2','C1','C2'];
+const YM_TITLE={1:'Algebra and functions',2:'Geometry, trigonometry, chance and data'},YM_UNITS={1:[2,3,4,5,7,9,11,14,17,20],2:[1,6,8,12,15,16,18,19]};
+const YM_LEVEL={A:'A (easier)',B:'B',C:'C',D:'D (challenge)'},YM_QID_RE=/^y10M[ABC][12]-[0-9a-z]{7}$/;
+const ymName=p=>'Mock '+p[0]+', Paper '+p[1];
+// The question bank: not in Practice, Review mistakes or the gallery. content/y10-mock.js is loaded only when a paper is started, resumed or
+// reviewed (?v= the first 10 hex of its sha256, written by tests/sympy_y10_mock.py --write). IDs: "y10M<paper>-" + hashId("y10M|<paper>|" + (idq or q)).
+const YM_BANK={id:'y10',file:'content/y10-mock.js',version:'5430ce5cec',loaded:false,questions:[],byId:new Map()};
+function registerY10Mock(x){if(!x||x.id!==YM_BANK.id||!Array.isArray(x.questions))return;
+  x.questions.forEach(q=>{q.id='y10M'+q.p+'-'+hashId('y10M|'+q.p+'|'+(q.idq||q.q));});
+  Object.assign(YM_BANK,{questions:x.questions,byId:new Map(x.questions.map(q=>[q.id,q])),loaded:true});}
+let ymLoad=null;
+function loadY10Mock(){if(YM_BANK.loaded)return Promise.resolve(YM_BANK);
+  return ymLoad||(ymLoad=new Promise((ok,no)=>{const el=document.createElement('script');el.src=YM_BANK.file+'?v='+encodeURIComponent(YM_BANK.version||'');
+    el.onload=()=>YM_BANK.loaded?ok(YM_BANK):no(new Error('no questions in '+YM_BANK.file));el.onerror=()=>no(new Error('could not load '+YM_BANK.file));document.head.appendChild(el);})
+    .catch(e=>{ymLoad=null;throw e;}));}
+const ymWith=(f,bad)=>{loadY10Mock().then(()=>f(),()=>bad?bad():showToast(MK_LOAD_MSG));};
+
+// ---- a saved result: {id, paper, startedAt, finishedAt, mode, secondsUsed, autoSubmitted, qids (15), answers (15, as typed), marks (15 true/false),
+// flagsCount, score}. Called by cleanMockOne for a test with a "paper" field, on every read (own data and the parent path).
+function ymCleanOne(t){const id=typeof t.id==='string'&&MK_ID_RE.test(t.id)?t.id:'',startedAt=cleanIso(t.startedAt),finishedAt=cleanIso(t.finishedAt),mode=t.mode==='timed'||t.mode==='untimed'?t.mode:'';
+  if(!id||!YM_PAPERS.includes(t.paper)||!startedAt||!finishedAt||!mode||![t.qids,t.answers,t.marks].every(a=>Array.isArray(a)&&a.length===YM_N))return null;
+  const qids=t.qids.map(q=>typeof q==='string'&&YM_QID_RE.test(q)?q:''),answers=t.answers.map(ymText),marks=t.marks.map((m,i)=>m===true&&!!answers[i].trim());
+  return{id,paper:t.paper,startedAt,finishedAt,mode,secondsUsed:cleanNum(t.secondsUsed,mode==='timed'?YM_MIN*60:MK_MAX_SEC),autoSubmitted:t.autoSubmitted===true,qids,answers,marks,
+    flagsCount:cleanNum(t.flagsCount,YM_N),score:marks.filter(Boolean).length};}
+function ymText(a){return typeof a==='string'?a.slice(0,YM_MAXLEN):'';}
+const ymTests=()=>mockTests.filter(t=>t.paper);
+const ymLast=p=>ymTests().filter(t=>t.paper===p).pop();
+
+// ---- the paper in progress {id, paper, startedAt, mode, endsAt (timed), qids, answers, flags, i}: saved after every key, flag and move
+let ymRun=null,ymTimerId=null,ymWarned=false,ymAsk=false,ymShown=null,ymRetryAt=0;
+const ymHere=()=>!!(ACTIVE&&ACTIVE.mock==='y10'&&ACTIVE.loaded);
+function ymCleanRun(r){if(!isObj(r)||!YM_PAPERS.includes(r.paper))return null;const id=typeof r.id==='string'&&MK_ID_RE.test(r.id)?r.id:'',startedAt=cleanIso(r.startedAt),mode=r.mode==='timed'||r.mode==='untimed'?r.mode:'';
+  const endsAt=mode==='timed'?cleanIso(r.endsAt):'';if(!id||!startedAt||!mode||(mode==='timed'&&!endsAt))return null;
+  if(!Array.isArray(r.qids)||r.qids.length!==YM_N||!r.qids.every(q=>typeof q==='string'&&YM_QID_RE.test(q)))return null;
+  const arr=(v,f)=>Array.from({length:YM_N},(_,i)=>f(Array.isArray(v)?v[i]:undefined));
+  return{id,paper:r.paper,startedAt,mode,endsAt,qids:[...r.qids],answers:arr(r.answers,ymText),flags:arr(r.flags,f=>f===true),i:Number.isInteger(r.i)&&r.i>=0&&r.i<YM_N?r.i:0};}
+function ymSave(){if(!ymRun)return;try{localStorage.setItem(ymRun.key,JSON.stringify(pickF(ymRun,['id','paper','startedAt','mode','endsAt','qids','answers','flags','i'])));}catch(e){}}
+function ymDrop(){if(ymRun){try{localStorage.removeItem(ymRun.key);}catch(e){}}ymForget();}
+function ymForget(){ymRun=null;ymAsk=false;ymRetryAt=0;if(ymTimerId!=null){clearInterval(ymTimerId);ymTimerId=null;}}
+function ymStartTick(){if(ymTimerId==null)ymTimerId=setInterval(ymTick,1000);}
+// The paper on this device for this course and user (read once into ymRun); null if none.
+function ymCurrent(){if(!ymHere())return null;const key=mkKey('mockRun');if(ymRun&&ymRun.key===key)return ymRun;let r=null;try{r=ymCleanRun(JSON.parse(localStorage.getItem(key)||'null'));}catch(e){}
+  ymForget();if(r){ymRun=Object.assign(r,{key});ymStartTick();}return ymRun;}
+const ymLive=()=>!!(ymRun&&ymHere()&&ymRun.key===mkKey('mockRun')&&mkLeft(ymRun)>0);
+const ymAnswered=r=>r.answers.filter(a=>a.trim()).length;
+// Every second (and on return to the page): the clock, the 5-minute warning; at 0 the paper is submitted.
+function ymTick(){const r=ymRun;if(!r||!ymHere()||r.key!==mkKey('mockRun'))return;const left=mkLeft(r);if(left<=0)return ymFinish(true);
+  const low=left<=YM_WARN*60000,t=document.getElementById('ymTimer');if(t){t.textContent=mkClock(r);if(t.classList)t.classList.toggle('low',low);}
+  if(low){const n=document.getElementById('ymNote');if(n&&!n.textContent)n.textContent=YM_WARN+' minutes left. Check your answers, then submit.';if(!ymWarned){ymWarned=true;showToast(YM_WARN+' minutes left.');}}}
+// true: the time was over and the result now shows. (The bank may still have to load: then the home page shows first.)
+function ymOnReturn(){const r=ymCurrent();if(!r||mkLeft(r)>0)return false;ymFinish(true);return !ymRun;}
+// Another user signed in or out: that user's paper is not this one.
+function ymUser(uid){if(!ymRun||ymRun.key.split(':').pop()===(uid||'local'))return;const tv=document.getElementById('testView');ymForget();if(tv&&tv.style.display==='block'&&ymShown)goHome();}
+
+// ---- before the start: the rules, the units not marked Done, timed or untimed
+function ymIntro(p){if(!ymHere()||!YM_PAPERS.includes(p)||mkBlock())return;reviewMode=false;galleryMode=false;ymShown=null;showView('testView');document.getElementById('navTitle').textContent='Mock test';
+  const e=esc,no=YM_UNITS[p[1]].map(u=>CHBYID.get(u)).filter(u=>u&&!progress[u.id]),last=ymLast(p);
+  document.getElementById('testView').innerHTML='<div class="me-wrap mk ym"><section class="me-box" id="ymIntro"><h3>'+e(ymName(p))+'</h3><p class="me-sub">'+e(YM_TITLE[p[1]]+'. '+YM_N+' questions, '+YM_MIN+' minutes.')+'</p><ul class="ab-rules">'+
+    '<li>Do your working on paper. Type only the final answer. A calculator is allowed.</li><li>You can go back, change an answer and flag a question.</li><li>There are no hints. You see your score and the working after you submit.</li>'+
+    '<li>Timed: the clock keeps running if you leave. When it reaches 0, your answers are submitted.</li><li>Test answers do not go into Review mistakes and do not count toward Today.</li></ul>'+
+    (last?'<p class="me-sub" id="ymAgain">'+e('You did this paper on '+fmtDay(sydneyDate(new Date(last.finishedAt)))+' ('+last.score+' / '+YM_N+'). The questions are the same, so a new score tells you less.')+'</p>':'')+
+    (no.length?'<div id="ymNotDone"><p class="me-sub">'+e('This paper has questions from '+(no.length===1?'a unit':no.length+' units')+' you have not marked Done:')+'</p><ul class="ab-rules">'+no.map(u=>'<li>'+e(u.num+' · '+u.title)+'</li>').join('')+'</ul><p class="me-sub">You can still start.</p></div>':'')+
+    '<div class="reset-actions"><button type="button" class="q-submit" id="ymTimed" onclick="ymStart(\''+p+'\',\'timed\')">'+e('Start, timed ('+YM_MIN+' min)')+'</button><button type="button" class="me-btn" id="ymUntimed" onclick="ymStart(\''+p+'\',\'untimed\')">Start, untimed</button><button type="button" class="me-btn" onclick="goHome()">Not now</button></div></section></div>';}
+function ymStart(p,mode){if(!ymHere()||!YM_PAPERS.includes(p)||mkBusy()||(mode!=='timed'&&mode!=='untimed'))return false;
+  if(!YM_BANK.loaded){const b=document.getElementById('ymTimed'),here=()=>!!b&&ymHere()&&document.getElementById('ymTimed')===b&&document.getElementById('testView').style.display==='block';ymWith(()=>{if(here())ymStart(p,mode);},()=>{if(here())showToast(MK_LOAD_MSG);});return false;}
+  const qids=YM_BANK.questions.filter(q=>q.p===p).map(q=>q.id),now=mkNow();if(qids.length!==YM_N){showToast(MK_LOAD_MSG);return false;}
+  ymForget();ymRun={id:mkNewId(),paper:p,startedAt:new Date(now).toISOString(),mode,endsAt:mode==='timed'?new Date(now+YM_MIN*60000).toISOString():'',qids,answers:Array(YM_N).fill(''),flags:Array(YM_N).fill(false),i:0,key:mkKey('mockRun')};
+  ymWarned=false;ymSave();ymStartTick();ymShow();return true;}
+
+// ---- the test screen: one question, a typed answer, Back / Flag / Next, the 15-box grid, Submit
+function ymCells(r){return r.qids.map((_,k)=>{const a=!!r.answers[k].trim(),f=r.flags[k],c=k===r.i;
+  return '<button type="button" class="mk-cell'+(a?' ans':'')+(f?' flag':'')+(c?' cur':'')+'" data-i="'+k+'" aria-label="'+esc('Question '+(k+1)+': '+(a?'answered':'not answered')+(f?', flagged':''))+'"'+(c?' aria-current="true"':'')+' onclick="ymGo('+k+')">'+(k+1)+'</button>';}).join('');}
+const ymCount=r=>ymAnswered(r)+' of '+YM_N+' answered';
+function ymShow(){const r=ymRun;if(!r)return goHome();if(!YM_BANK.loaded)return ymWith(()=>{if(ymRun===r)ymShow();});reviewMode=false;galleryMode=false;const tv=document.getElementById('testView');
+  if(tv.style.display!=='block'||ymShown!==r.id)showView('testView');else window.scrollTo(0,0);document.getElementById('navTitle').textContent='Mock test';ymShown=r.id;
+  const i=r.i,q=YM_BANK.byId.get(r.qids[i]),e=esc,timed=r.mode==='timed';
+  tv.innerHTML='<div class="me-wrap mk ym"><section class="me-box ab-top"><div class="ab-bar"><div class="ab-pos" id="ymPos">'+e(ymName(r.paper)+' · Question '+(i+1)+' of '+YM_N)+'</div>'+
+    '<div class="mk-clock"><span class="mk-clock-l">'+(timed?'Time left':'Time used')+'</span> <span class="ab-timer" id="ymTimer" role="timer">'+e(mkClock(r))+'</span></div></div><div class="ab-note" id="ymNote" role="status"></div></section>'+
+    '<div class="q-card mk-q" id="ymCard" data-q="'+e(r.qids[i])+'" data-i="'+i+'"><div class="q-num" id="ymNum">'+e('Question '+(i+1))+(r.flags[i]?' · ⚑ Flagged':'')+'</div>'+
+    (!q?'<p class="me-sub">This question is no longer in the app. Go on to the next one; it counts as not answered.</p>':'<div class="q-text" id="ymText">'+q.q+'</div>'+renderFig(q.fig)+
+      '<div class="q-input-row"><input class="q-input" id="qi_m" placeholder="Your answer…" autocomplete="off" maxlength="'+YM_MAXLEN+'" aria-labelledby="ymText" value="'+e(r.answers[i])+'" oninput="ymType()" onkeydown="if(event.key===\'Enter\')ymGo('+(i+1)+')"></div>'+
+      '<div class="sym-bar">'+SYMS.map((s,k)=>'<button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="insertSym(\'m\','+k+');ymType()" aria-label="Insert '+s[0]+'">'+s[0]+'</button>').join('')+'</div><div class="sym-tip">Tip: you can also type x^2, sqrt(5), pi</div>')+
+    '<div class="mk-nav"><button type="button" class="me-btn" id="ymBack" onclick="ymGo('+(i-1)+')"'+(i?'':' disabled')+'>← Back</button>'+
+    '<button type="button" class="me-btn mk-flag" id="ymFlag" aria-pressed="'+r.flags[i]+'" onclick="ymFlag()">'+(r.flags[i]?'⚑ Flagged':'⚑ Flag')+'</button>'+
+    '<button type="button" class="q-submit" id="ymNext" onclick="ymGo('+(i+1)+')"'+(i<YM_N-1?'':' disabled')+'>Next →</button></div></div>'+
+    '<section class="me-box"><div class="me-head"><h3 id="ymCount">'+e(ymCount(r))+'</h3></div><div class="mk-grid" id="ymGrid" role="group" aria-label="Go to a question">'+ymCells(r)+'</div>'+
+    '<div class="mk-legend"><span><i class="mk-key ans"></i>Answered</span><span><i class="mk-key flag"></i>Flagged</span><span><i class="mk-key"></i>Not answered</span></div>'+
+    '<div class="reset-actions"><button type="button" class="q-submit" id="ymSubmit" onclick="ymSubmitAsk()">Submit the test</button><button type="button" class="me-btn" id="ymLeave" onclick="goHome()">Leave for now</button></div>'+
+    '<p class="me-sub">'+e(timed?'Leaving does not stop the clock. Resume from the home page.':'You can leave and resume from the home page.')+'</p><div id="ymAsk"></div></section></div>';
+  if(ymAsk)ymSubmitAsk();const inp=document.getElementById('qi_m');if(q&&inp&&inp.focus)inp.focus();ymTick();}
+// A key was pressed: save the answer; the count and the grid change, the question stays as it is.
+function ymType(){const inp=document.getElementById('qi_m');if(!ymLive()||!inp)return;ymRun.answers[ymRun.i]=ymText(inp.value);ymSave();const c=document.getElementById('ymCount'),g=document.getElementById('ymGrid');if(c)c.textContent=ymCount(ymRun);if(g)g.innerHTML=ymCells(ymRun);}
+function ymFlag(){if(!ymLive())return;ymRun.flags[ymRun.i]=!ymRun.flags[ymRun.i];ymSave();ymShow();}
+function ymGo(i){if(!ymLive()||!Number.isInteger(i)||i<0||i>=YM_N)return;ymRun.i=i;ymAsk=false;ymSave();ymShow();}
+function ymSubmitAsk(){if(!ymLive())return;const n=YM_N-ymAnswered(ymRun);ymAsk=true;const el=document.getElementById('ymAsk');
+  if(el)el.innerHTML='<div class="reset-panel show ab-ask" role="alertdialog" aria-label="Submit the test?"><p id="ymAskText">'+esc((n?n+' question'+(n===1?' is':'s are')+' not answered. ':'')+'Submit the test? You cannot change your answers after that.')+'</p><div class="reset-actions"><button type="button" class="q-submit" id="ymSubmitYes" onclick="ymFinish(false)">Submit</button><button type="button" class="me-btn" id="ymKeep" onclick="ymKeepGoing()">Keep going</button></div></div>';}
+function ymKeepGoing(){ymAsk=false;const el=document.getElementById('ymAsk');if(el)el.innerHTML='';}
+// Submit (or the time ran out: then the saved answers, finished at the end time). Marked with the same marker as Practice.
+function ymFinish(auto){const r=ymRun;if(!r||!ymHere()||r.key!==mkKey('mockRun'))return;const now=mkNow();
+  if(!YM_BANK.loaded){if(now<ymRetryAt)return;ymRetryAt=now+15000;return ymWith(()=>{if(ymRun===r)ymFinish(auto);},auto?()=>{}:null);}
+  const timed=r.mode==='timed',out=timed&&mkLeft(r)<=0,fin=out?Date.parse(r.endsAt):now,marks=r.qids.map((id,i)=>{const q=YM_BANK.byId.get(id),a=r.answers[i].trim();return !!q&&!!a&&isCorrect(a,q);});
+  const t={id:r.id,paper:r.paper,startedAt:r.startedAt,finishedAt:new Date(fin).toISOString(),mode:r.mode,secondsUsed:Math.max(0,Math.round((fin-Date.parse(r.startedAt))/1000)),autoSubmitted:out,qids:[...r.qids],answers:[...r.answers],marks,
+    flagsCount:r.flags.filter(Boolean).length,score:marks.filter(Boolean).length};
+  ymDrop();mockTests=cleanMock([...mockTests,t]);saveProgress();ymResult(t.id);}
+function ymDiscardAsk(){const el=document.getElementById('ymDiscardPanel');if(el)el.innerHTML='<div class="reset-panel show ab-ask" role="alertdialog" aria-label="Discard the test?"><p>Discard this test? Your answers are not kept, and it is not added to your results.</p><div class="reset-actions"><button type="button" class="me-btn danger" id="ymDiscardYes" onclick="ymDiscard()">Discard the test</button><button type="button" class="me-btn" id="ymDiscardNo" onclick="renderHome()">Keep it</button></div></div>';}
+function ymDiscard(){if(!ymCurrent())return;ymDrop();renderHome();}
+function ymResume(){if(!ymCurrent()||ymOnReturn())return;ymShow();}
+
+// ---- result: score, by unit (a unit with a mistake gets a button to study it), by level; then the wrong and unanswered questions with working
+function ymResult(id){const t=ymTests().find(x=>x.id===id);if(!t)return goHome();if(!YM_BANK.loaded)return ymWith(()=>ymResult(id));reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='Mock test';ymShown=null;
+  const e=esc,Q=t.qids.map((qid,i)=>({q:YM_BANK.byId.get(qid),i,ok:t.marks[i],a:t.answers[i].trim()})),miss=Q.filter(x=>!x.ok),by=(f,k)=>{const L=Q.filter(x=>x.q&&f(x.q)===k);return{n:L.length,ok:L.filter(x=>x.ok).length};};
+  const units=YM_UNITS[t.paper[1]].map(u=>({u:CHBYID.get(u),...by(q=>q.u,u)})).filter(x=>x.u&&x.n);
+  let h='<div class="me-wrap mk ym"><section class="me-box" id="ymResult"><h3>'+e(ymName(t.paper)+' result')+'</h3><div class="mk-score" id="ymScore">'+e(t.score+' / '+YM_N)+'</div>'+
+    '<p class="me-sub" id="ymMeta">'+e((t.mode==='timed'?'Timed':'Untimed')+' · time used '+mkClockText(t.secondsUsed)+' · '+fmtDay(sydneyDate(new Date(t.finishedAt))))+'</p>'+
+    (t.autoSubmitted?'<p class="me-sub" id="ymAuto">The time ran out, so the test was submitted with the answers you had.</p>':'')+'<div class="reset-actions"><button type="button" class="q-submit" onclick="goHome()">Back to home</button></div></section>';
+  h+='<section class="me-box" id="ymByUnit"><h3>By unit</h3>'+units.map(x=>'<div class="ph-ch" data-ch="'+e(x.u.id)+'"><span class="ph-ch-name">'+e(x.u.num+' · '+x.u.title)+(x.ok<x.n?'<br><button type="button" class="ab-s4-btn ym-study" onclick="abOpen('+(+x.u.id)+')">'+e('Study '+x.u.num)+'</button>':'')+'</span><span class="ph-ch-score">'+e(x.ok+' / '+x.n)+'</span></div>').join('')+
+    '</section><section class="me-box" id="ymByLevel"><h3>By level</h3>'+Object.keys(YM_LEVEL).map(L=>{const x=by(q=>q.s,L);return x.n?'<div class="ph-ch" data-l="'+L+'"><span class="ph-ch-name">'+e('Level '+YM_LEVEL[L])+'</span><span class="ph-ch-score">'+e(x.ok+' / '+x.n)+'</span></div>':'';}).join('')+'</section>';
+  h+='<section class="me-box" id="ymReview"><h3>'+e(miss.length?'Questions to look at again ('+miss.length+')':'Every question right ✅')+'</h3>'+(miss.length?'<p class="me-sub">Only the questions that were wrong or not answered, in the order of the paper.</p>':'');
+  for(const{q,i,a}of miss){h+='<div class="mk-rev" data-i="'+i+'"><div class="q-num">'+e('Question '+(i+1))+'</div>'+(!q?'<p class="me-sub mk-gone">This question is no longer in the app, so it cannot be shown.</p>':'<div class="q-text">'+q.q+'</div>'+renderFig(q.fig)+
+    '<p class="mk-line ym-your">Your answer: <b>'+(a?e(a):'Not answered')+'</b></p><p class="mk-line ym-right">Correct answer: <b>'+e(q.a)+'</b></p><div class="q-hint show mk-hint">'+q.h+'</div>')+'</div>';}
+  document.getElementById('testView').innerHTML=h+'</section></div>';}
+
+// ---- home card: the six papers, or resume / discard; and the Parent view's table
+function ymHomeHtml(){const r=ymCurrent(),e=esc,L=ymTests(),last=L[L.length-1];
+  let h='<section class="ab-home" id="ymCard0"><h2>📝 Mock test</h2><p class="me-sub">'+e('Exam practice. Each mock test has 2 papers of '+YM_N+' questions and '+YM_MIN+' minutes. Best after you have finished most units.')+'</p>';
+  if(r)h+='<p class="me-sub" id="ymInProgress">'+e(ymName(r.paper)+' is in progress: '+ymCount(r)+(r.mode==='timed'?', '+mkClock(r)+' left (the clock keeps running).':', untimed.'))+'</p>'+
+    '<div class="reset-actions"><button type="button" class="q-submit" id="ymResume" onclick="ymResume()">Resume test</button><button type="button" class="me-btn" id="ymDiscard" onclick="ymDiscardAsk()">Discard</button></div><div id="ymDiscardPanel"></div>';
+  else h+=['A','B','C'].map(m=>'<div class="ab-parts ym-row">'+[1,2].map(n=>{const p=m+n,t=ymLast(p);return '<button type="button" class="ab-part'+(t?' done':'')+'" data-paper="'+p+'" onclick="ymIntro(\''+p+'\')"><b>'+e((t?'✅ ':'')+ymName(p))+'</b><span class="ab-part-sub">'+e(t?t.score+' / '+YM_N+', '+fmtDay(sydneyDate(new Date(t.finishedAt)),true):YM_TITLE[n])+'</span></button>';}).join('')+'</div>').join('');
+  if(last)h+='<p class="me-sub" id="ymLast">'+e('Last: '+ymName(last.paper)+', '+last.score+' / '+YM_N)+(r?'':' · <button type="button" class="mk-link" id="ymLastReview" onclick="ymResult(\''+e(last.id)+'\')">See the review</button>')+'</p>';
+  return h+'</section>';}
+function ymParentHtml(list){const e=esc,L=(Array.isArray(list)?list:[]).filter(t=>t.paper).reverse();let h='<section class="me-box" id="phY10Mock"><h3>Mock tests</h3>';
+  if(!L.length)return h+'<p class="me-empty">No mock test done yet.</p></section>';
+  return h+'<p class="me-sub">'+e('Newest first. Score out of '+YM_N+'; a question not answered counts as wrong. A paper has the same questions each time.')+'</p><div class="ab-scroll"><table class="ph-table" id="phY10MockTable"><thead><tr><th scope="col">Date</th><th scope="col">Paper</th><th scope="col">Score</th><th scope="col">Time used</th></tr></thead><tbody>'+
+    L.map(t=>'<tr data-id="'+e(t.id)+'"><td>'+e(fmtDay(sydneyDate(new Date(t.finishedAt))))+'</td><td>'+e(ymName(t.paper))+'</td><td class="ph-ch-score">'+e(t.score+' / '+YM_N)+'</td><td>'+e(mkClockText(t.secondsUsed)+(t.autoSubmitted?' (time ran out)':t.mode==='untimed'?' (untimed)':''))+'</td></tr>').join('')+'</tbody></table></div></section>';}
+
 // ---- OC mock test (Phase 4a, docs/mock-test-4a.md): a course with mock: true (s3) only ----
 // A 35-question multiple-choice paper, a new random paper each time, timed (40 min, wall clock) or untimed. No hints and
 // no marking until the paper is submitted; answers never go into Review mistakes, scores, Mark Done, Today or the goal.
@@ -1097,7 +1237,8 @@ function mkScore(qids,answers,key=id=>(mkQ(id)||{}).a){return qids.reduce((n,id,
 // {id, startedAt, finishedAt, mode: timed|untimed, secondsUsed, autoSubmitted, qids (35, paper order), answers (35, A–E or ''),
 //  flagsCount, score, relaxed: rules the paper broke}. Cleaned on every read (own data and the parent path).
 const MK_N=MOCK_BLUEPRINT.total,MK_MAX=100,MK_MAX_SEC=30*86400,MK_ID_RE=/^mk-[0-9a-z]{6,12}-[0-9a-z]{6}$/,MK_QID_RE=/^[a-z][a-z0-9]{1,7}-[0-9a-z]{1,7}$/;
-function cleanMockOne(t){if(!isObj(t))return null;const id=typeof t.id==='string'&&MK_ID_RE.test(t.id)?t.id:'',startedAt=cleanIso(t.startedAt),finishedAt=cleanIso(t.finishedAt);
+function cleanMockOne(t){if(!isObj(t))return null;if('paper' in t)return ymCleanOne(t);  // a Year 10 mock test
+  const id=typeof t.id==='string'&&MK_ID_RE.test(t.id)?t.id:'',startedAt=cleanIso(t.startedAt),finishedAt=cleanIso(t.finishedAt);
   const mode=t.mode==='timed'||t.mode==='untimed'?t.mode:'';
   if(!id||!startedAt||!finishedAt||!mode||!Array.isArray(t.qids)||!Array.isArray(t.answers)||t.qids.length!==MK_N||t.answers.length!==MK_N)return null;
   const qids=t.qids.map(q=>typeof q==='string'&&MK_QID_RE.test(q)?q:''),answers=t.answers.map(a=>typeof a==='string'&&MC_LETTERS.includes(a)?a:'');
@@ -1110,6 +1251,7 @@ function cleanMock(v){const by=new Map(),key=t=>t.finishedAt+'|'+JSON.stringify(
   return [...by.values()].sort((a,b)=>a.finishedAt<b.finishedAt?-1:a.finishedAt>b.finishedAt?1:a.id<b.id?-1:1).slice(-MK_MAX);}
 function mergeMock(a,b){return cleanMock([...cleanMock(a),...cleanMock(b)]);}
 let mockTests=[];
+const ocTests=()=>mockTests.filter(t=>!t.paper);  // a Year 10 mock test has a paper field
 
 // ---- the paper in progress: on this device only (localStorage), never in the cloud. Key: course and signed-in uid or
 // 'local'. Saved after every answer, flag and move. {id, startedAt, mode, endsAt (timed), qids, answers, flags, i, relaxed}
@@ -1118,7 +1260,7 @@ let mkRun=null,mkTimerId=null,mkWarned=false,mkAskOpen=null,mkShown=null;
 const mkNow=()=>Date.now();
 const mkWho=()=>fbUser?fbUser.uid:'local';
 const mkKey=k=>k+':'+ACTIVE.id+':'+mkWho();
-const mkHere=()=>!!(ACTIVE&&ACTIVE.mock&&ACTIVE.loaded);
+const mkHere=()=>!!(ACTIVE&&ACTIVE.mock===true&&ACTIVE.loaded);
 function mkCleanRun(r){if(!isObj(r))return null;const id=typeof r.id==='string'&&MK_ID_RE.test(r.id)?r.id:'',startedAt=cleanIso(r.startedAt),mode=r.mode==='timed'||r.mode==='untimed'?r.mode:'';
   const endsAt=mode==='timed'?cleanIso(r.endsAt):'';if(!id||!startedAt||!mode||(mode==='timed'&&!endsAt))return null;
   if(!Array.isArray(r.qids)||r.qids.length!==MK_N||!r.qids.every(q=>typeof q==='string'&&MK_QID_RE.test(q)))return null;
@@ -1131,14 +1273,14 @@ function mkDropRun(){if(mkRun){try{localStorage.removeItem(mkRun.key);}catch(e){
 // The test on this device for this course and user (read once into mkRun); null if none.
 function mkCurrent(){if(!mkHere())return null;if(mkRun&&mkRun.key===mkKey('mockRun'))return mkRun;const r=mkReadRun();mkRun=r?Object.assign(r,{key:mkKey('mockRun')}):null;if(mkRun)mkStartTick();return mkRun;}
 // Course switching and the Parent view wait while a test is in progress.
-const mkBusy=()=>!!mkCurrent();
-const MK_BUSY_MSG='Finish or discard the OC mock test first.';
+const mkBusy=()=>!!(mkCurrent()||ymCurrent());
+const MK_BUSY_MSG='Finish or discard the OC mock test first.',mkBusyMsg=()=>ymHere()?'Finish or discard the mock test first.':MK_BUSY_MSG;
 // The study pages (a unit's concepts and practice, Review mistakes, the gallery) wait too: they show questions, hints,
 // strategies and notes (the repo owner's decision, 2026-12-15). Home, Me and its settings, Resume and Discard stay open.
-function mkBlock(){if(!mkBusy())return false;showToast(MK_BUSY_MSG);return true;}
+function mkBlock(){if(!mkBusy())return false;showToast(mkBusyMsg());return true;}
 function mkPapers(){try{const v=JSON.parse(localStorage.getItem(mkKey('mockPapers'))||'[]');return (Array.isArray(v)?v:[]).filter(p=>isObj(p)&&typeof p.id==='string'&&cleanIso(p.startedAt)&&Array.isArray(p.qids)).slice(-10);}catch(e){return [];}}
 // IDs of the last noRepeatPapers papers started (finished ones from mockTests, any device; discarded ones from this device).
-function mkRecent(bp=MOCK_BLUEPRINT){const by=new Map();for(const p of [...mkPapers(),...mockTests])by.set(p.id,p);
+function mkRecent(bp=MOCK_BLUEPRINT){const by=new Map();for(const p of [...mkPapers(),...ocTests()])by.set(p.id,p);
   return new Set([...by.values()].sort((a,b)=>a.startedAt<b.startedAt?-1:1).slice(-bp.noRepeatPapers).flatMap(p=>p.qids));}
 const mkNewId=()=>'mk-'+mkNow().toString(36)+'-'+Math.floor(Math.random()*2176782336).toString(36).padStart(6,'0');
 function mkStart(mode){if(!mkHere()||mkCurrent()||(mode!=='timed'&&mode!=='untimed'))return false;
@@ -1160,7 +1302,7 @@ function mkTick(){const r=mkRun;if(!r){mkStopTick();return;}if(!mkHere()||r.key!
   const t=document.getElementById('mkTimer');if(t){t.textContent=mkClock(r);if(t.classList)t.classList.toggle('low',left<=MOCK_BLUEPRINT.warnMinutes*60000);}
   if(left<=MOCK_BLUEPRINT.warnMinutes*60000){const n=document.getElementById('mkNote');if(n&&!n.textContent)n.textContent=MOCK_BLUEPRINT.warnMinutes+' minutes left. Check your answers, then submit.';
     if(!mkWarned){mkWarned=true;showToast(MOCK_BLUEPRINT.warnMinutes+' minutes left.');}}}
-function mkOnReturn(){const r=mkCurrent();if(r&&mkLeft(r)<=0){mkFinish(true);return true;}return false;}
+function mkOnReturn(){const r=mkCurrent();if(r&&mkLeft(r)<=0){mkFinish(true);return true;}return ymOnReturn();}
 // (called by the page's visibilitychange listener, next to retrySync)
 
 // ---- the test screen: one question, its options (stored order), Back / Flag / Next, the 35-box grid, Submit
@@ -1203,7 +1345,7 @@ function mkDiscard(){if(!mkCurrent())return;mkDropRun();renderHome();}
 function mkResume(){if(!mkCurrent())return;if(mkOnReturn())return;mkShow();}
 
 // ---- result and review: score, mode, time used; then only the wrong and unanswered questions, in paper order
-function mkResult(id){const t=mockTests.find(x=>x.id===id);if(!t)return goHome();if(mkNeedOc(t.qids))return mkWithOc(()=>mkResult(id));reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='OC mock test';mkShown=null;
+function mkResult(id){const t=ocTests().find(x=>x.id===id);if(!t)return goHome();if(mkNeedOc(t.qids))return mkWithOc(()=>mkResult(id));reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='OC mock test';mkShown=null;
   const e=esc,miss=t.qids.map((qid,i)=>({qid,i})).filter(x=>{const q=mkQ(x.qid);return !q||t.answers[x.i]!==q.a;});
   let h='<div class="me-wrap mk"><section class="me-box" id="mkResult"><h3>OC mock test result</h3><div class="mk-score" id="mkScore">'+e(t.score+' / '+MK_N)+'</div>'+
     '<p class="me-sub" id="mkMeta">'+e((t.mode==='timed'?'Timed':'Untimed')+' · time used '+mkClockText(t.secondsUsed)+' · '+fmtDay(sydneyDate(new Date(t.finishedAt))))+'</p>'+
@@ -1219,7 +1361,7 @@ function mkResult(id){const t=mockTests.find(x=>x.id===id);if(!t)return goHome()
   document.getElementById('testView').innerHTML=h+'</section></div>';}
 
 // ---- home card: start (timed or untimed), or resume / discard; the last result
-function mkHomeHtml(){const r=mkCurrent(),last=mockTests[mockTests.length-1],e=esc;
+function mkHomeHtml(){const r=mkCurrent(),last=ocTests().pop(),e=esc;
   let h='<section class="ab-home" id="mockCard"><h2>📝 OC mock test</h2><p class="me-sub">'+e(MK_N+' questions, multiple choice A–E, no calculator.')+'</p>';
   if(r){const n=r.answers.filter(Boolean).length;h+='<p class="me-sub" id="mkInProgress">'+e('A test is in progress: '+n+' of '+MK_N+' answered'+(r.mode==='timed'?', '+mkClock(r)+' left (the clock keeps running).':', untimed.'))+'</p>'+
     '<div class="reset-actions"><button type="button" class="q-submit" id="mkResume" onclick="mkResume()">Resume test</button><button type="button" class="me-btn" id="mkDiscard" onclick="mkDiscardAsk()">Discard</button></div><div id="mkDiscardPanel"></div>';}
@@ -1227,7 +1369,7 @@ function mkHomeHtml(){const r=mkCurrent(),last=mockTests[mockTests.length-1],e=e
   if(last)h+='<p class="me-sub" id="mkLast">'+e('Last: '+last.score+' / '+MK_N+', '+last.mode+', '+fmtDay(sydneyDate(new Date(last.finishedAt)),true))+' · <button type="button" class="mk-link" id="mkLastReview" onclick="mkResult(\''+e(last.id)+'\')">See the review</button></p>';
   return h+'</section>';}
 // Parent view "OC mock tests": newest first, date, mode, score and time used. Every value escaped (data from cleanMock).
-function mkParentHtml(list){const e=esc,L=[...(Array.isArray(list)?list:[])].reverse();let h='<section class="me-box" id="phMock"><h3>OC mock tests</h3>';
+function mkParentHtml(list){const e=esc,L=(Array.isArray(list)?list:[]).filter(t=>!t.paper).reverse();let h='<section class="me-box" id="phMock"><h3>OC mock tests</h3>';
   if(!L.length)return h+'<p class="me-empty">No OC mock test done yet.</p></section>';
   return h+'<p class="me-sub">Newest first. Score out of '+e(MK_N)+'; a question not answered counts as wrong.</p><table class="ph-table" id="phMockTable"><thead><tr><th scope="col">Date</th><th scope="col">Mode</th><th scope="col">Score</th><th scope="col">Time used</th></tr></thead><tbody>'+
     L.map(t=>'<tr data-id="'+e(t.id)+'"><td>'+e(fmtDay(sydneyDate(new Date(t.finishedAt))))+'</td><td>'+e(t.mode==='timed'?'Timed':'Untimed')+'</td><td>'+e(t.score+' / '+MK_N)+'</td><td>'+e(mkClockText(t.secondsUsed)+(t.autoSubmitted?' (time ran out)':''))+'</td></tr>').join('')+'</tbody></table></section>';}

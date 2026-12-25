@@ -57,8 +57,8 @@ const list = (a, n = +process.env.LISTN || 4) => a.length ? " — " + a.slice(0,
 
 const C = app.courseById("y10");
 ok(C && C.ready === true && C.title === "Year 10 Maths" && C.navTitle === "Year 10" && C.short === "Year 10" && C.file === "content/y10.js" && C.unitWord === "units"
-  && !C.inline && (C.ability === true || C.ability === undefined) && !C.mock && !("keypad" in C) && !("strictUnits" in C) && app.COURSES.map(c => c.id).pop() === "y10" && app.COURSES[0].id === "y9",
-  "registry: y10 is ready, \"Year 10 Maths\" (short \"Year 10\"), from content/y10.js, units, the ability test (PR 8a; a page before it has none), no mock test, after the other courses");
+  && !C.inline && (C.ability === true || C.ability === undefined) && (!C.mock || C.mock === "y10") && !("keypad" in C) && !("strictUnits" in C) && app.COURSES.map(c => c.id).pop() === "y10" && app.COURSES[0].id === "y9",
+  "registry: y10 is ready, \"Year 10 Maths\" (short \"Year 10\"), from content/y10.js, units, the ability test (PR 8a; a page before it has none), the mock test (PR 8b: mock y10; a page before it has none), after the other courses");
 ok(C.version === crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "content", "y10.js"))).digest("hex").slice(0, 10), `registry: the version ${C.version} is the first 10 hex of the sha256 of content/y10.js`);
 const PRISTINE = load(FILE), G = load(FILE);   // PRISTINE: the file as written (registerCourseContent adds ch and id to the one it gets)
 app.registerCourseContent(G); app.useCourse(C);

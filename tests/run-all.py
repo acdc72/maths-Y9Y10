@@ -44,7 +44,7 @@ else:
     url = f'http://localhost:{PORT}/'
 
 PY, NODE = sys.executable, 'node'
-MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py', 's2-bank.test.js', 'sympy_s2_bank.py', 's2_ui.py', 'figures-2b4.test.js', 'figures_2b4_ui.py', 'figures-2b5.test.js', 'figures_2b5_ui.py', 's3-bank.test.js', 'sympy_s3_bank.py', 's3_ui.py', 'mock-4a.test.js', 'oc-bank.test.js', 'sympy_oc_bank.py', 'y10-bank.test.js', 'sympy_y10_bank.py', 'y10-extension.test.js', 'y10-figures.test.js', 'y10-curves.test.js', 'y10-regions.test.js', 'y10-statfigs.test.js', 'y10-funcfigs.test.js', 'y10-circlefigs.test.js', 'y10-cards.test.js', 'y10_ui.py', 'marking-ineq.test.js', 'sympy_y10_ability.py', 'y10-ability.test.js', 'y10_ability_ui.py'}  # with --live: origin/main's copy of these suites
+MAIN_COPY = {'s4-bank.test.js', 'sympy_s4_bank.py', 's4_ui.py', 's2-bank.test.js', 'sympy_s2_bank.py', 's2_ui.py', 'figures-2b4.test.js', 'figures_2b4_ui.py', 'figures-2b5.test.js', 'figures_2b5_ui.py', 's3-bank.test.js', 'sympy_s3_bank.py', 's3_ui.py', 'mock-4a.test.js', 'oc-bank.test.js', 'sympy_oc_bank.py', 'y10-bank.test.js', 'sympy_y10_bank.py', 'y10-extension.test.js', 'y10-figures.test.js', 'y10-curves.test.js', 'y10-regions.test.js', 'y10-statfigs.test.js', 'y10-funcfigs.test.js', 'y10-circlefigs.test.js', 'y10-cards.test.js', 'y10_ui.py', 'marking-ineq.test.js', 'sympy_y10_ability.py', 'y10-ability.test.js', 'y10_ability_ui.py', 'sympy_y10_mock.py', 'y10-mock.test.js', 'y10_mock_ui.py'}  # with --live: origin/main's copy of these suites
 MAIN_TREE = os.path.join(OUT, 'main-tree')
 shots = os.path.join(OUT, 'screenshots', mode)
 SUITES = [
@@ -96,6 +96,8 @@ SUITES = [
     ('sympy: every Year 10 answer and alt (generated files, version, faults)', [PY, 'sympy_y10_bank.py', html]),
     ('sympy: every Year 10 ability test answer and alt (generated files, version, faults)', [PY, 'sympy_y10_ability.py', html]),
     ('Year 10 ability test (5 parts, Not learnt yet, the bank loaded on demand, plan, course of a saved test, data safety, no answers shown, deliberate faults)', [NODE, 'y10-ability.test.js', html]),
+    ('sympy: every Year 10 mock test answer and alt (generated files, version, faults)', [PY, 'sympy_y10_mock.py', html]),
+    ('Year 10 mock test (6 papers, the bank loaded on demand, flow, time, marking, result, course of a saved result, data safety, OC mock test unchanged, deliberate faults)', [NODE, 'y10-mock.test.js', html]),
     ('Phase 2a marking: fixes, new answer types, multiple choice (deliberate faults)', [NODE, 'marking-2a.test.js', html]),
     ('Phase 2b-1 data and graph figures: data and drawing rules, fixture answers (deliberate faults)', [NODE, 'figures-2b.test.js', html]),
     ('Phase 2b-2 geometry and number figures: data and drawing rules, nets folded, fixture answers (deliberate faults)', [NODE, 'figures-2b2.test.js', html]),
@@ -133,6 +135,7 @@ if not args.no_browser:
         ('Browser: assessment bank never shown', [PY, 'assessment_bank_ui.py', url]),
         ('Browser: ability test and study plan', [PY, 'ability_test_ui.py', url, shots]),
         ('Browser: Year 10 ability test (home card, Not learnt yet, 5 parts, results, plan, Extension buttons, Parent view, figures)', [PY, 'y10_ability_ui.py', url, shots]),
+        ('Browser: Year 10 mock test (home card, intro, question, figure, grid, submit, result, resume, time-out, Parent view, all 90 questions)', [PY, 'y10_mock_ui.py', url, shots]),
         ('Browser: course picker and switching (fixture course)', [PY, 'course_ui.py', url, shots]),
         ('Browser: Year 10 course (picker, 18 units, practice, cards, surd, inequality and trigonometry answers, solid figures, exponential and log graphs, the 4 Extension units 108, 113, 117 and 120 and their switch)', [PY, 'y10_ui.py', url, shots]),
         ('Browser: not synced yet (status line, retry when online)', [PY, 'sync_status_ui.py', url, shots]),

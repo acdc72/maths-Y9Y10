@@ -198,6 +198,8 @@ and escaped before it is shown. It is read only and shows:
   `SUMMARY_JSONL` in `tests/sympy_y10_bank.py` (still written to `content/y10.js` only by `--write`). `python tests/check_videos.py` checks the video links (needs the internet; not in `run-all.py`).
 - Year 10 ability test (PR 8a, phase "y10-ability"): 5 parts, the 18 main units, the "Not learnt yet" button, a plan with Year 9 and Extension buttons; its 162 questions are in `content/y10-ability.js`, loaded only when a part starts and written only by
   `python tests/sympy_y10_ability.py --write` (review list `docs/y10-ability-review.md`; rules in `docs/ability-test.md` "Year 10").
+- Year 10 mock test (PR 8b, phase "y10-mock"): 3 fixed mock tests (A, B, C) x 2 papers of 15 typed questions, 30 minutes or untimed; its 90 questions are in `content/y10-mock.js`, loaded only when a paper is started, resumed or reviewed, and written only by
+  `python tests/sympy_y10_mock.py --write` (review list `docs/y10-mock-review.md`; rules in `docs/mock-test-y10.md`). Results are saved in `mockTests` with a `paper` field.
 - Year 10 content (`content/y10.js`) is written only by `python tests/sympy_y10_bank.py --write`; the review list is
   `docs/y10-questions-review.md`. A unit with `ext: true` is an Extension unit, hidden unless the course's Extension switch
   (Me page, per course, off by default) is on; Year 10 has four (id 108, "Extension: Congruence and similarity proofs", "Unit 8 Ext", 17 multiple-choice questions; id 113 "Circle geometry", 117 "Polynomial division and theorems" and 120 "Inverse and composite functions", PR 7b). A compound inequality answer (`x≤−4 or x≥5`, `−7<x<4`) is

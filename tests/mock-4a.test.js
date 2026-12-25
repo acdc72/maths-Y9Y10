@@ -77,7 +77,8 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
 
 (async () => {
   const { A, el, store } = await bootS3();
-  ok(A.ACTIVE.id === "s3" && A.ACTIVE.mock === true && A.COURSES.filter(c => c.mock).map(c => c.id).join() === "s3", "registry: mock: true on s3 only (y9, s2, s4 have no mock test)");
+  ok(A.ACTIVE.id === "s3" && A.ACTIVE.mock === true && A.COURSES.filter(c => c.mock === true).map(c => c.id).join() === "s3" && A.COURSES.filter(c => c.mock && c.mock !== true).every(c => c.id === "y10" && c.mock === "y10") && A.COURSES.filter(c => c.mock).length <= 2,
+    "registry: mock: true on s3 only; y10 has mock: 'y10' (PR 8b; a page before it has none); y9, s2, s4 have no mock test");
   const pool = A.mkPool(), poolC = pool.filter(x => x.src === "course"), poolO = pool.filter(x => x.src === "oc");
   ok(poolC.length === 144 && poolC.every(x => A.QBYID.get(x.id).s === "L3" && x.key === A.QBYID.get(x.id).a), `the pool: every s3 L3 question (${poolC.length}), key = its answer letter`);
   ok(poolO.length === A.OC_BANK.questions.length && poolO.length >= 50 && poolO.every(x => isOc(x.id) && x.unit === "oc:" + A.mkQ(x.id).topic && x.strand === A.mkQ(x.id).strand && x.key === A.mkQ(x.id).a) && pool.length === poolC.length + poolO.length,
