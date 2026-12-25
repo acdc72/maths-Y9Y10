@@ -53,22 +53,22 @@ ok(byType.quad === 27 && byType.tripair === 14 && byType.nested === 4 && byType.
 // ---- 2. Cards
 const ch7 = app.CHAPTERS.find(c => c.id === 7), ch13 = app.CHAPTERS.find(c => c.id === 13);
 const c71 = ch7.concepts[0], c72 = ch7.concepts[1], c132 = ch13.concepts[1];
-ok(c71.figs && c71.figs.length === 5 && c71.figs.slice(0, 4).every(f => f.need === "R" && f.t === "tripair") && c71.figs[4].need === "H"
-  && c71.figs.slice(0, 4).map(f => f.cap).join() === "SSS,SAS,AAS,RHS", "Ch 7 C1: SSS, SAS, AAS, RHS pairs (REQUIRED) + the worked example (HELPFUL)");
+ok(c71.figs && c71.figs.length === 6 && c71.figs.slice(0, 4).every(f => f.need === "R" && f.t === "tripair") && c71.figs.slice(4).every(f => f.need === "H")
+  && c71.figs.slice(0, 4).map(f => f.cap).join() === "SSS,SAS,AAS,RHS", "Ch 7 C1: SSS, SAS, AAS, RHS pairs (REQUIRED) + the worked example and the step-by-step proof (HELPFUL)");
 ok(c71.figs.every(f => !f.small), "Ch 7 C1: the congruence pairs are full size (not small card figures)");
 ok(c72.figs && c72.figs.length === 4 && c72.figs.every(f => f.need === "R" && f.t === "quad") && c72.figs.map(f => f.cap).join() === "Parallelogram,Rectangle,Rhombus,Square",
   "Ch 7 C2: parallelogram, rectangle, rhombus, square (REQUIRED)");
 ok(c132.figs && c132.figs.length === 2 && c132.figs.every(f => f.t === "rtri" && f.need === "H"), "Ch 13 C2 “Finding angles”: 2 HELPFUL right triangles (θ to find)");
 app.buildSummary(ch7); let sh = els.tabSummary.innerHTML;
-ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 9 && !sh.includes("<!--fig") && (sh.match(/<div class="fig-grid">/g) || []).length === 1 && (sh.match(/<div class="fig-grid fig-grid-wide">/g) || []).length === 1
-  && sh.includes("△ABC ≅ △DEF (SAS)") && /<figcaption>RHS<\/figcaption>/.test(sh), "Ch 7 Summary: 9 figures in place, the wide grid for C1 and the small grid for C2, captions, worked text kept");
+ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 10 && !sh.includes("<!--fig") && (sh.match(/<div class="fig-grid">/g) || []).length === 1 && (sh.match(/<div class="fig-grid fig-grid-wide">/g) || []).length === 1
+  && sh.includes("△ABC ≅ △DEF (SAS)") && /<figcaption>RHS<\/figcaption>/.test(sh), "Ch 7 Summary: 10 figures in place, the wide grid for C1 and the small grid for C2, captions, worked text kept");
 const ch9 = app.CHAPTERS.find(c => c.id === 9), c91 = ch9.concepts[0], c92 = ch9.concepts[1];
-ok([c91, c92].every(k => k.figs && k.figs.length === 2 && k.figs.every(f => f.t === "tripair" && f.need === "H")), "Ch 9 C1 and C2: 2 HELPFUL triangle pairs each (concept + worked example)");
+ok([c91, c92].every(k => k.figs && k.figs.slice(0, 2).every(f => f.t === "tripair" && f.need === "H")) && c91.figs.length === 2 && c92.figs.length === 3 && c92.figs[2].t === "nested" && c92.figs[2].need === "H", "Ch 9 C1 and C2: 2 HELPFUL triangle pairs each (concept + worked example), and C2 has the nested triangles of its steps");
 app.buildSummary(ch9); sh = els.tabSummary.innerHTML;
-ok((sh.match(/<figure class="fig fig-svg" data-need="H"/g) || []).length === 4 && !sh.includes("<!--fig") && sh.includes("By AA, △ABC ~ △PQR.<figure") && sh.includes("DE = 12 cm<figure"),
-  "Ch 9 Summary: 4 figures in place, the worked figures inside their worked examples, worked text kept");
+ok((sh.match(/<figure class="fig fig-svg" data-need="H"/g) || []).length === 5 && !sh.includes("<!--fig") && sh.includes("By AA, △ABC ~ △PQR.<figure") && sh.includes("DE = 12 cm<figure"),
+  "Ch 9 Summary: 5 figures in place, the worked figures inside their worked examples, worked text kept");
 app.buildSummary(ch13); sh = els.tabSummary.innerHTML;
-ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 4 && sh.includes("θ = sin⁻¹(5/13) ≈ 22.6°") && !sh.includes("<!--fig"), "Ch 13 Summary: C2 figures in place, worked text kept");
+ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 9 && sh.includes("θ = sin⁻¹(5/13)\n≈ 22.6°") && !sh.includes("<!--fig"), "Ch 13 Summary: C2 figures in place, worked text kept");
 
 // ---- 3. Every step-2 figure: labels from the text, answer hidden, alt text, inside the viewBox
 const cardItems = [[c71, ch7], [c72, ch7], [c91, ch9], [c92, ch9], [c132, ch13]].flatMap(([k, c]) => (k.figs || []).map((f, i) => ({ name: `${c.num} card “${k.title}” fig ${i}`, f, text: k.detail + " " + k.summary })));

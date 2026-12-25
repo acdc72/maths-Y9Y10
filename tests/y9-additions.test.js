@@ -93,6 +93,9 @@ const CARDS = [
   {"ch":19,"title":"Grouped data"}
 ];
 
+// y9-summary-cards improved most cards after PR #47: tests/y9-cards.jsonl holds their approved content (checked by y9-cards.test.js)
+const BETTER = new Set(fs.readFileSync(path.join(__dirname, "y9-cards.jsonl"), "utf8").trim().split("\n").map(l => JSON.parse(l)).map(c => c.ch + "|" + c.title));
+
 // ---- the app (a mocked page, signed out)
 const el = () => ({ style: {}, classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } }, append() {}, appendChild() {}, querySelectorAll: () => [] });
 const document = { getElementById: el, querySelector: el, querySelectorAll: () => [], createElement: el, body: el() };
@@ -146,12 +149,12 @@ function cardProblems(A, cards) {
     const c = A.CHAPTERS.find(x => x.id === k.ch), card = c && c.concepts.find(x => x.title === k.title);
     if (!card) { pr.push(`${k.title}: no such card`); return; }
     if (titles.filter(t => t === k.title).length !== 1) pr.push(`${k.title}: title used more than once`);
-    if (Object.keys(card).join() !== "icon,title,summary,detail" || !Object.values(card).every(v => typeof v === "string" && v.length)) pr.push(`${k.title}: fields are not icon, title, summary, detail (all text)`);
+    if (Object.keys(card).join() !== "icon,title,summary,detail" + (card.figs && BETTER.has(k.ch + "|" + k.title) ? ",figs" : "") || ![card.icon, card.title, card.summary, card.detail].every(v => typeof v === "string" && v.length)) pr.push(`${k.title}: fields are not icon, title, summary, detail (all text)`);
     const d = card.detail;
-    if (!/^<p>[\s\S]+<\/p><div class="worked">[\s\S]+<\/div><div class="tip">[\s\S]+<\/div>$/.test(d)) pr.push(`${k.title}: detail is not <p>, a worked example and a tip`);
+    if (!/^<p>[\s\S]+<\/p><div class="worked">[\s\S]+<\/div><div class="tip">[\s\S]+<\/div>$/.test(d) && !(BETTER.has(k.ch + "|" + k.title) && /^<p>[\s\S]+<div class="worked">[\s\S]+<div class="tip">/.test(d))) pr.push(`${k.title}: detail is not <p>, a worked example and a tip`);
     if (/\\n/.test(d)) pr.push(`${k.title}: a literal backslash-n in the detail`);
     for (const t of ["p", "div", "strong"]) if ((d.match(new RegExp(`<${t}[ >]`, "g")) || []).length !== (d.match(new RegExp(`</${t}>`, "g")) || []).length) pr.push(`${k.title}: <${t}> tags do not match`);
-    if (card.figs) pr.push(`${k.title}: has figs (these cards have none)`);
+    if (card.figs && !BETTER.has(k.ch + "|" + k.title)) pr.push(`${k.title}: has figs (these cards have none)`);
   });
   return pr;
 }
@@ -261,7 +264,7 @@ function baseProblems(A) {
   M.CHAPTERS.forEach(mc => {
     const c = A.CHAPTERS.find(x => x.id === mc.id); if (!c) { pr.push(`Ch ${mc.id} is gone`); return; }
     if (j(c.formulas) !== j(mc.formulas) || c.title !== mc.title || c.num !== mc.num) pr.push(`Ch ${mc.id}: title or formulas changed`);
-    if (j(c.concepts.slice(0, mc.concepts.length)) !== j(mc.concepts)) pr.push(`Ch ${mc.id}: an existing card changed or moved`);
+    if (mc.concepts.some((k, i) => BETTER.has(mc.id + "|" + k.title) ? !c.concepts[i] || c.concepts[i].title !== k.title : j(c.concepts[i]) !== j(k))) pr.push(`Ch ${mc.id}: an existing card changed or moved`);
     mc.questionPool.forEach((q, i) => { if (j(c.questionPool[i]) !== j(q)) pr.push(`Ch ${mc.id}: question ${i + 1} (${q.id}) changed or moved`); });
   });
   M.ASSESSMENT.forEach((q, i) => { if (j(app.ASSESSMENT[i]) !== j(q)) pr.push(`ability test question ${i + 1} changed`); });

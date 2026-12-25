@@ -993,3 +993,9 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - Results go in the course field `mockTests` with a `paper` field; the kind of a saved result is read from that field, never from the open course (sync cleans every course while another is open). No rules or index change.
 - Owner decisions: two papers of 30 minutes (3 A, 5 B, 4 C, 3 D); fixed papers; typed answers, calculator allowed; no Extension units; results do not count toward Today or the goal and do not go into Review mistakes.
 
+### 6.12 "y9-summary-cards" (branch `feature/y9-summary-cards`): the same for the Year 9 Summary cards
+
+- Owner-approved 2026-12-25. 45 of the 55 Year 9 cards change and 3 are new (58): 19 cards get a diagram (24 figures), 23 a step-by-step example and 18 one optional YouTube link. The other 10 cards, all 758 question IDs and every question are unchanged.
+- **Data.** `tests/y9-cards.jsonl` (48 lines, committed) is the approved content; the tests read it. It was put into `index.html` once, by a script. Card rules: docs/claude-rules.md "Marking" (Summary card rules); new figure forms: docs/figures-2b.md p.
+- **New cards.** "Rationalise the denominator" (Ch 2), "Exact values" and "Elevation, depression and bearings" (Ch 13), the last cards of those chapters.
+- **Next step (not started).** The same for Stages 2 to 4. No videos in Stage 2 and Stage 3 for now.

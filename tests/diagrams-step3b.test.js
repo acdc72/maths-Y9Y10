@@ -129,8 +129,9 @@ for (const it of items) {
   ok(dots.length === shown.length && shown.every(p => dots.some(d => near([+d.cx, +d.cy], px(p.at)))), `${id}: every point is drawn at its given coordinates (${dots.length})`);
   // 5. the curve on its equation
   for (const K of f.curves || []) {
+    if (K.fn) continue;   // the hyperbola of the Ch 18 card: y9-cards.test.js
     nCurve++;
-    const F = fn(K.eq), path = G.paths.find(p => p["data-curve"]);
+    const F = fn(K.eq), path = G.paths.filter(p => p["data-curve"])[f.curves.indexOf(K)];
     if (!F || !path) { ok(false, `${id}: the curve ${K.eq} is drawn and can be read`); continue; }
     if (K.l && !/[bc](?![a-z])/.test(K.l.replace(/^y/, ""))) { const L = fn(K.l); ok(L && [-2.5, -1, 0, 0.5, 2, 3.7].every(x => Math.abs(L(x) - F(x)) < 1e-9), `${id}: the curve's label ${K.l} is its equation ${K.eq}`); }
     const runs = bez(path.d), qs = runs.flatMap(r => r.qs), pts = [];
@@ -200,16 +201,16 @@ allGrid.forEach(([id, f]) => { const html = app.renderFig(f);
     const d = Math.hypot(Math.max(q[0] - px_, 0, px_ - q[2]), Math.max(q[1] - py_, 0, py_ - q[3])); if (d > 14.05) far.push(`${id} "${t._text}" ${d.toFixed(1)}`); }); });
 ok(allGrid.length >= 42 && nPto >= 40 && !far.length, `every grid point label is at most 14 units from its own point (${nPto} labels in ${allGrid.length} grid figures)` + list(far));
 ok(!fbs.length, "no grid figure in the app needs the last-resort label spot" + list(fbs));
-ok(nCurve === 13 && nSampled === 130, `curves checked: ${nCurve} (12 questions and the Ch 17 card), ${nSampled} points sampled`);
+ok(nCurve === 16 && nSampled === 160, `curves checked: ${nCurve} (12 questions and 2 Ch 17 cards), ${nSampled} points sampled`);
 
 // ---- 7. Summary cards
 const card = (ch, title) => app.CHAPTERS.find(c => c.id === ch).concepts.find(k => k.title === title);
 const g17 = card(17, "Graphs of quadratics"), c11a = card(11, "Gradient, distance & midpoint"), c11b = card(11, "Equation of a line");
 ok(g17 && g17.figs && g17.figs.length === 1 && g17.figs[0].style === "sketch" && (g17.figs[0].curves || []).length === 1 && /<!--fig0-->/.test(g17.detail) && /worked/.test(g17.detail),
   'Ch 17 has a card "Graphs of quadratics" with a sketch of a parabola and a worked example');
-ok([c11a, c11b].every(k => k && k.figs && k.figs.length === 2 && k.figs.every(f => f.t === "grid" && f.need === "H") && /<!--fig0-->/.test(k.detail) && /<!--fig1-->/.test(k.detail)),
-  "the Ch 11 cards each have a concept figure and a worked-example figure on the grid (audit section 2)");
-ok(cardFigs.length === 5, `5 grid figures on Summary cards (${cardFigs.length})`);
+ok([c11a, c11b].every(k => k && k.figs && k.figs.length === (k === c11b ? 3 : 2) && k.figs.every(f => f.t === "grid" && f.need === "H") && /<!--fig0-->/.test(k.detail) && /<!--fig1-->/.test(k.detail)),
+  "the Ch 11 cards each have a concept figure and a worked-example figure on the grid (audit section 2), and Equation of a line one for its steps");
+ok(cardFigs.length === 9, `9 grid figures on Summary cards (${cardFigs.length})`);
 
 // ---- 8. marking both ways
 const wrongs = q => { const a = q.a, w = new Set(), n = app.singleNumber(a);

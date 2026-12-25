@@ -58,11 +58,11 @@ with sync_playwright() as p:
 
             # Summary: Ch 19 "Data displays" card
             pg.evaluate("switchTab('summary');toggleConcept(1)"); pg.wait_for_timeout(300)
-            cf = pg.evaluate(MEASURE, '#tabSummary figure.fig')
+            cf = pg.evaluate(MEASURE, '#cc_1 figure.fig:has(table)')
             ok(len(cf) == 1 and cf[0]['visible'] and cf[0]['inside'] and cf[0]['rows'] == 3, f'{tag}: Summary card shows a 3-row stem-and-leaf table inside the card')
             ok(len(cf) == 1 and cf[0]['minRatio'] >= 4.5, f'{tag}: Summary table contrast at least 4.5:1')
-            ok('Stem | Leaf' not in pg.inner_text('#tabSummary') and '9 values, so the median is the 5th value = 32' in pg.inner_text('#tabSummary'), f'{tag}: plain-text plot gone, median line kept')
-            if dev in ('iphone-se', 'laptop'): pg.locator('#tabSummary figure.fig').scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-step0-card.png'))
+            ok('Stem | Leaf' not in pg.inner_text('#tabSummary') and '9 values, so the median is the 5th value.\nMedian = 32' in pg.inner_text('#tabSummary'), f'{tag}: plain-text plot gone, median line kept')
+            if dev in ('iphone-se', 'laptop'): pg.locator('#cc_1 figure.fig:has(table)').scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-step0-card.png'))
             ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{tag}: no sideways scroll (Summary)')
 
             # A reworded proof card

@@ -52,11 +52,11 @@ with sync_playwright() as p:
                 if dev == 'phone320':
                     pg.locator('#tabPractice figure.fig-grid-xy').nth(0).screenshot(path=os.path.join(shots, f'3b-{dev}-{scheme}-ch{ch}.png'))
             C = []
-            for ch in (11, 17):
+            for ch in (11, 14, 17, 18):
                 pg.evaluate(CARDS + f'({ch})'); pg.wait_for_timeout(150)
                 C += pg.evaluate(MEASURE, '#tabSummary')
                 ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{tag}: Ch {ch} Summary has no sideways scroll')
-            ok(len(C) == 5 and all(x['visible'] for x in C), f'{tag}: the 5 Summary card grid figures are shown (4 in Ch 11, 1 in Ch 17) ({len(C)})')
+            ok(len(C) == 9 and all(x['visible'] for x in C), f'{tag}: the 9 Summary card grid figures are shown (5 in Ch 11, 1 in Ch 14, 2 in Ch 17, 1 in Ch 18) ({len(C)})')
             A = F + C
             bad = [x['id'] for x in A if not x['fit']]
             ok(not bad, f'{tag}: every figure fits inside its card' + (f' — {bad}' if bad else ''))
@@ -85,7 +85,7 @@ with sync_playwright() as p:
     answers = pg.evaluate("(ids=>ids.filter(i=>[...document.querySelectorAll('#g_'+i+' .me-sub')].some(e=>/^Answer:/.test(e.textContent))).length)", ids)
     cards = pg.evaluate("[...document.querySelectorAll('.gal-item')].filter(s=>/Summary card/.test(s.textContent)&&s.querySelector('figure.fig-grid-xy')).length")
     local = any(h in base for h in ('localhost', '127.0.0.1'))
-    ok(len(ids) == 18 and n == 18 and cards == 5, f'gallery shows the 18 new graph figures and the 5 card grids ({n}, {cards})')
+    ok(len(ids) == 18 and n == 18 and cards == 9, f'gallery shows the 18 new graph figures and the 9 card grids ({n}, {cards})')
     ok(answers == (18 if local else 0), f'gallery answers {"shown on localhost" if local else "hidden on the live site"} ({answers})')
     b.close()
 print(f'RESULT {sum(res)}/{len(res)}')

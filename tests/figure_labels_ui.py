@@ -552,7 +552,7 @@ with sync_playwright() as p:
     ok(n_p14 >= 40, f'grid point labels checked: ink at most 14 units from their own point, no crossing nearer ({n_p14})')
     ok(n_rd >= 90, f'"Use the graph" grids: every whole number checked for its tick number, centred, on the normal side ({n_rd})')
     n_card = pg.evaluate("[...document.querySelectorAll('.gal-item')].filter(s=>/Summary card/.test(s.textContent)&&s.querySelector('figure.fig-grid-xy')).length")
-    ok(n_card == 5 and sum(1 for f in own if f['card'] and f['pto14'] + f['crv'] > 0) >= 4, f'the Summary card grids are covered by these checks ({n_card} card grids)')
+    ok(n_card == 9 and sum(1 for f in own if f['card'] and f['pto14'] + f['crv'] > 0) >= 4, f'the Summary card grids are covered by these checks ({n_card} card grids)')
     ok(n_crv >= 14, f'curve and line labels checked for ownership: each nearest its own curve or line, at most 20 units away ({n_crv})')
     n_gap = sum(f['gaps'] for f in own)
     ok(n_gap >= 30, f'tick number to point label gaps measured on the numbered grids ({n_gap} pairs)')

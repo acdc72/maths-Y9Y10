@@ -260,7 +260,7 @@ function drawnProblems(f, html) {
     if (tk.length !== n + 1) P.push(`number line: ${tk.length} ticks, not ${n + 1}`);
     const sp = (tk[tk.length - 1][1] - tk[0][1]) / n, X = v => tk[0][1] + (num(v) - fr0) / st * sp;
     tk.forEach(([v, x], k) => { if (!near(x, tk[0][1] + k * sp)) P.push(`number line: the tick for ${v} is off its spacing (at ${x}, not ${(tk[0][1] + k * sp).toFixed(1)})`); if (!near(v, fr0 + k * st, 1e-6)) P.push(`number line: the tick ${k + 1} is ${v}, not ${fr0 + k * st}`); });
-    (f.pts || []).forEach((p, i) => { const c = C.find(c => +c["data-npt"] === i); if (!c || !near(+c.cx, X(p.v)) || !near(+c.cy, 0)) P.push(`number line: the point at ${p.v} is not exactly at its value`); });
+    (f.pts || []).forEach((p, i) => { const c = C.find(c => f.ray && !i ? near(+c.cy, -14) : +c["data-npt"] === i); if (!c || !near(+c.cx, X(p.v)) || !near(+c.cy, f.ray && !i ? -14 : 0)) P.push(`number line: the point at ${p.v} is not exactly at its value`); });
     (f.arrows || []).forEach((a, i) => { const l = L.find(l => +l["data-arr"] === i); if (!l || !near(+l.x2, X(a.v)) || !near(+l.x1, X(a.v)) || +l.y2 < -4) P.push(`number line: the arrow at ${a.v} does not end at its value`); });
     (f.jumps || []).forEach((j, i) => { const p = PA.find(p => +p["data-jump"] === i), m = p ? nums(p.d) : []; if (!p || !near(m[0], X(j.from)) || !near(m[m.length - 2], X(j.to))) P.push(`number line: the jump from ${j.from} to ${j.to} does not start and end at its values`); });
     const tn = T.filter(t => /\bftk\b/.test(t.class)).map(t => { const w = TW(t.s, 15); return [+t.x - w / 2, +t.x + w / 2, t.s]; }).sort((a, b) => a[0] - b[0]);

@@ -3,6 +3,16 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Year 9 Summary cards (phase "y9-summary-cards") — branch `feature/y9-summary-cards` — 2026-12-25
+
+- **45 of the 55 Year 9 Summary cards are improved and 3 are new (58 cards).** 19 cards get a new diagram (24 figures), 23 a step-by-step example and 18 one optional YouTube link (a plain link at the bottom of the card, never an embed; one in each chapter; Eddie Woo or Khan Academy, 10 minutes or less). The other 10 cards are unchanged. New cards: "Rationalise the denominator" (Ch 2), "Exact values" and "Elevation, depression and bearings" (Ch 13). The 12 cards of PR #47 are improved too; the current text is in `tests/y9-cards.jsonl`.
+- **Content** (owner-approved 2026-12-25): `tests/y9-cards.jsonl` (48 lines, check value `829e402976`), put into `index.html` by a one-time script (check value of the 58 cards `a69e7f73c2`; `index.html` sha256 starts `ebdff2d5fd`). No question, ID, formula, marking code, keypad, ability test question or `content/*.js` changed; all 758 Year 9 question IDs and every existing figure are unchanged.
+- **Drawing code (`index.html`, 3 edits):** new figure forms `cutsq` (difference of two squares), `bear` (a bearing) and `hist` (a histogram with equal groups), and `area` with `c`, `d` and `r2` (a rectangle with different sides). Bad data draws nothing.
+- **Tests:** new `tests/y9-cards.test.js` (57/57, 24 figures read back from the SVG, 22 deliberate faults), `tests/sympy_y9_cards.py` (every worked and step example recomputed, 11 deliberate faults) and `tests/y9_cards_ui.py` (320, 390, 820 and 1366 px, light and dark, diagrams on and off); `run-all.py` has the 3 suites. 49 checks of existing tests changed (counts of Year 9 card figures, step lines, the "same as main" lists of y10-circlefigs, y10-funcfigs and y10-statfigs, y9-additions); no check was deleted. `python tests/check_videos.py`: 40/40. Results of this branch: see the PR.
+- **Open question for the owner:** the step example of "Non-monic trinomials" (6x² + 7x − 20) has the same polynomial as an ability test question (the rug of area 6x² + 7x − 20 m²). The approved text is kept; the test lists it in `KNOWN_PRACTICE`.
+- **Known limit:** only the title, channel and length of the videos can be checked by script; the owner chose them.
+- **Docs:** docs/claude-rules.md (Figures), docs/figures-2b.md (p), docs/courses-design.md 6.12, docs/new-questions-review.md, README.md, tests/README.md.
+
 ## 2026-12-25 — Year 10 mock test (PR 8b, phase "y10-mock") — branch `feature/y10-mock` — released 2026-12-25 (PR #58)
 
 - **Year 10 now has a mock test** (owner-approved format and questions, 2026-12-25): 3 fixed mock tests (A, B, C), each with 2 papers of 15 typed questions and 30 minutes (or untimed), 3 A, 5 B, 4 C and 3 D in each paper; 90 new questions in

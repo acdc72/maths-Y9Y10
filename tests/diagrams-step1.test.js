@@ -47,7 +47,7 @@ const cardFigs = [];
 for (const c of app.CHAPTERS) for (const k of c.concepts) (k.figs || []).forEach((f, i) => cardFigs.push({ c, k, f, i }));
 const items = rt.map(q => ({ name: q.id, f: q.fig, text: q.q, answer: q.a, q }))
   .concat(cardFigs.filter(x => x.f.t === "rtri").map(x => ({ name: `${x.c.num} card “${x.k.title}” fig ${x.i}`, f: x.f, text: x.k.detail + " " + x.k.summary })));
-ok(cardFigs.filter(x => x.f.t === "rtri").length === 7, "7 right-triangle card figures (Ch 2 C1: 3, Ch 13 C1: 2, Ch 13 C2: 2 from step 2)");
+ok(cardFigs.filter(x => x.f.t === "rtri").length === 11, "11 right-triangle card figures (Ch 2 C1: 3, Ch 13 C1: 3, Ch 13 C2: 2, and from y9-summary-cards Ch 13 C3: 2, C4: 1)");
 let labelsOk = 0, hiddenOk = 0, altOk = 0, svgOk = 0;
 for (const it of items) {
   const html = app.renderFig(it.f), alt = app.figAlt(it.f), texts = svgTexts(html).filter(t => t !== "Not to scale" && t !== "N");
@@ -105,11 +105,11 @@ ok(plainQs.every(q => [q.a, ...(q.alts || [])].every(x => app.isCorrect(x, q))) 
 // ---- 5. Cards
 const c2 = app.CHAPTERS.find(c => c.id === 2), c13 = app.CHAPTERS.find(c => c.id === 13);
 ok(c2.concepts[0].figs.length === 3 && c2.concepts[0].figs[0].need === "R" && c2.concepts[0].figs.slice(1).every(f => f.need === "H"), "Ch 2 C1: REQUIRED a/b/c triangle + 2 HELPFUL worked figures");
-ok(c13.concepts[0].figs.length === 2 && c13.concepts[0].figs[0].need === "R" && c13.concepts[0].figs[1].need === "H", "Ch 13 C1: REQUIRED Hypotenuse/Opposite/Adjacent triangle + 1 HELPFUL worked figure");
+ok(c13.concepts[0].figs.length === 3 && c13.concepts[0].figs[0].need === "R" && c13.concepts[0].figs.slice(1).every(f => f.need === "H"), "Ch 13 C1: REQUIRED Hypotenuse/Opposite/Adjacent triangle + 2 HELPFUL worked figures");
 app.buildSummary(c2); let sh = els.tabSummary.innerHTML;
-ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 3 && !sh.includes("<!--fig") && sh.includes("c² = 9+16 = 25"), "Ch 2 Summary: 3 figures, no markers left, worked text kept");
+ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 3 && !sh.includes("<!--fig") && sh.includes("c² = 9 + 16 = 25"), "Ch 2 Summary: 3 figures, no markers left, worked text kept");
 app.buildSummary(c13); sh = els.tabSummary.innerHTML;
-ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 4 && sh.includes("Opp = 10 sin 35°") && sh.includes("θ = sin⁻¹(5/13)"), "Ch 13 Summary: 4 figures (C1 and C2), worked text kept");
+ok((sh.match(/<figure class="fig fig-svg/g) || []).length === 9 && sh.includes("Opp = 10 × sin 35°") && sh.includes("θ = sin⁻¹(5/13)"), "Ch 13 Summary: 9 figures (C1 to C4), worked text kept");
 ok(/>Hypotenuse<\/text>/.test(sh) && />Opposite<\/text>/.test(sh) && />Adjacent<\/text>/.test(sh) && />θ<\/text>/.test(sh), "Ch 13 C1 figure names the three sides and θ");
 
 // ---- 6. Practice cards

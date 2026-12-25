@@ -2,6 +2,8 @@
 
 280 new questions (and 59 more, the Year 9 additions of PR #47, in the last section). Every answer was recomputed from the question’s givens and agreed (method in brackets).
 
+Some of the 12 Year 9 cards of PR #47 were improved in y9-summary-cards; the current text of every Year 9 Summary card that changed is in `tests/y9-cards.jsonl`.
+
 ## Chapter 1
 - **[A]** Evaluate 4p − 3q when p = 2, q = −5.  
   **Answer:** 23 — also accepts: 23  
