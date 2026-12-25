@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-25 — Year 10 mock test (PR 8b, phase "y10-mock") — branch `feature/y10-mock` — Unreleased
+## 2026-12-25 — Year 10 mock test (PR 8b, phase "y10-mock") — branch `feature/y10-mock` — released 2026-12-25 (PR #58)
 
 - **Year 10 now has a mock test** (owner-approved format and questions, 2026-12-25): 3 fixed mock tests (A, B, C), each with 2 papers of 15 typed questions and 30 minutes (or untimed), 3 A, 5 B, 4 C and 3 D in each paper; 90 new questions in
   `content/y10-mock.js` (version `5430ce5cec`), written only by `tests/sympy_y10_mock.py --write` (with `docs/y10-mock-review.md`). Paper 1 uses units 2, 3, 4, 5, 7, 9, 11, 14, 17, 20; Paper 2 units 1, 6, 8, 12, 15, 16, 18, 19; never an Extension unit; one figure (A2 question 5).
