@@ -978,3 +978,11 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **Card layout.** note, [diagrams and caption], worked example, [step diagram, caption and step box], tip, [video link] ("Area and 3D problems": the diagram comes after the example). With "Show diagrams" off the diagrams and captions are hidden; step boxes and video links stay.
 - **Rules.** docs/claude-rules.md "Marking" (Summary card rules). Videos are a plain link (no embed, no iframe, nothing loaded from YouTube until the student taps), 22 in all; `python tests/check_videos.py` checks them (internet needed, not in run-all).
 - **Next step (not started).** The same for Year 9, then Stages 2 to 4. No videos in Stage 2 and Stage 3 for now.
+
+### 6.10 PR 8a "y10-ability" (branch `feature/y10-ability`): the Year 10 ability test and study plan
+
+- Owner-approved 2026-12-25. This is PR 8a of the last Year 10 step; **PR 8b is the OC-style mock test** (not in this PR). Details: docs/ability-test.md "Year 10".
+- 5 parts, the 18 main units, its own dependency map and bank (162 questions, `content/y10-ability.js`, loaded only when a part starts), and the new rating "Not learnt yet". Weak and Developing units link to Year 9 chapters; Strong units link to their Extension unit when the switch is on.
+- `cleanAbility` finds a saved test's course from its question IDs (`abKind`), never from the open course.
+- No Firestore rules or index change; no deploy.
+

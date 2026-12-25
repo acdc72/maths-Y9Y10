@@ -6,6 +6,7 @@ Status:
 - **Part 2, the ability test and study plan (A below):** built on branch `feature/ability-test` (2026-12-08), with
   results in `users/{uid}` and the Parent view's "Ability tests" section. The owner's detailed spec and the decisions
   made while building: `docs/ability-test.md`.
+- **Year 10 ability test (PR 8a, 2026-12-25):** built on branch `feature/y10-ability` (`docs/ability-test.md` "Year 10"). The Year 10 mock test is PR 8b, not built.
 - **The exam (B below):** not built. The Parent view's "Exams" section is still empty.
 Saved first on 2026-12-07 with the parent overview page (branch `feature/parent-page`), so the parent page can show
 their results later. The Parent view already has empty “Ability tests” and “Exams” sections for them.

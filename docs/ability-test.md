@@ -90,3 +90,21 @@ Part 2 of the assessment feature (`docs/requirements-assessment.md`, part A), br
   Secure B only, Developing A only, Weak and Not finished neither); right/wrong count only when exactly `true`; the
   second question may be missing only for Not finished or Secure; `sk` only one of the 9 skills and only on Weak; `un` a whole number 0–20; at most 100 tests and 400 `seen` IDs.
   A part that fails any check is dropped.
+
+## Year 10 (PR 8a "y10-ability", owner-approved 2026-12-25)
+
+Same engine, own settings (`AB_SET`: parts, labels, dependency map, bank, ID shape, words; `abC()` is the open course's).
+
+- **Parts (5, 15 minutes each, 2 questions per unit):** 1 = units 1, 2, 3, 4; 2 = 5, 7, 11, 17; 3 = 6, 8, 12, 19; 4 = 9, 14, 20; 5 = 15, 16, 18. Only the 18 main units; an Extension unit (108, 113, 117, 120) is never tested.
+  Labels: Number and algebra, Quadratics and curves, Geometry and trigonometry, Exponentials and functions, Chance and data. Parts of 3 units have 6 questions.
+- **Dependency map (`AB10_DEPS`, 13 pairs, prerequisite first):** 2→5, 2→12, 3→4, 3→5, 3→16, 4→11, 5→7, 5→11, 5→17, 7→20, 8→12, 9→14, 12→19. A unit waits only for a prerequisite that is Weak, Developing, Not finished or Not learnt yet.
+- **Year 9 chapters (`Y10_Y9`), shown as buttons for a Weak or Developing unit:** 1→3; 2→2; 3→1, 4, 5; 4→11, 14; 5→15, 17; 6→16; 7→17; 8→7, 9; 9→8; 11→11, 14; 12→13; 14→8; 15→12; 16→18; 17→1, 15; 18→19; 19→13; 20→6, 11.
+  Extension (`Y10_EXT`, a Strong unit, only with the Extension switch on): 8→108, 113; 17→117; 20→120. A button switches to Year 9 and opens the chapter (`abPractiseY9`) or opens the Extension unit.
+- **"Not learnt yet":** a button on the first question of a unit, Year 10 only. The unit is rated "Not learnt yet" (`bOk` and `nOk` false, no second question, no `sk`); the part's question total goes down by 1 each time (8, 7, 6); it is not
+  counted in `un`; pressing it after the time ran out ends the part as a time-out. Plan action "Learn from the start"; rank between Developing and Secure (1.5); it holds back dependants. Allowed only in a Year 10 test and only without a second question; cleaning drops anything else.
+- **Bank:** `content/y10-ability.js`, 162 questions (9 per unit: 3 A, 3 B, 2 C, 1 D; 6 figures), written only by `tests/sympy_y10_ability.py --write` (review list `docs/y10-ability-review.md`). IDs `y10T<unit>-` + hashId("y10T|<unit>|" + (idq or q)). Loaded only when a part
+  starts (`?v=` the first 10 hex of its sha256); a load error shows the message and starts nothing; leaving the intro while it loads starts nothing. Never in Practice, Review mistakes or the gallery.
+- **Which course owns a saved test:** `abKind(t)` reads the question IDs (`seen` and every `b`): `y10T…` is Year 10, `T…` is Year 9, none is "either". `cleanAbility`, `abComplete` and `abCurrent` use it, never the open course, so sync keeps both courses' tests whichever course is open.
+  Year 10 tests are in the Year 10 course document (`abilityTests`, a course field). The Parent view section uses the same code with "unit" words.
+- **Known limits:** the 15 minutes are an estimate; only the final answer is marked; a device with an old version of the page open does not know Year 10 tests and can remove their results when it syncs: reload the app on every device after the release.
+

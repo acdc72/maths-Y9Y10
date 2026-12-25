@@ -143,6 +143,9 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   Practice questions. The ability test never shows a question's answer or
   hint, and its answers never reach the mistakes book or Today
   (docs/ability-test.md).
+- Year 10 ability test bank (`content/y10-ability.js`, PR 8a): edit only `tests/sympy_y10_ability.py` and run it with `--write`
+  (it also writes the AB10_BANK version in index.html and docs/y10-ability-review.md). Never in Practice, Review mistakes or the gallery;
+  never an Extension unit; no multiple choice. A saved ability test's course is found from its question IDs (`abKind`), never from the open course.
 
 ## Stage 2
 - Stage 2 (`s2`, docs/courses-design.md Part 3): `content/s2.js` is written only by

@@ -1,6 +1,6 @@
 // Year 10 course bank (PR 1 "y10-shell": units 1-4; PR 2 "y10-quadratics": units 5 and 7; PR 3 "y10-measure-trig": units 6, 8, 12 and the first Extension
 // unit 108; ICE-EM Year 10 chapters for topics only) as the app sees it: content/y10.js loaded through registerCourseContent. Checks: the registry entry
-// (ready, no ability test, no mock test, the version = the first 10 hex of the file's sha256), 10 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 12, 108; num "Unit " + id
+// (ready, the ability test from PR 8a ("y10-ability"), no mock test, the version = the first 10 hex of the file's sha256), 10 units (ids 1, 2, 3, 4, 5, 6, 7, 8, 12, 108; num "Unit " + id
 // except "Unit 8 Ext"; only 108 has ext: true; units 1-4, 8 and 108 have 17 questions A5 B5 C4 D3 and 3 cards, units 5, 6, 7 and 12 have 33 questions
 // A10 B10 C7 D6 and 4 cards: 234 questions and 34 cards), the 234 IDs equal the owner-approved list (in unit order, unique, "y10-", none in any other course or
 // the ability test), the stored fields (s, q, a, alts, h, then mc, kind and accept, unordered, fig in that key order; no id, tag, ok or no in the file), the answer, every alt
@@ -57,8 +57,8 @@ const list = (a, n = +process.env.LISTN || 4) => a.length ? " — " + a.slice(0,
 
 const C = app.courseById("y10");
 ok(C && C.ready === true && C.title === "Year 10 Maths" && C.navTitle === "Year 10" && C.short === "Year 10" && C.file === "content/y10.js" && C.unitWord === "units"
-  && !C.inline && !C.ability && !C.mock && !("keypad" in C) && !("strictUnits" in C) && app.COURSES.map(c => c.id).pop() === "y10" && app.COURSES[0].id === "y9",
-  "registry: y10 is ready, \"Year 10 Maths\" (short \"Year 10\"), from content/y10.js, units, no ability test, no mock test, after the other courses");
+  && !C.inline && (C.ability === true || C.ability === undefined) && !C.mock && !("keypad" in C) && !("strictUnits" in C) && app.COURSES.map(c => c.id).pop() === "y10" && app.COURSES[0].id === "y9",
+  "registry: y10 is ready, \"Year 10 Maths\" (short \"Year 10\"), from content/y10.js, units, the ability test (PR 8a; a page before it has none), no mock test, after the other courses");
 ok(C.version === crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "content", "y10.js"))).digest("hex").slice(0, 10), `registry: the version ${C.version} is the first 10 hex of the sha256 of content/y10.js`);
 const PRISTINE = load(FILE), G = load(FILE);   // PRISTINE: the file as written (registerCourseContent adds ch and id to the one it gets)
 app.registerCourseContent(G); app.useCourse(C);

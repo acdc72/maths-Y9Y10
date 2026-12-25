@@ -256,7 +256,7 @@ details.ph-more summary{cursor:pointer;font-size:.82rem;color:var(--accent);marg
 .ab-s4-btn{min-height:44px;padding:6px 12px;border:1px solid var(--border);border-radius:99px;background:var(--surface2);color:var(--text);font:inherit;font-size:.82rem;text-align:left;cursor:pointer;}
 .ab-s4-btn:hover{border-color:var(--ab-sec);}
 .ab-rate{display:inline-block;padding:0 8px;border:1px solid currentColor;border-radius:99px;font-size:.75rem;font-weight:700;white-space:nowrap;}
-.ab-rate.r-Weak{color:var(--ab-weak);}.ab-rate.r-Developing{color:var(--ab-dev);}.ab-rate.r-Secure{color:var(--ab-sec);}.ab-rate.r-Strong{color:var(--ab-str);}.ab-rate.r-Not-finished{color:var(--ab-nf);border-style:dashed;white-space:normal;max-width:8.5em;text-align:center;line-height:1.25;padding:1px 8px;}
+.ab-rate.r-Weak{color:var(--ab-weak);}.ab-rate.r-Developing{color:var(--ab-dev);}.ab-rate.r-Secure{color:var(--ab-sec);}.ab-rate.r-Strong{color:var(--ab-str);}.ab-rate.r-Not-learnt-yet{color:var(--ab-nf);}.ab-rate.r-Not-finished{color:var(--ab-nf);border-style:dashed;white-space:normal;max-width:8.5em;text-align:center;line-height:1.25;padding:1px 8px;}
 .ph-ch .ab-rate{align-self:center;flex-shrink:0;}
 details.ab-more summary{cursor:pointer;font-size:.85rem;color:var(--ab-sec);padding:8px 0;min-height:36px;}
 .ab-retest{border-top:1px solid var(--border);margin-top:8px;padding-top:10px;}
@@ -367,7 +367,7 @@ const COURSES=[
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'78f625722f',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
   {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
-  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,file:'content/y10.js',version:'78538c15eb',unitWord:'units'}];
+  {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,ability:true,file:'content/y10.js',version:'78538c15eb',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
 const courseById=id=>COURSES.find(c=>c.id===id)||null;
@@ -825,10 +825,38 @@ function renderParentNow(){const el=document.getElementById('parentView');if(!el
 const AB_PARTS={1:[1,2,3,4,5],2:[6,7,8,9,11],3:[12,13,14,15],4:[16,17,18,19]};
 const AB_LABEL={1:'Ch 1–5',2:'Ch 6–9, 11',3:'Ch 12–15',4:'Ch 16–19'};
 const AB_MINUTES=15,AB_RETEST_DAYS=28,AB_ID_RE=/^T\d{1,2}-[0-9a-z]{7}$/;
+// Year 10 (PR 8a, docs/ability-test.md "Year 10"): 5 parts, the 18 main units (never an Extension unit), and "Not learnt yet".
+const AB10_PARTS={1:[1,2,3,4],2:[5,7,11,17],3:[6,8,12,19],4:[9,14,20],5:[15,16,18]};
+const AB10_LABEL={1:'Number and algebra',2:'Quadratics and curves',3:'Geometry and trigonometry',4:'Exponentials and functions',5:'Chance and data'};
+const AB10_DEPS=[[2,5],[2,12],[3,4],[3,5],[3,16],[4,11],[5,7],[5,11],[5,17],[7,20],[8,12],[9,14],[12,19]];
+// Year 10 unit → Year 9 chapters to practise when the unit is Weak or Developing; Year 10 unit → its Extension units.
+const Y10_Y9={1:[3],2:[2],3:[1,4,5],4:[11,14],5:[15,17],6:[16],7:[17],8:[7,9],9:[8],11:[11,14],12:[13],14:[8],15:[12],16:[18],17:[1,15],18:[19],19:[13],20:[6,11]};
+const Y10_EXT={8:[108,113],17:[117],20:[120]};
+// The Year 10 bank is NOT part of the course: content/y10-ability.js is loaded only when a part starts (?v= the first 10 hex of
+// its sha256, written by tests/sympy_y10_ability.py --write). IDs: "y10T<unit>-" + hashId("y10T|<unit>|" + (idq or q)).
+const AB10_BANK={file:'content/y10-ability.js',version:'9f3e5ac147',loaded:false,questions:[]};
+function registerAbilityBank(x){if(!x||x.id!=='y10'||!Array.isArray(x.questions))return;
+  x.questions.forEach(q=>{q.id='y10T'+q.ch+'-'+hashId('y10T|'+q.ch+'|'+(q.idq||q.q));});Object.assign(AB10_BANK,{questions:x.questions,loaded:true});}
+let ab10Load=null;
+function loadAbilityBank(){if(AB10_BANK.loaded)return Promise.resolve(AB10_BANK);
+  return ab10Load||(ab10Load=new Promise((ok,no)=>{const el=document.createElement('script');el.src=AB10_BANK.file+'?v='+encodeURIComponent(AB10_BANK.version||'');
+    el.onload=()=>AB10_BANK.loaded?ok(AB10_BANK):no(new Error('no questions in '+AB10_BANK.file));el.onerror=()=>no(new Error('could not load '+AB10_BANK.file));document.head.appendChild(el);})
+    .catch(e=>{ab10Load=null;throw e;}));}
+// The ability test of a course: its parts, labels, dependency map, bank, ID shape and words. abC() = the current course's.
+const AB_SET={
+  y9:{parts:AB_PARTS,label:AB_LABEL,deps:()=>DEPS,bank:()=>ASSESSMENT,ready:()=>true,idRe:AB_ID_RE,nl:false,word:'chapter',Word:'Chapter',ab:'Ch ',Num:'Four'},
+  y10:{parts:AB10_PARTS,label:AB10_LABEL,deps:()=>AB10_DEPS,bank:()=>AB10_BANK.questions,ready:()=>AB10_BANK.loaded,idRe:/^y10T\d{1,2}-[0-9a-z]{7}$/,nl:true,word:'unit',Word:'Unit',ab:'Unit ',Num:'Five'}};
+const abC=()=>AB_SET[ACTIVE.id]||AB_SET.y9,abNParts=()=>Object.keys(abC().parts).length;
+// Whose test is it? Read from its question IDs, not from the open course: sync merges and cleans every course's data while
+// another course is open. '' = no valid ID in it yet.
+function abKind(t){const ids=[...(isObj(t)&&Array.isArray(t.seen)?t.seen:[])];
+  for(const p of Object.values(isObj(t)&&isObj(t.parts)?t.parts:{}))if(isObj(p)&&isObj(p.res))for(const r of Object.values(p.res))if(isObj(r))ids.push(r.b);
+  for(const s of ids)if(typeof s==='string')for(const k of Object.keys(AB_SET))if(AB_SET[k].idRe.test(s))return k;return '';}
+const abOwn=t=>{const k=abKind(t);return !k||AB_SET[k]===abC();};
 // The 5 ratings, with the right/wrong pair each needs; plan rank (Not finished is ordered like Developing); action; label.
-const AB_RATINGS={Strong:[true,true],Secure:[true,false],Developing:[false,true],Weak:[false,false],'Not finished':[false,false]};
-const AB_RANK={Weak:0,Developing:1,'Not finished':1,Secure:2,Strong:3};
-const AB_ACTION={Weak:'Study fully',Developing:'Study fully','Not finished':'Check this chapter',Secure:'Review',Strong:'Quick check'};
+const AB_RATINGS={Strong:[true,true],Secure:[true,false],Developing:[false,true],Weak:[false,false],'Not finished':[false,false],'Not learnt yet':[false,false]};
+const AB_RANK={Weak:0,Developing:1,'Not finished':1,'Not learnt yet':1.5,Secure:2,Strong:3};
+const AB_ACTION={Weak:'Study fully',Developing:'Study fully','Not finished':'Check this chapter','Not learnt yet':'Learn from the start',Secure:'Review',Strong:'Quick check'};
 const AB_SHOW={'Not finished':'Not finished (time ran out)'};
 const abBadge=r=>'<span class="ab-rate r-'+esc(String(r).replace(/\s+/g,'-'))+'">'+esc(AB_SHOW[r]||r)+'</span>';
 // Year 9 chapter → Stage 4 units to practise for a Weak or Developing chapter, and those units' titles (decision 7).
@@ -843,67 +871,71 @@ let abilityTests=[],abRun=null,abLeaveAsk=null;
 const abNow=()=>Date.now();
 // Clean a saved list of tests (own data and, in the parent path, untrusted data): only known shapes survive.
 function cleanAbility(v){const out=new Map();
-  for(const t of (Array.isArray(v)?v:[]).slice(0,100)){if(!isObj(t))continue;const id=cleanIso(t.id);if(!id)continue;const parts={},P=isObj(t.parts)?t.parts:{};
-    for(const p of Object.keys(AB_PARTS)){const x=Object.hasOwn(P,p)?P[p]:null;if(!isObj(x)||!isObj(x.res))continue;const at=cleanIso(x.at);if(!at)continue;const res={};let all=true;
-      for(const c of AB_PARTS[p]){const r=Object.hasOwn(x.res,c)?x.res[c]:null;
-        const rt=isObj(r)&&typeof r.r==='string'&&Object.hasOwn(AB_RATINGS,r.r)?r.r:'',nf=rt==='Not finished'||rt==='Secure',hasN=isObj(r)&&r.n!==undefined;
-        if(!rt||typeof r.b!=='string'||!AB_ID_RE.test(r.b)||(hasN?typeof r.n!=='string'||!AB_ID_RE.test(r.n):!nf)||AB_RATINGS[rt][0]!==(r.bOk===true)||AB_RATINGS[rt][1]!==(r.nOk===true)){all=false;break;}
+  for(const t of (Array.isArray(v)?v:[]).slice(0,100)){if(!isObj(t))continue;const id=cleanIso(t.id);if(!id)continue;const S=AB_SET[abKind(t)]||AB_SET.y9,parts={},P=isObj(t.parts)?t.parts:{};
+    for(const p of Object.keys(S.parts)){const x=Object.hasOwn(P,p)?P[p]:null;if(!isObj(x)||!isObj(x.res))continue;const at=cleanIso(x.at);if(!at)continue;const res={};let all=true;
+      for(const c of S.parts[p]){const r=Object.hasOwn(x.res,c)?x.res[c]:null;
+        const rt=isObj(r)&&typeof r.r==='string'&&Object.hasOwn(AB_RATINGS,r.r)?r.r:'',nl=rt==='Not learnt yet',nf=rt==='Not finished'||rt==='Secure'||nl,hasN=isObj(r)&&r.n!==undefined;
+        if(!rt||(nl&&(!S.nl||hasN))||typeof r.b!=='string'||!S.idRe.test(r.b)||(hasN?typeof r.n!=='string'||!S.idRe.test(r.n):!nf)||AB_RATINGS[rt][0]!==(r.bOk===true)||AB_RATINGS[rt][1]!==(r.nOk===true)){all=false;break;}
         res[c]={b:r.b,bOk:r.bOk===true,nOk:r.nOk===true,r:rt};if(hasN)res[c].n=r.n;if(rt==='Weak'&&typeof r.sk==='string'&&Object.hasOwn(YEAR8,r.sk))res[c].sk=r.sk;}
       if(all)parts[p]={at,un:cleanNum(x.un,20),res};}
-    const seen=[...new Set((Array.isArray(t.seen)?t.seen:[]).filter(s=>typeof s==='string'&&AB_ID_RE.test(s)))].slice(0,400);
+    const seen=[...new Set((Array.isArray(t.seen)?t.seen:[]).filter(s=>typeof s==='string'&&S.idRe.test(s)))].slice(0,400);
     const rec={id,parts,seen};out.set(id,out.has(id)?abMergeTest(out.get(id),rec):rec);}
   return [...out.values()].sort((a,b)=>a.id<b.id?-1:1);}
 // The same test on two devices: every part done on either; a part done on both keeps the first sitting; seen is the union.
 function abMergeTest(x,y){const parts={...x.parts};for(const[p,v]of Object.entries(y.parts))if(!parts[p]||v.at<parts[p].at)parts[p]=v;
   return{id:x.id,parts,seen:[...new Set([...x.seen,...y.seen])].slice(0,400)};}
 function mergeAbility(a,b){return cleanAbility([...cleanAbility(a),...cleanAbility(b)]);}
-const abComplete=t=>!!t&&Object.keys(AB_PARTS).every(p=>t.parts[p]);
+const abComplete=t=>!!t&&abOwn(t)&&Object.keys(abC().parts).every(p=>t.parts[p]);
 const abFinished=t=>Object.values(t.parts).map(p=>p.at).sort().pop()||'';
 // a = answered: {b: true/false, n: true/false}. B right and the second question not answered stays Secure.
 function abRating(r,a={b:true,n:true}){if(!a.b||(!r.bOk&&!a.n))return 'Not finished';return r.bOk?(r.nOk?'Strong':'Secure'):(r.nOk?'Developing':'Weak');}
 // The latest complete test (by the time its last part was done), and the test in progress (the newest, if not complete).
 function abLatest(list=abilityTests){return list.filter(abComplete).sort((a,b)=>abFinished(a)<abFinished(b)?-1:1).pop()||null;}
-function abCurrent(list=abilityTests){const t=list[list.length-1];return t&&!abComplete(t)?t:null;}
+function abCurrent(list=abilityTests){const t=list[list.length-1];return t&&abOwn(t)&&!abComplete(t)?t:null;}
 function abRatings(t){const R={};for(const p of Object.values(t.parts))for(const[c,r]of Object.entries(p.res)){
   const sk=r.r==='Weak'?(r.sk||(ABQ.get(r.n)||{}).skill||''):'';R[c]={rating:r.r,sk:Object.hasOwn(YEAR8,sk)?sk:''};}return R;}
 // Study plan: every chapter, in an order that keeps the dependency map, weakest first where the map allows. A chapter
 // waits for a prerequisite only if that prerequisite is Weak, Developing or Not finished (a Strong or Secure one is known).
 function studyPlan(t){const R=abRatings(t),ids=shownUnits().map(c=>c.id).filter(c=>R[c]),pos=new Map(ids.map((c,i)=>[c,i])),rank=c=>AB_RANK[R[c].rating];
-  const wait=DEPS.filter(([p,c])=>R[p]&&R[c]&&rank(p)<=AB_RANK.Developing),left=new Set(ids),plan=[];
+  const wait=abC().deps().filter(([p,c])=>R[p]&&R[c]&&rank(p)<AB_RANK.Secure),left=new Set(ids),plan=[];
   while(left.size){const ready=[...left].filter(c=>!wait.some(([p,k])=>k===c&&left.has(p))).sort((x,y)=>rank(x)-rank(y)||pos.get(x)-pos.get(y));
     const c=ready[0];left.delete(c);const r=R[c];
-    plan.push({ch:c,rating:r.rating,action:AB_ACTION[r.rating],year8:r.rating==='Weak'&&r.sk?'Review Year 8 '+YEAR8[r.sk]+' in the textbook ('+r.sk+')':''});}
+    plan.push({ch:c,rating:r.rating,action:AB_ACTION[r.rating].replace('chapter',abC().word),year8:r.rating==='Weak'&&r.sk?'Review Year 8 '+YEAR8[r.sk]+' in the textbook ('+r.sk+')':''});}
   return plan;}
 const abDay=iso=>{try{return fmtDay(sydneyDate(new Date(iso)));}catch(e){return '';}};
-const abChName=id=>{const c=CHBYID.get(+id);return c?c.num+' · '+c.title:'Ch '+id;};
+const abChName=id=>{const c=CHBYID.get(+id);return c?c.num+' · '+c.title:abC().ab+id;};
 // Question choice: not shown before in this test (a restarted part gets new questions), and where possible not used in
 // the previous test either.
-function abPick(ch,levels,t){const pool=ASSESSMENT.filter(q=>q.ch===ch&&levels.includes(q.s)),i=abilityTests.indexOf(t),prev=new Set(i>0?abilityTests[i-1].seen:[]),now=new Set(t.seen);
+function abPick(ch,levels,t){const pool=abC().bank().filter(q=>q.ch===ch&&levels.includes(q.s)),i=abilityTests.indexOf(t),prev=new Set(i>0?abilityTests[i-1].seen:[]),now=new Set(t.seen);
   const tier=[pool.filter(q=>!now.has(q.id)&&!prev.has(q.id)),pool.filter(q=>!now.has(q.id)),pool].find(x=>x.length);return tier[Math.floor(Math.random()*tier.length)];}
 
 // ---- the test screens (testView) ----
-function abIntro(part){if(!AB_PARTS[part])return;abRun=null;abLeaveAsk=null;reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='Ability test';
-  const chs=AB_PARTS[part],cur=abCurrent();
-  document.getElementById('testView').innerHTML='<div class="me-wrap"><section class="me-box" id="abIntro"><h3>'+esc('Ability test · Part '+part+' of 4')+'</h3>'+
-    '<p class="me-sub">'+esc(chs.length*2+' questions from '+chs.map(c=>'Ch '+c).join(', ')+'. You have '+AB_MINUTES+' minutes.')+'</p><ul class="ab-rules">'+
-    '<li>Do the whole part in one sitting. A paper and a calculator are fine.</li><li>There are no hints, and answers are not marked until all 4 parts are done.</li>'+
+function abIntro(part){const S=abC(),N=abNParts();if(!S.parts[part])return;abRun=null;abLeaveAsk=null;reviewMode=false;galleryMode=false;showView('testView');document.getElementById('navTitle').textContent='Ability test';
+  const chs=S.parts[part],cur=abCurrent();
+  document.getElementById('testView').innerHTML='<div class="me-wrap"><section class="me-box" id="abIntro"><h3>'+esc('Ability test · Part '+part+' of '+N)+'</h3>'+
+    '<p class="me-sub">'+esc(chs.length*2+' questions from '+chs.map(c=>S.ab+c).join(', ')+'. You have '+AB_MINUTES+' minutes.')+'</p><ul class="ab-rules">'+
+    '<li>Do the whole part in one sitting. A paper and a calculator are fine.</li><li>There are no hints, and answers are not marked until all '+N+' parts are done.</li>'+
+    (S.nl?'<li>If you have not learnt a unit yet, press “Not learnt yet”. The test then skips the second question of that unit.</li>':'')+
     '<li>If you leave this screen, the part ends. You can start it again later, with different questions.</li><li>When the time runs out, questions not answered count as wrong.</li>'+
     '<li>Test answers do not go into Review mistakes and do not count toward Today.</li></ul>'+
     (cur&&cur.parts[part]?'<p class="me-sub" id="abDoneAlready">'+esc('You did this part on '+abDay(cur.parts[part].at)+'. Do the other parts to finish this test.')+'</p><div class="reset-actions"><button type="button" class="me-btn" onclick="goHome()">Back to home</button></div>':
     '<div class="reset-actions"><button type="button" class="q-submit" id="abStart" onclick="abStart('+part+')">Start part '+part+'</button><button type="button" class="me-btn" onclick="goHome()">Not now</button></div>')+'</section></div>';}
-function abStart(part){const chs=AB_PARTS[part];if(!chs)return;let t=abCurrent();
+function abStart(part){const S=abC(),chs=S.parts[part];if(!chs)return;
+  if(!S.ready()){const b=document.getElementById('abStart');if(b)b.disabled=true;const here=()=>abC()===S&&!abRun&&!!b&&document.getElementById('abStart')===b&&document.getElementById('testView').style.display==='block';
+    loadAbilityBank().then(()=>{if(here())abStart(part);},()=>{if(b)b.disabled=false;if(here())showToast(MK_LOAD_MSG);});return;}
+  let t=abCurrent();
   if(!t||t.parts[part]){if(t&&t.parts[part])return abIntro(part);t={id:new Date(abNow()).toISOString(),parts:{},seen:[]};abilityTests.push(t);}
   abRun={tid:t.id,part,ends:abNow()+AB_MINUTES*60000,queue:chs.map(c=>({ch:c,stage:'b',q:abPick(c,['B'],t)})),i:0,res:{},timer:null,warned:false};
   abRun.timer=setInterval(abTick,1000);abShow();}
 function abTest(){return abRun&&abilityTests.find(t=>t.id===abRun.tid);}
 function abShow(){const R=abRun,it=R.queue[R.i],t=abTest();if(!it||!t)return;if(!t.seen.includes(it.q.id)){t.seen.push(it.q.id);saveProgress();}
-  const n=AB_PARTS[R.part].length*2,q=it.q;
-  document.getElementById('testView').innerHTML='<div class="me-wrap"><section class="me-box ab-top"><div class="ab-bar"><div class="ab-pos">'+esc('Part '+R.part+' of 4 · Question '+(R.i+1)+' of '+n)+'</div>'+
+  const N=abNParts(),n=abC().parts[R.part].length*2-Object.values(R.res).filter(r=>r.nl).length,q=it.q;
+  document.getElementById('testView').innerHTML='<div class="me-wrap"><section class="me-box ab-top"><div class="ab-bar"><div class="ab-pos">'+esc('Part '+R.part+' of '+N+' · Question '+(R.i+1)+' of '+n)+'</div>'+
     '<div class="ab-timer" id="abTimer" role="timer" aria-label="Time left">'+abClock()+'</div></div><div class="ab-note" id="abNote" role="status"></div></section>'+
     '<div class="q-card ab-q" id="abCard" data-q="'+esc(q.id)+'"><div class="q-num">'+esc(abChName(q.ch))+'</div><div class="q-text">'+q.q+'</div>'+renderFig(q.fig)+
     '<div class="q-input-row"><input class="q-input" id="qi_t" placeholder="Your answer…" autocomplete="off" onkeydown="if(event.key===\'Enter\')abNext(false)"><button type="button" class="q-submit" id="abNext" onclick="abNext(false)">Next</button></div>'+
     '<div class="sym-bar">'+SYMS.map((s,k)=>'<button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="insertSym(\'t\','+k+')" aria-label="Insert '+s[0]+'">'+s[0]+'</button>').join('')+'</div>'+
-    '<div class="sym-tip">Tip: you can also type x^2, sqrt(5), pi</div><div class="ab-actions"><button type="button" class="me-btn small" id="abSkip" onclick="abNext(true)">Skip (counts as wrong)</button>'+
+    '<div class="sym-tip">Tip: you can also type x^2, sqrt(5), pi</div><div class="ab-actions">'+(abC().nl&&it.stage==='b'?'<button type="button" class="me-btn small" id="abNotLearnt" onclick="abNotLearnt()">Not learnt yet</button>':'')+'<button type="button" class="me-btn small" id="abSkip" onclick="abNext(true)">Skip (counts as wrong)</button>'+
     '<button type="button" class="me-btn small" id="abLeave" onclick="abGuard(goHome)">Leave the test</button></div><div id="abAsk"></div></div></div>';
   const inp=document.getElementById('qi_t');if(inp&&inp.focus)inp.focus();}
 function abClock(){const s=Math.max(0,Math.ceil(((abRun?abRun.ends:0)-abNow())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -914,19 +946,22 @@ function abNext(skip){const R=abRun;if(!R)return;if(R.ends-abNow()<=0)return abF
   if(!skip&&!val){if(inp&&inp.focus)inp.focus();return;}const ok=!!val&&isCorrect(val,it.q),r=R.res[it.ch]||(R.res[it.ch]={});
   if(it.stage==='b'){r.b=it.q.id;r.bOk=ok;R.queue.push({ch:it.ch,stage:'n',q:abPick(it.ch,ok?['C','D']:['A'],abTest())});}else{r.n=it.q.id;r.nOk=ok;}
   R.i++;if(R.i<R.queue.length)abShow();else abFinish(false);}
+// "Not learnt yet" (Year 10, first question of a unit only): the unit gets that rating and no second question.
+function abNotLearnt(){const R=abRun;if(!R)return;if(R.ends-abNow()<=0)return abFinish(true);const it=R.queue[R.i];if(!abC().nl||it.stage!=='b')return;
+  R.res[it.ch]={b:it.q.id,bOk:false,nOk:false,nl:true};R.i++;if(R.i<R.queue.length)abShow();else abFinish(false);}
 // End of a part (all answered, or the time ran out: unanswered = wrong). The part is saved; no answer is shown.
 function abFinish(timeout){const R=abRun,t=abTest();if(!R)return;clearInterval(R.timer);abRun=null;if(!t)return goHome();let un=0;const res={};
-  for(const c of AB_PARTS[R.part]){const r=R.res[c]||{},a={b:!!r.b,n:!!r.n};
+  for(const c of abC().parts[R.part]){const r=R.res[c]||{};if(r.nl){res[c]={b:r.b,bOk:false,nOk:false,r:'Not learnt yet'};continue;}const a={b:!!r.b,n:!!r.n};
     if(!a.b){un++;r.b=R.queue.find(x=>x.ch===c&&x.stage==='b').q.id;r.bOk=false;}
     if(!a.n){un++;const f=R.queue.find(x=>x.ch===c&&x.stage==='n');if(f&&t.seen.includes(f.q.id))r.n=f.q.id;r.nOk=false;}
     const rt=abRating(r,a);res[c]={b:r.b,bOk:r.bOk,nOk:r.nOk,r:rt};if(r.n)res[c].n=r.n;
     const nq=ABQ.get(r.n);if(rt==='Weak'&&nq&&nq.skill)res[c].sk=nq.skill;}
   t.parts[R.part]={at:new Date(abNow()).toISOString(),un,res};saveProgress();abDoneScreen(R.part,timeout,un,t);}
-function abDoneScreen(part,timeout,un,t){showView('testView');document.getElementById('navTitle').textContent='Ability test';const left=Object.keys(AB_PARTS).filter(p=>!t.parts[p]);
-  let h='<div class="me-wrap"><section class="me-box" id="abDone"><h3>'+esc('Part '+part+' of 4 done ✅')+'</h3>';
-  if(timeout)h+='<p class="me-sub">'+esc('The time ran out. '+(un?un+' question'+(un===1?' was':'s were')+' not answered. A chapter that could not be rated is marked “Not finished”, not Weak.':''))+'</p>';
-  if(left.length)h+='<p class="me-sub">'+esc('Still to do: '+left.map(p=>'Part '+p).join(', ')+'. You can do them on different days, in any order. Your results and study plan come when all 4 parts are done.')+'</p>';
-  else{h+='<p class="me-sub">All 4 parts are done. Here is how you did in each chapter. Your study plan is on the home page.</p>'+abRatingsHtml(t);}
+function abDoneScreen(part,timeout,un,t){showView('testView');document.getElementById('navTitle').textContent='Ability test';const S=abC(),N=abNParts(),left=Object.keys(S.parts).filter(p=>!t.parts[p]);
+  let h='<div class="me-wrap"><section class="me-box" id="abDone"><h3>'+esc('Part '+part+' of '+N+' done ✅')+'</h3>';
+  if(timeout)h+='<p class="me-sub">'+esc('The time ran out. '+(un?un+' question'+(un===1?' was':'s were')+' not answered. A '+S.word+' that could not be rated is marked “Not finished”, not Weak.':''))+'</p>';
+  if(left.length)h+='<p class="me-sub">'+esc('Still to do: '+left.map(p=>'Part '+p).join(', ')+'. You can do them on different days, in any order. Your results and study plan come when all '+N+' parts are done.')+'</p>';
+  else{h+='<p class="me-sub">All '+N+' parts are done. Here is how you did in each '+S.word+'. Your study plan is on the home page.</p>'+abRatingsHtml(t);}
   h+='<div class="reset-actions"><button type="button" class="q-submit" onclick="goHome()">'+(left.length?'Back to home':'See your study plan')+'</button></div></section></div>';
   document.getElementById('testView').innerHTML=h;}
 function abRatingsHtml(t){const R=abRatings(t);return '<div class="ab-ratings">'+CHAPTERS.filter(c=>R[c.id]).map(c=>'<div class="ph-ch" data-ch="'+esc(c.id)+'"><span class="ph-ch-name">'+esc(c.num+' · '+c.title)+'</span>'+abBadge(R[c.id].rating)+'</div>').join('')+'</div>';}
@@ -944,34 +979,41 @@ function abOpen(id){const c=CHBYID.get(+id);if(c)openChapter(c);}
 function abS4Html(p){const c=courseById('s4'),us=(p.rating==='Weak'||p.rating==='Developing')&&Object.hasOwn(S4_LINK.map||{},p.ch)?S4_LINK.map[p.ch]:[];
   if(!c||!c.ready||!us.length)return '';
   return '<div class="ab-s4">'+us.map(u=>'<button type="button" class="ab-s4-btn" data-unit="'+esc(u)+'" onclick="abPractiseS4('+(+u)+')">'+esc('Practise in Years 7–8: Unit '+u+' '+(S4_LINK.titles[u]||''))+'</button>').join('')+'</div>';}
+// Year 10: a Weak or Developing unit gets one button per Year 9 chapter (Y10_Y9), which switches to Year 9 and opens it. With the
+// Extension switch on, a Strong unit gets a button to its Extension units (Y10_EXT).
+function ab10Html(p){const btn=(on,id,tx)=>'<button type="button" class="ab-s4-btn" data-unit="'+esc(id)+'" onclick="'+on+'('+(+id)+')">'+esc(tx)+'</button>';let b=[];
+  if(p.rating==='Weak'||p.rating==='Developing')b=(Y10_Y9[p.ch]||[]).map(c=>{const u=Y9_CHBYID.get(c);return u?btn('abPractiseY9',c,'Practise in Year 9: '+u.num+' '+u.title):'';});
+  else if(p.rating==='Strong'&&extOn)b=(Y10_EXT[p.ch]||[]).map(c=>{const u=CHBYID.get(c);return u?btn('abOpen',c,'Ready for '+u.title):'';});
+  b=b.filter(Boolean);return b.length?'<div class="ab-s4">'+b.join('')+'</div>':'';}
+async function abPractiseY9(u){if(!await switchCourse('y9'))return false;const c=CHBYID.get(+u);if(!c)return false;openChapter(c);return true;}
 async function abPractiseS4(u){if(!await switchCourse('s4'))return false;const c=CHBYID.get(+u);if(!c)return false;openChapter(c);return true;}
 
 // ---- home: the ability test card and "Your study plan" ----
-function abPartsHtml(t){return '<div class="ab-parts">'+Object.keys(AB_PARTS).map(p=>{const d=t&&t.parts[p];
-  return '<button type="button" class="ab-part'+(d?' done':'')+'" data-part="'+p+'" onclick="abIntro('+p+')"><b>'+esc((d?'✅ ':'')+'Part '+p)+'</b> · '+esc(AB_LABEL[p])+(d?'<span class="ab-part-sub">'+esc('done '+abDay(d.at))+'</span>':'')+'</button>';}).join('')+'</div>';}
-function abilityHtml(){const last=abLatest(),cur=abCurrent();let h='';
+function abPartsHtml(t){return '<div class="ab-parts">'+Object.keys(abC().parts).map(p=>{const d=t&&t.parts[p];
+  return '<button type="button" class="ab-part'+(d?' done':'')+'" data-part="'+p+'" onclick="abIntro('+p+')"><b>'+esc((d?'✅ ':'')+'Part '+p)+'</b> · '+esc(abC().label[p])+(d?'<span class="ab-part-sub">'+esc('done '+abDay(d.at))+'</span>':'')+'</button>';}).join('')+'</div>';}
+function abilityHtml(){const S=abC(),N=abNParts(),last=abLatest(),cur=abCurrent();let h='';
   if(last){const plan=studyPlan(last),fin=abFinished(last),next=dayShift(sydneyDate(new Date(fin)),AB_RETEST_DAYS),item=p=>{const c=CHBYID.get(p.ch),done=!!progress[p.ch];
       return '<li><button type="button" class="ab-item'+(done?' done':'')+'" data-ch="'+esc(p.ch)+'" data-rating="'+esc(p.rating)+'" onclick="abOpen('+esc(p.ch)+')"><span class="ab-tick" aria-label="'+(done?'Done':'Not done yet')+'">'+(done?'✅':'⬜')+'</span><span class="ab-main"><span class="ab-name">'+esc(c.num+' · '+c.title)+'</span>'+
-        '<span class="ab-what">'+abBadge(p.rating)+' '+esc(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+esc(p.year8)+'</span>':'')+'</span></button>'+abS4Html(p)+'</li>';};
-    h+='<section class="ab-home" id="studyPlan"><h2>🧭 Your study plan</h2><p class="me-sub">'+esc('From your ability test done on '+fmtDay(sydneyDate(new Date(fin)))+'. Work down the list; tap a chapter to open it. Mark it Done in the chapter to tick it here.')+'</p>'+
-      '<ol class="ab-plan">'+plan.slice(0,5).map(item).join('')+'</ol>'+(plan.length>5?'<details class="ab-more"><summary>'+esc('Show the whole plan ('+plan.length+' chapters)')+'</summary><ol class="ab-plan" start="6">'+plan.slice(5).map(item).join('')+'</ol></details>':'')+
-      '<div class="ab-retest"><p class="me-sub">'+esc(cur?'A new ability test is in progress: '+Object.keys(cur.parts).length+' of 4 parts done. The plan above stays until it is finished.':'Take the ability test again any time. Suggested from '+fmtDay(next)+' (4 weeks after the last one).')+'</p>'+abPartsHtml(cur)+'</div></section>';}
-  else h+='<section class="ab-home" id="abilityCard"><h2>🧭 Ability test</h2><p class="me-sub">Four parts of 15 minutes, 2 questions per chapter. Do the parts on different days if you like, in any order. When all 4 are done you get a study plan: which chapters to study first.</p>'+abPartsHtml(cur)+'</section>';
+        '<span class="ab-what">'+abBadge(p.rating)+' '+esc(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+esc(p.year8)+'</span>':'')+'</span></button>'+(S===AB_SET.y9?abS4Html(p):ab10Html(p))+'</li>';};
+    h+='<section class="ab-home" id="studyPlan"><h2>🧭 Your study plan</h2><p class="me-sub">'+esc('From your ability test done on '+fmtDay(sydneyDate(new Date(fin)))+'. Work down the list; tap a '+S.word+' to open it. Mark it Done in the '+S.word+' to tick it here.')+'</p>'+
+      '<ol class="ab-plan">'+plan.slice(0,5).map(item).join('')+'</ol>'+(plan.length>5?'<details class="ab-more"><summary>'+esc('Show the whole plan ('+plan.length+' '+S.word+'s)')+'</summary><ol class="ab-plan" start="6">'+plan.slice(5).map(item).join('')+'</ol></details>':'')+
+      '<div class="ab-retest"><p class="me-sub">'+esc(cur?'A new ability test is in progress: '+Object.keys(cur.parts).length+' of '+N+' parts done. The plan above stays until it is finished.':'Take the ability test again any time. Suggested from '+fmtDay(next)+' (4 weeks after the last one).')+'</p>'+abPartsHtml(cur)+'</div></section>';}
+  else h+='<section class="ab-home" id="abilityCard"><h2>🧭 Ability test</h2><p class="me-sub">'+S.Num+' parts of 15 minutes, 2 questions per '+S.word+'. Do the parts on different days if you like, in any order. When all '+N+' are done you get a study plan: which '+S.word+'s to study first.</p>'+abPartsHtml(cur)+'</section>';
   return h;}
 // Parent view "Ability tests": the latest complete test's ratings (and up to 2 earlier ones), its study plan, and a test in
 // progress. Data comes from cleanStudent → cleanAbility; every value is escaped. No question or answer is shown.
 function abParentHtml(list,prog){const e=esc,done=list.filter(abComplete).sort((a,b)=>abFinished(a)<abFinished(b)?1:-1),cur=abCurrent(list),last=done[0];
   let h='<section class="me-box" id="phAbility"><h3>Ability tests</h3>';
   if(!last&&!(cur&&Object.keys(cur.parts).length))return h+'<p class="me-empty">No ability test done yet.</p></section>';
-  if(cur&&Object.keys(cur.parts).length)h+='<p class="me-sub" id="phAbCur">'+e('A test is in progress: '+Object.keys(cur.parts).sort().map(p=>'Part '+p+' done '+abDay(cur.parts[p].at)).join(', ')+'. Its results show when all 4 parts are done.')+'</p>';
+  if(cur&&Object.keys(cur.parts).length)h+='<p class="me-sub" id="phAbCur">'+e('A test is in progress: '+Object.keys(cur.parts).sort().map(p=>'Part '+p+' done '+abDay(cur.parts[p].at)).join(', ')+'. Its results show when all '+abNParts()+' parts are done.')+'</p>';
   if(!last)return h+'</section>';
   const cols=done.slice(0,3),R=cols.map(abRatings);
-  h+='<p class="me-sub">'+e('Latest complete test: done '+abDay(abFinished(last))+'. Ratings per chapter (2 questions each).')+'</p><div class="ab-scroll"><table class="ph-table ab-table"><thead><tr><th scope="col">Chapter</th>'+
+  h+='<p class="me-sub">'+e('Latest complete test: done '+abDay(abFinished(last))+'. Ratings per '+abC().word+' (2 questions each).')+'</p><div class="ab-scroll"><table class="ph-table ab-table"><thead><tr><th scope="col">'+abC().Word+'</th>'+
     cols.map((t,i)=>'<th scope="col">'+e((i?'':'Latest · ')+abDay(abFinished(t)))+'</th>').join('')+'</tr></thead><tbody>'+
-    CHAPTERS.map(c=>'<tr data-ch="'+e(c.id)+'"><th scope="row">'+e(c.num+' · '+c.title)+'</th>'+R.map(r=>'<td>'+(r[c.id]?''+abBadge(r[c.id].rating)+'':'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    CHAPTERS.filter(c=>!c.ext).map(c=>'<tr data-ch="'+e(c.id)+'"><th scope="row">'+e(c.num+' · '+c.title)+'</th>'+R.map(r=>'<td>'+(r[c.id]?''+abBadge(r[c.id].rating)+'':'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   const out=Object.keys(last.parts).sort().filter(p=>last.parts[p].un>0);
   if(out.length)h+='<p class="me-sub" id="phAbTime">'+e('Time ran out: '+out.map(p=>'Part '+p+' ('+last.parts[p].un+' not answered)').join(', ')+'.')+'</p>';
-  h+='<h3 style="margin-top:14px">Study plan</h3><p class="me-sub">In this order. ✅ = chapter marked Done.</p><ol class="ab-plan ph-plan" id="phPlan">'+studyPlan(last).map(p=>{const c=CHBYID.get(p.ch);
+  h+='<h3 style="margin-top:14px">Study plan</h3><p class="me-sub">In this order. ✅ = '+abC().word+' marked Done.</p><ol class="ab-plan ph-plan" id="phPlan">'+studyPlan(last).map(p=>{const c=CHBYID.get(p.ch);
     return '<li data-ch="'+e(p.ch)+'" data-rating="'+e(p.rating)+'"><span class="ab-tick">'+(prog[p.ch]?'✅':'⬜')+'</span><span class="ab-main"><span class="ab-name">'+e(c.num+' · '+c.title)+'</span><span class="ab-what">'+abBadge(p.rating)+' '+e(p.action)+'</span>'+(p.year8?'<span class="ab-y8">'+e(p.year8)+'</span>':'')+'</span></li>';}).join('')+'</ol>';
   return h+'</section>';}
 function copyParentDisputes(){const s=parentStudents[parentPick];if(s)withCourse(courseById(parentCourse)||COURSES[0],()=>copyDisputes(normData(parentData(s)).disputes,'pCopyMsg','pCopyText'));}

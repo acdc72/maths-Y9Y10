@@ -66,7 +66,14 @@ const injected = s => (String(s).match(new RegExp(INJECTED.source, "gi")) || [])
   // OC mock tests (Phase 4a): the s3 course document, with the payload in every field; two attempts are valid in shape
   const q35 = v => Array(35).fill(v), mkOk = { id: "mk-abcdef-123456", startedAt: "2026-12-14T00:00:00.000Z", finishedAt: "2026-12-14T00:40:00.000Z", mode: "timed", secondsUsed: 2400,
     autoSubmitted: true, qids: q35("s3-aaaaaaa"), answers: q35("A"), flagsCount: 3, score: 20, relaxed: ["adjacency"] };
-  cloud.evil.courseIds = ["s3", X];
+  // Year 10 ability tests (PR 8a): the y10 course document, with the payload in every field, "Not learnt yet" included
+  const ab10Res = c => ({ b: "y10T" + c + "-aaaaaaa", bOk: c % 2 === 0, n: "y10T" + c + "-bbbbbbb", nOk: false, r: c % 2 === 0 ? "Secure" : "Weak", sk: X, [X]: X }), ab10Parts = {};
+  for (const [p, chs] of Object.entries({ 1: [1, 2, 3, 4], 2: [5, 7, 11, 17], 3: [6, 8, 12, 19], 4: [9, 14, 20], 5: [15, 16, 18] })) ab10Parts[p] = { at: "2026-12-0" + p + "T01:00:00.000Z", un: X, res: Object.fromEntries(chs.map(c => [c, ab10Res(c)])), [X]: X };
+  ab10Parts[3].res[6] = { b: "y10T6-aaaaaaa", bOk: false, nOk: false, r: "Not learnt yet", [X]: X }; ab10Parts[5].res[15] = { b: X, bOk: X, nOk: X, r: "Not learnt yet", sk: X };
+  const ab10Tests = [X, { id: X, parts: X, seen: [X] }, { id: "2026-12-01T00:00:00.000Z", parts: { ...ab10Parts, [X]: X, 6: ab10Parts[1] }, seen: [X, "y10T1-aaaaaaa"], [X]: X },
+    { id: "2026-12-09T00:00:00.000Z", parts: { 1: { ...ab10Parts[1], res: { ...ab10Parts[1].res, 1: { ...ab10Parts[1].res[1], r: X } } }, 2: { at: X, un: 3, res: { 5: { b: X, n: X, sk: X } } } }, seen: [] }];
+  cloud.evil.courseIds = ["s3", "y10", X];
+  cloud["evil/courses/y10"] = { abilityTests: ab10Tests, extOn: X, progress: { [X]: X } };
   cloud["evil/courses/s3"] = { mockTests: [X, { id: X, startedAt: X, finishedAt: X, mode: X, secondsUsed: X, autoSubmitted: X, qids: X, answers: X, flagsCount: X, score: X, relaxed: X, [X]: X },
     { ...mkOk, id: "mk-abcdef-654321", mode: X }, { ...mkOk, id: X }, mkOk,
     { ...mkOk, id: "mk-abcdef-777777", finishedAt: "2026-12-15T00:30:00.000Z", secondsUsed: X, autoSubmitted: X, qids: q35(X), answers: q35(X), flagsCount: X, score: X, relaxed: [X], [X]: X }],

@@ -196,6 +196,8 @@ and escaped before it is shown. It is read only and shows:
   Years 5–6 group their unit cards under "Year 3 topics", "Years 3–4 topics", "Year 4 topics" (and Year 5 / 6).
 - Year 10 Summary cards (phase "y10-summary-cards"): 67 of the 79 cards have a diagram (54 cards), a step-by-step example (23) or one optional YouTube link (22, a plain link at the bottom of the card, never an embed). The data is
   `SUMMARY_JSONL` in `tests/sympy_y10_bank.py` (still written to `content/y10.js` only by `--write`). `python tests/check_videos.py` checks the video links (needs the internet; not in `run-all.py`).
+- Year 10 ability test (PR 8a, phase "y10-ability"): 5 parts, the 18 main units, the "Not learnt yet" button, a plan with Year 9 and Extension buttons; its 162 questions are in `content/y10-ability.js`, loaded only when a part starts and written only by
+  `python tests/sympy_y10_ability.py --write` (review list `docs/y10-ability-review.md`; rules in `docs/ability-test.md` "Year 10").
 - Year 10 content (`content/y10.js`) is written only by `python tests/sympy_y10_bank.py --write`; the review list is
   `docs/y10-questions-review.md`. A unit with `ext: true` is an Extension unit, hidden unless the course's Extension switch
   (Me page, per course, off by default) is on; Year 10 has four (id 108, "Extension: Congruence and similarity proofs", "Unit 8 Ext", 17 multiple-choice questions; id 113 "Circle geometry", 117 "Polynomial division and theorems" and 120 "Inverse and composite functions", PR 7b). A compound inequality answer (`x≤−4 or x≥5`, `−7<x<4`) is
