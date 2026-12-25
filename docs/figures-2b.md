@@ -294,6 +294,14 @@ fig: { t: "trig", need: "R", y: [-3, 5, 1], curves: [{ fn: "sin", a: 3, c: 1 }] 
 - `numberline`: `ray: "left" | "right"` draws an arrow from the first point (open or closed as the point). `venn`: `shade: "A"` shades the whole first circle. `trig`: `hl` = a dashed horizontal line (a number), `at` = the angles where it meets the curve (a list of numbers); anything else is ignored. `grid` curve `fn: "poly"`: `k` moves it up or down. `rtri`: `tall` = a taller triangle, so that a 30° label fits. Bad data never gives NaN or an error. `triSolve` also draws two sides and the angle between them to scale.
 - Card HTML classes: `figrow`, `figcap`, `stepbox`, `steph`, `steps`, `sm`, `vid`. **Tests.** tests/y10-cards.test.js reads the 57 figures of the cards back from the drawn SVG; every other figure is byte for byte as on main (y10-circlefigs, y10-funcfigs and y10-statfigs).
 
+### p. `cutsq`, `bear`, `hist` and a rectangle `area` (Year 9 y9-summary-cards)
+
+- `{ t: "cutsq", need: "H", a, b, n, sum, dif, r, alt }`: a square of side a with a small square (side b, area n, dashed) cut from a corner, and the two pieces joined to a rectangle (sum long, dif high). `r` = the size of b compared with a, more than 0 and less than 1.
+- `{ t: "bear", need: "H", brg, l, d, e, alt }`: a north line, a path O to P at `brg` degrees clockwise from north (more than 0, less than 90), the angle label `l`, the length label `d` and a dashed line from P to the north line with the label `e`.
+- `{ t: "hist", need: "H", from, step, vals, x, y, alt }`: a histogram with equal groups; the bars touch and the numbers are on the edges of the bars; `x` and `y` are the axis titles.
+- `area` with `c`, `d` and `r2`: a rectangle with sides a + b and c + d, for example (x + 4)(x + 3). Without `c` it is the square of section o.
+- **Tests.** tests/y9-cards.test.js reads the 24 new Year 9 card figures back from the SVG; every other figure stays byte for byte as on main (y10-circlefigs, y10-funcfigs, y10-statfigs).
+
 ## 3. Decisions the brief did not settle
 
 1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated

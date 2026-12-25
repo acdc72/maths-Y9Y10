@@ -75,7 +75,7 @@ with sync_playwright() as p:
             if dev in ('iphone-se', 'laptop'): pg.locator('#tabSummary figure.fig-svg').first.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, f'{dev}-{scheme}-step1-card2.png'))
             pg.evaluate("openChapter(CHAPTERS.find(c=>c.id===13));switchTab('summary');toggleConcept(0)"); pg.wait_for_timeout(250)
             cf = check_figs(pg, tag, '#cc_0 figure.fig-svg', 'Ch 13 Summary card')
-            ok(len(cf) == 2, f'{tag}: Ch 13 card shows 2 figures')
+            ok(len(cf) == 3, f'{tag}: Ch 13 card shows 3 figures')
 
             # Show diagrams setting: off hides HELPFUL only
             pg.evaluate('openMe()'); pg.wait_for_timeout(150); pg.click('#diagramChips button:has-text("Off")'); pg.wait_for_timeout(150)

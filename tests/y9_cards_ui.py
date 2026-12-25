@@ -1,0 +1,74 @@
+"""Browser checks for the improved Year 9 Summary cards (PR "y9-summary-cards") on 320, 390, 820 and 1366 px, light and dark: all 58 cards of the 18 chapters open;
+no card and no page wider than the screen, no number split over two lines, every figure, label, step box and video link inside its card. With "Show diagrams" off no
+figure that is not need "R" and no caption is visible (the old need "R" figures stay), and the step boxes and video links still are. A video link is at least 44 px high.
+A page from before this PR (no figCutsq) passes with "nothing to check".
+Usage: python y9_cards_ui.py [url] [screenshots_dir]"""
+import os, sys
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+from playwright.sync_api import sync_playwright
+HERE = os.path.dirname(os.path.abspath(__file__))
+url = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/'
+shots = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'output', 'screenshots')
+os.makedirs(shots, exist_ok=True)
+res = []
+def ok(c, m):
+    res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + m)
+
+# a number, a dollar amount or a surd split over two lines (the text of the open Summary cards, found with a Range per match)
+SPLIT = """()=>{const out=[];const re=/√\\s*\\d+|\\$?\\d[\\d.,]*\\d%?|\\d/g;
+  for(const root of document.querySelectorAll('#tabSummary .concept-body, #tabSummary .concept-header')){
+    if(!root.offsetParent)continue;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+    while(n=w.nextNode()){let m;re.lastIndex=0;while(m=re.exec(n.nodeValue)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);
+      const tops=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));if(tops.size>1)out.push(m[0]);}}}
+  return out;}"""
+WIDE = """()=>[...document.querySelectorAll('#tabSummary .concept-card')].filter(c=>c.offsetParent&&(c.scrollWidth>c.clientWidth+1||c.getBoundingClientRect().right>window.innerWidth+1)).length"""
+STATE = """()=>{const bad=[],out={cards:document.querySelectorAll('#tabSummary .concept-card').length,figs:0,steps:0,vids:0,vidMin:1e9,figVis:0,hiddenNotR:0,visNotR:0,capVis:0,stepVis:0,vidVis:0};
+  document.querySelectorAll('#tabSummary .concept-card').forEach(c=>{const cb=c.getBoundingClientRect(),inside=(e,w)=>{const r=e.getBoundingClientRect();if(r.width===0&&r.height===0)return;if(r.left<cb.left-1||r.right>cb.right+1)bad.push(w+' '+Math.round(r.left)+'-'+Math.round(r.right)+' in '+Math.round(cb.left)+'-'+Math.round(cb.right));};
+    const body=c.querySelector('.concept-body');if(!body)return;
+    body.querySelectorAll('figure').forEach(f=>{out.figs++;if(f.offsetParent){out.figVis++;if(f.dataset.need==='H')out.visNotR++;inside(f,'figure');f.querySelectorAll('svg text,svg circle,svg line,svg path,svg polygon').forEach(e=>inside(e,'figure mark'));}});
+    body.querySelectorAll('.figcap').forEach(f=>{if(f.offsetParent){out.capVis++;inside(f,'caption');}});
+    body.querySelectorAll('.stepbox').forEach(f=>{out.steps++;if(f.offsetParent){out.stepVis++;inside(f,'step box');f.querySelectorAll('li,.sm').forEach(e=>inside(e,'step line'));}});
+    body.querySelectorAll('a.vid').forEach(f=>{out.vids++;if(f.offsetParent){out.vidVis++;out.vidMin=Math.min(out.vidMin,f.getBoundingClientRect().height);inside(f,'video link');}});});
+  out.bad=bad.slice(0,4);out.scroll=document.documentElement.scrollWidth>window.innerWidth;return out;}"""
+DEVICES = [('phone320', 320, 640), ('iphone', 390, 844), ('ipad', 820, 1180), ('laptop', 1366, 768)]
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    has = None
+    for dev, w, hgt in DEVICES:
+        for scheme in ['light', 'dark']:
+            tag = f'{dev}/{scheme}'; shot = dev == 'phone320'
+            ctx = b.new_context(viewport={'width': w, 'height': hgt}, color_scheme=scheme); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append(m.text))
+            pg.goto(url); pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_timeout(400)
+            if has is None:
+                has = pg.evaluate("typeof figCutsq==='function'")
+                if not has:  # --live before the merge, or a page from before this PR
+                    ok(True, 'this page has no difference-of-squares figure yet (main before y9-summary-cards): nothing to check'); ctx.close(); break
+            n_ch = pg.evaluate('CHAPTERS.length')
+            tot = {'cards': 0, 'steps': 0, 'vids': 0, 'figs': 0}; problems = []
+            for mode in (True, False):
+                pg.evaluate(f'setShowDiagrams({str(mode).lower()})')
+                for u in range(n_ch):
+                    pg.evaluate(f'openChapter(CHAPTERS[{u}]);switchTab("summary")'); pg.wait_for_timeout(60)
+                    pg.evaluate('document.querySelectorAll("#tabSummary .concept-card").forEach((c,i)=>{if(!c.classList.contains("open"))toggleConcept(i)})'); pg.wait_for_timeout(60)
+                    s = pg.evaluate(STATE); split = pg.evaluate(SPLIT); un = pg.evaluate('CHAPTERS[%d].num' % u)
+                    if s['bad'] or s['scroll'] or split or pg.evaluate(WIDE): problems.append(f'{un} (diagrams {"on" if mode else "off"}): {s["bad"]} {"sideways scroll" if s["scroll"] else ""} {split[:2]}')
+                    if mode:
+                        for k_ in tot: tot[k_] += s[k_]
+                        if s['figVis'] != s['figs'] or s['stepVis'] != s['steps'] or s['vidVis'] != s['vids']: problems.append(f'{un}: something is hidden with diagrams on')
+                    else:
+                        if s['visNotR'] or s['capVis']: problems.append(f'{un}: {s["visNotR"]} figures that are not need R and {s["capVis"]} captions are visible with diagrams off')
+                        if s['stepVis'] != s['steps'] or s['vidVis'] != s['vids']: problems.append(f'{un}: a step box or video link is hidden with diagrams off')
+                    if s['vids'] and s['vidMin'] < 44: problems.append(f'{un}: a video link is {s["vidMin"]} px high')
+                    if shot and mode and u in (3, 12): pg.screenshot(path=os.path.join(shots, f'y9cards-{dev}-{scheme}-{un.replace(" ", "")}.png'), full_page=True)
+            pg.evaluate('setShowDiagrams(true)')
+            ok(tot['cards'] == 58 and tot['steps'] == 23 and tot['vids'] == 18 and tot['figs'] >= 24 and not problems,
+               f'{tag}: all {tot["cards"]} Summary cards of {n_ch} chapters open, diagrams on and off: no card or page wider than the screen, no split number, every figure, label, step box and video link inside its card, no new figure or caption visible with diagrams off (need R figures stay), step boxes and video links (at least 44 px high) still there; {tot["steps"]} step boxes, {tot["vids"]} video links, {tot["figs"]} figures{" " + str(problems[:3]) if problems else ""}')
+            ok(not errs, f'{tag}: no page errors' + (f' ({errs[:2]})' if errs else ''))
+            ctx.close()
+        if has is False: break
+    b.close()
+print(f'RESULT {sum(res)}/{len(res)}')
+sys.exit(0 if all(res) else 1)

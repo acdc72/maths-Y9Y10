@@ -37,7 +37,7 @@ T(14, "sum to 50", "18 and 32", true); T(14, "Adult tickets", "23, 27", true); T
 T(14, "perimeter 44", "13 by 9", true); T(15, "perfect square?", "-24 or 24", true); T(17, "area 24 cm²", "6 by 4", true);
 ok(A.SYMS[0][0] === "x²" && A.SYMS[0][1] === "²", "toolbar ² button labelled x², inserts ²");
 ok(/a<sup>x−3y<\/sup>/.test(Q(8, "aˣ = 8").q), "ch8 a^(x−3y) shown as superscript");
-ok(!/average of 5th and 6th/.test(h) && /median is the 5th value = 32/.test(h), "ch19 stem-and-leaf median example fixed");
+ok(!/average of 5th and 6th/.test(h) && /median is the 5th value\.\\nMedian = 32/.test(h), "ch19 stem-and-leaf median example fixed");
 ok(/id="progressLabel"></.test(h), "home label no longer hard-codes 19");
 // --- all stored answers + alts self-match
 let n = 0, bad = []; A.CHAPTERS.forEach(ch => ch.questionPool.filter(q => !(q.proof || q.a === "proved")).forEach(q => [q.a, ...(q.alts || [])].forEach(x => { n++; if (!A.isCorrect(x, q)) bad.push(`ch${ch.id}: "${x}"`); })));

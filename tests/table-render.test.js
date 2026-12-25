@@ -75,10 +75,10 @@ ok(/font-size:\s*\.88rem/.test(fsz) && /padding:\s*7px 8px/.test(pad), `compact 
 const s3c = tables(A0).filter(([w, f]) => f.compact && !w.startsWith("oc ") && !w.startsWith("Year 9 ")), occ = tables(A0).filter(([w, f]) => f.compact && w.startsWith("oc "));
 ok(s3c.length === 3 && s3c.every(([w]) => w.startsWith("s3 unit 22")) && new Set(s3c.map(([, f]) => f.caption)).size === 2 && s3c.some(([, f]) => f.caption === "Bus timetable") && s3c.some(([, f]) => f.caption === "Train timetable"),
   `the compact tables are the s3 unit 22 timetables: ${s3c.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
-// feature/y9-additions: exactly three compact Year 9 tables, the two tax tables (Ch 3) and the back-to-back stem-and-leaf table (Ch 19)
+// feature/y9-additions: three compact Year 9 tables in questions, the two tax tables (Ch 3) and the back-to-back stem-and-leaf table (Ch 19); y9-summary-cards: two on cards
 const y9c = tables(A0).filter(([w, f]) => f.compact && w.startsWith("Year 9 "));
-ok(y9c.map(([w]) => w).sort().join() === ["Year 9 19-0a3m8yr", "Year 9 3-1ovizuy", "Year 9 3-1rir0i4"].sort().join(),
-  `the compact Year 9 tables are the two tax tables and the back-to-back stem-and-leaf table: ${y9c.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
+ok(y9c.map(([w]) => w).sort().join() === ["Year 9 19-0a3m8yr", "Year 9 3-1ovizuy", "Year 9 3-1rir0i4", "Year 9 ch 3 card 4 fig 0", "Year 9 ch 19 card 2 fig 0"].sort().join(),
+  `the compact Year 9 tables are the two tax tables the back-to-back stem-and-leaf table, and the tables of the cards "Wages and income tax" and "Grouped data": ${y9c.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
 ok(occ.length === 1 && occ[0][1].caption === "Bus timetable", `the OC bank (Phase 4b-2) has one compact table, its bus timetable: ${occ.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
 
 // deliberate faults: each must be caught

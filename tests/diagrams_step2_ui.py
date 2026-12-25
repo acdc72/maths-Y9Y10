@@ -69,7 +69,7 @@ with sync_playwright() as p:
             pg.fill('#qi_1', '110, 70, 110'); pg.click('#qc_1 .q-submit'); pg.wait_for_timeout(100)
             ok(pg.inner_text('#qf_1').startswith('✅'), f'{tag}: a figure question still marks a right answer')
             # Summary cards
-            for ch, k, n, where in [(7, 0, 5, 'Ch 7 C1 card'), (7, 1, 4, 'Ch 7 C2 card'), (9, 0, 2, 'Ch 9 C1 card'), (9, 1, 2, 'Ch 9 C2 card'), (13, 1, 2, 'Ch 13 C2 card')]:
+            for ch, k, n, where in [(7, 0, 6, 'Ch 7 C1 card'), (7, 1, 4, 'Ch 7 C2 card'), (9, 0, 2, 'Ch 9 C1 card'), (9, 1, 3, 'Ch 9 C2 card'), (13, 1, 2, 'Ch 13 C2 card')]:
                 pg.evaluate(f"openChapter(CHAPTERS.find(c=>c.id==={ch}));switchTab('summary');toggleConcept({k})"); pg.wait_for_timeout(200)
                 check_figs(pg, tag, f'#cc_{k} figure.fig-svg', where, n)
                 ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), f'{tag}: {where}: no sideways scroll')
@@ -89,8 +89,8 @@ with sync_playwright() as p:
             vis = pg.evaluate("[...document.querySelectorAll('#tabPractice figure.fig-svg')].map(f=>[getComputedStyle(f).display!=='none',f.dataset.need||'R'])")
             ok(all(v[0] == (v[1] == 'R') for v in vis) and sum(1 for v in vis if v[0]) == 4, f'{tag}: diagrams off: Ch 9 shows only its 4 REQUIRED nested-triangle figures')
             pg.evaluate("openChapter(CHAPTERS.find(c=>c.id===7));switchTab('summary');toggleConcept(0)"); pg.wait_for_timeout(150)
-            ok(pg.evaluate("[...document.querySelectorAll('#cc_0 figure.fig-svg')].map(f=>getComputedStyle(f).display==='none').join()") == 'false,false,false,false,true',
-               f'{tag}: diagrams off: the Ch 7 C1 card keeps its 4 REQUIRED pairs and hides the worked one')
+            ok(pg.evaluate("[...document.querySelectorAll('#cc_0 figure.fig-svg')].map(f=>getComputedStyle(f).display==='none').join()") == 'false,false,false,false,true,true',
+               f'{tag}: diagrams off: the Ch 7 C1 card keeps its 4 REQUIRED pairs and hides the 2 worked ones')
             pg.evaluate("setShowDiagrams(true)")
             # Gallery
             pg.goto(base + '?gallery'); pg.wait_for_timeout(700)

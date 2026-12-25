@@ -43,7 +43,7 @@ const IDS = ["11-1plqjo0", "11-0s1524v", "11-0637rfn", "11-0zb39gd", "11-08d5v6g
 const grid = all.filter(q => q.fig && q.fig.t === "grid" && IDS.includes(q.id));
 ok(grid.length === 16 && IDS.every(id => grid.some(q => q.id === id)), `the 16 HELPFUL Ch 11 questions from the audit have a grid figure (${grid.length})`);
 ok(grid.every(q => q.fig.need === "H"), "all 16 are HELPFUL (hidden when Show diagrams is off)");
-ok(app.CHAPTERS.filter(c => c.concepts.some(k => (k.figs || []).some(f => f.t === "grid"))).every(c => c.id === 11 || c.id === 17), "grid figures on Summary cards only in Ch 11 and Ch 17 (step 3b; checked by diagrams-step3b.test.js)");
+ok(app.CHAPTERS.filter(c => c.concepts.some(k => (k.figs || []).some(f => f.t === "grid"))).every(c => [11, 14, 17, 18].includes(c.id)), "grid figures on Summary cards only in Ch 11, 14, 17 and 18 (step 3b and y9-summary-cards; checked by diagrams-step3b.test.js)");
 
 for (const q of grid) {
   const f = q.fig, html = app.renderFig(f), G = parse(html), id = q.id, text = squash(q.q);

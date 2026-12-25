@@ -105,12 +105,12 @@ const c19 = app.CHAPTERS.find(c => c.id === 19), card = c19.concepts[1];
 ok(card.title === "Data displays" && card.figs && card.figs[0].t === "stemleaf", "Ch 19 C2 card has a stem-and-leaf fig");
 ok(!card.detail.includes("Stem | Leaf"), "the plain-text stem-and-leaf is gone from the card");
 app.buildSummary(c19); const sh = els.tabSummary.innerHTML;
-ok(/<div class="worked"><figure class="fig"><table class="fig-table fig-stemleaf">/.test(sh) && sh.includes("9 values, so the median is the 5th value = 32"), "Summary: the worked example shows the table, then the median line");
+ok(/<div class="worked"><figure class="fig"><table class="fig-table fig-stemleaf">/.test(sh) && sh.includes("9 values, so the median is the 5th value.\nMedian = 32"), "Summary: the worked example shows the table, then the median line");
 ok(!sh.includes("<!--fig"), "Summary: no fig marker is left in the page");
 const cv = slValues(card.figs[0]);
 ok(cv.length === 9 && median(cv) === 32, `card data: 9 values, median ${median(cv)} (the text says 9 values and 32)`);
 ok(/Key: 2 \| 1 = 21/.test(sh), "card key shown");
-app.buildSummary(app.CHAPTERS.find(c => c.id === 1));
+app.buildSummary(app.CHAPTERS.find(c => c.id === 6));
 ok(!els.tabSummary.innerHTML.includes("<figure"), "a chapter without figs is unchanged (no figure)");
 
 console.log(`wording and step-0 tests: ${pass} passed, ${fail} failed`); fails.forEach(f => console.log("  FAIL " + f));
