@@ -3,6 +3,20 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-25 — Year 10 mock test (PR 8b, phase "y10-mock") — branch `feature/y10-mock` — Unreleased
+
+- **Year 10 now has a mock test** (owner-approved format and questions, 2026-12-25): 3 fixed mock tests (A, B, C), each with 2 papers of 15 typed questions and 30 minutes (or untimed), 3 A, 5 B, 4 C and 3 D in each paper; 90 new questions in
+  `content/y10-mock.js` (version `5430ce5cec`), written only by `tests/sympy_y10_mock.py --write` (with `docs/y10-mock-review.md`). Paper 1 uses units 2, 3, 4, 5, 7, 9, 11, 14, 17, 20; Paper 2 units 1, 6, 8, 12, 15, 16, 18, 19; never an Extension unit; one figure (A2 question 5).
+- No hints and no marking until submit; submit asks first; a wall-clock timer with a 5-minute warning and an automatic submit (also on return if the page was closed); the paper in progress is on the device only and resumes after a reload. The result shows the score out of 15,
+  right answers by unit and by level, a "Study unit" button for each unit with a mistake, and the working of the wrong and blank questions. Results do not go into Today, the goal, Review mistakes, scores or Mark Done.
+- **Data:** results are saved in `mockTests` with a `paper` field; `cleanMockOne` chooses the shape from that field, not from the open course. `ocTests()` and `ymTests()` keep the OC mock test (s3) and the Year 10 one apart. The OC mock test screens are unchanged (a test compares them with main).
+  No change to marking, keypad, figure engine, ability tests, MOCK_BLUEPRINT, content/y10.js, y10-ability.js, s2, s3, s4, oc, Firestore rules or indexes; nothing deployed.
+- **App code (`index.html`, the 20 edits of the prompt, used as given):** `ymXxx` functions and `YM_*` constants; hooks in `cleanMockOne`, `mkHere`, `mkOnReturn`, `mkBusy`, `mkBusyMsg`, `mkBlock`, `mkRecent`, `mkResult`, `mkHomeHtml`, `mkParentHtml`, the Parent view, `abIntro` (blocked during a paper) and the sign-in hook.
+- **Tests:** new `tests/sympy_y10_mock.py` (17/17), `tests/y10-mock.test.js` (155/155, 18 deliberate faults), `tests/y10_mock_ui.py` (184/184); changed checks: `mock-4a.test.js` (registry: y10 has mock 'y10'), `oc-bank.test.js` (the 11 hook lines of PR 8b are listed, old and new, and not counted; any other change in the OC section still fails),
+  `y10-bank.test.js` and `y10_ui.py` (Year 10 now has the mock card with 6 paper buttons; both accept the page before this PR), `parent_xss.test.js` (a payload in every field of a Year 10 mock test), `run-all.py` (3 suites added). Baseline: main `--live` 98/98 before this PR. Results of this branch: see the PR.
+- **Known limits:** the 30 minutes are an estimate; only the final answer is marked and a mark cannot be disputed in the mock test; the second time a paper is done the score tells less; a device with an old version of the page open does not know Year 10 mock tests and can remove their results when it syncs, so reload the app on every device after the release.
+- **Docs:** docs/mock-test-y10.md, docs/y10-mock-review.md, docs/courses-design.md 6.11, docs/claude-rules.md (Assessment bank), docs/requirements-assessment.md, README.md, tests/README.md.
+
 ## 2026-12-25 — Year 10 ability test and study plan (PR 8a, phase "y10-ability") — branch `feature/y10-ability` — released 2026-12-25 (PR #57)
 
 - **Year 10 now has an ability test and a study plan** (owner-approved format and questions, 2026-12-25), with the engine of the Year 9 ability test: 5 parts of 15 minutes (units 1-4; 5, 7, 11, 17; 6, 8, 12, 19; 9, 14, 20; 15, 16, 18),

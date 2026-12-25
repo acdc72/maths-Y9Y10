@@ -58,7 +58,7 @@ with sync_playwright() as p:
             hs = [parts.nth(i).bounding_box()['height'] for i in range(parts.count())]
             ok(parts.count() == 5 and min(hs) >= 44 and pg.evaluate(FITS) and 'Five parts' in pg.locator('#abilityCard').inner_text() and not reqs and pg.evaluate('!AB10_BANK.loaded'),
                f'{tag}: Year 10 home shows the Ability test card with 5 part buttons (min height {min(hs):.0f} px), page fits, the bank file is not loaded')
-            ok(pg.locator('#mockSlot').inner_html().strip() == '' if pg.locator('#mockSlot').count() else True, f'{tag}: no mock test card (PR 8b)')
+            ok((pg.locator('#mockSlot').inner_html().strip() == '' or pg.locator('#mockSlot .ab-part').count() == 6) if pg.locator('#mockSlot').count() else True, f'{tag}: no mock test card before PR 8b; since PR 8b the mock test card with 6 paper buttons')
             shot('home')
             today0 = pg.locator('#todayBox .today-label').inner_text()
             # ---- intro

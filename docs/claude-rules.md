@@ -146,6 +146,8 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
 - Year 10 ability test bank (`content/y10-ability.js`, PR 8a): edit only `tests/sympy_y10_ability.py` and run it with `--write`
   (it also writes the AB10_BANK version in index.html and docs/y10-ability-review.md). Never in Practice, Review mistakes or the gallery;
   never an Extension unit; no multiple choice. A saved ability test's course is found from its question IDs (`abKind`), never from the open course.
+- Year 10 mock test bank (`content/y10-mock.js`, PR 8b): edit only `tests/sympy_y10_mock.py` and run it with `--write` (it also writes the `YM_BANK` version in index.html and docs/y10-mock-review.md).
+  Never in Practice, Review mistakes or the gallery; never an Extension unit; no multiple choice. A saved result's kind is found from its `paper` field (`cleanMockOne`), never from the open course; `mock: true` is the OC mock test (s3), `mock: 'y10'` the Year 10 one (docs/mock-test-y10.md).
 
 ## Stage 2
 - Stage 2 (`s2`, docs/courses-design.md Part 3): `content/s2.js` is written only by

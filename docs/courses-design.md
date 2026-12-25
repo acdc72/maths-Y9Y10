@@ -986,3 +986,10 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - `cleanAbility` finds a saved test's course from its question IDs (`abKind`), never from the open course.
 - No Firestore rules or index change; no deploy.
 
+### 6.11 PR 8b "y10-mock" (branch `feature/y10-mock`): the Year 10 mock test
+
+- Owner-approved 2026-12-25. **This PR ends the Year 10 plan (PR 8 of 8).** Details: docs/mock-test-y10.md.
+- Course setting `mock: 'y10'` (the OC mock test keeps `mock: true`). 3 fixed mock tests (A, B, C), 2 papers each, 15 typed questions, 30 minutes or untimed; 90 questions in `content/y10-mock.js` (version `5430ce5cec`), loaded only when a paper starts, resumes or is reviewed.
+- Results go in the course field `mockTests` with a `paper` field; the kind of a saved result is read from that field, never from the open course (sync cleans every course while another is open). No rules or index change.
+- Owner decisions: two papers of 30 minutes (3 A, 5 B, 4 C, 3 D); fixed papers; typed answers, calculator allowed; no Extension units; results do not count toward Today or the goal and do not go into Review mistakes.
+
