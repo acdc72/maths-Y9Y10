@@ -50,8 +50,9 @@ ok(!!MAIN, "main's index.html can be read with git");
 
 // ---- counts and places
 const CH = DATA.map(d => find(d.ch, d.title));
-const mainFigs = x => { const m = MAINC.find(y => y.ch === x.ch && y.c.title === x.c.title); return m ? (m.c.figs || []).map(j) : []; };
-const FIGS = CH.flatMap(x => (x.c.figs || []).map((f, i) => ({ x, i, fig: f, isNew: !mainFigs(x).includes(j(f)), key: `${x.ch}.${x.i + 1}|${i}` }))).filter(f => f.isNew);
+// the 24 new figures (card title | figure number): a fixed list, so that the test gives the same answer before and after the merge
+const NEWFIG = new Set(["Expanding brackets|0", "Special expansions|0", "Wages and income tax|0", "Difference of two squares|0", "Linear inequalities|0", "Linear inequalities|1", "Congruence tests for triangles|5", "Similar triangles — the tests|2", "Equation of a line|2", "Tree diagrams & compound events|0", "Venn diagrams and two-way tables|0", "Venn diagrams and two-way tables|1", "SOHCAHTOA — finding sides|2", "Exact values|0", "Exact values|1", "Elevation, depression and bearings|0", "Elevation, depression and bearings|1", "Solving with a graph|0", "Quadratic formula|0", "Direct & inverse proportion|0", "Direct & inverse proportion|1", "Travel graphs|0", "Data displays|1", "Grouped data|0"]);
+const FIGS = CH.flatMap(x => (x.c.figs || []).map((f, i) => ({ x, i, fig: f, isNew: NEWFIG.has(x.c.title + "|" + i), key: `${x.ch}.${x.i + 1}|${i}` }))).filter(f => f.isNew);
 const withFigs = [...new Set(FIGS.map(f => f.x))];
 const withSteps = CH.filter(x => /class="stepbox"/.test(x.c.detail)), withVid = CH.filter(x => /class="vid"/.test(x.c.detail));
 ok(withFigs.length === 19 && FIGS.length === 24 && withSteps.length === 23 && withVid.length === 18, `counts: ${withFigs.length} cards with a new diagram (${FIGS.length} figures); ${withSteps.length} step boxes; ${withVid.length} video links`);
