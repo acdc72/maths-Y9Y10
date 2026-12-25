@@ -233,10 +233,10 @@ const squash = s => s.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, "").replace(/&l
 const examples = c => { const out = []; const s = steps(c); if (s) out.push(s.title); [...c.detail.matchAll(/<div class="worked">([\s\S]*?)<\/div>/g)].forEach(m => m[1].replace(/<!--fig\d+-->/g, "").split("\n\n").forEach(p => { const first = p.split("\n")[0]; if (first) out.push(first.replace(/:$/, "")); })); return out; };
 const poolOf = ch => [...app.CHAPTERS.find(c => c.id === ch).questionPool, ...app.ASSESSMENT.filter(q => q.ch === ch)];
 const practice = cards => { const pr = []; cards.forEach(x => { const pool = poolOf(x.ch).map(q => squash(q.q)); examples(x.c).forEach(e => { const t = squash(e); if (t.length < 8) return; if (pool.some(q => q.includes(t) || (q.length >= 8 && t.includes(q)))) pr.push(`${x.c.title}: "${e.slice(0, 50)}" is a question of the chapter`); }); }); return [...new Set(pr)]; };
-// open question for the owner (PR y9-summary-cards): the step example of "Non-monic trinomials" (6x² + 7x − 20) has the same polynomial as an ability test question (the rug of area 6x² + 7x − 20 m²). The approved content is kept; this one is listed so that no other example can join it, and this list must be emptied when the example is changed.
-const KNOWN_PRACTICE = ["Non-monic trinomials (splitting the middle): \"6x² + 7x − 20\""];
+// examples that are a question of the chapter on purpose: none
+const KNOWN_PRACTICE = [];
 { const flagged = practice(CH), extra = flagged.filter(m => !KNOWN_PRACTICE.some(k => m.startsWith(k)));
-  ok(!extra.length, "no example (worked or step by step) of the 48 cards is a Practice question or an ability test question of Year 9, except the one open question listed in KNOWN_PRACTICE" + (extra.length ? " — " + extra.slice(0, 4).join("; ") : ""));
+  ok(!extra.length, "no example (worked or step by step) of the 48 cards is a Practice question or an ability test question of Year 9" + (extra.length ? " — " + extra.slice(0, 4).join("; ") : ""));
   ok(KNOWN_PRACTICE.every(k => flagged.some(m => m.startsWith(k))), "KNOWN_PRACTICE lists only examples that are still a question of the chapter (empty it when the example is changed)"); }
 
 // ---- videos

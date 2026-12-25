@@ -32,7 +32,7 @@ try {
     ";return{CHAPTERS,renderFig,figAlt,figCanvas,isCorrect,normalise,singleNumber,ASSESSMENT:typeof ASSESSMENT==='undefined'?[]:ASSESSMENT};")(document, { getItem: () => null, setItem() {} }, undefined, { scrollTo() {} }, {}, { log() {}, warn() {}, error() {} }, { hostname: "localhost", search: "" });
 } catch (e) { console.log("FAIL the app script does not run: " + e.message); console.log("RESULT 0/1"); process.exit(1); }
 
-const unesc = s => String(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const unesc = s => String(s).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const plain = s => unesc(String(s).replace(/<[^>]+>/g, " "));
 const squash = s => plain(s).replace(/\s+/g, "").replace(/−/g, "-");
 const attrs = t => Object.fromEntries([...t.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => [m[1], unesc(m[2])]));
