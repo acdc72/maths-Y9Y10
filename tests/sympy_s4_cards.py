@@ -115,9 +115,9 @@ def build():
     lazy('Terminating and recurring decimals', recur)
     lazy('One quantity as a percentage of another', lambda: (['21 out of 28:', f'21 ÷ 28 × 100 = {f(Q(21, 28) * 100)}%', '36 minutes of 2 hours:', f'36 ÷ {2 * 60} × 100 = {f(Q(36, 2 * 60) * 100)}%'], []))
     def inc():
-        ch = Q(65 - 50, 50) * 100
+        ch = Q(52 - 40, 40) * 100
         left = 100 - 20; k = Q(left, 100); price = 68 / k
-        return (['Increase $80 by 15%:', f'80 × {f(1 + Q(15, 100))} = {money(80 * Q(115, 100))}', 'From $50 to $65:', f'{65 - 50} ÷ 50 × 100 = {f(ch)}%', f'It is a {f(ch)}% increase.'],
+        return (['Increase $80 by 15%:', f'80 × {f(1 + Q(15, 100))} = {money(80 * Q(115, 100))}', 'From $40 to $52:', f'{52 - 40} ÷ 40 × 100 = {f(ch)}%', f'It is a {f(ch)}% increase.'],
                 [f'100% − 20% = {left}%', Qn(f'{f(k)} × P = 68', P, price), f'P = 68 ÷ {f(k)}', f'P = {money(price)}', f'{f(k)} × {f(price)} = {f(k * price)} ✓'])
     lazy('Percentage increase and decrease', inc)
     def expanding():
@@ -191,13 +191,13 @@ def build():
                 + [' + '.join(map(f, angles)) + f' = {f(sum(angles))} ✓'])
     lazy('Sector graphs', sectors)
     def hyp():
-        c2 = 21**2 + 20**2
-        return ([f'c² = 21² + 20²', f'= {21**2} + {20**2} = {c2}', f'c = √{c2} = {f(sqrt(c2))} cm'], [])
+        c2 = 32**2 + 24**2
+        return ([f'c² = 32² + 24²', f'= {32**2} + {24**2} = {c2}', f'c = √{c2} = {f(sqrt(c2))} cm'], [])
     lazy("Pythagoras' theorem", hyp)
     def short():
-        a2 = 13**2 - 5**2; l, d = Q('4.1'), Q('0.9'); h2 = l**2 - d**2; ht = sqrt(h2)
+        a2 = 30**2 - 18**2; l, d = Q('4.1'), Q('0.9'); h2 = l**2 - d**2; ht = sqrt(h2)
         assert ht < l
-        return ([f'a² = 13² − 5²', f'= {13**2} − {5**2} = {a2}', f'a = √{a2} = {f(sqrt(a2))} m'],
+        return ([f'a² = 30² − 18²', f'= {30**2} − {18**2} = {a2}', f'a = √{a2} = {f(sqrt(a2))} m'],
                 [f'h² = {f(l)}² − {f(d)}²', f'h² = {f(l**2)} − {f(d**2)}', f'h² = {f(h2)}', f'h = {f(ht)} m', f'{f(ht)} < {f(l)} ✓'])
     lazy('Finding a shorter side', short)
     def triads():
@@ -207,7 +207,7 @@ def build():
     lazy('Pythagorean triads', triads)
     lazy('Parts of a circle', lambda: ([f'A circle with radius 4 cm has diameter 2 × 4 = {2 * 4} cm.'], []))
     lazy('Circumference', lambda: (['Diameter 12 cm:', f'C = π × 12 = 12π cm', f'= {trunc(12 * pi, 3)}… ≈ {rnd(12 * pi, 1)} cm'], []))
-    lazy('Area of a circle', lambda: (['Radius 6 cm:', f'A = π × 6² = {6**2}π cm²', f'= {trunc(36 * pi, 3)}… ≈ {rnd(36 * pi, 1)} cm²'], []))
+    lazy('Area of a circle', lambda: (['Radius 8 cm:', f'A = π × 8² = {8**2}π cm²', f'= {trunc(64 * pi, 3)}… ≈ {rnd(64 * pi, 1)} cm²'], []))
     def quarter():
         area = Q(1, 4) * pi * 6**2; arc = Q(1, 4) * 2 * pi * 6; per = arc + 2 * 6
         assert area == 9 * pi and arc == 3 * pi and per == 3 * pi + 12
