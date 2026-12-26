@@ -8,7 +8,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **72 of the 87 Stage 2 (Years 3–4) Summary cards are improved and 2 are new (89 cards).** 57 cards have a diagram (72 figures) and 17 a step-by-step example. No videos. Units 11 and 17 have 5 cards now. All 506 question IDs, every question and every existing figure are unchanged.
 - **Content** (owner-approved 2026-12-27): `tests/s2-cards.jsonl` (74 lines, check value `0928e5950c`). `tests/sympy_s2_bank.py` now reads it, so `--write` puts it into `content/s2.js` (version `76eb4ec5d9`).
 - **Drawing code (`index.html`, 5 edits):** new figure types `dots`, `tally`, `balance`, `compass` and `solids`; new options `r` and `cell` of `fraction`. `index.html` sha256 starts `512c24f250`.
-- **Tests:** new `tests/s2-cards.test.js` (43/43), `tests/sympy_s2_cards.py` (83/83) and `tests/s2_cards_ui.py` (16/16); `run-all.py` has the 3 suites (112). Some older checks changed with the content (listed in the PR).
+- **Tests:** new `tests/s2-cards.test.js` (43/43), `tests/sympy_s2_cards.py` (83/83) and `tests/s2_cards_ui.py` (16/16); `run-all.py` has the 3 suites. Full local run 112/112; the 13 new or changed suites also pass as if merged. Some older checks changed with the content (listed in the PR).
 - **Docs:** docs/claude-rules.md (Figures), docs/figures-2b.md (s), docs/courses-design.md 6.15, docs/s2-questions-review.md, README.md, tests/README.md.
 
 ## 2026-12-26 — Stage 3 Summary cards (phase "s3-summary-cards") — branch `feature/s3-summary-cards` — released 2026-12-26 (PR #61)
