@@ -99,8 +99,8 @@ const col = collisions(U);
 ok(!col.length, `cross-check: collisions within each unit and level = 0${col.length ? " — " + col.slice(0, 3).join("; ") : ""}`);
 ok(hintsOk(Q), "every question has a hint");
 ok(Q.every(q => q.s === "L1" ? !q.strategy : STRAT.includes(q.strategy)), "strategy tags: every L2 and L3 question has one of the 16; L1 has none");
-ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 4 && u.concepts.every(c => c.icon && c.title && c.summary && /<p>/.test(c.detail) && /class="worked"/.test(c.detail) && /class="tip">[^<]{10,}/.test(c.detail) && !/Common mistake/.test(c.detail))),
-  "Summary cards: 3 or 4 per unit, each with the idea, a worked example and a common mistake (the .tip style adds its label)");
+ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 5 && u.concepts.every(c => c.icon && c.title && c.summary && /<p>/.test(c.detail) && /class="worked"/.test(c.detail) && /class="tip">[^<]{10,}/.test(c.detail) && !/Common mistake/.test(c.detail))),
+  "Summary cards: 3 to 5 per unit, each with the idea, a worked example and a common mistake (the .tip style adds its label)");
 ok(!/NESA|ICE-EM|textbook/i.test(fs.readFileSync(path.join(ROOT, "content", "s4.js"), "utf8")), "content/s4.js names no syllabus document or textbook");
 
 // ---- the practice set

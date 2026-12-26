@@ -105,6 +105,8 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   arrows only where true, every arrow of one group pointing the same way; side labels at least 8 units
   apart, and two facing each other across a notch at different heights; a net must fold into its
   solid; an unknown angle carries only its letter; a clock's alt text never gives the time. tests/figures-2b2.test.js checks every such figure in every course.
+- Stage 4 card forms (docs/figures-2b.md q): `ftree` (factor tree, primes circled), `bar` (equal parts with
+  bracketed groups), `sect` (a sector) and `area` with one row, `c(a + b)` (no `d`; needs `alt`). Bad data draws nothing.
 
 ## Marking
 - Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every
@@ -128,7 +130,7 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   units and takes a bare number only in the answer's own unit; a question's `clock: 24` or `clock: 12` takes only that
   clock's forms. Year 9, s4 and s2 are not affected (s3-bank.test.js compares every Year 9, s4 and s2 form with the
   base ref's page).
-- Summary card rules (y10-summary-cards, docs/courses-design.md 6.9), for every course's cards: (1) one short example on every card; a step-by-step example (a numbered box of 3 to 6 steps, words and maths in each, no line of maths over 31 characters) only on harder or comparison cards; (2) when a number is added to both sides, show it on both sides before adding up, for example x² + 12x + 36 = 4 + 36, then (x + 6)² = 40; (3) an example is never a Practice question; (4) videos: optional, a plain link at the bottom of the card (no embed, no iframe), with title, channel and length shown, 10 minutes or less, Australian teachers first, then Khan Academy, chosen or approved by the owner; run `python tests/check_videos.py` when a video is added or changed. Only the title, channel and length of a video can be checked by script; the owner chose the videos.
+- Summary card rules (y10-summary-cards, docs/courses-design.md 6.9), for every course's cards: (1) one short example on every card; a step-by-step example (a numbered box of 3 to 6 steps, words and maths in each, no line of maths over 31 characters) only on harder or comparison cards; (2) when a number is added to both sides, show it on both sides before adding up, for example x² + 12x + 36 = 4 + 36, then (x + 6)² = 40; (3) an example is never a Practice question; (4) videos: optional, a plain link at the bottom of the card (no embed, no iframe), with title, channel and length shown, 10 minutes or less, Australian teachers first, then Khan Academy, chosen or approved by the owner; run `python tests/check_videos.py` when a video is added or changed. Only the title, channel and length of a video can be checked by script; the owner chose the videos. A figure that the example cannot be read without has need "R".
 - Compound inequalities (PR #49, docs/marking-ineq.md): when the stored answer or an alt is `x≤−4 or x≥5` or `−7<x<4`, a reply that is
   the same set of numbers in the same letter is also right ("x≤−4, x≥5", "4>x>−7", "x<4 and x>−7"; end points equal by value or normalised
   text, strict and non-strict kept apart). It runs last in `markTyped`, so it only turns a wrong into a right; single inequalities and every

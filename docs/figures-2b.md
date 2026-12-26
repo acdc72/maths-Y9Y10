@@ -301,6 +301,13 @@ fig: { t: "trig", need: "R", y: [-3, 5, 1], curves: [{ fn: "sin", a: 3, c: 1 }] 
 - `{ t: "hist", need: "H", from, step, vals, x, y, alt }`: a histogram with equal groups; the bars touch and the numbers are on the edges of the bars; `x` and `y` are the axis titles.
 - `area` with `c`, `d` and `r2`: a rectangle with sides a + b and c + d, for example (x + 4)(x + 3). Without `c` it is the square of section o.
 - **Tests.** tests/y9-cards.test.js reads the 24 new Year 9 card figures back from the SVG; every other figure stays byte for byte as on main (y10-circlefigs, y10-funcfigs, y10-statfigs).
+### q. `ftree`, `bar`, `sect` and a one-row `area` (Stage 4 s4-summary-cards)
+
+- `{ t: "ftree", tree }`: a factor tree. A node is `[number, child, child]`; a leaf is the number and is circled.
+- `{ t: "bar", n, cell, top, groups: [{ n, l }] }`: a bar of `n` equal parts, each labelled `cell`, with the total `top` above and each group of parts bracketed below with its label.
+- `{ t: "sect", ang, r, arc }`: a sector with angle `ang`, radius label `r` and arc label `arc`.
+- `area` with one row: a rectangle `c(a + b)`, with `r` and `h` and no `d`; `alt` is required.
+- **Tests.** tests/s4-cards.test.js reads the 45 Stage 4 card figures back from the SVG.
 
 ## 3. Decisions the brief did not settle
 

@@ -163,7 +163,7 @@ const tg = Q[50].fig, gp_ = Q[17].fig;
 let MAIN = null; try { MAIN = execSync("git show main:index.html", { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { MAIN = null; }
 if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check is skipped"); else {
   const old = load(script(MAIN)), figs = []; let skipped = 0;
-  const mainCant = f => ["cutsq", "bear", "hist"].includes(f.t) || (f.t === "area" && f.c != null);   // y9-summary-cards: the 4 Year 9 card figures that main cannot draw yet; every other figure, the Year 10 Summary cards included, is on main now and is compared
+  const mainCant = f => ["ftree", "bar", "sect"].includes(f.t) || (f.t === "area" && f.cells && f.cells.length === 2);   // s4-summary-cards: the Stage 4 card figures in the 4 new forms, which main cannot draw yet; every other figure, the Year 9 and Year 10 Summary cards included, is on main now and is compared
   const take = (items, tag) => items.forEach(q => { if (q.fig) figs.push([tag, q.fig]); (q.figs || []).forEach(f => { if (f) { if (mainCant(f)) skipped++; else figs.push([tag + " card", f]); } }); });
   app.Y9_CHAPTERS.forEach(c => { take(c.questionPool, "y9"); take(c.concepts || [], "y9 card"); });
   take(app.ASSESSMENT, "bank");

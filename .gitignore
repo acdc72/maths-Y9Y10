@@ -52,6 +52,7 @@ firebase-debug.log
 # the approved list of Year 9 marking changes of Phase 2a (docs/marking-2a.md)
 !tests/marking-changes-2a.json
 !tests/y9-cards.jsonl
+!tests/s4-cards.jsonl
 !firestore.indexes.json
 .env*
 .claude/
