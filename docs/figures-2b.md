@@ -316,6 +316,13 @@ fig: { t: "trig", need: "R", y: [-3, 5, 1], curves: [{ fn: "sin", a: 3, c: 1 }] 
 - Options: `numberline` `gap` (distance between ticks), `labs` (tick text by index), `bare` (no arrows); `angpoint` `len`; `polygon` `max`; `squares` `cell`; `fraction` `bw` (fixed bar length).
 - Alt text is written by the code. Bad data draws nothing.
 
+### s. `dots`, `tally`, `balance`, `compass`, `solids` and two options (Stage 2 s2-summary-cards)
+
+- `{t:"dots", n, each, left, shade}`: n equal groups (boxes) of `each` dots; `left` = the dots left over, in a dashed box; `shade` = the number of shaded groups. `{t:"tally", n}`: tally marks in groups of 5.
+- `{t:"balance", n, l}`: a level balance, n equal pears and one mass labelled l. `{t:"compass"}`: the 4 directions, with a quarter turn clockwise. `{t:"solids", k}`: `"box"` (a face, an edge and a vertex named) or `"pair"` (a triangular prism beside a square pyramid).
+- Options of `fraction`: `r` = the radius of the circles, `cell` = the size of a grid square; a figure without them is drawn as before.
+- Alt text is written by the code. Bad data draws nothing.
+
 ## 3. Decisions the brief did not settle
 
 1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated

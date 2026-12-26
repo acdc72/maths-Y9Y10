@@ -54,6 +54,7 @@ firebase-debug.log
 !tests/y9-cards.jsonl
 !tests/s4-cards.jsonl
 !tests/s3-cards.jsonl
+!tests/s2-cards.jsonl
 !firestore.indexes.json
 .env*
 .claude/

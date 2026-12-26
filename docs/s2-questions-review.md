@@ -1891,7 +1891,7 @@ Summary cards: Equivalent fractions; Fractions above 1; Fractions past 1 on a nu
 
 ### Unit 11 Length (MA2-GM-02, Part A/B, Years 3–4)
 
-Summary cards: Metres, centimetres and millimetres; Changing metres to centimetres; Centimetres and millimetres; Comparing lengths.
+Summary cards: Metres, centimetres and millimetres; Changing metres to centimetres; Centimetres and millimetres; Comparing lengths; Reading a ruler.
 
 #### `s2-18z8rv6` · L1 · Convert units first
 
@@ -2873,7 +2873,7 @@ Summary cards: Area is the space inside; Rows of squares; Square centimetres and
 
 ### Unit 17 Objects, models and nets (MA2-3DS-01, Part A/B, Years 3–4)
 
-Summary cards: Faces, edges and vertices; Prisms and pyramids; Nets; Opposite faces of a cube.
+Summary cards: Faces, edges and vertices; Prisms and pyramids; Nets; Opposite faces of a cube; Counting cubes in a model.
 
 #### `s2-1tpqjwp` · L1 · Visualise
 

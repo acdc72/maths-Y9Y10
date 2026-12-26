@@ -128,18 +128,18 @@ const qById = new Map(Q.map(q => [q.id, q]));
 const rBad = [...REPL].flatMap(([o, n]) => { const q = qById.get(n); if (!q) return [`${n} missing`];
   const u = U.find(x => x.questionPool.includes(q)).id; return [...(u === 11 || u === 14 ? [] : [`${n} in unit ${u}`]), ...(q.fig ? [] : [`${n} has no figure`]), ...(u === 11 && q.fig && q.fig.t !== "ruler" ? [`${n} not a ruler`] : []), ...(u === 14 && q.fig && !(q.fig.t === "polygon" && q.fig.sym) ? [`${n} no symmetry lines`] : [])]; });
 ok(!rBad.length, "replacements: every new question is in unit 11 (with a ruler) or unit 14 (with dashed lines on a polygon)" + (rBad.length ? " — " + rBad.join("; ") : ""));
-// units 1-16 unchanged (every field of every question and card, in order) but the listed replacements, each in its old place at its old level
+// units 1-16 unchanged (every field of every question, in order) but the listed replacements, each in its old place at its old level
 const sameOld = (nowText, baseText) => { const a = unitsOf(nowText), b = unitsOf(baseText), out = [];
   for (let i = 1; i <= 16; i++) { const x = a.find(u => u.id === i), y = b.find(u => u.id === i);
     if (!x || !y) { out.push(`unit ${i} missing`); continue; }
-    const strip = u => JSON.stringify(Object.assign({}, u, { questionPool: null }));
+    const strip = u => JSON.stringify(Object.assign({}, u, { questionPool: null, concepts: null }));   // s2-summary-cards: the Summary cards are compared in s2-cards.test.js
     if (strip(x) !== strip(y) || x.questionPool.length !== y.questionPool.length) { out.push(`unit ${i}`); continue; }
     y.questionPool.forEach((o, k) => { const n = x.questionPool[k]; if (JSON.stringify(o) === JSON.stringify(n)) return;
       const io = idOf(o), inew = idOf(n);
       if (REPL.get(io) !== inew || o.s !== n.s || !!o.mc !== !!n.mc) out.push(`unit ${i} ${io}`); }); }
   return out; };
 if (base === null) ok(true, `units 1–16 unchanged: ${ref} has no content/s2.js: skipped`);
-else { const ch = sameOld(CONTENT, base); ok(!ch.length, `units 1–16 unchanged: every question (text, answer, alts, options, key, hint, strategy, figure) and Summary card of units 1–16 is exactly as in ${ref}'s content/s2.js, but the listed replacements (each in its old place, at its old level, L3 still multiple choice)` + (ch.length ? " — changed: " + ch.slice(0, 4).join(", ") : "")); }
+else { const ch = sameOld(CONTENT, base); ok(!ch.length, `units 1–16 unchanged: every question (text, answer, alts, options, key, hint, strategy, figure) of units 1–16 is exactly as in ${ref}'s content/s2.js, but the listed replacements (each in its old place, at its old level, L3 still multiple choice)` + (ch.length ? " — changed: " + ch.slice(0, 4).join(", ") : "")); }
 // multiple choice
 const MCL = ["A", "B", "C", "D", "E"];
 const mcBad = qs => qs.flatMap(q => {
@@ -301,7 +301,7 @@ ok(!col.length, `cross-check: within each unit and level no typed question accep
 // hints, strategies, cards
 ok(Q.every(q => typeof q.h === "string" && q.h.trim().length > 10), "hints: every question has a worked hint");
 ok(Q.every(q => STRAT.includes(q.strategy)), `strategy tags: every question has one of the ${STRAT.length} tags (the content map's 12, its unit strategies, Work step by step)`);
-ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 4 && u.concepts.every(c => /class="worked"/.test(c.detail) && /class="tip"/.test(c.detail))), "Summary cards: 3 or 4 per unit, each with a worked example and a common mistake");
+ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 5 && u.concepts.every(c => /class="worked"/.test(c.detail) && /class="tip"/.test(c.detail))), "Summary cards: 3 to 5 per unit, each with a worked example and a common mistake");
 // practice set
 let pickOk = true;
 for (const u of U) for (let k = 0; k < 5; k++) { const s = app.pickQuestions(u.questionPool), n = l => s.filter(q => q.s === l).length;

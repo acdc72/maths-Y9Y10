@@ -109,6 +109,8 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   bracketed groups), `sect` (a sector) and `area` with one row, `c(a + b)` (no `d`; needs `alt`). Bad data draws nothing.
 - Stage 3 card forms (docs/figures-2b.md r): `cmp`, `nest`, `tank`, `prism`, and the options `gap`, `labs`, `bare`,
   `len`, `max`, `cell`, `bw`. Only the card "Scales" may have a column that ends halfway between grid lines.
+- Stage 2 card forms (docs/figures-2b.md s): `dots`, `tally`, `balance`, `compass`, `solids`, and the options `r` (circle
+  radius) and `cell` (grid square) of `fraction`; the alt text is made by the code and bad data draws nothing.
 
 ## Marking
 - Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every
