@@ -3,6 +3,15 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## Unreleased — Stage 3 Summary cards (phase "s3-summary-cards") — branch `feature/s3-summary-cards`
+
+- **59 of the 89 Stage 3 (Years 5–6) Summary cards are improved and 1 is new (90 cards).** 51 cards have a diagram (63 figures) and 20 a step-by-step example. No videos. Unit 24 has 5 cards now. All 528 question IDs, every question and every existing figure are unchanged.
+- **Content** (owner-approved 2026-12-26): `tests/s3-cards.jsonl` (60 lines, check value `b04d6dbf0f`). `tests/sympy_s3_bank.py` now reads it, so `--write` puts it into `content/s3.js` (version `2ef1ad09ae`).
+- **Drawing code (`index.html`, 10 edits):** new figure types `cmp` (two comparison bars), `nest` (a rectangle inside a rectangle), `tank` (water before and after) and `prism` (a regular prism or a triangular pyramid); new options `gap`, `labs`, `bare` (number line), `len` (angles), `max` (polygon), `cell` (squares), `bw` (fraction bars).
+- **Tests:** new `tests/s3-cards.test.js` (43/43), `tests/sympy_s3_cards.py` (69/69) and `tests/s3_cards_ui.py` (16/16). Some older checks changed with the content (listed in the PR).
+- **For the owner:** the tank figure of "Displacement" is 330 units wide (the others are at most 312); the heights in "Area of a parallelogram" (4 cm) and "Area of a triangle" (7 cm) are drawn 13% and 4% too long against their bases; "6 cm × 4 cm × 3 cm" (volume) is also the box of a surface area practice question.
+- **Docs:** docs/claude-rules.md (Figures), docs/figures-2b.md (r), docs/courses-design.md 6.14, docs/s3-questions-review.md, README.md, tests/README.md.
+
 ## 2026-12-26 — Stage 4 Summary cards (phase "s4-summary-cards") — branch `feature/s4-summary-cards` — released 2026-12-26 (PR #60)
 
 - **52 of the 72 Stage 4 (Years 7–8) Summary cards are improved and 3 are new (75 cards).** 38 cards have a diagram (45 figures), 26 a step-by-step example and 18 one optional YouTube link (a plain link, never an embed; one in each unit). The other 20 cards are unchanged. The new cards are the last cards of units 14, 16 and 18, so a unit now has 3 to 5 cards.

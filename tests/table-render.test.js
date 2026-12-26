@@ -74,7 +74,9 @@ const fsz = (cr.find(([s, b]) => /font-size/.test(b)) || [, ""])[1], pad = (cr.f
 ok(/font-size:\s*\.88rem/.test(fsz) && /padding:\s*7px 8px/.test(pad), `compact tables: font-size .88rem (others .95rem) and cells 7px 8px (others 7px 16px) — "${fsz}", "${pad}"`);
 const s4c = tables(A0).filter(([w, f]) => f.compact && w.startsWith("s4 "));
 ok(!s4c.length || s4c.map(([w]) => w).sort().join() === "s4 unit 16 card 4 fig 0,s4 unit 17 card 1 fig 0,s4 unit 17 card 2 fig 0,s4 unit 18 card 2 fig 0", `s4-summary-cards: the compact Stage 4 tables are on 4 cards: ${s4c.map(([w]) => w).join(", ")}`);
-const s3c = tables(A0).filter(([w, f]) => f.compact && !w.startsWith("oc ") && !w.startsWith("Year 9 ") && !w.startsWith("s4 ")), occ = tables(A0).filter(([w, f]) => f.compact && w.startsWith("oc "));
+const isS3card = w => /^s3 unit \d+ card /.test(w), s3k = tables(A0).filter(([w, f]) => f.compact && isS3card(w));
+ok(!s3k.length || s3k.map(([w, f]) => w.replace(/ card .*/, ": ") + f.caption).sort().join("|") === "s3 unit 1: Place value|s3 unit 22: Bus timetable|s3 unit 3: Place value|s3 unit 8: 4.75 × 100", `s3-summary-cards: the compact Stage 3 card tables are on 4 cards: ${s3k.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
+const s3c = tables(A0).filter(([w, f]) => f.compact && !w.startsWith("oc ") && !w.startsWith("Year 9 ") && !w.startsWith("s4 ") && !isS3card(w)), occ = tables(A0).filter(([w, f]) => f.compact && w.startsWith("oc "));
 ok(s3c.length === 3 && s3c.every(([w]) => w.startsWith("s3 unit 22")) && new Set(s3c.map(([, f]) => f.caption)).size === 2 && s3c.some(([, f]) => f.caption === "Bus timetable") && s3c.some(([, f]) => f.caption === "Train timetable"),
   `the compact tables are the s3 unit 22 timetables: ${s3c.map(([w, f]) => `${w} (${f.caption})`).join(", ")}`);
 // feature/y9-additions: three compact Year 9 tables in questions, the two tax tables (Ch 3) and the back-to-back stem-and-leaf table (Ch 19); y9-summary-cards: two on cards

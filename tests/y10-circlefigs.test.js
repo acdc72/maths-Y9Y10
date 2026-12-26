@@ -149,7 +149,8 @@ const f1 = Q(1).fig, f9 = Q(9).fig, f7 = Q(7).fig;
 let MAIN = null; try { MAIN = execSync("git show main:index.html", { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { MAIN = null; }
 if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check is skipped"); else {
   const old = load(script(MAIN)), figs = []; let skipped = 0;
-  const mainCant = f => ["ftree", "bar", "sect"].includes(f.t) || (f.t === "area" && f.cells && f.cells.length === 2);   // s4-summary-cards: the Stage 4 card figures in the 4 new forms, which main cannot draw yet; every other figure, the Year 9 and Year 10 Summary cards included, is on main now and is compared
+  const newOpt = { numberline: ["gap", "labs", "bare"], angpoint: ["len"], polygon: ["max"], squares: ["cell"], fraction: ["bw"] };
+  const mainCant = f => ["cmp", "nest", "tank", "prism"].includes(f.t) || (newOpt[f.t] || []).some(k => k in f);   // s3-summary-cards: the Stage 3 card figures in the 4 new forms or with a new option, which main cannot draw yet; every other figure, the Stage 4 cards included, is on main now and is compared
   const take = (items, tag) => items.forEach(q => { if (q.fig) figs.push([tag, q.fig]); (q.figs || []).forEach(f => { if (f) { if (mainCant(f)) skipped++; else figs.push([tag + " card", f]); } }); });
   app.Y9_CHAPTERS.forEach(c => { take(c.questionPool, "y9"); take(c.concepts || [], "y9 card"); });
   take(app.ASSESSMENT, "bank");
@@ -157,7 +158,7 @@ if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check
   Y10.units.forEach(u => { take(u.questionPool, "y10"); take(u.concepts || [], "y10 card"); });
   const bad = []; figs.forEach(([tag, fig]) => { const a = app.renderFig(JSON.parse(JSON.stringify(fig))), b = old.renderFig(JSON.parse(JSON.stringify(fig)));
     if (a !== b || app.figAlt(fig) !== old.figAlt(fig)) bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
-  ok(figs.length >= 560 && !bad.length && skipped === 4, `every one of the ${figs.length} other figures (Year 9, the ability test, s2, s3, s4, oc and Year 10; questions and cards) is drawn byte for byte as main draws it, with its alt text; ${skipped} Summary card figures are new (main cannot draw them yet)` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
+  ok(figs.length >= 560 && !bad.length && skipped === 28, `every one of the ${figs.length} other figures (Year 9, the ability test, s2, s3, s4, oc and Year 10; questions and cards) is drawn byte for byte as main draws it, with its alt text; ${skipped} Summary card figures are new (main cannot draw them yet)` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
 
 // ---- deliberate faults: each must make a check fail
 const mutate = (from, to) => { if (CODE.split(from).length !== 2) return null; return load(CODE.replace(from, () => to)); };

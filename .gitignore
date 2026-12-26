@@ -53,6 +53,7 @@ firebase-debug.log
 !tests/marking-changes-2a.json
 !tests/y9-cards.jsonl
 !tests/s4-cards.jsonl
+!tests/s3-cards.jsonl
 !firestore.indexes.json
 .env*
 .claude/

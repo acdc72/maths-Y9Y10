@@ -131,9 +131,10 @@ else { const st = stable(ids, base); ok(!st.gone.length, `IDs: every ID in ${ref
 // figures, cards; Phase 3b-2: units 1-8, 3b-3: 1-16); skipped with a note while the base has no content/s3.js
 const EARLIER = Array.from({ length: 16 }, (_, i) => i + 1);
 const same18 = (now, baseText) => { const b = unitsOf(baseText);
-  return EARLIER.filter(n => JSON.stringify(now.find(u => u.id === n)) !== JSON.stringify(b.find(u => u.id === n))); };
+  const noCards = u => JSON.stringify({ ...u, concepts: 0 });   // s3-summary-cards: the Summary cards are compared in s3-cards.test.js
+  return EARLIER.filter(n => noCards(now.find(u => u.id === n)) !== noCards(b.find(u => u.id === n))); };
 if (base === null) ok(true, `units 1–16 unchanged: ${ref} has no content/s3.js: skipped`);
-else { const ch = same18(unitsOf(CONTENT), base); ok(!ch.length, `units 1–16 unchanged: every question, answer, alt, option, key, hint, figure and card of units 1–16 is byte-identical to ${ref}'s content/s3.js` + (ch.length ? " — changed: " + ch.join(", ") : "")); }
+else { const ch = same18(unitsOf(CONTENT), base); ok(!ch.length, `units 1–16 unchanged: every question, answer, alt, option, key, hint and figure of units 1–16 is byte-identical to ${ref}'s content/s3.js` + (ch.length ? " — changed: " + ch.join(", ") : "")); }
 // multiple choice
 const MCL = ["A", "B", "C", "D", "E"];
 const mcBad = qs => qs.flatMap(q => {
@@ -302,7 +303,7 @@ ok(!col.length, `cross-check: within each unit and level no typed question accep
 // hints, strategies, cards
 ok(Q.every(q => typeof q.h === "string" && q.h.trim().length > 10), "hints: every question has a worked hint");
 ok(Q.every(q => STRAT.includes(q.strategy)), `strategy tags: every question has one of the ${STRAT.length} tags (the s2 list and the map's unit strategies of 3b-1, 3b-2 and 3b-3)` + (Q.some(q => !STRAT.includes(q.strategy)) ? " — " + [...new Set(Q.filter(q => !STRAT.includes(q.strategy)).map(q => q.strategy))].join(", ") : ""));
-ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 4 && u.concepts.every(c => /class="worked"/.test(c.detail) && /class="tip"/.test(c.detail))), "Summary cards: 3 or 4 per unit, each with a worked example and a common mistake");
+ok(U.every(u => u.concepts.length >= 3 && u.concepts.length <= 5 && u.concepts.every(c => /class="worked"/.test(c.detail) && /class="tip"/.test(c.detail))), "Summary cards: 3 to 5 per unit, each with a worked example and a common mistake");
 // practice set
 let pickOk = true;
 for (const u of U) for (let k = 0; k < 5; k++) { const s = app.pickQuestions(u.questionPool), n = l => s.filter(q => q.s === l).length;
