@@ -105,7 +105,9 @@ function dataProblems(f) {
     const inR = v => v >= fr0 - 1e-9 && v <= to + 1e-9, onT = v => Math.abs((v - fr0) / st - Math.round((v - fr0) / st)) < 1e-9;
     [...(f.pts || []).map(p => p.v), ...(f.arrows || []).map(a => a.v), ...(f.jumps || []).flatMap(j => [j.from, j.to])].forEach(v => { if (!inR(num(v))) P.push(`number line: ${v} is off the line`); });
     [...(f.ask || []), ...(f.hide || [])].forEach(v => { if (!onT(num(v)) || !inR(num(v))) P.push(`number line: ${v} is not a tick`); });
-    (f.jumps || []).forEach(j => { const l = fparse(String(j.l || "").replace(/^\+/, "")); if (l && Math.abs(l[0] / l[1] - (num(j.to) - num(j.from))) > 1e-9) P.push(`number line: the jump ${j.l} does not go from ${j.from} to ${j.to}`); });
+    // s2-summary-cards: a line with its own tick texts (labs) is not to scale, so a jump must fit the two texts it joins ($6.35 +$0.65 → $7)
+    const plain = s => fparse(String(s == null ? "" : s).replace(/^\+/, "").replace("$", "")), at = v => { const t = f.labs && plain(f.labs[Math.round((num(v) - fr0) / st)]); return t ? t[0] / t[1] : num(v); };
+    (f.jumps || []).forEach(j => { const l = plain(j.l); if (l && Math.abs(l[0] / l[1] - (at(j.to) - at(j.from))) > 1e-9) P.push(`number line: the jump ${j.l} does not go from ${j.from} to ${j.to}`); });
   }
   if (f.t === "clock" && !(Number.isInteger(f.h) && f.h >= 1 && f.h <= 12 && Number.isInteger(f.m || 0) && (f.m || 0) >= 0 && (f.m || 0) <= 59)) P.push("clock: hour 1 to 12, minutes 0 to 59");
   if (f.t === "fraction") (f.models || [f]).forEach((m, i) => {
