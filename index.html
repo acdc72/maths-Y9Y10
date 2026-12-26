@@ -367,7 +367,7 @@ const COURSES=[
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'5c09a7ad7d',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
-  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'2ef1ad09ae',unitWord:'units'},
+  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'d30ccb5b36',unitWord:'units'},
   {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,ability:true,mock:'y10',file:'content/y10.js',version:'78538c15eb',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
@@ -2828,7 +2828,7 @@ function figNest(f){const C=figCanvas(),k=Math.min(220/f.W,150/f.H),W=f.W*k,H=f.
   bx(0,0,W,H,'fc2');bx(x,y,w,h,'fc1');t(W/2,H+15,f.l[0]);t(W+9,H/2,f.l[1],'start');t(W/2,y+h-13,f.l[2]);t(x+w-8,H/2-4,f.l[3],'end');
   const s=l=>l==='?'?'an unknown length':l;return f2wrap(f,C,`A rectangle ${s(f.l[0])} by ${s(f.l[1])} with a smaller rectangle ${f.l[2]} by ${f.l[3]} inside it.`,'nest');}
 // a tank from the front, before and after a stone goes in: h = its height, a and b = the depths, l = the labels of the first depth and of the rise
-function figTank(f){const C=figCanvas(),W=88,H=112,k=H/f.h,X=W+22,A=H-f.a*k,B=H-f.b*k,t=(x,y,l,a)=>C.text(gp(x,y),l,{cls:'fl',anchor:a||'middle',base:'central',fs:F2L}),dim=(x,y0,y1)=>{C.line(gp(x,y0),gp(x,y1),'fdim');[y0,y1].forEach(y=>C.line(gp(x-4,y),gp(x+4,y),'fdim'));};
+function figTank(f){const C=figCanvas(),W=78,H=112,k=H/f.h,X=W+22,A=H-f.a*k,B=H-f.b*k,t=(x,y,l,a)=>C.text(gp(x,y),l,{cls:'fl',anchor:a||'middle',base:'central',fs:F2L}),dim=(x,y0,y1)=>{C.line(gp(x,y0),gp(x,y1),'fdim');[y0,y1].forEach(y=>C.line(gp(x-4,y),gp(x+4,y),'fdim'));};
   [[0,A],[X,B]].forEach(([x,y])=>{C.pathB(`M${x} ${f2f1(y)}H${x+W}V${H}H${x}Z`,'fsh',[gp(x,y),gp(x+W,y),gp(x+W,H),gp(x,H)]);C.line(gp(x,y),gp(x+W,y),'fa');C.line(gp(x,0),gp(x,H),'fs');C.line(gp(x,H),gp(x+W,H),'fs');C.line(gp(x+W,H),gp(x+W,0),'fs');});
   C.poly([gp(X+22,H-2),gp(X+16,H-18),gp(X+30,H-34),gp(X+52,H-36),gp(X+68,H-20),gp(X+64,H-2)],'fc2');C.line(gp(X,A),gp(X+W,A),'fd');
   dim(-10,A,H);t(-19,(A+H)/2,f.l[0],'end');dim(X+W+10,B,A);t(X+W+19,(A+B)/2,f.l[1],'start');t(W/2,H+15,'Before');t(X+W/2,H+15,'After');

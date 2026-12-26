@@ -281,7 +281,7 @@ def build():
                 [f'{k[3]} cubes', f'12 × 2 = {k[2]} cubes', f'6 × 4 = {k[1]} cubes', f'2 × 2 × 2 = {k[0]} cubes', f'{k[3]} + {k[2]} + {k[1]} + {k[0]} = {sum(k)} ✓'])
     @card('Volume of a rectangular prism')
     def _():
-        return ['6 cm × 4 cm × 3 cm', f'6 × 4 = {6 * 4} cubes in each layer', f'{6 * 4} × 3 = {6 * 4 * 3} cm³'], []
+        return ['7 cm × 4 cm × 3 cm', f'7 × 4 = {7 * 4} cubes in each layer', f'{7 * 4} × 3 = {7 * 4 * 3} cm³'], []
     @card('Volume and capacity')
     def _():
         v = 40 * 30 * 25; l = D('0.6') * 100; w = l * 40 * 35

@@ -101,13 +101,11 @@ const arcAngle = p => { const at = p["data-at"].split(" ").map(Number), q = path
 const cyc = a => ((a % 360) + 360) % 360;
 
 // ---- all figures: size, marks inside the viewBox, no NaN, text size, no label on a label, alt text
-// KNOWN: the tank figure of "Displacement" is 330 units wide with the approved drawing code (two tanks and a label on each side). It is shrunk to the card. For the owner to decide.
-const WIDE = { "Displacement|0": 331 };
 function genProblems(f, r) {
   const pr = [], tag = f.key, [vx, vy, vw, vh] = r.vb;
   if (/NaN|undefined|Infinity/.test(r.html)) pr.push(`${tag}: NaN or undefined in the drawing`);
   if (!r.svg) { if (!(r.rows.length > 1 && (r.caption || r.rows[0].every(c => c)))) pr.push(`${tag}: no table with a caption or headings`); return pr; }
-  if (!(vw <= (WIDE[tag] || 312))) pr.push(`${tag}: ${vw} units wide`);
+  if (!(vw <= 312)) pr.push(`${tag}: ${vw} units wide`);
   const inside = (x, y, what) => { if (!(x >= vx - 0.5 && x <= vx + vw + 0.5 && y >= vy - 0.5 && y <= vy + vh + 0.5)) pr.push(`${tag}: ${what} outside the viewBox`); };
   r.lines.forEach(l => ends(l).forEach(q => inside(q[0], q[1], "a line end")));
   r.circles.forEach(c => { const rad = num(c.r) || 0; inside(num(c.cx) - rad, num(c.cy) - rad, "a dot"); inside(num(c.cx) + rad, num(c.cy) + rad, "a dot"); });
@@ -118,7 +116,7 @@ function genProblems(f, r) {
   boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => { if (a.l < b.r - 1 && b.l < a.r - 1 && a.tp < b.b - 1 && b.tp < a.b - 1) pr.push(`${tag}: "${a.t}" and "${b.t}" overlap`); }));
   if (!r.alt || r.alt.length < 20) pr.push(`${tag}: no alt text`);
   return pr; }
-{ const bad = R.flatMap(f => genProblems(f, f.r)); ok(R.length === 63 && !bad.length && R.filter(f => f.r.vb[2] > 312).map(f => f.key).join() === Object.keys(WIDE).join(), "all 63 figures: at most 312 units wide (except the known Displacement tank, 330), every mark and label inside the viewBox, no NaN, no label on top of another, text at least 14 units, alt text (tables: caption or headings)" + (bad.length ? " — " + bad.slice(0, 5).join("; ") : "")); }
+{ const bad = R.flatMap(f => genProblems(f, f.r)); ok(R.length === 63 && !bad.length, "all 63 figures: at most 312 units wide, every mark and label inside the viewBox, no NaN, no label on top of another, text at least 14 units, alt text (tables: caption or headings)" + (bad.length ? " — " + bad.slice(0, 5).join("; ") : "")); }
 
 // ---- diagram = example: one check for each figure; a check returns the list of what is wrong
 const boxed = q => ({ x0: Math.min(...q.map(a => a[0])), x1: Math.max(...q.map(a => a[0])), y0: Math.min(...q.map(a => a[1])), y1: Math.max(...q.map(a => a[1])) });
@@ -179,9 +177,6 @@ const flat = t => { const [a, b, c, d] = t["data-own"].split(" ").map(Number); r
 const up = t => ownLen(t) / Math.sqrt(1 - 0.4 * 0.4);
 const mins = t => { const [h, m] = t.split(":").map(Number); return 60 * h + m; };
 
-// KNOWN, for the owner to decide: these two figures have no angle, so the drawing code uses its own slant (65°) and the height is not to the scale of the base:
-// the "4 cm" height of the 11 cm parallelogram is drawn as 4.53 cm (13% too long), the "7 cm" height of the 12 cm one as 7.30 cm (4% too long)
-const DRAWN_H = { para: 4.53, tri: 7.30 };
 const CHECK = {
   "Place value to millions|0": (c, r) => [...table(r, [["M", "HTh", "TTh", "Th", "H", "T", "O"], ["3", "4", "0", "5", "0", "2", "0"]]), ...want(+r.rows[1].join("") === 3405020, "digits"), ...says(c, ["3 405 020", "= 3 000 000 + 400 000 + 5 000 + 20"])],
   "Rounding|0": (c, r) => [...at(r, 58271, 58000, 59000), ...want(r.lines.filter(l => l["data-tv"]).length === 11 && near((num(dots(r)[0].cx) - tx(r, 58000)) / (tx(r, 58100) - tx(r, 58000)), 2.71, 0.01), "not 2.71 of 10 spaces"), ...labels(r, ["58 000", "59 000", "58 271"]), ...says(c, ["58 271 → 58 000", "closer to 58 000 than to 59 000"])],
@@ -229,10 +224,10 @@ const CHECK = {
   "Area of a rectangle|0": (c, r) => { const q = cells(r, 0); return [...want(q.length === 54 && new Set(q.map(a => a[0])).size === 6 && new Set(q.map(a => a[1])).size === 9, "not 6 rows of 9"), ...labels(r, ["Each square is 1 cm²"]), ...says(c, ["6 rows of 9 squares", "9 cm × 6 cm = 54 cm²"])]; },
   "Subtract areas|0": (c, r) => [...nest(r, 10, 7, 6, 3), ...labels(r, ["10 m", "7 m", "6 m", "3 m"]), ...says(c, ["garden 10 m by 7 m has a pond 6 m by 3 m", "70 − 18 = 52 m²"])],
   "Subtract areas|1": (c, r) => [...nest(r, 11, 7, 9, 5), ...labels(r, ["9 m", "5 m"]), ...want(r.texts.filter(t => t.t === "?").length === 2 && 11 - 9 === 2 * 1 && 7 - 5 === 2 * 1, "not a path 1 m wide on every side"), ...says(c, ["The path is 1 m wide on every side", "9 + 1 + 1 = 11 m", "5 + 1 + 1 = 7 m"])],
-  "Area of a parallelogram|0": (c, r) => { const b = r.texts.find(t => t.t === "11 cm"), h = r.texts.find(t => t.t === "4 cm"), l = r.lines.find(q => q["data-seg"] === "DF"); return !b || !h || !l ? ["labels or height"] : [...want(within(ownLen(b) / ownLen(h), 11 / DRAWN_H.para), "the drawn height changed"), ...want(near(num(l.x1), num(l.x2)), "the height is not upright"), ...says(c, ["11 × 4 = 44 cm²"])]; },
+  "Area of a parallelogram|0": (c, r) => { const b = r.texts.find(t => t.t === "11 cm"), h = r.texts.find(t => t.t === "4 cm"), l = r.lines.find(q => q["data-seg"] === "DF"); return !b || !h || !l ? ["labels or height"] : [...want(within(ownLen(b) / ownLen(h), 11 / 4), "11 : 4 is not to scale"), ...want(near(num(l.x1), num(l.x2)), "the height is not upright"), ...says(c, ["11 × 4 = 44 cm²"])]; },
   "Area of a parallelogram|1": (c, r) => { const q = boxed(pts(r.polys[0].points)), d = r.lines.find(l => l["data-diag"]); return [...labels(r, ["11 cm", "4 cm"]), ...want(within((q.x1 - q.x0) / (q.y1 - q.y0), 11 / 4), "the rectangle is not 11 by 4"), ...want(d && near(num(d.x2), q.x1) && num(d.x1) > q.x0 && num(d.x1) < q.x1, "no line showing the moved triangle"), ...says(c, ["The rectangle has the same area"])]; },
   "Area of a triangle|0": (c, r) => { const q = pts(r.polys[0].points), d = r.lines.find(l => l["data-seg"] === "BD"), b = r.texts.find(t => t.t === "12 cm"), h = r.texts.find(t => t.t === "7 cm"), s = sides(q);
-    return !d || !b || !h ? ["labels or diagonal"] : [...want(within(s[0], s[2], 0.005) && within(s[1], s[3], 0.005), "not a parallelogram"), ...want(ends(d).every(e => q.some(p => dist(p, e) < 0.5)) && near(dist(...ends(d)), dist(q[1], q[3]), 0.2), "the line is not a diagonal"), ...want(within(ownLen(b) / ownLen(h), 12 / DRAWN_H.tri), "the drawn height changed"), ...says(c, ["half of the parallelogram", "84 ÷ 2 = 42 cm²"])]; },
+    return !d || !b || !h ? ["labels or diagonal"] : [...want(within(s[0], s[2], 0.005) && within(s[1], s[3], 0.005), "not a parallelogram"), ...want(ends(d).every(e => q.some(p => dist(p, e) < 0.5)) && near(dist(...ends(d)), dist(q[1], q[3]), 0.2), "the line is not a diagonal"), ...want(within(ownLen(b) / ownLen(h), 12 / 7), "12 : 7 is not to scale"), ...says(c, ["half of the parallelogram", "84 ÷ 2 = 42 cm²"])]; },
   "Split and rearrange|0": (c, r) => { const d = r.lines.find(l => l["data-diag"]); return [...scaled(r, ["7 cm", "5 cm", "4 cm", "5 cm"], [7, 5, 4, 5]), ...want(d && near(num(d.y1), num(d.y2)), "no line between the rectangle and the triangle"), ...says(c, ["rectangle 7 cm by 5 cm with a triangle of base 7 cm and height 4 cm", "35 + 14 = 49 cm²"])]; },
   "Which height?|0": (c, r) => { const q = pts(r.polys[0].points), b = r.texts.find(t => t.t === "6 cm"), h = r.texts.find(t => t.t === "5 cm"), hl = r.lines.find(l => l["data-seg"] === "AF"), base = r.lines.find(l => l["data-seg"] === "CF"); if (!b || !h || !hl || !base) return ["labels or lines"];
     const foot = num(hl.x2), xs = [q[1][0], q[2][0]]; return [...want(within(ownLen(b) / ownLen(h), 6 / 5), "not 6 by 5"), ...want(near(num(hl.x1), foot) && (foot > Math.max(...xs) + 5 || foot < Math.min(...xs) - 5), "the height is not outside the triangle"), ...want(near(num(base.x2), foot), "the base line does not reach the height"), ...says(c, ["outside the triangle", "6 × 5 ÷ 2 = 15 cm²"])]; },
@@ -240,8 +235,8 @@ const CHECK = {
   "Pyramids|0": (c, r) => { const k = prismCount(r); return [...want(k.edges === 6 && k.vertices === 4 && k.dashed === 1, `${k.edges} edges, ${k.vertices} vertices, ${k.dashed} dashed`), ...says(c, ["2 × 3 = 6", "vertices 3 + 1 = 4", "The base is a triangle"])]; },
   "Nets|0": (c, r) => { const f = r.polys.filter(p => p["data-nface"] != null).map(p => pts(p.points).length); return [...want(f.length === 5 && f.filter(n => n === 3).length === 2 && f.filter(n => n === 4).length === 3, "the net has " + f), ...want(r.lines.filter(l => l["data-fold"]).length === 4, "4 folds"), ...says(c, ["2 triangles and 3 rectangles", "2 + 3 = 5 shapes"])]; },
   "Visualise|0": (c, r) => { const n = s => r.polys.filter(p => (p["data-face"] || "").endsWith(s)).length; return [...want(n(",top") === 16 && n(",front") === 16 && n(",right") === 16, "not a 4 by 4 by 4 cube"), ...want(/(4, 4, 4, 4; ){3}4, 4, 4, 4/.test(r.alt), "heights"), ...says(c, ["4 × 4 × 4 cube has 64 small cubes"])]; },
-  "Volume of a rectangular prism|0": (c, r) => { const L = s => r.texts.find(t => t.t === s); if (!L("6 cm") || !L("4 cm") || !L("3 cm")) return ["labels"]; const u = flat(L("6 cm")) / 6; return [...want(within(flat(L("4 cm")), 4 * u) && within(up(L("3 cm")), 3 * u), "6 : 4 : 3 is not to scale"), ...says(c, ["6 cm × 4 cm × 3 cm", "24 × 3 = 72 cm³"])]; },
-  "Displacement|0": (c, r) => { const water = r.lines.filter(l => l.class === "fa" && near(num(l.y1), num(l.y2)) && near(num(l.x2) - num(l.x1), 88)), depth = water.map(l => 112 - num(l.y1));
+  "Volume of a rectangular prism|0": (c, r) => { const L = s => r.texts.find(t => t.t === s); if (!L("7 cm") || !L("4 cm") || !L("3 cm")) return ["labels"]; const u = flat(L("7 cm")) / 7; return [...want(within(flat(L("4 cm")), 4 * u) && within(up(L("3 cm")), 3 * u), "7 : 4 : 3 is not to scale"), ...says(c, ["7 cm × 4 cm × 3 cm", "28 × 3 = 84 cm³"])]; },
+  "Displacement|0": (c, r) => { const water = r.lines.filter(l => l.class === "fa" && near(num(l.y1), num(l.y2)) && near(num(l.x2) - num(l.x1), 78)), depth = water.map(l => 112 - num(l.y1));
     return [...want(water.length === 2 && within(depth[0] / depth[1], 8 / 11) && within(depth[0] / 112, 8 / 14), "the depths 8 and 11 of 14 are not to scale: " + depth), ...labels(r, ["8 cm", "3 cm", "Before", "After"]), ...want(11 - 8 === 3, "3"), ...says(c, ["rises 3 cm, from 8 cm to 11 cm", "20 × 15 × 3 = 900 cm³"])]; },
   "Duration|0": (c, r) => { const T = ["09:35", "10:00", "13:00", "13:10"], d = [25, 180, 10]; return [...jumps(r, [[0, 1, "25 min"], [1, 2, "3 h"], [2, 3, "10 min"]]), ...labels(r, T), ...want(d.every((v, i) => mins(T[i + 1]) - mins(T[i]) === v) && d.reduce((a, b) => a + b) === 215, "the jumps do not add to 3 h 35 min"), ...says(c, ["09:35 → 10:00: 25 min", "10:00 → 13:00: 3 h", "13:00 → 13:10: 10 min", "Total: 3 h 35 min"])]; },
   "Timetables|0": (c, r) => { const rows = [["Stop", "Bus 1", "Bus 2", "Bus 3"], ["Station", "08:15", "08:50", "09:30"], ["Library", "08:34", "09:09", "09:49"], ["School", "09:02", "09:37", "10:17"]], school = r.rows[3].slice(1), last = school.filter(t => mins(t) <= mins("09:45")).length;
@@ -272,8 +267,7 @@ const POOL = [...app.units.flatMap(u => u.questionPool.map(q => q.q)), ...app.Y9
 const practice = cards => { const pr = []; cards.forEach(x => examples(x.c).forEach(e => { const t = squash(e); if (t.length < 8 || !/\d/.test(t)) return; const problem = (t.match(/\d+(\.\d+)?/g).length > 1 || t.length >= 25);   // a short label with one number is a heading, not a problem
     if (POOL.some(q => (problem && q.includes(t)) || (q.length >= 8 && t.includes(q)))) pr.push(`${x.c.title}: "${e.slice(0, 50)}" is a question of a bank`); })); return [...new Set(pr)]; };
 // an example that is a question of a bank and is kept by the approved text (for the owner to decide)
-// Volume of a rectangular prism: a bank question asks for the total SURFACE AREA of a 6 by 4 by 3 prism; the card (as on main) finds the volume
-const KNOWN_PRACTICE = ['Volume of a rectangular prism: "6 cm × 4 cm × 3 cm"'];
+const KNOWN_PRACTICE = [];
 { const flagged = practice(CH), extra = flagged.filter(m => !KNOWN_PRACTICE.some(k => m.startsWith(k)));
   ok(KNOWN_PRACTICE.every(k => flagged.some(m => m.startsWith(k))), "KNOWN_PRACTICE lists only examples that are still a question of a bank: " + (KNOWN_PRACTICE.join("; ") || "(none)"));
   ok(POOL.length > 2500 && !extra.length, `no example (worked or step by step) of the 60 cards is one of the ${POOL.length} questions of the banks (Stage 3, the other courses, the tests)` + (KNOWN_PRACTICE.length ? ", apart from the KNOWN_PRACTICE list" : "") + (extra.length ? " — " + extra.join("; ") : "")); }
