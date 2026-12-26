@@ -107,6 +107,8 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   solid; an unknown angle carries only its letter; a clock's alt text never gives the time. tests/figures-2b2.test.js checks every such figure in every course.
 - Stage 4 card forms (docs/figures-2b.md q): `ftree` (factor tree, primes circled), `bar` (equal parts with
   bracketed groups), `sect` (a sector) and `area` with one row, `c(a + b)` (no `d`; needs `alt`). Bad data draws nothing.
+- Stage 3 card forms (docs/figures-2b.md r): `cmp`, `nest`, `tank`, `prism`, and the options `gap`, `labs`, `bare`,
+  `len`, `max`, `cell`, `bw`. Only the card "Scales" may have a column that ends halfway between grid lines.
 
 ## Marking
 - Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every

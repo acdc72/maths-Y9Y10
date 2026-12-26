@@ -253,11 +253,11 @@ const seqRepeat = (A, n) => { const pool = A.mkPool(); let bad = 0; const papers
     ok(A.COURSE_FIELDS.includes("mockTests") && !("mockTests" in acct) && "abilityTests" in acct && "mockTests" in doc, "mockTests is a course field (course documents); Year 9's legacy copy in users/{uid} keeps its eight fields, without mockTests");
     ok(/addEventListener\('visibilitychange',\(\)=>\{if\(document\.visibilityState==='visible'\)\{retrySync\(\);mkOnReturn\(\);\}\}\)/.test(CODE), "the page becoming visible again also checks the test's end time (mkOnReturn, next to retrySync)");
     const { execSync } = require("child_process"), crypto = require("crypto");
-    const noCards = b => { let d; new Function("registerCourseContent", String(b))(x => d = x); d.units.forEach(u => delete u.concepts); return JSON.stringify(d); };   // s4-summary-cards changed the Summary cards of s4 only: everything else in the file is compared
+    const noCards = b => { let d; new Function("registerCourseContent", String(b))(x => d = x); d.units.forEach(u => delete u.concepts); return JSON.stringify(d); };   // s3-summary-cards changes the Summary cards of s3 only: everything else in the file is compared
     for (const c of ["s2", "s3", "s4"]) {
       let main = null; for (const ref of ["origin/main", "main"]) { try { main = execSync(`git show ${ref}:content/${c}.js`, { cwd: ROOT, maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }); break; } catch (e) {} }
       const here = fs.readFileSync(path.join(ROOT, "content", c + ".js")), v = crypto.createHash("sha256").update(here).digest("hex").slice(0, 10);
-      ok(main && (c === "s4" ? noCards(main) === noCards(here) : Buffer.compare(main, here) === 0) && A.courseById(c).version === v, `content/${c}.js ${c === "s4" ? "equal to main apart from its Summary cards" : "byte-identical to main"}, version ${v}`);
+      ok(main && (c === "s3" ? noCards(main) === noCards(here) : Buffer.compare(main, here) === 0) && A.courseById(c).version === v, `content/${c}.js ${c === "s3" ? "equal to main apart from its Summary cards" : "byte-identical to main"}, version ${v}`);
     }
   }
 

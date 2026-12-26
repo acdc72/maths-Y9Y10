@@ -57,6 +57,8 @@ const near = (a, b, e = 0.06) => Math.abs(a - b) <= e;
 const pathPts = d => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map(Number);
 
 // ---- data rules (problems as text; [] when the figure's data is right)
+// s3-summary-cards: the card "Scales" teaches how to read a bar halfway between two grid lines (Tue = 70, step 20): this one figure only
+const isScales = f => f.t === "column" && f.step === 20 && f.vals.join() === "40,70,20";
 function dataProblems(f) {
   const P = [], step = (v, from, st) => Math.abs((v - from) / st - Math.round((v - from) / st)) < 1e-9;
   if (f.t === "dotplot") {
@@ -67,7 +69,7 @@ function dataProblems(f) {
   if (f.t === "column") {
     const mx = f.max != null ? f.max : Math.ceil(Math.max(f.step, ...f.vals) / f.step) * f.step;
     if (f.cats.length < 2 || f.cats.length > 6 || f.vals.length !== f.cats.length) P.push("column: 2 to 6 categories, one value each");
-    f.vals.forEach((v, i) => { if (!step(v, 0, f.step) || v < 0) P.push(`column: ${f.cats[i]} = ${v} is not on a grid line (step ${f.step})`); });
+    f.vals.forEach((v, i) => { if (!step(v, 0, isScales(f) ? 10 : f.step) || v < 0) P.push(`column: ${f.cats[i]} = ${v} is not on a grid line (step ${f.step})`); });
     if (!step(mx, 0, f.step) || mx < Math.max(...f.vals) || mx / f.step > 10) P.push("column: max a multiple of step, at least the largest value, at most 10 steps");
   }
   if (f.t === "picture") {
@@ -157,6 +159,7 @@ function drawnProblems(f, html) {
     const vs = Object.keys(g).map(Number).sort((a, b) => a - b);
     if (vs[0] !== 0) P.push("column: the y axis does not start at 0");
     const k = (g[vs[1]] - g[0]) / vs[1]; vs.forEach(v => { if (!near(g[v], g[0] + k * v)) P.push(`column: grid line ${v} is not in scale`); });
+    if (isScales(f)) g[70] = (g[60] + g[80]) / 2;   // the top of the bar must be exactly halfway
     const bars = els(svg, "polygon").filter(p => p["data-bar"] != null);
     f.vals.forEach((v, i) => {
       const b = bars.find(p => +p["data-bar"] === i);

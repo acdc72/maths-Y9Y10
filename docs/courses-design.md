@@ -1005,4 +1005,11 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - Owner-approved 2026-12-26. 52 of the 72 Stage 4 cards change and 3 are new (75): 38 cards have a diagram, 26 a step-by-step example and 18 one optional YouTube link (one per unit). All 396 question IDs and every question are unchanged.
 - **Data.** `tests/s4-cards.jsonl` (55 lines, committed) is the approved content that `tests/sympy_s4_bank.py` reads: change a card there, then run it with `--write`. New figure forms: docs/figures-2b.md q.
 - **New cards.** The last cards of units 14, 16 and 18. A unit has 3 to 5 cards now.
-- **Next step (not started).** The same for Stage 3, then Stage 2. No videos in those two for now.
+- **Next step.** Stage 3: done (6.14). Then Stage 2. No videos in those two for now.
+
+### 6.14 "s3-summary-cards" (branch `feature/s3-summary-cards`): the same for the Stage 3 Summary cards
+
+- Owner-approved 2026-12-26. 59 of the 89 Stage 3 cards change and 1 is new (90): 51 cards have a diagram and 20 a step-by-step example; no videos. All 528 question IDs, questions and existing figures stay.
+- **Data.** `tests/s3-cards.jsonl` (60 lines, committed) is the approved content that `tests/sympy_s3_bank.py` reads: change a card there, then run it with `--write`. New figure types: docs/figures-2b.md r.
+- **New card.** "The chance that something does not happen", last of unit 24. A unit has 3 to 5 cards now.
+- **Next step (not started).** The same for Stage 2. No videos.

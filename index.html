@@ -367,7 +367,7 @@ const COURSES=[
    pick:{A:5,B:5,C:3,D:2},levelNames:{A:'Section A — Direct Practice',B:'Section B — Multi-step',C:'Section C — Word Problems',D:'Section D — Challenge (HSC)'}},
   {id:'s4',title:'Years 7–8 Review',navTitle:'Years 7–8',short:'Years 7–8',ready:true,file:'content/s4.js',version:'5c09a7ad7d',unitWord:'units'},
   {id:'s2',title:'Years 3–4 Review',navTitle:'Years 3–4',short:'Years 3–4',ready:true,keypad:false,strictUnits:true,file:'content/s2.js',version:'aa550fc5ca',unitWord:'units'},
-  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'c3a862ea3b',unitWord:'units'},
+  {id:'s3',title:'Years 5–6 Review',navTitle:'Years 5–6',short:'Years 5–6',ready:true,keypad:false,strictUnits:true,strictPercent:true,strictMeasures:true,mock:true,file:'content/s3.js',version:'d30ccb5b36',unitWord:'units'},
   {id:'y10',title:'Year 10 Maths',navTitle:'Year 10',short:'Year 10',ready:true,ability:true,mock:'y10',file:'content/y10.js',version:'78538c15eb',unitWord:'units'}];
 const Y9_CHAPTERS=CHAPTERS,Y9_QBYID=QBYID,Y9_CHBYID=CHBYID;COURSES[0].units=Y9_CHAPTERS;
 let ACTIVE=COURSES[0];
@@ -2303,13 +2303,13 @@ function f2put(C,p,dir,str,o,n){for(let i=0;i<=(n||16);i++){const q=gadd(p,gmul(
 const f2ord=k=>k+(k%10===1&&k%100!==11?'st':k%10===2&&k%100!==12?'nd':k%10===3&&k%100!==13?'rd':'th');
 
 // i. number line: a tick every step, numbered (every `every` ticks); points, arrows and jumps exactly at their values
-function figNumline(f){const C=figCanvas(),fr=f2num(f.from),to=f2num(f.to),st=f2num(f.step),n=Math.round((to-fr)/st),sp=Math.max(18,Math.min(48,Math.floor(268/n))),X=v=>(f2num(v)-fr)/st*sp,ev=f.every||1,W=n*sp;
+function figNumline(f){const C=figCanvas(),fr=f2num(f.from),to=f2num(f.to),st=f2num(f.step),n=Math.round((to-fr)/st),sp=f.gap||Math.max(18,Math.min(48,Math.floor(268/n))),ao=f.bare?0:16,X=v=>(f2num(v)-fr)/st*sp,ev=f.every||1,W=n*sp;
   const rv=k=>+(fr+k*st).toFixed(9),hide=(f.hide||[]).map(f2num),ask=(f.ask||[]).map(f2num),has=(a,v)=>a.some(x=>Math.abs(x-v)<1e-9),J=f.jumps||[],PT=f.pts||[],AR=f.arrows||[];
-  const lab=v=>{if(f.den&&(f.fmt==='frac'||f.fmt==='mixed')){let p=Math.round(v*f.den),q=f.den;const g=(a,b)=>b?g(b,a%b):Math.abs(a),k=g(p,q)||1;p/=k;q/=k;const sg=p<0?'−':'';p=Math.abs(p);
+  const lab=v=>{if(f.labs)return f.labs[Math.round((v-fr)/st)]||f2n(v);if(f.den&&(f.fmt==='frac'||f.fmt==='mixed')){let p=Math.round(v*f.den),q=f.den;const g=(a,b)=>b?g(b,a%b):Math.abs(a),k=g(p,q)||1;p/=k;q/=k;const sg=p<0?'−':'';p=Math.abs(p);
     if(q===1)return sg+p;if(f.fmt==='mixed'&&p>q)return `${sg}${Math.floor(p/q)} ${p%q}/${q}`;return `${sg}${p}/${q}`;}return f2n(v);};
   const numd=k=>k%ev===0&&!has(hide,rv(k))&&!has(ask,rv(k));
-  C.line(gp(-16,0),gp(W+16,0),'fax',' data-axis="1"');
-  for(const[x,s]of[[-16,-1],[W+16,1]])C.pathB(`M${f2f1(x-s*7)} -5L${x} 0L${f2f1(x-s*7)} 5`,'fa',[gp(x-s*7,-5),gp(x,0),gp(x-s*7,5)]);
+  C.line(gp(-ao,0),gp(W+ao,0),'fax',' data-axis="1"');
+  if(!f.bare)for(const[x,s]of[[-16,-1],[W+16,1]])C.pathB(`M${f2f1(x-s*7)} -5L${x} 0L${f2f1(x-s*7)} 5`,'fa',[gp(x-s*7,-5),gp(x,0),gp(x-s*7,5)]);
   for(let k=0;k<=n;k++){const v=rv(k);C.line(gp(k*sp,-6),gp(k*sp,6),'fax',` data-tv="${v}"`);
     if(numd(k))C.text(gp(k*sp,10),lab(v),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});else if(has(ask,v))C.text(gp(k*sp,10),'?',{cls:'fu',anchor:'middle',base:'hanging',fs:F2L,role:'ask'});}
   let top=-6;const jl=[];
@@ -2353,7 +2353,7 @@ function figFraction(f){const C=figCanvas(),Ms=f.models||[f],lw=Math.max(0,...Ms
     else if(m.model==='grid'){const NR=+m.rows,NC=+m.cols,cs=Math.min(22,Math.floor((272-lw)/NC),Math.floor(200/NR));hg=NR*cs;
       for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const i=r*NC+c,x=lw+c*cs,yy=y+r*cs;C.poly([gp(x,yy),gp(x+cs,yy),gp(x+cs,yy+cs),gp(x,yy+cs)],cl(i),ex(i));}
       what=`a ${NR} by ${NC} grid of ${NR*NC} equal squares`;}
-    else{const n=+m.parts,Wd=Math.min(264-lw,Math.max(120,n*24)),H=40;hg=H;for(let i=0;i<n;i++){const x0=lw+Wd*i/n,x1=lw+Wd*(i+1)/n;C.poly([gp(x0,y),gp(x1,y),gp(x1,y+H),gp(x0,y+H)],cl(i),ex(i));}
+    else{const n=+m.parts,Wd=f.bw||Math.min(264-lw,Math.max(120,n*24)),H=40;hg=H;for(let i=0;i<n;i++){const x0=lw+Wd*i/n,x1=lw+Wd*(i+1)/n;C.poly([gp(x0,y),gp(x1,y),gp(x1,y+H),gp(x0,y+H)],cl(i),ex(i));}
       what=`a bar split into ${n} equal parts`;}
     if(m.l)C.text(gp(lw-12,y+hg/2),String(m.l),{cls:'fl',anchor:'end',base:'central',fs:F2L,role:'m'+mi});
     const k=sh.size,inOrder=[...sh].every(i=>i<k);alt.push(`${m.l?m.l+': ':''}${what}, ${k} ${k===1?'is':'are'} shaded`+(inOrder||m.model==='circle'?'':` (${m.model==='grid'?'squares':'parts'} ${f2list([...sh].sort((a,b)=>a-b).map(i=>i+1))}, counting from the ${m.model==='grid'?'top left, row by row':'left'})`));
@@ -2394,7 +2394,7 @@ function figCircle(f){const C=figCanvas(),R=80,O=gp(0,0),P=a=>gmul(f2dir(a),R),L
 // v. polygon from its vertices (to scale): side labels, equal-side ticks, parallel arrows, angle arcs, right-angle marks
 // and one exterior angle (its side extended). `regular: n` makes a regular n-gon with a horizontal bottom side.
 function f2polyPts(f){if(f.regular){const n=+f.regular;return Array.from({length:n},(_,k)=>{const a=(-90-180/n+360*k/n)*D2R;return[Math.cos(a),Math.sin(a)];});}return f.pts||[];}
-function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=>p[0]),ys=D.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs)||1,h=Math.max(...ys)-Math.min(...ys)||1,k=Math.min(220/w,165/h);
+function figPolygon(f){const C=figCanvas(),D=f2polyPts(f),n=D.length,xs=D.map(p=>p[0]),ys=D.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs)||1,h=Math.max(...ys)-Math.min(...ys)||1,k=Math.min((f.max||220)/w,(f.max||165)/h);
   const ps=D.map(p=>gp((p[0]-Math.min(...xs))*k,-(p[1]-Math.min(...ys))*k)),ar=D.reduce((s,p,i)=>s+p[0]*D[(i+1)%n][1]-D[(i+1)%n][0]*p[1],0),ccw=ar>0,dg=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/D2R;
   const ang=i=>{const an=dg(D[i],D[(i+1)%n]),ap=dg(D[i],D[(i+n-1)%n]);return ccw?[an,((ap-an)%360+360)%360]:[ap,((an-ap)%360+360)%360];};
   const S=f.sides||[],TK=f.ticks||[],PA=f.par||[],AN=f.angles||[],RT=f.right||[],nm=f.names||[],cen=gmul(ps.reduce((s,p)=>gadd(s,p),gp(0,0)),1/n),alt=[];
@@ -2444,7 +2444,7 @@ function figParallel(f){const C=figCanvas(),th=f2theta(f),G=Math.max(96,...Objec
 
 // vii. angles at a point: rays from one point (degrees, in order anticlockwise); labels[i] is the angle from ray i to
 // ray i + 1; `lines` pairs rays that make one straight line (so vertically opposite angles are drawn equal)
-function figAngpoint(f){const C=figCanvas(),Rs=f.rays||[],n=Rs.length,O=gp(0,0),L=96,LB=f.labels||[],RT=f.right||[],nm=f.names||[];
+function figAngpoint(f){const C=figCanvas(),Rs=f.rays||[],n=Rs.length,O=gp(0,0),L=f.len||96,LB=f.labels||[],RT=f.right||[],nm=f.names||[];
   Rs.forEach((a,i)=>C.line(O,gmul(f2dir(a),L),'fs',` data-ray="${i}" data-dir="${a}"`));C.circle(O,3,'fpt');
   for(let i=0;i<n;i++){const a0=Rs[i],s=((Rs[(i+1)%n]-a0)%360+360)%360||360;if(RT.includes(i))f2right(C,O,a0,'g'+i);else if(LB[i]!=null&&LB[i]!=='')f2arc(C,O,a0,s,LB[i],'g'+i,s<38?34:s<60?27:22+6*(i%2));}  // neighbouring arcs at different radii, so each reads as its own angle
   nm.forEach((s,i)=>{if(!s)return;const u=f2dir(Rs[i]);f2put(C,gmul(u,L+8),u,s,Object.assign({cls:'fp',fs:F2L,role:'ray'},figDir(u)));});
@@ -2570,7 +2570,7 @@ const F2NUMW=['no','one','two','three','four','five','six','seven','eight','nine
 function f2sqRows(z){const out=[];z.rows.forEach((row,i)=>{if(!/[#abcd]/.test(row))return;const runs=[];for(let c=0;c<row.length;){let k=c;while(k<row.length&&row[k]===row[c])k++;runs.push([row[c],k-c]);c=k;}
   while(runs.length&&runs[runs.length-1][0]==='.')runs.pop();
   out.push(`${F2ORD[i]} row: `+runs.map(([ch,k])=>ch==='.'?`${F2NUMW[k]} empty`:ch==='#'?`${F2NUMW[k]} full`:`${F2NUMW[k]} half square${k>1?'s':''} (${F2SQ_HALF[ch]} half shaded)`).join(', '));});return out.join('; ');}
-function figSquares(f){const C=figCanvas(),w=f.w,h=f.h,s=Math.max(18,Math.min(30,Math.floor(240/w),Math.floor(260/h))),W=w*s,H=h*s,S=f.shapes,TC=[['fsq3'],['fsq1','fsq3'],['fsq1','fsq2','fsq3']][S.length-1],TN={fsq1:'light',fsq2:'medium',fsq3:'dark'};
+function figSquares(f){const C=figCanvas(),w=f.w,h=f.h,s=f.cell||Math.max(18,Math.min(30,Math.floor(240/w),Math.floor(260/h))),W=w*s,H=h*s,S=f.shapes,TC=[['fsq3'],['fsq1','fsq3'],['fsq1','fsq2','fsq3']][S.length-1],TN={fsq1:'light',fsq2:'medium',fsq3:'dark'};
   const gl=[];for(let c=0;c<=w;c++)gl.push([gp(c*s,0),gp(c*s,H),` data-gx="${c}"`]);for(let r=0;r<=h;r++)gl.push([gp(0,r*s),gp(W,r*s),` data-gy="${r}"`]);
   gl.forEach(([a,b])=>C.room(a.x,a.y,b.x,b.y));
   S.forEach((z,k)=>z.rows.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='.')C.poly(f2sqCell(ch,c*s,r*s,s),TC[k],` data-sq="${k}" data-cell="${r},${c},${ch}"`);})));
@@ -2789,7 +2789,7 @@ function figCgeo(f){const C=figCanvas(),U=cgPts(f),hid=f.hide||[],SG=f.segs||[],
   return f2wrap(f,C,[`A circle${cen?' with centre O':''}`,`${f2list(on)} on the circle`,...oth.map(k=>`${k} ${pos(k)} the circle`),`lines drawn: ${f2list(SG.filter(s=>![...s].some(c=>hid.includes(c))||s.length>2))||'a line'}`,...(f.pts?oth.concat(on).filter(k=>Object.values(f.pts).some(r=>r[0]==='tl'&&r[1]===k)).map(k=>`a tangent touches the circle at ${k}`):[]),
     ...Object.keys(f.angs||{}).map(s=>`angle ${s} is ${f2U(f.angs[s])?f.angs[s]+' (to find)':f.angs[s]}`),...Object.keys(f.lens||{}).map(s=>`${s} is ${f.lens[s]}`),...(f.right||[]).map(s=>`right angle at ${s[1]}`)].join('; ')+'.','cgeo');}
 const f2ok=f=>{const A=x=>Array.isArray(x)&&x.length>0,N=x=>typeof x==='number'&&isFinite(x);return{dotplot:()=>N(f.from)&&N(f.to)&&f.to>f.from,column:()=>A(f.cats)&&A(f.vals)&&(f.vals2==null&&f.names==null||A(f.vals2)&&f.vals2.length===f.vals.length&&Array.isArray(f.names)&&f.names.length===2&&f.names.every(x=>x!=null&&String(x)!=='')),picture:()=>A(f.cats)&&A(f.vals)&&f.per>0,sector:()=>A(f.cats)&&A(f.vals),
-  area:()=>A(f.cells)&&f.cells.length===4&&(f.c==null||f.d!=null&&f.r>0&&f.r2>0)||A(f.cells)&&f.cells.length===2&&f.c!=null&&f.d==null&&f.r>0&&f.h>0,ftree:()=>A(f.tree)&&f.tree.length>2,bar:()=>f.n>0&&A(f.groups)&&f.groups.reduce((s,g)=>s+g.n,0)===f.n,sect:()=>f.ang>0&&f.ang<360&&!!f.r,cutsq:()=>f.r>0&&f.r<1,bear:()=>f.brg>0&&f.brg<90,hist:()=>A(f.vals)&&f.vals.every(v=>N(v)&&v>=0)&&N(f.from)&&f.step>0,quart:()=>A(f.v)&&f.v.length%2===1&&A(f.q),cgeo:()=>!!f.on&&A(f.segs)&&cgOk(f),trig:()=>A(f.y)&&f.y.length===3&&f.y.every(N)&&f.y[2]>0&&f.y[0]<=0&&f.y[1]>0&&A(f.curves)&&f.curves.every(K=>K.fn==='sin'||K.fn==='cos'),box:()=>N(f.from)&&N(f.to)&&f.step>0&&f.to>f.from&&A(f.plots)&&f.plots.every(p=>A(p.v)&&p.v.length===5&&p.v.every(N)),scatter:()=>f.x&&f.y&&f.x.step>0&&f.y.step>0&&A(f.pts),line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
+  area:()=>A(f.cells)&&f.cells.length===4&&(f.c==null||f.d!=null&&f.r>0&&f.r2>0)||A(f.cells)&&f.cells.length===2&&f.c!=null&&f.d==null&&f.r>0&&f.h>0,ftree:()=>A(f.tree)&&f.tree.length>2,cmp:()=>A(f.rows)&&f.rows.length===2&&f.rows[0][1]>f.rows[1][1]&&f.rows[1][1]>0,nest:()=>f.W>f.w&&f.H>f.h&&f.w>0&&f.h>0&&A(f.l)&&f.l.length===4,tank:()=>f.h>=f.b&&f.b>f.a&&f.a>0&&A(f.l),prism:()=>f.n>=3,bar:()=>f.n>0&&A(f.groups)&&f.groups.reduce((s,g)=>s+g.n,0)===f.n,sect:()=>f.ang>0&&f.ang<360&&!!f.r,cutsq:()=>f.r>0&&f.r<1,bear:()=>f.brg>0&&f.brg<90,hist:()=>A(f.vals)&&f.vals.every(v=>N(v)&&v>=0)&&N(f.from)&&f.step>0,quart:()=>A(f.v)&&f.v.length%2===1&&A(f.q),cgeo:()=>!!f.on&&A(f.segs)&&cgOk(f),trig:()=>A(f.y)&&f.y.length===3&&f.y.every(N)&&f.y[2]>0&&f.y[0]<=0&&f.y[1]>0&&A(f.curves)&&f.curves.every(K=>K.fn==='sin'||K.fn==='cos'),box:()=>N(f.from)&&N(f.to)&&f.step>0&&f.to>f.from&&A(f.plots)&&f.plots.every(p=>A(p.v)&&p.v.length===5&&p.v.every(N)),scatter:()=>f.x&&f.y&&f.x.step>0&&f.y.step>0&&A(f.pts),line:()=>f.x&&f.y&&N(f.x.step)&&N(f.y.step)&&A(f.series),tree:()=>A(f.br),twoway:()=>A(f.rows)&&A(f.cols)&&A(f.cells),venn:()=>A(f.sets)&&(f.sets.length===2||f.sets.length===3),
   numberline:()=>isFinite(f2num(f.from))&&isFinite(f2num(f.to))&&f2num(f.step)>0&&f2num(f.to)>f2num(f.from),clock:()=>N(f.h),fraction:()=>A(f.models)||!!f.model,circle:()=>true,
   polygon:()=>(f.regular>=3||(A(f.pts)&&f.pts.length>=3))&&(f.sym==null||f2symOk(f)),parallel:()=>true,angpoint:()=>A(f.rays)&&f.rays.length>=2,rectilinear:()=>A(f.pts)&&f.pts.length>=4,cubes:()=>A(f.h),net:()=>['cube','cuboid','triprism','pyramid'].includes(f.solid),gridmap:()=>f2gmOk(f),squares:()=>f2sqOk(f),ruler:()=>f2ruOk(f),jug:()=>f2jgOk(f),dial:()=>f2dlOk(f),timeline:()=>f2tlOk(f)}[f.t]();};
 // area model of a square with side a + b: cells = the four areas (top left, top right, bottom left, bottom right); open: the last one is not there yet (dashed)
@@ -2818,6 +2818,26 @@ function figBar(f){const C=figCanvas(),W=Math.min(54,Math.floor(260/f.n)),Y=40,b
   let i=0;f.groups.forEach((g,k)=>{const a=i*W;for(let j=0;j<g.n;j++,i++){C.poly([gp(i*W,0),gp(i*W+W,0),gp(i*W+W,Y),gp(i*W,Y)],'fc'+(k%2+1));if(f.cell)t(i*W+W/2,Y/2,f.cell);}if(g.l){brk(a,i*W,Y+12,1);t((a+i*W)/2,Y+26,g.l);}});
   if(f.top){brk(0,f.n*W,-12,-1);t(f.n*W/2,-26,f.top);}
   return f2wrap(f,C,`Bar cut into ${f.n} equal parts${f.cell?', each '+f.cell:''}${f.top?'. The whole bar is '+f.top:''}. ${f.groups.map((g,k)=>`${k?'The next':'The first'} ${g.n} parts${g.l?' are '+g.l:''}`).join('. ')}.`,'bar');}
+// two bars from the same start: rows = [name, value], larger first; d = the label of the difference (dashed), tot = the label of both together
+function figCmp(f){const C=figCanvas(),[[a,p],[b,q]]=f.rows,W=165,w=W*q/p,Y=30,G=14,t=(x,y,l,o)=>C.text(gp(x,y),l,Object.assign({cls:'fl',anchor:'middle',base:'central',fs:F2L},o)),bar=(x,y,v,c)=>C.poly([gp(x,y),gp(x+v,y),gp(x+v,y+Y),gp(x,y+Y)],c);
+  bar(0,0,W,'fc1');bar(0,Y+G,w,'fc2');bar(w,Y+G,W-w,'fd');t(-10,Y/2,a,{anchor:'end'});t(-10,Y+G+Y/2,b,{anchor:'end'});t((w+W)/2,Y+G+Y/2,f.d);
+  const X=W+14,B=2*Y+G;C.line(gp(X,0),gp(X,B),'fa');C.line(gp(X-6,0),gp(X,0),'fa');C.line(gp(X-6,B),gp(X,B),'fa');t(X+8,B/2,f.tot,{anchor:'start'});
+  return f2wrap(f,C,`Two bars that start at the same place. The bar "${a}" is longer than the bar "${b}". The difference is ${f.d}. Together they are ${f.tot}.`,'cmp');}
+// a rectangle inside a rectangle, to scale, in the middle: W by H outside, w by h inside, l = the four labels in that order
+function figNest(f){const C=figCanvas(),k=Math.min(220/f.W,150/f.H),W=f.W*k,H=f.H*k,w=f.w*k,h=f.h*k,x=(W-w)/2,y=(H-h)/2,bx=(x,y,w,h,c)=>C.poly([gp(x,y),gp(x+w,y),gp(x+w,y+h),gp(x,y+h)],c),t=(x,y,l,a)=>C.text(gp(x,y),l,{cls:l==='?'?'fu':'fl',anchor:a||'middle',base:'central',fs:F2L});
+  bx(0,0,W,H,'fc2');bx(x,y,w,h,'fc1');t(W/2,H+15,f.l[0]);t(W+9,H/2,f.l[1],'start');t(W/2,y+h-13,f.l[2]);t(x+w-8,H/2-4,f.l[3],'end');
+  const s=l=>l==='?'?'an unknown length':l;return f2wrap(f,C,`A rectangle ${s(f.l[0])} by ${s(f.l[1])} with a smaller rectangle ${f.l[2]} by ${f.l[3]} inside it.`,'nest');}
+// a tank from the front, before and after a stone goes in: h = its height, a and b = the depths, l = the labels of the first depth and of the rise
+function figTank(f){const C=figCanvas(),W=78,H=112,k=H/f.h,X=W+22,A=H-f.a*k,B=H-f.b*k,t=(x,y,l,a)=>C.text(gp(x,y),l,{cls:'fl',anchor:a||'middle',base:'central',fs:F2L}),dim=(x,y0,y1)=>{C.line(gp(x,y0),gp(x,y1),'fdim');[y0,y1].forEach(y=>C.line(gp(x-4,y),gp(x+4,y),'fdim'));};
+  [[0,A],[X,B]].forEach(([x,y])=>{C.pathB(`M${x} ${f2f1(y)}H${x+W}V${H}H${x}Z`,'fsh',[gp(x,y),gp(x+W,y),gp(x+W,H),gp(x,H)]);C.line(gp(x,y),gp(x+W,y),'fa');C.line(gp(x,0),gp(x,H),'fs');C.line(gp(x,H),gp(x+W,H),'fs');C.line(gp(x+W,H),gp(x+W,0),'fs');});
+  C.poly([gp(X+22,H-2),gp(X+16,H-18),gp(X+30,H-34),gp(X+52,H-36),gp(X+68,H-20),gp(X+64,H-2)],'fc2');C.line(gp(X,A),gp(X+W,A),'fd');
+  dim(-10,A,H);t(-19,(A+H)/2,f.l[0],'end');dim(X+W+10,B,A);t(X+W+19,(A+B)/2,f.l[1],'start');t(W/2,H+15,'Before');t(X+W/2,H+15,'After');
+  return f2wrap(f,C,`The same tank before and after a stone goes in. Before, the water is ${f.l[0]} deep. After, the water is ${f.l[1]} higher.`,'tank');}
+// a prism with a regular n-sided end at the front, or (pyr) a triangular pyramid; edges at the back are dashed
+function figPrism(f){const C=figCanvas();if(f.pyr){const A=gp(0,0),B=gp(88,38),D=gp(150,-14),T=gp(78,-128);[[A,B],[B,D],[A,T],[B,T],[D,T]].forEach(s=>C.line(s[0],s[1],'fs'));C.line(A,D,'fd');return f2wrap(f,C,'A triangular pyramid: a triangle at the bottom and three triangles that meet at the top. One edge at the back is dashed.','prism');}
+  const n=f.n,R=62,O=gp(92,-34),F=Array.from({length:n},(_,i)=>gmul(f2dir(90+360*i/n),R)),B=F.map(p=>gadd(p,O)),vis=F.map((p,i)=>{const m=gadd(p,F[(i+1)%n]);return m.x*O.x+m.y*O.y>1;});
+  F.forEach((p,i)=>{const j=(i+1)%n;C.line(B[i],B[j],vis[i]?'fs':'fd');C.line(p,B[i],vis[i]||vis[(i+n-1)%n]?'fs':'fd');});C.poly(F,'fs');
+  return f2wrap(f,C,`A prism. Its two matching ends have ${n} sides, and ${n} rectangles join them. Edges at the back are dashed.`,'prism');}
 // a sector on its own: ang = its angle (from 3 o'clock, anticlockwise), r = the label of both radii, arc = the label of the arc
 function figSect(f){const C=figCanvas(),R=130,O=gp(0,0),P=a=>gmul(f2dir(a),R),A=P(0),B=P(f.ang),m=f2dir(f.ang/2);
   C.pathB(`M0 0L${f2f1(A.x)} ${f2f1(A.y)}A${R} ${R} 0 ${f.ang>180?1:0} 0 ${f2f1(B.x)} ${f2f1(B.y)}Z`,'fc1',[O,...Array.from({length:19},(_,k)=>P(f.ang*k/18)),O],` data-ang="${f.ang}"`);
@@ -2839,7 +2859,7 @@ function figHist(f){const C=figCanvas(),n=f.vals.length,W=Math.min(56,Math.floor
   C.line(gp(0,0),E,'fax');C.line(gp(0,0),gp(0,-mx*g),'fax');for(let i=0;i<=n;i++)C.text(gp(i*W,7),f2n(f.from+i*f.step),{cls:'ftk',anchor:'middle',base:'hanging',fs:F2T});
   for(let k=0;k<=mx;k++){C.text(gp(-14,-k*g),f2n(k),{cls:'ftk',anchor:'end',base:'central',fs:F2T});C.line(gp(-5,-k*g),gp(0,-k*g),'fax');if(k)gl.push([gp(0,-k*g),gp(n*W+14,-k*g),'']);}
   C.text(gp(n*W/2,7+F2T+4),f.x,{cls:'fl',anchor:'middle',base:'hanging',fs:F2L});C.text(gp(-24,-mx*g-14),f.y,{cls:'fl',anchor:'start',base:'auto',fs:F2L});f2grid(C,gl);return f2wrap(f,C,f.alt,'hist');}
-const FIG2B={ftree:figFtree,bar:figBar,sect:figSect,cutsq:figCutsq,bear:figBear,hist:figHist,area:figArea,quart:figQuart,cgeo:figCgeo,trig:figTrig,box:figBox,scatter:figLine,dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
+const FIG2B={cmp:figCmp,nest:figNest,tank:figTank,prism:figPrism,ftree:figFtree,bar:figBar,sect:figSect,cutsq:figCutsq,bear:figBear,hist:figHist,area:figArea,quart:figQuart,cgeo:figCgeo,trig:figTrig,box:figBox,scatter:figLine,dotplot:figDotplot,column:figColumn,picture:figPicture,sector:figSector,line:figLine,tree:figTree,twoway:figTwoway,venn:figVenn,
   numberline:figNumline,clock:figClock,fraction:figFraction,circle:figCircle,polygon:figPolygon,parallel:figParallel,angpoint:figAngpoint,rectilinear:figRectil,cubes:figCubes,net:figNet,gridmap:figGridmap,squares:figSquares,ruler:figRuler,jug:figJug,dial:figDial,timeline:figTimeline};
 function figAlt(f){if(f&&FIG2B[f.t]){if(!f2ok(f))return '';FIG2B[f.t](f);return F2_ALT;}return f&&f.t==='solid'?(f.alt||solAlt(f,solRender(f,20).fit)):f&&f.t==='comp'?(f.alt||compAlt(f,compRender(f,20).fit)):f&&f.t==='grid'?(f.alt||gridAlt(f)):f&&f.t==='rtri'?(f.alt||rtAlt(f,rtSolve(f).fit)):f&&GEO_T.includes(f.t)?(f.alt||geoAlt(f,figLayout(f).fit)):'';}
 // FIG_WIDE: labels may be drawn in a wide fallback font (a phone's or tablet's system font), so the canvas places and

@@ -3874,7 +3874,7 @@ Summary cards: Scales; Picture graphs with a key; Line graphs; Timelines.
 
 ### Unit 24 Chance experiments; probability from 0 to 1 (MA3-CHAN-01, Part A/B, Years 5–6)
 
-Summary cards: Probability from 0 to 1; Equally likely outcomes; Expected results; Observed and expected.
+Summary cards: Probability from 0 to 1; Equally likely outcomes; Expected results; Observed and expected; The chance that something does not happen.
 
 #### `s3-1arn0s4` · L1 · Use the fraction
 

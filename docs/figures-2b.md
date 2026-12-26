@@ -309,6 +309,13 @@ fig: { t: "trig", need: "R", y: [-3, 5, 1], curves: [{ fn: "sin", a: 3, c: 1 }] 
 - `area` with one row: a rectangle `c(a + b)`, with `r` and `h` and no `d`; `alt` is required.
 - **Tests.** tests/s4-cards.test.js reads the 45 Stage 4 card figures back from the SVG.
 
+### r. `cmp`, `nest`, `tank`, `prism` and small options (Stage 3 s3-summary-cards)
+
+- `{t:"cmp", rows:[[name,value],[name,value]], d, tot}`: two bars to scale, the larger first. `{t:"nest", W, H, w, h, l:[4 labels]}`: a rectangle in the middle of a rectangle, to scale (`"?"` = unknown).
+- `{t:"tank", h, a, b, l:[2]}`: a tank before and after, depths to scale. `{t:"prism", n}`: a regular n-sided prism, hidden edges dashed; `n:3, pyr:1` is a triangular pyramid.
+- Options: `numberline` `gap` (distance between ticks), `labs` (tick text by index), `bare` (no arrows); `angpoint` `len`; `polygon` `max`; `squares` `cell`; `fraction` `bw` (fixed bar length).
+- Alt text is written by the code. Bad data draws nothing.
+
 ## 3. Decisions the brief did not settle
 
 1. **The y axis title is above the axis, written across the page.** This is for column and line graphs. Rotated
