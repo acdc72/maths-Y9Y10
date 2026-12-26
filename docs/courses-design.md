@@ -999,3 +999,10 @@ Phase 1a by `tests/sympy_s4_bank.py --write`. Home shows "Year 7" and "Year 8" h
 - **Data.** `tests/y9-cards.jsonl` (48 lines, committed) is the approved content; the tests read it. It was put into `index.html` once, by a script. Card rules: docs/claude-rules.md "Marking" (Summary card rules); new figure forms: docs/figures-2b.md p.
 - **New cards.** "Rationalise the denominator" (Ch 2), "Exact values" and "Elevation, depression and bearings" (Ch 13), the last cards of those chapters.
 - **Next step (not started).** The same for Stages 2 to 4. No videos in Stage 2 and Stage 3 for now.
+
+### 6.13 "s4-summary-cards" (branch `feature/s4-summary-cards`): the same for the Stage 4 Summary cards
+
+- Owner-approved 2026-12-26. 52 of the 72 Stage 4 cards change and 3 are new (75): 38 cards have a diagram, 26 a step-by-step example and 18 one optional YouTube link (one per unit). All 396 question IDs and every question are unchanged.
+- **Data.** `tests/s4-cards.jsonl` (55 lines, committed) is the approved content that `tests/sympy_s4_bank.py` reads: change a card there, then run it with `--write`. New figure forms: docs/figures-2b.md q.
+- **New cards.** The last cards of units 14, 16 and 18. A unit has 3 to 5 cards now.
+- **Next step (not started).** The same for Stage 3, then Stage 2. No videos in those two for now.

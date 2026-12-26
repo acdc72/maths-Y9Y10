@@ -213,9 +213,10 @@ function schemaBad(qs) {
   }
 
   // ---- 5. no other content change; index.html changed only in the mock section
+  const noCards = b => { let d; new Function("registerCourseContent", String(b))(x => d = x); d.units.forEach(u => delete u.concepts); return JSON.stringify(d); };   // s4-summary-cards changed the Summary cards of s4 only: everything else in the file is compared
   for (const c of ["s2", "s3", "s4"]) {
     const main = gitShow(`content/${c}.js`), here = fs.readFileSync(path.join(ROOT, "content", c + ".js")), vv = crypto.createHash("sha256").update(here).digest("hex").slice(0, 10);
-    ok(main && Buffer.compare(main, here) === 0 && b0.A.courseById(c).version === vv, `content/${c}.js byte-identical to main, version ${vv} unchanged`);
+    ok(main && (c === "s4" ? noCards(main) === noCards(here) : Buffer.compare(main, here) === 0) && b0.A.courseById(c).version === vv, `content/${c}.js ${c === "s4" ? "equal to main apart from its Summary cards" : "byte-identical to main"}, version ${vv}`);
   }
   {
   // PR 8b (Year 10 mock test): these are the only lines inside the OC mock test section that PR 8b changes (the hooks that separate an OC result from a Year 10 result:

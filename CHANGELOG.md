@@ -3,6 +3,16 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-26 — Stage 4 Summary cards (phase "s4-summary-cards") — branch `feature/s4-summary-cards` — released 2026-12-26 (PR #60)
+
+- **52 of the 72 Stage 4 (Years 7–8) Summary cards are improved and 3 are new (75 cards).** 38 cards have a diagram (45 figures), 26 a step-by-step example and 18 one optional YouTube link (a plain link, never an embed; one in each unit). The other 20 cards are unchanged. The new cards are the last cards of units 14, 16 and 18, so a unit now has 3 to 5 cards.
+- **Content** (owner-approved 2026-12-26): `tests/s4-cards.jsonl` (55 lines, check value `f109409fec`). `tests/sympy_s4_bank.py` now reads it, so `--write` puts it into `content/s4.js` (sha256 starts `5c09a7ad7d`, 396 questions; `index.html` starts `58b1e70906`). All 396 Stage 4 question IDs, every question and every figure already drawn are unchanged. No marking code, keypad, Firestore rule, index, Stage 2, Stage 3, OC, Year 9 or Year 10 content changed.
+- **Owner's review of PR #60:** four short examples have new numbers, because the old ones were practice questions.
+- **Drawing code (`index.html`, 4 edits):** new figure forms `ftree` (factor tree), `bar` (an amount in equal parts), `sect` (a sector) and an `area` of one row, `c(a + b)`. Bad data draws nothing.
+- **Tests:** new `tests/s4-cards.test.js`, `tests/sympy_s4_cards.py` (every worked and step example recomputed, 9 deliberate faults) and `tests/s4_cards_ui.py` (320, 390, 820 and 1366 px, light and dark, diagrams on and off); `run-all.py` has the 3 suites (106). Changed checks in existing tests, none deleted: a unit has 3 to 5 cards (s4-bank, sympy_s4_bank); "s4 is identical to main" now leaves out its Summary cards (mock-4a, oc-bank, sympy_s3_bank); table-render lists the compact Stage 4 tables exactly; y10-cards "no video links" is now Stages 2, 3 and OC; y10-circlefigs, funcfigs and statfigs compare the Year 9 card figures with main again. `python tests/check_videos.py`: 58/58. Results of this branch: see the PR.
+- **Known limits:** only the title, channel and length of the videos can be checked by script; the owner chose them. A table drawn by `freqtable` or `stemleaf` ignores `need`, so the "Tables of values" table stays visible with diagrams off (its graph hides).
+- **Docs:** docs/claude-rules.md (Figures, Marking), docs/figures-2b.md (q), docs/courses-design.md 6.13, docs/s4-questions-review.md, README.md, tests/README.md.
+
 ## 2026-12-25 — Year 9 Summary cards (phase "y9-summary-cards") — branch `feature/y9-summary-cards` — released 2026-12-25 (PR #59)
 
 - **45 of the 55 Year 9 Summary cards are improved and 3 are new (58 cards).** 19 cards get a new diagram (24 figures), 23 a step-by-step example and 18 one optional YouTube link (a plain link at the bottom of the card, never an embed; one in each chapter; Eddie Woo or Khan Academy, 10 minutes or less). The other 10 cards are unchanged. New cards: "Rationalise the denominator" (Ch 2), "Exact values" and "Elevation, depression and bearings" (Ch 13). The 12 cards of PR #47 are improved too; the current text is in `tests/y9-cards.jsonl`.

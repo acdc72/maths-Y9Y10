@@ -2648,9 +2648,12 @@ def run_checks(bank, units, content_text, html_text, doc_text, base_text=None):
                 elif ans and not (e['fig']['t'] == 'grid' and ans in [p_['n'] for p_ in e['fig']['pts']]) and re.search(r'(?<![\w.−-])' + re.escape(ans.lstrip('−')) + r'(?![\w/.])', re.sub(r'\b(ray|vertex|side) \d+|with \d+ sides', 'x', g_['fig']['alt']), re.I) and ans.lstrip('−') not in re.sub(r'[^0-9.−\s]', ' ', e['q']).split():
                     gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
     chk('figures: every figure is drawn by renderFig, and the answer is not in its alt text (unless it is a reading of the figure: a bar, a table cell, a jug level, a dial reading, a point of a line graph, a named event on a timeline, a scale number)', not gbad, '; '.join(gbad[:4]))
+    def no_cards(rel, t_):   # s4-summary-cards changed the Summary cards of s4 only: everything else in its two files is compared
+        if rel == 'content/s4.js': return re.sub(r'"concepts":\[.*?\],"questionPool"', '"questionPool"', t_)
+        return re.sub(r'(?m)^Summary cards: .*$', '', t_) if rel == 'docs/s4-questions-review.md' else t_
     s2s4 = [rel for rel in ('content/s2.js', 'content/s4.js', 'docs/s2-questions-review.md', 'docs/s4-questions-review.md')
-            if open(os.path.join(ROOT, rel), encoding='utf-8', newline='').read() != git_show(BASE_REF, rel)]
-    chk(f's2 and s4 unchanged: content/s2.js, content/s4.js and their review lists are byte-identical to {BASE_REF}', not s2s4, ', '.join(s2s4))
+            if no_cards(rel, open(os.path.join(ROOT, rel), encoding='utf-8', newline='').read()) != no_cards(rel, git_show(BASE_REF, rel))]
+    chk(f's2 and s4 unchanged: content/s2.js, content/s4.js and their review lists are byte-identical to {BASE_REF} (s4 apart from its Summary cards)', not s2s4, ', '.join(s2s4))
     chk('content/s3.js equals the --write output', content_text == content_js(units))
     mm = S3_RE.search(html_text)
     chk('index.html: the s3 version in COURSES = sha256(content/s3.js)[:10]', bool(mm) and mm.group(2) == version_of(content_text), mm.group(2) if mm else 'no s3 entry')

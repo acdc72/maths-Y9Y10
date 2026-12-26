@@ -584,7 +584,7 @@ Summary cards: Volume of a prism; Rectangular prisms and cubes; Cylinders; Capac
 
 ### Unit 14 Ratios and rates (MA4-RAT-C-01, Year 8)
 
-Summary cards: Simplifying ratios; Dividing in a given ratio; Rates and best buys; Average speed.
+Summary cards: Simplifying ratios; Dividing in a given ratio; Rates and best buys; Average speed; Distance–time graphs.
 
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
@@ -642,7 +642,7 @@ Summary cards: Angle sum of a triangle; Angle sum of a quadrilateral; Angles of 
 
 ### Unit 16 Data analysis (MA4-DAT-C-02, Year 8)
 
-Summary cards: The mean; The median; Mode and range; Outliers.
+Summary cards: The mean; The median; Mode and range; Outliers; Mean from a frequency table.
 
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
@@ -700,7 +700,7 @@ Summary cards: The Cartesian plane; Tables of values; Rules from patterns; Is th
 
 ### Unit 18 Probability (MA4-PRO-C-01, Year 8)
 
-Summary cards: Probability of an event; Complementary events; Listing outcomes; Experimental probability.
+Summary cards: Probability of an event; Complementary events; Listing outcomes; Experimental probability; Venn diagrams and two-way tables.
 
 | Level | ID | Question | Answer | Alts | Hint | Strategy | Fig |
 |---|---|---|---|---|---|---|---|
