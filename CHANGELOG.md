@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Stage 2 Summary cards (phase "s2-summary-cards") — branch `feature/s2-summary-cards`
+## 2026-12-27 — Stage 2 Summary cards (phase "s2-summary-cards") — branch `feature/s2-summary-cards` — released 2026-12-27 (PR #62)
 
 - **72 of the 87 Stage 2 (Years 3–4) Summary cards are improved and 2 are new (89 cards).** 57 cards have a diagram (72 figures) and 17 a step-by-step example. No videos. Units 11 and 17 have 5 cards now. All 506 question IDs, every question and every existing figure are unchanged.
 - **Content** (owner-approved 2026-12-27): `tests/s2-cards.jsonl` (74 lines, check value `0928e5950c`). `tests/sympy_s2_bank.py` now reads it, so `--write` puts it into `content/s2.js` (version `76eb4ec5d9`).
