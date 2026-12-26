@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Stage 3 Summary cards (phase "s3-summary-cards") — branch `feature/s3-summary-cards`
+## 2026-12-26 — Stage 3 Summary cards (phase "s3-summary-cards") — branch `feature/s3-summary-cards` — released 2026-12-26 (PR #61)
 
 - **59 of the 89 Stage 3 (Years 5–6) Summary cards are improved and 1 is new (90 cards).** 51 cards have a diagram (63 figures) and 20 a step-by-step example. No videos. Unit 24 has 5 cards now. All 528 question IDs, every question and every existing figure are unchanged.
 - **Content** (owner-approved 2026-12-26): `tests/s3-cards.jsonl` (60 lines, check value `aca7e379c9`). `tests/sympy_s3_bank.py` now reads it, so `--write` puts it into `content/s3.js` (version `d30ccb5b36`).
