@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## Unreleased — Thousands space in the jug and dial figures (phase "thousands-space") — branch `feature/thousands-space`
+## 2026-12-27 — Thousands space in the jug and dial figures (phase "thousands-space") — branch `feature/thousands-space` — released 2026-12-27 (PR #63)
 
 - **The measuring jug (mL) and the kitchen scale dial write "1 000", as the questions and cards do** (owner-approved 2026-12-27): 11 figures (6 jugs, 5 dials) in Stage 2, Stage 3 and the OC mock test, 2 of them on Summary cards. The numbers from 1 000 up, and the alt text, have the narrow no-break space U+202F. A jug in litres and a dial in kg do not change. No question, answer, ID, `content/` file, marking code, keypad or Firestore change.
 - **Dial rule for bad data:** a number must now be 4 units past the pointer's reach (was 6), because "1 500" is a little wider than "1500" and with 6 the 2 000 g dials were not drawn. 5-digit numbers are still rejected.
