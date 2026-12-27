@@ -9,6 +9,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - No question, answer, ID, `content/` file, marking code, Me page, Firestore rules or saved-data change. `index.html` sha256 starts `3ed8007e02`.
 - **Tests:** new `tests/help.test.js` and `tests/help_ui.py` (both in `run-all.py`). `tests/y9_pixels_ui.py` takes the new link off the branch page before its screenshots while main has no such link, and checks separately that it is there once.
 - **Docs:** README.md, tests/README.md, CLAUDE.md and docs/claude-rules.md (Help page).
+- **Test results:** `help.test.js` 12/12, `help_ui.py` 13/13, `y9_pixels_ui.py` 41/41 on the branch; 12/12, 13/13, 33/33 as if merged. Full local run 113/114: one `y9_pixels_ui.py` check failed on a single pixel. Run again alone, the suite passed 41/41 twice, then 39/41 once. In the 3 failures looked at, one pixel's green value was off by exactly 32, twice in the screenshot of main's own page, so it is not from this change. No check was changed for it.
 
 ## 2026-12-27 — Thousands space in the jug and dial figures (phase "thousands-space") — branch `feature/thousands-space` — released 2026-12-27 (PR #63)
 
