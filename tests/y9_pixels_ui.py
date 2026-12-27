@@ -18,6 +18,8 @@ feature/y9-additions (PR #47): the Ch 1 practice set is drawn from a pool that h
 its draw would differ. Before the screenshots, this page's Year 9 pools are cut to the questions main's page has (the IDs
 are read from main's page), so the old content is still compared pixel for pixel on the same questions; a separate check
 shows that the questions left out are exactly the new ones (59, or none once the PR is merged).
+help-page (PR #64): the home page has one more link, "Help for parents". While main's page has no such link, it is taken off this
+page before the screenshots (so the rest is compared pixel for pixel), and a separate check shows that it is there once.
 Usage: python y9_pixels_ui.py [url] [screenshots_dir]"""
 import io, os, subprocess, sys
 from PIL import Image, ImageChops
@@ -83,6 +85,8 @@ def grab(b, page_url, w, hgt, scheme, order=None, ids=None):
     if page_url == MAIN_URL: out['ids'] = pg.evaluate("(typeof Y9_CHAPTERS!=='undefined'?Y9_CHAPTERS:CHAPTERS).flatMap(c=>c.questionPool.map(q=>q.id))")
     elif ids is not None:   # only the questions main's page has (see the top)
         out['removed'] = pg.evaluate("ids=>{let n=0;(typeof Y9_CHAPTERS!=='undefined'?Y9_CHAPTERS:CHAPTERS).forEach(c=>{const k=c.questionPool.length;c.questionPool=c.questionPool.filter(q=>ids.includes(q.id));n+=k-c.questionPool.length;});return n;}", ids)
+    if page_url != MAIN_URL and b'id="helpLink"' not in main_html:
+        out['help'] = pg.evaluate("(()=>{const l=document.querySelectorAll('.home-header #helpLink');l.forEach(e=>e.remove());return l.length;})()")
     for name, js in SCREENS:
         pg.evaluate(js.replace('Y9_CHAPTERS?', "typeof Y9_CHAPTERS!=='undefined'?")); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} {name}'); pg.evaluate('window.scrollTo(0,0)'); settle(pg, SCREEN_CAP, f'{page_url} {w}px {scheme} {name} scroll')
         out[name] = pg.screenshot(full_page=True, animations='disabled')
@@ -93,6 +97,7 @@ with sync_playwright() as p:
         for scheme in ['light', 'dark']:
             main = grab(b, MAIN_URL, w, hgt, scheme); mo = [c.split(':')[0] for c in main['chips']]; here = grab(b, url, w, hgt, scheme, mo, main['ids'])
             ok(here['removed'] in (0, 59), f'{dev}/{scheme}: the questions left out of this page\'s Year 9 pools for the pixel comparison are the new ones: {here["removed"]} (59 in the Year 9 additions, 0 once merged)')
+            if 'help' in here: ok(here['help'] == 1, f'{dev}/{scheme}: the home page has one Help link more than main (taken off for the pixel comparison)')
             if here.get('reordered'):
                 ids = [c.split(':')[0] for c in here['chips']]
                 ok(sorted(here['chips']) == sorted(main['chips']) and ids == [c for c in YOUNGEST_FIRST if c in mo],

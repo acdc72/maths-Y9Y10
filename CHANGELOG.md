@@ -3,6 +3,13 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-27 — Help page for parents (phase "help-page") — branch `feature/help-page` — Unreleased
+
+- **The parent guide is inside the app, in English and Traditional Chinese** (text, link place and design owner-approved 2026-12-27). The home page of every course has one link, "❓ Help for parents · 家長指南", under the Today box; no other screen has it. An address ending in `#help` (English) or `#help-zh` (Chinese) opens the page directly. It has no name, email address or phone number.
+- No question, answer, ID, `content/` file, marking code, Me page, Firestore rules or saved-data change. `index.html` sha256 starts `3ed8007e02`.
+- **Tests:** new `tests/help.test.js` and `tests/help_ui.py` (both in `run-all.py`). `tests/y9_pixels_ui.py` takes the new link off the branch page before its screenshots while main has no such link, and checks separately that it is there once.
+- **Docs:** README.md, tests/README.md, CLAUDE.md and docs/claude-rules.md (Help page).
+
 ## 2026-12-27 — Thousands space in the jug and dial figures (phase "thousands-space") — branch `feature/thousands-space` — released 2026-12-27 (PR #63)
 
 - **The measuring jug (mL) and the kitchen scale dial write "1 000", as the questions and cards do** (owner-approved 2026-12-27): 11 figures (6 jugs, 5 dials) in Stage 2, Stage 3 and the OC mock test, 2 of them on Summary cards. The numbers from 1 000 up, and the alt text, have the narrow no-break space U+202F. A jug in litres and a dial in kg do not change. No question, answer, ID, `content/` file, marking code, keypad or Firestore change.
@@ -10,6 +17,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **`index.html`** (8 edits), sha256 starts `5613cb6496`.
 - **Tests:** `figures-2b4.test.js` expects the space, with 2 more edge cases and 1 more deliberate fault. The "same as main" checks (`figures-2b4`, `figures-2b5`, `y10-circlefigs`, `y10-funcfigs`, `y10-statfigs`) leave out the space, the places of the scale numbers and the viewBox for mL jugs and dials from 1 000 up only. `s2-bank`, `s3-bank`, `sympy_s2_bank` and `sympy_s3_bank` read the alt text without the space when they look for the answer in it. Full local run 112/112; the 9 changed test files also pass as if merged.
 - **Docs:** docs/figures-2b4.md (b, c), docs/claude-rules.md (Figures).
+- **After the merge:** live run 113/113.
 
 ## 2026-12-27 — Stage 2 Summary cards (phase "s2-summary-cards") — branch `feature/s2-summary-cards` — released 2026-12-27 (PR #62)
 
