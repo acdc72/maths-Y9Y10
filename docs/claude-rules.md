@@ -111,6 +111,7 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   `len`, `max`, `cell`, `bw`. Only the card "Scales" may have a column that ends halfway between grid lines.
 - Stage 2 card forms (docs/figures-2b.md s): `dots`, `tally`, `balance`, `compass`, `solids`, and the options `r` (circle
   radius) and `cell` (grid square) of `fraction`; the alt text is made by the code and bad data draws nothing.
+- Jug (mL) and dial numbers from 1 000 up, and their alt text, use the narrow no-break space U+202F.
 
 ## Marking
 - Marking (docs/marking-2a.md): `markAnswer` in index.html is shared by every

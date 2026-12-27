@@ -333,7 +333,7 @@ const readings = f => { const o = [];
   if (f.t === "line") o.push(...f.series.flatMap(s => s.pts.flat().map(String)), ...steps(f.x.from, f.x.to, f.x.step), ...steps(f.y.from, f.y.to, f.y.step));
   if (f.t === "timeline") o.push(...f.events.filter(e => e.l !== "?").map(e => String(e.at)), ...steps(f.from, f.to, f.step));
   return o; };
-const figBad = figs.flatMap(q => { try { const s = app.renderFig(q.fig), alt = app.figAlt(q.fig) || "", raw = q.mc ? q.mc[MCL.indexOf(q.a)] : q.a;
+const figBad = figs.flatMap(q => { try { const s = app.renderFig(q.fig), alt = (app.figAlt(q.fig) || "").replace(/\u202f/g, ""), raw = q.mc ? q.mc[MCL.indexOf(q.a)] : q.a;
     const ans = strip(String(raw)).replace(/ ?(%|°C|°| (m|km|cm|mm|kg|g|L|mL|s))$/, "");
     const out = []; if (!/<svg|<table/.test(s) || /NaN|undefined/.test(s)) out.push(`${q.id}: not drawn`);
     const altD = alt.replace(/\b(ray|vertex|side) \d+|with \d+ sides/g, "x").replace(/−/g, "-").replace(/^-/, "");   // ray, side and vertex numbers are names, not values

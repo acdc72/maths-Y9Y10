@@ -2821,7 +2821,7 @@ def run_checks(bank, units, content_text, html_text, doc_text):
                 ans = ans_text(e) if e['fig']['t'] != 'clock' else ''   # a clock's numbers are its scale (docs/figures-2b2.md 3.6)
                 if ans and re.search(r'(?<![\w])' + re.escape(ans) + r'(?![\w])', e['q']): ans = ''   # a labelled choice the question names
                 if ans and ans.lower() in fig_readings(e['fig']): ans = ''   # a reading of the figure (Phase 3a-3)
-                alt_ = re.sub(r'\b(vertex|side) \d+|with \d+ sides', '', g_['fig']['alt'])   # Phase 3a-3: a polygon without names calls its corners "vertex 1", "vertex 2"; its number of sides is its shape
+                alt_ = re.sub(r'\b(vertex|side) \d+|with \d+ sides', '', g_['fig']['alt'].replace('\u202f', ''))   # Phase 3a-3: a polygon without names calls its corners "vertex 1", "vertex 2"; its number of sides is its shape
                 if not g_['fig']['ok']: gbad.append(f"{qid(e)} figure not drawn")
                 elif ans and re.search(r'(?<![\w.])' + re.escape(ans) + r'(?![\w/])', alt_, re.I): gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
     chk('figures: every figure is drawn by renderFig, and the answer is not in its alt text (unless it is a reading of the figure: a bar, a table cell, a jug level, a dial reading)', not gbad, '; '.join(gbad[:4]))

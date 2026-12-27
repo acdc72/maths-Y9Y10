@@ -69,6 +69,7 @@ fig: { t: "jug", need: "R", max: 2000, major: 500, minor: 250, unit: "L", level:
   units higher, a spout on the left and a handle on the right. A long tick (18) at every numbered step and a short one
   (9) at every other mark, from the left wall inwards; the numbers, with their unit, outside the left wall, so the
   water never touches them. No 0 label.
+- **Thousands space.** In mL, the numbers from 1 000 up, and the alt text, have the narrow no-break space U+202F.
 - **Water.** A light tint (`fliq`, the palette's `--fig-c6`, no stroke) up to the level, with a clear top line in the
   accent colour (`flvl`). There is no level label: the student reads it. An empty jug draws no water.
 - **Alt text.** "A measuring jug marked from 0 to 2 L, labelled every 0.5 L, with marks every 0.25 L. The water is at
@@ -87,8 +88,9 @@ fig: { t: "dial", need: "R", max: 5, major: 1, minor: 0.25, val: 2.75, unit: "kg
 - **Ticks and numbers.** A long tick (12) at every numbered step and a short one (6) at every other mark, round the
   edge. The numbers inside, each on its tick's line and as far out as its wide-font box allows while staying 5 units
   inside the long ticks (a wide number at 3 o'clock sits further in than one at 12).
+- **Thousands space.** Numbers from 1 000 up, and the alt text, have the narrow no-break space U+202F.
 - **Pointer.** One accent line from the centre, 44 units long, with a dot at the centre. Like the clock's hands it
-  stops short of the numbers: the data check rejects a scale whose numbers would come within 6 units of the pointer's
+  stops short of the numbers: the data check rejects a scale whose numbers would come within 4 units of the pointer's
   reach (5-digit numbers, for example), so the pointer never crosses one.
 - **Unit.** Under the centre; above it when the pointer points down (between 110° and 250°), so the pointer never
   crosses it.
