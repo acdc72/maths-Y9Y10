@@ -3,7 +3,7 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
-## 2026-12-27 — Help page for parents (phase "help-page") — branch `feature/help-page` — Unreleased
+## 2026-12-27 — Help page for parents (phase "help-page") — branch `feature/help-page` — released 2026-12-27 (PR #64)
 
 - **The parent guide is inside the app, in English and Traditional Chinese** (text, link place and design owner-approved 2026-12-27). The home page of every course has one link, "❓ Help for parents · 家長指南", under the Today box; no other screen has it. An address ending in `#help` (English) or `#help-zh` (Chinese) opens the page directly. It has no name, email address or phone number.
 - No question, answer, ID, `content/` file, marking code, Me page, Firestore rules or saved-data change. `index.html` sha256 starts `3ed8007e02`.
