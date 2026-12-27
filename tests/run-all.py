@@ -112,6 +112,7 @@ SUITES = [
     ('Phase 2b-3 grid maps, squares and side-by-side columns: data and drawing rules, bad input, fixture answers, column graphs = main (deliberate faults)', [NODE, 'figures-2b3.test.js', html]),
     ('Phase 2b-4 ruler, jug, kitchen scale dial and polygon dashed lines: scale and drawing rules, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b4.test.js', html]),
     ('Phase 2b-5 timeline: ticks, numbers, events and leaders, label levels, alt text, bad input, fixture answers, every existing figure = main (deliberate faults)', [NODE, 'figures-2b5.test.js', html]),
+    ('Help page (English and Chinese: same structure, contact wording, no contact details, button names, saved data and tests as in the app, #help addresses, deliberate faults)', [NODE, 'help.test.js', html]),
     ('Picker order (Years 3–4, 5–6, 7–8, Year 9) and topics by year: Parent view order, start-up and saved course, code = main elsewhere (deliberate faults)', [NODE, 'picker-order.test.js', html]),
     ('OC mock test (Phase 4a, s3): 1000 seeded papers (oc 20 + s3 L3 15 from Phase 4b-3; strands 17/14/4, unit cap 2, no neighbours from one unit or topic, keys 5-9), no-repeat over 2 papers, relax order, seed, scoring, review, resume, timer, blocks, merge, 100 cap, cleaning (deliberate faults)', [NODE, 'mock-4a.test.js', html]),
     ('OC-style bank (Phases 4b-1 to 4b-3): schema, every figure drawn, mix per batch, earlier batches byte-identical to the base ref, IDs, version, not a course (nothing outside the mock test), loaded only for a paper, 1000 papers from both sources, oc and old all-s3 reviews, content and code = main elsewhere (deliberate faults)', [NODE, 'oc-bank.test.js', html]),
@@ -162,6 +163,7 @@ if not args.no_browser:
         ('Browser: Stage 3 course (visible: picker of 4 youngest first at 320 px, start-up, daily goal; 24 units under Year 5, Years 5–6 and Year 6 topics, practice, multiple choice, typed forms, hint, Summary, figures, gallery)', [PY, 's3_ui.py', url, shots]),
         ('Browser: OC mock test (s3, fake clock, 320 and 390 px, light and dark: start, timed and untimed, grid and flags, reload and resume, 5-minute warning, auto-submit, blank warning, discard, blocks, review, Parent view list; a paper with OC bank questions and its review)', [PY, 'mock_4a_ui.py', url, os.path.join(OUT, 'mock-4a')]),
         ('Browser: every table figure (Year 9, s4, s2, s3, OC bank, fixtures) fits its figure box at 320 px with 4 px to spare, light and dark, in the page font and in DejaVu Sans', [PY, 'table_fit_ui.py', url]),
+        ('Browser: Help page (link on the home page of every course, both languages, 320 to 1366 px, light and dark, #help addresses, tests in progress kept)', [PY, 'help_ui.py', url, shots]),
         ('Browser: Year 9 home, practice set and Me pixel-identical to main', [PY, 'y9_pixels_ui.py', url, shots]),
     ]
 

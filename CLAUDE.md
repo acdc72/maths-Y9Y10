@@ -116,6 +116,7 @@ Before you change one of these, you MUST read its section in docs/claude-rules.m
 | Stage 3 (`s3`, `content/s3.js`, `tests/sympy_s3_bank.py`) | Stage 3 |
 | The OC mock test or the OC-style bank (`MOCK_BLUEPRINT`, `content/oc.js`, `tests/sympy_oc_bank.py`) | OC mock test and OC bank |
 | Which courses are offered (`ready`), the picker or the Parent view's course order | Courses and picker |
+| The Help page (`HELP`), or anything it describes: sign-in, linked parents, what is saved, Reset, the tests of a course | Help page |
 
 Any course content change also needs the Marking section.
 

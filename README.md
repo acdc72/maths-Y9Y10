@@ -147,6 +147,13 @@ ICE-EM Mathematics Year 9 textbook (3rd edition).
 - **Reset all scores and progress:** type `RESET` to confirm. It clears chapter scores and Mark Done ticks only. The
   mistakes book, daily history, streak and disputed answers are kept.
 
+## Help for parents (❓, home page)
+
+- The home page of every course has a link **❓ Help for parents · 家長指南**. It opens a page in English or Traditional
+  Chinese: how to start, sign in or not, what is saved, who can see it, how to delete the data, and problems.
+- `https://acdc72.github.io/maths-Y9Y10/#help` opens it directly in English, `#help-zh` in Chinese.
+- The page gives no contact details: families contact the person who introduced them to the website.
+
 ## Parent view (👪, top right, for a linked parent)
 
 A parent whose email a student linked signs in with that Google account (a verified email). For each new student

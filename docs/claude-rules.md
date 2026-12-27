@@ -213,6 +213,16 @@ CLAUDE.md "Detailed rules" says which. Every rule here is as binding as a rule i
   an earlier topic. Chance is one-step only (Stage 3: no two spins, rolls or draws). Every oc figure must be drawn by
   the engine (oc-bank.test.js).
 
+## Help page
+- `HELP` in index.html holds the parent guide in English (`en`) and Traditional Chinese (`zh`). Every change is made in
+  both texts, with the same sections, lists, tables and links (tests/help.test.js).
+- When sign-in, linked parents, the saved data, Reset, deletion or the tests of a course change, check both texts in
+  the same PR. tests/help.test.js fails when a saved field or a course's tests change.
+- Never put a name, email address, phone number or chat link in it (the site and the repo are public). Families contact
+  "the person who introduced you to this website" (owner decision, 2026-12-27).
+- The link is on the home page of every course only, not on study or test screens (owner decision, 2026-12-27).
+- Deletion is done by hand by the owner; the app has no "delete my data" button.
+
 ## Courses and picker
 - Only courses with content are `ready` (offered). With one ready course
   there is no picker and nothing changes on screen.
