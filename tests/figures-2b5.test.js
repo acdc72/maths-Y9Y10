@@ -168,7 +168,8 @@ function allFigures(A, root) {
 }
 function mainCode() { for (const ref of ["origin/main", "main"]) { try { return [ref, script(execSync(`git show ${ref}:index.html`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))]; } catch (e) {} } return [null, null]; }
 const COURSE = { id: "zz", inline: false };   // any course but Year 9: the wide-font layout
-function drawBoth(A, figs) { return figs.map(([w, f]) => { const r = []; for (const c of [null, COURSE]) { const o = c ? A.setActive(c) : null; try { r.push(A.renderFig(f), A.figAlt(f)); } catch (e) { r.push("error " + e.message); } finally { if (c) A.setActive(o); } } return [w, r.join("\u0000")]; }); }
+const spaceless = (f, s) => (f.t === "jug" && f.unit !== "L" || f.t === "dial") && f.max >= 1000 ? String(s).replace(/\u202f/g, "").replace(/viewBox="[^"]*" width="[^"]*"/, "").replace(/<text x="[^"]*" y="[^"]*"([^>]*data-role="scale")/g, "<text$1") : s;   // thousands-space: jug (mL) and dial scales from 1 000 up are compared without the space, the numbers' places and the viewBox (tests/figures-2b4.test.js checks those); everything else must be the same
+function drawBoth(A, figs) { return figs.map(([w, f]) => { const r = []; for (const c of [null, COURSE]) { const o = c ? A.setActive(c) : null; try { r.push(spaceless(f, A.renderFig(f)), spaceless(f, A.figAlt(f))); } catch (e) { r.push("error " + e.message); } finally { if (c) A.setActive(o); } } return [w, r.join("\u0000")]; }); }
 
 // ---- run
 let P = 0, F = 0; const ok = (c, m) => { c ? P++ : F++; console.log((c ? "PASS " : "FAIL ") + m); };

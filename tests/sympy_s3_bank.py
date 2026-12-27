@@ -2659,7 +2659,7 @@ def run_checks(bank, units, content_text, html_text, doc_text, base_text=None):
                 ans = ans_text(e) if e['fig']['t'] != 'clock' else ''   # a clock's numbers are its scale (docs/figures-2b2.md 3.6)
                 if ans and ans.lower() in fig_readings(e['fig']): ans = ''   # a reading of the figure (Phase 3b-3, as in s2)
                 if not g_['fig']['ok']: gbad.append(f"{qid(e)} figure not drawn")
-                elif ans and not (e['fig']['t'] == 'grid' and ans in [p_['n'] for p_ in e['fig']['pts']]) and re.search(r'(?<![\w.−-])' + re.escape(ans.lstrip('−')) + r'(?![\w/.])', re.sub(r'\b(ray|vertex|side) \d+|with \d+ sides', 'x', g_['fig']['alt']), re.I) and ans.lstrip('−') not in re.sub(r'[^0-9.−\s]', ' ', e['q']).split():
+                elif ans and not (e['fig']['t'] == 'grid' and ans in [p_['n'] for p_ in e['fig']['pts']]) and re.search(r'(?<![\w.−-])' + re.escape(ans.lstrip('−')) + r'(?![\w/.])', re.sub(r'\b(ray|vertex|side) \d+|with \d+ sides', 'x', g_['fig']['alt'].replace('\u202f', '')), re.I) and ans.lstrip('−') not in re.sub(r'[^0-9.−\s]', ' ', e['q']).split():
                     gbad.append(f"{qid(e)} alt text gives {ans}: {g_['fig']['alt']}")
     chk('figures: every figure is drawn by renderFig, and the answer is not in its alt text (unless it is a reading of the figure: a bar, a table cell, a jug level, a dial reading, a point of a line graph, a named event on a timeline, a scale number)', not gbad, '; '.join(gbad[:4]))
     def no_cards(rel, t_):   # s2-summary-cards changes the Summary cards of s2 only: everything else in the 2 files is compared

@@ -2597,7 +2597,9 @@ function figSquares(f){const C=figCanvas(),w=f.w,h=f.h,s=f.cell||Math.max(18,Mat
 // the alt text gives it; a length, an amount or a difference worked out from two readings is never in the figure.
 const f2whole=x=>Math.abs(x-Math.round(x))<1e-9,f2pos=x=>typeof x==='number'&&isFinite(x)&&x>0;
 // the estimated wide-font ink box of a scale number (15 units), centred on c
-const f2numBox=(c,s)=>{const w=figTW(s,F2T)*(/^[−\-\d.,]+$/.test(s)?F2_WIDE_DIG:F2_WIDE);return[c.x-w/2,c.y-0.4*F2T,c.x+w/2,c.y+0.4*F2T];};
+// the width of a scale number in a wide font; the thousands space (U+202F) is 0.2 of the text size
+const f2numW=s=>/^[−\-\d.,\u202f]+$/.test(s)?(figTW(s.replace(/\u202f/g,''),F2T)+(s.split('\u202f').length-1)*0.2*F2T)*F2_WIDE_DIG:figTW(s,F2T)*F2_WIDE;
+const f2numBox=(c,s)=>{const w=f2numW(s);return[c.x-w/2,c.y-0.4*F2T,c.x+w/2,c.y+0.4*F2T];};
 const f2boxGap=(p,q)=>Math.hypot(Math.max(0,p[0]-q[2],q[0]-p[2]),Math.max(0,p[1]-q[3],q[1]-p[3]));
 
 // d. ruler: a centimetre ruler from 0 to cm (5 to 20). A long tick at every cm, numbered every `every` cm; when two
@@ -2641,7 +2643,9 @@ function figRuler(f){const C=figCanvas(),cm=f.cm,s=f2ruS(cm),L=cm*s,e=f2ruEvery(
 // a long tick at every labelled step (major) and a short one at every minor step, from the left wall inwards; the
 // numbers outside the left wall (never on the water); the water a light tint up to its level, with a clear top line
 const F2JH=180,F2JW=100;
-const f2jgU=(f,v)=>f.unit==='L'?f2n(v/1000)+' L':f2n(v)+' mL';
+// a jug or dial number of 4 or more digits has the thousands space of the questions and cards (U+202F)
+const f2nT=v=>f2n(v).replace(/^\d{4,}/,m=>m.replace(/\B(?=(\d{3})+$)/g,'\u202f'));
+const f2jgU=(f,v)=>f.unit==='L'?f2n(v/1000)+' L':f2nT(v)+' mL';
 function f2jgOk(f){if(!f2pos(f.max)||!f2pos(f.major)||!f2pos(f.minor)||f.unit!=null&&f.unit!=='mL'&&f.unit!=='L')return false;
   const nj=f.max/f.major,nm=f.max/f.minor;if(!f2whole(nj)||!f2whole(f.major/f.minor)||nj>9||nm>40||nj<2)return false;
   return typeof f.level==='number'&&f.level>=0&&f.level<=f.max&&f2whole(f.level/f.minor)&&(f.l==null||String(f.l).trim()!=='');}
@@ -2663,22 +2667,22 @@ function figJug(f){const C=figCanvas(),H=F2JH,W=F2JW,Y=v=>-v/f.max*H,top=-H-18;
 // when the pointer points down
 const F2DR=110,F2DS=330,F2DP=44;
 // a number's centre: as far out as its (wide-font) box allows, 5 units inside the long ticks
-const f2dlNum=(a,str)=>{const w=figTW(str,F2T)*F2_WIDE_DIG/2,h=0.4*F2T;return F2DR-12-5-(Math.abs(Math.sin(a*D2R))*w+Math.abs(Math.cos(a*D2R))*h);};
+const f2dlNum=(a,str)=>{const w=f2numW(str)/2,h=0.4*F2T;return F2DR-12-5-(Math.abs(Math.sin(a*D2R))*w+Math.abs(Math.cos(a*D2R))*h);};
 const f2dlP=(a,r)=>gp(r*Math.sin(a*D2R),-r*Math.cos(a*D2R));
 function f2dlOk(f){if(!f2pos(f.max)||!f2pos(f.major)||!f2pos(f.minor)||f.unit!=='g'&&f.unit!=='kg')return false;
   const nj=f.max/f.major,nm=f.max/f.minor;if(!f2whole(nj)||!f2whole(f.major/f.minor)||nj>12||nm>66||nj<2)return false;
   if(!(typeof f.val==='number'&&f.val>=0&&f.val<=f.max&&f2whole(f.val/f.minor)))return false;
-  const L=Array.from({length:Math.round(nj)+1},(_,i)=>{const a=F2DS*i/nj,t=f2n(i*f.major);return{a,t,b:f2numBox(f2dlP(a,f2dlNum(a,t)),t)};});
-  // numbers 8 units apart, and each 6 units beyond the pointer's reach (its inner side at least 50 from the centre)
-  return L.every((l,i)=>L.every((q,j)=>j<=i||f2boxGap(l.b,q.b)>=8))&&L.every(l=>2*f2dlNum(l.a,l.t)-(F2DR-17)>=F2DP+6);}
+  const L=Array.from({length:Math.round(nj)+1},(_,i)=>{const a=F2DS*i/nj,t=f2nT(i*f.major);return{a,t,b:f2numBox(f2dlP(a,f2dlNum(a,t)),t)};});
+  // numbers 8 units apart, and each 4 units beyond the pointer's reach (its inner side at least 48 from the centre)
+  return L.every((l,i)=>L.every((q,j)=>j<=i||f2boxGap(l.b,q.b)>=8))&&L.every(l=>2*f2dlNum(l.a,l.t)-(F2DR-17)>=F2DP+4);}
 function figDial(f){const C=figCanvas(),R=F2DR,A=v=>F2DS*v/f.max,nm=Math.round(f.max/f.minor),per=Math.round(f.major/f.minor);
   C.circle(gp(0,0),R,'fs',' data-face="1"');
   for(let i=0;i<=nm;i++){const v=+(i*f.minor).toFixed(9),a=A(v),mj=i%per===0;C.line(f2dlP(a,R-(mj?12:6)),f2dlP(a,R),mj?'fax':'fa',` data-tv="${v}"`);
-    if(mj)C.text(f2dlP(a,f2dlNum(a,f2n(v))),f2n(v),{cls:'ftk',anchor:'middle',base:'central',fs:F2T,role:'scale'});}
+    if(mj)C.text(f2dlP(a,f2dlNum(a,f2nT(v))),f2nT(v),{cls:'ftk',anchor:'middle',base:'central',fs:F2T,role:'scale'});}
   const a=A(f.val),down=a>110&&a<250;
   C.line(gp(0,0),f2dlP(a,F2DP),'fhl',` data-needle="${f.val}" data-ang="${+a.toFixed(3)}"`);C.circle(gp(0,0),5,'fpt');
   C.text(gp(0,down?-22:22),f.unit,{cls:'fl',anchor:'middle',base:down?'auto':'hanging',fs:F2L,role:'unit'});
-  const U=v=>f2n(v)+' '+f.unit;
+  const U=v=>f2nT(v)+' '+f.unit;
   return f2wrap(f,C,`A kitchen scale dial from 0 to ${U(f.max)}, labelled every ${U(f.major)}, with marks every ${U(f.minor)}. The pointer is at ${U(f.val)}.`,'dial');}
 
 // ---- Phase 2b-5 (docs/figures-2b5.md): a horizontal timeline. The 2b rules apply: labels 16 units and scale numbers

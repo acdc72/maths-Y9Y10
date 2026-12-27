@@ -3,6 +3,14 @@
 Newest first. Dates are Australia/Sydney. Early releases were committed directly to `main`,
 before the branch workflow in `CLAUDE.md` was adopted.
 
+## 2026-12-27 — Thousands space in the jug and dial figures (phase "thousands-space") — branch `feature/thousands-space` — released 2026-12-27 (PR #63)
+
+- **The measuring jug (mL) and the kitchen scale dial write "1 000", as the questions and cards do** (owner-approved 2026-12-27): 11 figures (6 jugs, 5 dials) in Stage 2, Stage 3 and the OC mock test, 2 of them on Summary cards. The numbers from 1 000 up, and the alt text, have the narrow no-break space U+202F. A jug in litres and a dial in kg do not change. No question, answer, ID, `content/` file, marking code, keypad or Firestore change.
+- **Dial rule for bad data:** a number must now be 4 units past the pointer's reach (was 6), because "1 500" is a little wider than "1500" and with 6 the 2 000 g dials were not drawn. 5-digit numbers are still rejected.
+- **`index.html`** (8 edits), sha256 starts `5613cb6496`.
+- **Tests:** `figures-2b4.test.js` expects the space, with 2 more edge cases and 1 more deliberate fault. The "same as main" checks (`figures-2b4`, `figures-2b5`, `y10-circlefigs`, `y10-funcfigs`, `y10-statfigs`) leave out the space, the places of the scale numbers and the viewBox for mL jugs and dials from 1 000 up only. `s2-bank`, `s3-bank`, `sympy_s2_bank` and `sympy_s3_bank` read the alt text without the space when they look for the answer in it. Full local run 112/112; the 9 changed test files also pass as if merged.
+- **Docs:** docs/figures-2b4.md (b, c), docs/claude-rules.md (Figures).
+
 ## 2026-12-27 — Stage 2 Summary cards (phase "s2-summary-cards") — branch `feature/s2-summary-cards` — released 2026-12-27 (PR #62)
 
 - **72 of the 87 Stage 2 (Years 3–4) Summary cards are improved and 2 are new (89 cards).** 57 cards have a diagram (72 figures) and 17 a step-by-step example. No videos. Units 11 and 17 have 5 cards now. All 506 question IDs, every question and every existing figure are unchanged.
@@ -10,6 +18,7 @@ before the branch workflow in `CLAUDE.md` was adopted.
 - **Drawing code (`index.html`, 5 edits):** new figure types `dots`, `tally`, `balance`, `compass` and `solids`; new options `r` and `cell` of `fraction`. `index.html` sha256 starts `512c24f250`.
 - **Tests:** new `tests/s2-cards.test.js` (43/43), `tests/sympy_s2_cards.py` (83/83) and `tests/s2_cards_ui.py` (16/16); `run-all.py` has the 3 suites. Full local run 112/112; the 13 new or changed suites also pass as if merged. Some older checks changed with the content (listed in the PR).
 - **Docs:** docs/claude-rules.md (Figures), docs/figures-2b.md (s), docs/courses-design.md 6.15, docs/s2-questions-review.md, README.md, tests/README.md.
+- **After the merge:** live run 113/113.
 
 ## 2026-12-26 — Stage 3 Summary cards (phase "s3-summary-cards") — branch `feature/s3-summary-cards` — released 2026-12-26 (PR #61)
 

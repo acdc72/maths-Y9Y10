@@ -163,6 +163,7 @@ const tg = Q[50].fig, gp_ = Q[17].fig;
 let MAIN = null; try { MAIN = execSync("git show main:index.html", { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString(); } catch (e) { MAIN = null; }
 if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check is skipped"); else {
   const old = load(script(MAIN)), figs = []; let skipped = 0;
+  const spaceless = (f, s) => (f.t === "jug" && f.unit !== "L" || f.t === "dial") && f.max >= 1000 ? String(s).replace(/\u202f/g, "").replace(/viewBox="[^"]*" width="[^"]*"/, "").replace(/<text x="[^"]*" y="[^"]*"([^>]*data-role="scale")/g, "<text$1") : s;   // thousands-space: jug (mL) and dial scales from 1 000 up are compared without the space, the numbers' places and the viewBox (tests/figures-2b4.test.js checks those); everything else must be the same
   const newOpt = { fraction: ["r", "cell"] };
   const mainCant = f => ["dots", "tally", "balance", "compass", "solids"].includes(f.t) || (newOpt[f.t] || []).some(k => k in f);   // s2-summary-cards: the Stage 2 card figures in the 5 new forms or with a new option, which main cannot draw yet; every other figure, the Stage 3 cards included, is on main now and is compared
   const take = (items, tag) => items.forEach(q => { if (q.fig) figs.push([tag, q.fig]); (q.figs || []).forEach(f => { if (f) { if (mainCant(f)) skipped++; else figs.push([tag + " card", f]); } }); });
@@ -171,7 +172,7 @@ if (!MAIN) ok(true, "no main branch to compare with here: the same-as-main check
   for (const f of ["s2", "s3", "s4", "oc"]) loadContent(f).units.forEach(u => { take(u.questionPool || [], f); take(u.concepts || [], f + " card"); });
   Y10.units.forEach(u => { take(u.questionPool, "y10"); take(u.concepts || [], "y10 card"); });
   const bad = []; figs.forEach(([tag, fig]) => { const a = app.renderFig(JSON.parse(JSON.stringify(fig))), b = old.renderFig(JSON.parse(JSON.stringify(fig)));
-    if (a !== b || app.figAlt(fig) !== old.figAlt(fig)) bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
+    if (spaceless(fig, a) !== spaceless(fig, b) || spaceless(fig, app.figAlt(fig)) !== spaceless(fig, old.figAlt(fig))) bad.push(tag + " " + JSON.stringify(fig).slice(0, 80)); });
   ok(figs.length >= 560 && !bad.length && skipped === 14, `every one of the ${figs.length} other figures (Year 9, the ability test, s2, s3, s4, oc and Year 10; questions and cards; every figure kind, the 6 figures of PR 7a included) is drawn byte for byte as main draws it, with its alt text; ${skipped} Summary card figures main cannot draw yet` + (bad.length ? " — " + bad.slice(0, 3).join("; ") : "")); }
 
 // ---- deliberate faults: each must make a check fail

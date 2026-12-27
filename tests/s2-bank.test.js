@@ -320,7 +320,7 @@ const readings = f => { const t = f.t, out = [];
   if (t === "ruler") out.push(...f.objs.filter(o => +o.from === 0).map(o => num(o.to)));
   return out.map(s => s.toLowerCase()); };
 const figs = Q.filter(q => q.fig);
-const figBad = figs.flatMap(q => { try { const s = app.renderFig(q.fig), alt = (app.figAlt(q.fig) || "").replace(/\b(vertex|side) \d+|with \d+ sides/g, ""), raw = q.mc ? q.mc[MCL.indexOf(q.a)] : q.a;
+const figBad = figs.flatMap(q => { try { const s = app.renderFig(q.fig), alt = (app.figAlt(q.fig) || "").replace(/\u202f/g, "").replace(/\b(vertex|side) \d+|with \d+ sides/g, ""), raw = q.mc ? q.mc[MCL.indexOf(q.a)] : q.a;
     const ans = String(raw).replace(/\u202f/g, "").replace(/ ?(cm³|cm²|m²|mL|cm|mm|kg|g|L|m)$/, "");
     const out = []; if (!/<svg|<table/.test(s) || /NaN|undefined/.test(s)) out.push(`${q.id}: not drawn`);
     const named = new RegExp("(^|[^\\w])" + ans.replace(/[.$/]/g, "\\$&") + "(?![\\w])").test(q.q);   // a labelled choice the question names ("a or b?")

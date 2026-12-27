@@ -60,7 +60,7 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const viewBox = svg => nums((svg.match(/viewBox="([^"]+)"/) || [])[1] || "");
 let TW = null;
 function inkBox(t) {   // the label's ink box as the engine lays it out (wide fonts: 1.3 times, 1.2 for digits)
-  const fs = +(((t.style || "").match(/font-size:([\d.]+)px/) || [])[1] || 18), wk = /^[−\-\d.,]+$/.test(t.s) ? 1.2 : 1.3, w = TW(t.s, fs) * (/\bfp\b/.test(t.class) ? 1.06 : 1) * wk,
+  const fs = +(((t.style || "").match(/font-size:([\d.]+)px/) || [])[1] || 18), wk = /^[−\-\d.,\u202f]+$/.test(t.s) ? 1.2 : 1.3, w = (TW(t.s.replace(/\u202f/g, ""), fs) + (t.s.split("\u202f").length - 1) * 0.2 * fs) * (/\bfp\b/.test(t.class) ? 1.06 : 1) * wk,
     x = +t.x, y = +t.y, an = t["text-anchor"] || "middle", bl = t["dominant-baseline"] || "central";
   const x0 = an === "start" ? x : an === "end" ? x - w : x - w / 2, y0 = bl === "hanging" ? y : bl === "auto" ? y - 0.76 * fs : y - 0.4 * fs;
   return [x0, y0, x0 + w, y0 + 0.8 * fs + (/[(),gjpqy]/.test(t.s) ? 0.22 * fs : 0)];
@@ -69,6 +69,7 @@ const boxGap = (p, q) => Math.hypot(Math.max(0, p[0] - q[2], q[0] - p[2]), Math.
 const segBoxDist = (a, b, q) => { let d = 1e9; const n = Math.max(1, Math.ceil(dist(a, b) / 0.5)); for (let i = 0; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; d = Math.min(d, Math.hypot(Math.max(0, q[0] - p[0], p[0] - q[2]), Math.max(0, q[1] - p[1], p[1] - q[3]))); } return d; };
 const lineEnds = l => [[+l.x1, +l.y1], [+l.x2, +l.y2]];
 const fmt = v => String(+(+v).toFixed(6));
+const fmtT = v => { const [n, d] = fmt(v).split("."); return n.replace(/\B(?=(\d{3})+$)/g, "\u202f") + (d ? "." + d : ""); };   // jug (mL) and dial numbers: 1 000 with U+202F
 
 // ---- per-type checks of one drawn figure: a list of problems
 function rulerProblems(f, svg, alt) {
@@ -102,7 +103,7 @@ function rulerProblems(f, svg, alt) {
 }
 function jugProblems(f, svg) {
   const P = [], H = 180, Y = v => -v / f.max * H, ticks = els(svg, "line").filter(l => l["data-tv"] != null), tx = texts(svg).filter(t => t["data-role"] === "scale"), per = Math.round(f.major / f.minor);
-  const U = v => f.unit === "L" ? fmt(v / 1000) + " L" : fmt(v) + " mL";
+  const U = v => f.unit === "L" ? fmt(v / 1000) + " L" : fmtT(v) + " mL";
   if (ticks.length !== Math.round(f.max / f.minor)) P.push(`${ticks.length} ticks, not ${Math.round(f.max / f.minor)}`);
   ticks.forEach(l => { const v = +l["data-tv"], i = Math.round(v / f.minor), mj = i % per === 0; if (!near(+l.y1, Y(v)) || !near(+l.y2, Y(v)) || !near(+l.x1, 0) || !near(+l.x2, mj ? 18 : 9)) P.push(`the tick for ${v} is not at its height or length`); });
   const want = Array.from({ length: Math.round(f.max / f.major) }, (_, i) => U((i + 1) * f.major));
@@ -121,7 +122,7 @@ function dialProblems(f, svg) {
   if (ticks.length !== Math.round(f.max / f.minor) + 1) P.push(`${ticks.length} ticks, not ${Math.round(f.max / f.minor) + 1}`);
   ticks.forEach(l => { const v = +l["data-tv"], mj = Math.round(v / f.minor) % per === 0, [a, b] = lineEnds(l), p = at(ang(v), R - (mj ? 12 : 6)), q = at(ang(v), R);
     if (dist(a, p) > 0.08 || dist(b, q) > 0.08) P.push(`the tick for ${v} is not at ${ang(v).toFixed(1)}° or the wrong length`); });
-  const want = Array.from({ length: Math.round(f.max / f.major) + 1 }, (_, i) => fmt(i * f.major));
+  const want = Array.from({ length: Math.round(f.max / f.major) + 1 }, (_, i) => fmtT(i * f.major));
   if (tx.map(t => t.s).join("|") !== want.join("|")) P.push(`scale numbers ${tx.map(t => t.s).join(", ")}, not ${want.join(", ")}`);
   tx.forEach((t, i) => { const a = ang(i * f.major), u = [Math.sin(a * Math.PI / 180), -Math.cos(a * Math.PI / 180)], c = [+t.x, +t.y], b = inkBox(t);
     if (Math.abs(u[0] * c[1] - u[1] * c[0]) > 0.08) P.push(`the number ${t.s} is not at its angle`);
@@ -154,11 +155,11 @@ function common(f, svg, alt, q) {
   if (f.t === "ruler") { if (!alt.includes(`from 0 to ${f.cm} cm`)) P.push("the alt text does not give the ruler's range");
     (f.objs || []).forEach(o => { if (!alt.includes(`${o.l} lies along it from ${fmt(o.from)} cm to ${fmt(o.to)} cm.`)) P.push(`the alt text does not give ${o.l}'s marks`); });
     if (/\blong\b|length/i.test(alt)) P.push("the alt text gives a length"); }
-  if (f.t === "jug") { const U = v => f.unit === "L" ? fmt(v / 1000) + " L" : fmt(v) + " mL"; if (!alt.includes(`The water is at ${U(f.level)}.`) || !alt.includes(`from 0 to ${U(f.max)}`)) P.push("the alt text does not give the scale and the level"); }
-  if (f.t === "dial") { if (!alt.includes(`The pointer is at ${fmt(f.val)} ${f.unit}.`) || !alt.includes(`from 0 to ${fmt(f.max)} ${f.unit}`)) P.push("the alt text does not give the scale and the pointer"); }
+  if (f.t === "jug") { const U = v => f.unit === "L" ? fmt(v / 1000) + " L" : fmtT(v) + " mL"; if (!alt.includes(`The water is at ${U(f.level)}.`) || !alt.includes(`from 0 to ${U(f.max)}`)) P.push("the alt text does not give the scale and the level"); }
+  if (f.t === "dial") { if (!alt.includes(`The pointer is at ${fmtT(f.val)} ${f.unit}.`) || !alt.includes(`from 0 to ${fmtT(f.max)} ${f.unit}`)) P.push("the alt text does not give the scale and the pointer"); }
   if (f.t === "polygon" && f.sym) { if ((alt.match(/A dashed line runs from /g) || []).length !== f.sym.length) P.push("the alt text does not describe each dashed line");
     if (/symmetr|\b(two|three|four|five|six|seven|eight|\d+) (dashed )?lines\b/i.test(alt)) P.push("the alt text names symmetry or counts the lines"); }
-  if (q) { const ans = q.mc ? q.mc["ABCDE".indexOf(q.a)] : q.a, v = nums(ans)[0];
+  if (q) { alt = alt.replace(/\u202f/g, ""); const ans = q.mc ? q.mc["ABCDE".indexOf(q.a)] : q.a, v = nums(ans)[0];
     if (v != null && !q.read && new RegExp(`(^|[^\\d.])${String(v).replace(".", "\\.")}(?![\\d.])`).test(alt.replace(/with \d+ sides/, "").replace(/\d+(?:\.\d+)? (?:cm|mL|L|g|kg)\b/g, m => READS(f).includes(m) ? "" : m))) P.push(`the computed answer ${ans} is in the alt text`); }
   return P;
 }
@@ -221,7 +222,8 @@ function allFigures(A, root) {
 }
 function mainCode() { for (const ref of ["origin/main", "main"]) { try { return [ref, script(execSync(`git show ${ref}:index.html`, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "ignore"] }))]; } catch (e) {} } return [null, null]; }
 const COURSE = { id: "zz", inline: false };   // any course but Year 9: the wide-font layout
-function drawBoth(A, figs) { return figs.map(([w, f]) => { const r = []; for (const c of [null, COURSE]) { const o = c ? A.setActive(c) : null; try { r.push(A.renderFig(f), A.figAlt(f)); } catch (e) { r.push("error " + e.message); } finally { if (c) A.setActive(o); } } return [w, r.join("\u0000")]; }); }
+const spaceless = (f, s) => (f.t === "jug" && f.unit !== "L" || f.t === "dial") && f.max >= 1000 ? String(s).replace(/\u202f/g, "").replace(/viewBox="[^"]*" width="[^"]*"/, "").replace(/<text x="[^"]*" y="[^"]*"([^>]*data-role="scale")/g, "<text$1") : s;   // thousands-space: jug (mL) and dial scales from 1 000 up are compared without the space, the numbers' places and the viewBox (tests/figures-2b4.test.js checks those); everything else must be the same
+function drawBoth(A, figs) { return figs.map(([w, f]) => { const r = []; for (const c of [null, COURSE]) { const o = c ? A.setActive(c) : null; try { r.push(spaceless(f, A.renderFig(f)), spaceless(f, A.figAlt(f))); } catch (e) { r.push("error " + e.message); } finally { if (c) A.setActive(o); } } return [w, r.join("\u0000")]; }); }
 
 // ---- run
 let P = 0, F = 0; const ok = (c, m) => { c ? P++ : F++; console.log((c ? "PASS " : "FAIL ") + m); };
@@ -238,12 +240,12 @@ const base = runChecks(A0, FIXTURE);
 const ON_LABEL = { t: "dial", max: 1000, major: 200, minor: 50, val: 400, unit: "g" };
 const EXTRA = [ON_LABEL, { t: "dial", max: 1000, major: 200, minor: 50, val: 0, unit: "g" }, { t: "dial", max: 1000, major: 200, minor: 50, val: 1000, unit: "g" },
   { t: "dial", max: 3, major: 0.5, minor: 0.1, val: 1.7, unit: "kg" }, { t: "dial", max: 500, major: 50, minor: 10, val: 280, unit: "g" },
-  { t: "jug", max: 1000, major: 250, minor: 50, level: 0 }, { t: "jug", max: 1000, major: 250, minor: 50, level: 1000, l: "Jug A" }, { t: "jug", max: 1500, major: 500, minor: 100, level: 700, unit: "L" },
+  { t: "jug", max: 1000, major: 250, minor: 50, level: 0 }, { t: "jug", max: 1000, major: 250, minor: 50, level: 1000, l: "Jug A" }, { t: "jug", max: 1500, major: 500, minor: 100, level: 700, unit: "L" }, { t: "jug", max: 2000, major: 500, minor: 100, level: 1700 }, { t: "dial", max: 2000, major: 500, minor: 100, val: 1500, unit: "g" },
   { t: "ruler", cm: 20 }, { t: "ruler", cm: 14, mm: true, objs: [{ from: 0.3, to: 13.9, l: "Paintbrush" }] }, { t: "ruler", cm: 10, every: 2, objs: [{ from: 1, to: 9, l: "Bolt" }] },
   { t: "ruler", cm: 8, objs: [{ from: 0, to: 8, l: "Skipping rope" }, { from: 2, to: 5, l: "Clip" }] }, { t: "ruler", cm: 5, mm: true, objs: [{ from: 0.5, to: 4.5, l: "Eraser" }, { from: 1.2, to: 2.9, l: "Bead" }] },
   { t: "polygon", pts: [[0, 0], [5, 0], [6, 3], [2.5, 5], [-1, 3]], sym: [["v3", "m0"], ["v1", "v4"]] }, { t: "polygon", regular: 5, names: ["A", "B", "C", "D", "E"], sym: [["v2", "m4"]] }];
 const extraBad = EXTRA.map(f => [f, checkFig(A0, f)]).filter(([, p]) => p.length);
-ok(!extraBad.length, `${EXTRA.length} edge cases drawn to their data (pointer on a number, on 0 and at max; empty and full jugs; a jug in litres; the longest rulers; labels going left or above; an irregular polygon's dashed lines)` + (extraBad.length ? " — " + extraBad.map(([f, p]) => `${f.t} ${JSON.stringify(f).slice(0, 60)}: ${p.slice(0, 2).join("; ")}`).join(" | ") : ""));
+ok(!extraBad.length, `${EXTRA.length} edge cases drawn to their data (pointer on a number, on 0 and at max; empty and full jugs; a jug in litres; a 2 000 mL jug and a 2 000 g dial; the longest rulers; labels going left or above; an irregular polygon's dashed lines)` + (extraBad.length ? " — " + extraBad.map(([f, p]) => `${f.t} ${JSON.stringify(f).slice(0, 60)}: ${p.slice(0, 2).join("; ")}`).join(" | ") : ""));
 const byT = t => FIXTURE.filter(q => q.fig.t === t && (t !== "polygon" || q.fig.sym)).length;
 for (const t of ["ruler", "jug", "dial", "polygon"]) {
   const qs = FIXTURE.map((q, i) => [q, i]).filter(([q]) => q.fig.t === t), bad = qs.filter(([, i]) => base[`fixture ${i + 1} (${t})`]);
@@ -332,6 +334,7 @@ function fault(name, from, to, test) {
   TW = A0.figTW; ok(caught, `deliberate fault (${name}): caught${why ? " (" + why.slice(0, 110) + ")" : ""}`);
 }
 const firstBad = (A, i) => { const p = checkFig(A, fx(i).fig, Object.assign({}, fx(i), { read: READ_Q.includes(i) })); return p.length ? p[0] : false; };
+fault("no thousands space in the jug and dial numbers", "m.replace(/\\B(?=(\\d{3})+$)/g,'\\u202f')", "m", A => checkFig(A, ON_LABEL)[0]);
 fault("the cm ticks 1% too far apart", "C.line(gp(k*s,0),gp(k*s,16),'fax'", "C.line(gp(k*s*1.01,0),gp(k*s*1.01,16),'fax'", A => firstBad(A, 0));
 fault("an object's right end 1.5 units past its mark", "const o=O[k],x0=o.from*s,x1=o.to*s,yt=yb-BH", "const o=O[k],x0=o.from*s,x1=o.to*s+1.5,yt=yb-BH", A => firstBad(A, 1));
 fault("mm ticks on the wrong tenth", "C.line(gp(t*s/10,0),gp(t*s/10,h),'fa'", "C.line(gp((t+1)*s/10,0),gp((t+1)*s/10,h),'fa'", A => firstBad(A, 2));
